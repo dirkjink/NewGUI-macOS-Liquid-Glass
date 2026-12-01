@@ -1,0 +1,11 @@
+light window-plain frame=(320.0, 192.0) content=(320.0, 160.0) titlebar=32.0
+light window-toolbar frame=(320.0, 258.0) content=(320.0, 192.0) titlebar=66.0
+light scroller-legacy vertical=(143.0, 0.0, 17.0, 143.0) horizontal=(7.5, 143.0, 135.5, 17.0) knobProportion=0.286 width=17.0
+light scroller-overlay vertical=(143.0, 0.0, 17.0, 152.5) horizontal=(7.5, 143.0, 145.0, 17.0) knobProportion=0.32 width=17.0
+light menu window=NSPopupMenuWindow size=(135.0, 117.0)
+dark window-plain frame=(320.0, 192.0) content=(320.0, 160.0) titlebar=32.0
+dark window-toolbar frame=(320.0, 258.0) content=(320.0, 192.0) titlebar=66.0
+dark scroller-legacy vertical=(143.0, 0.0, 17.0, 143.0) horizontal=(7.5, 143.0, 135.5, 17.0) knobProportion=0.286 width=17.0
+dark scroller-overlay vertical=(143.0, 0.0, 17.0, 152.5) horizontal=(7.5, 143.0, 145.0, 17.0) knobProportion=0.32 width=17.0
+dark menu window=NSPopupMenuWindow size=(135.0, 117.0)
+dark menu window=NSPopupMenuWindow size=(135.0, 117.0)

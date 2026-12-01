@@ -1,0 +1,46 @@
+# macOS-Referenzbilder
+
+Rendert native AppKit-Controls als PNG und misst Radien, Linien und Farben aus.
+Xcode ist nicht nötig, die Command Line Tools (`xcode-select --install`) genügen.
+Die Ergebnisse stehen in `docs/mac-look-masse.md`.
+
+## Bilder erzeugen
+
+Im Repo-Wurzelverzeichnis, auf einem Mac mit angemeldeter Benutzersitzung:
+
+```sh
+tools/mac-reference/run.sh            # Ausgabe nach build/mac-reference
+tools/mac-reference/run.sh /pfad      # anderes Ausgabeverzeichnis
+```
+
+Das Skript baut `MacReference.swift` (Controls, Hell/Dunkel, 1x/2x) und
+`MacReferenceWindow.swift` (Fensterrahmen, Scrollbalken, Menü) mit `swiftc`,
+startet beide und schreibt PNGs sowie `metrics*.txt` und `colors.txt`.
+Während des Laufs erscheinen kurz Fenster; nicht bedienen.
+
+## Auswerten
+
+`analyze.py` braucht Pillow und numpy. macOS verbietet `pip` im System-Python,
+deshalb in einer venv:
+
+```sh
+python3 -m venv /tmp/pv && /tmp/pv/bin/pip install pillow numpy
+/tmp/pv/bin/python tools/mac-reference/analyze.py
+```
+
+## Fensterecke, Schatten und Menühintergrund
+
+Diese Teile lassen sich nicht aus der Anwendung heraus rendern
+(`CGWindowListCreateImage` ist ab macOS 15 nicht mehr verfügbar, `screencapture`
+braucht die Bildschirmaufnahme-Freigabe). Dafür gibt es ein Demo-Fenster:
+
+```sh
+tools/mac-reference/demo.sh
+```
+
+Im Fenster Hell oder Dunkel wählen, das Popup öffnen und einen Screenshot
+machen (⇧⌘4, dann Leertaste und Fenster anklicken). Die Bilder nach
+`build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
+wie oben ausgemessen werden.
+
+`build/` ist git-ignoriert; die erzeugten Bilder gehören nicht ins Repo.

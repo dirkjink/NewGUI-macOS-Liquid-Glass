@@ -1,0 +1,117 @@
+# Maßtabelle für den macOS-Look
+
+Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referenz für einen eigenen Look `mac`. Die Werte sind interne Vergleichsgrößen. Bilder und Apple-Assets gehören nicht ins Repository, der Look wird eigenständig gezeichnet.
+
+**Quelle und Wiederholung:** `tools/mac-reference/run.sh` rendert die Controls (Hell/Dunkel, 1x/2x, Fenster aktiv) nach `build/mac-reference/`. `analyze.py` misst die PNGs aus (Pillow und numpy nötig). Längen in Punkten (pt), Farben sRGB.
+
+**Genauigkeit:** Radien sind per Kreis-Fit an die 2x-Bilder geschätzt (±0,5 pt). Die sichtbaren Grenzen enthalten bei Textfeldern die 1-pt-Randlinie und bei Slidern den Schatten.
+
+## 1. Abmessungen und Radien
+
+| Control | Rahmengröße (pt) | Sichtbar (pt) | Radius (pt) | Form |
+|---|---|---|---|---|
+| Push-Button | Höhe 24, Breite = Text + 24 | 65 × 24 | 6 | Rechteck mit Rundung |
+| Popup-Button | 94 × 24 | 94 × 24 | 6 | wie Button, mit Doppelpfeil |
+| Segmented Control | Höhe 24 | 148 × 24 (3 Segmente) | 6 | gewähltes Segment heller abgesetzt |
+| Stepper | 20 × 26 | 20 × 26 | 6 | zwei Hälften, Trennlinie in der Mitte |
+| Checkbox | Kästchen 16 × 16 | 16 × 16 | 4,5–5 | Häkchen weiß auf Akzentfarbe |
+| Radio-Button | Kreis 16 × 16 | 16 × 16 | 8 | Punkt weiß auf Akzentfarbe |
+| Switch | 54 × 24 | 54 × 24 | 12 | Kapsel, Knopf weiß |
+| Slider (horizontal) | Höhe 24 | Spur 4 pt dick, Knopf ≈ 20 × 16 | Spur 2, Knopf 8 | Kapsel-Spur, Knopf weiß mit Schatten |
+| Fortschrittsbalken | Höhe 12 | Balken 8 pt hoch | 4 | Kapsel |
+| Textfeld | 140 × 22 | 142 × 24 | 6–7 | Rand 1 pt, innen Dokumentfarbe |
+| Suchfeld | 160 × 22 | 162 × 26 | 13 | Kapsel |
+| Combo-Box | 140 × 24 | 142 × 26 | 6–7 | wie Textfeld |
+| Gruppenbox | beliebig | – | 13 | Füllung, kein Rand |
+| Tab-Ansicht (Fläche) | beliebig | – | 5 | Füllung mit weichem Rand oben |
+| Trennlinie | 1 pt | 1 pt | 0 | `separator`-Farbe |
+| Scrollbalken | Breite 17 (Standard) | Knopf ≈ 4 pt dick | Kapsel | siehe 4 |
+| Systemschrift | SF, 13 pt (klein 11, Beschriftung 10) | | | |
+
+## 2. Linien
+
+| Element | Stärke | Farbe hell / dunkel |
+|---|---|---|
+| Textfeld-Rand | 1 pt | #E8E8E8 / #272727 (danach Füllung) |
+| Suchfeld-Rand | 1 pt | #E8E8E8 / #313131 |
+| Scrollview-Rand | 1 pt | #E5E5E5 / #353535 |
+| Trennlinie | 1 pt | #E6E6E6 / #343434 |
+| Buttons, Checkbox, Radio, Segmented | **keine** Randlinie, nur Fläche | – |
+| Tab-Fläche, Gruppenbox | 0–1 pt, weicher Verlauf zum Rand | #ECECEC → #F7F7F7 / #404040 → #252525 |
+
+## 3. Farben
+
+| Rolle | Hell | Dunkel |
+|---|---|---|
+| Fensterhintergrund | #FFFFFF | #1E1E1E |
+| Dokument-/Textfeldhintergrund | #FFFFFF | #1E1E1E |
+| Button (normal) | #EBEBEB | #303030 |
+| Button (gedrückt) | #D4D4D4 | #444444 |
+| Button (deaktiviert) | #F5F5F5 | #262626 |
+| Default-Button | #007AFF | #007AFF |
+| Checkbox/Radio aus | #E6E6E6 | #343434 |
+| Checkbox/Radio an | #0077F9 | #067DFF |
+| Checkbox deaktiviert (an) | #8FC2FB | #154981 |
+| Switch an | #0077F9 | #067DFF |
+| Fortschritt | #007AFF | #007AFF |
+| Gruppenbox / Tab-Fläche | #F7F7F7 | #252525 |
+| Akzent (System) | #007AFF | #007AFF |
+| Auswahl (Inhalt) | #0064E1 | #0059D1 |
+| Auswahl (inaktiv) | #DCDCDC | #464646 |
+| Textfeld-Textauswahl | #B3D7FF | #3F638B |
+| Text | #000000 | #FFFFFF |
+| Text (Control) | #000000 85 % | #FFFFFF 85 % |
+| Text (deaktiviert) | #000000 25 % | #FFFFFF 25 % |
+| Platzhalter, sekundär | #000000 50 % | #FFFFFF 55 % |
+| Trennlinie | #000000 10 % | #FFFFFF 10 % |
+| Link | #0068DA | #419CFF |
+| Tastaturfokus (Ring) | #0067F4 50 % | #1AA9FF 50 % |
+
+Alle Flächen sind **einfarbig** (kein vertikaler Verlauf). Der macOS-26-Look kommt ohne Bevel aus: Tiefe entsteht nur durch Flächenfarbe und Schatten von Slider-Knopf und Switch.
+
+## 4. Fensterrahmen, Menü, Scrollbalken, Hover
+
+Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansichten, Scrollbalken-Teile von Hand gezeichnet).
+
+**Titelleiste (Fenster mit Titel):**
+
+| Maß | Wert |
+|---|---|
+| Höhe ohne Toolbar | 32 pt (66 pt mit Toolbar) |
+| Ampel-Knöpfe | Ø 14 pt, Mittelpunkte bei x = 16, 39, 62 pt (Abstand 23 pt), y = 16 pt (mit Toolbar x = 26, 49, 72, y = 26) |
+| Ampelfarben aktiv | rot #FF5C5F, gelb #FAC800, grün #34C759 (am Mittelpunkt gemessen) |
+| Ampel inaktiv | alle drei #DCDCDC (hell) |
+| Trennlinie unter der Leiste | 1 pt, #E6E6E6 hell / #232323 dunkel (nur ohne Toolbar) |
+| Titel | fett (SF Bold 13 pt), Text beginnt bei x ≈ 84 pt (Fenster 320 pt breit, Text 51 pt lang); Farbe wie Text |
+| Dunkel | oben eine 0,5-pt-Lichtkante #353535 |
+| Fensterhintergrund | #FFFFFF hell, #1E1E1E dunkel |
+| Fensterecke | Radius ≈ 18 pt (Handscreenshot, 2x), oben und unten gleich |
+| Fensterschatten | schwarz, nach unten versetzt: unten ≈ 30 pt Ausdehnung (Alpha 122→0 hell, 247→0 dunkel), seitlich ≈ 20 pt, oben ≈ 12 pt; Deckkraft hell ≈ 26 %, dunkel ≈ 45 % |
+| Fensterrand dunkel | 1 pt Außenlinie ≈ #525554, innen Fläche ≈ #272B29 |
+| Menü (Material) | Radius ≈ 13–14 pt; Hintergrund halbtransparent mit Weichzeichner (hell ≈ #F8FBF9 über Inhalt, dunkel ≈ #282C2B); 1 pt Rand hell ≈ #B2B2B2, dunkel ≈ #060706 mit hellem Innenrand |
+| Menüschatten | weich, ≈ 18 pt Ausdehnung, unten stärker |
+| Menüzeile Auswahl | 130×24 pt, Abstand 5 pt seitlich, Radius ≈ 7; hell #6BA0F9, dunkel #315FC4 (halbtransparentes Akzentblau, nicht #007AFF) |
+
+**Menü (Auswahlzeile, „Hover“):**
+
+| Maß | Wert |
+|---|---|
+| Menübreite (3 Einträge) | 135 pt, Höhe 117 pt (4 Zeilen, 1 Trennlinie) |
+| Zeilenhöhe | 24 pt |
+| Seitenabstand der Auswahl | 5 pt links und rechts, Auswahl 125 × 24 pt |
+| Radius der Auswahl | 7 pt |
+| Farbe der Auswahl | hell #1881EF, dunkel #246CD9 (Akzent mit Menümaterial gemischt) |
+| Text auf Auswahl | weiß |
+| Tastenkürzel | rechtsbündig, gleiche Schrift |
+| Menühintergrund, Schatten, Menüradius | **nicht erfasst** (Glasmaterial, eigene Ebene) |
+
+**Scrollbalken (geringe Sicherheit):** Breite 17 pt (Standard). Der Knopf ist eine Kapsel, im Querschnitt etwa 4–4,5 pt dick, bei etwa 2,5 pt Abstand vom Rand; Farbe hell ≈ #7D7D7D, dunkel ≈ #2B2B2B bis #9C9C9C je nach Stil (Legacy/Overlay, Alpha). Die Spur ist im Overlay-Stil unsichtbar, im Legacy-Stil nur eine 1-pt-Linie #EAEAEA. Die Handzeichnung liefert keine Transparenz der Spur; Länge und Mindestlänge sind nicht belastbar.
+
+**Hover:** Normale AppKit-Buttons, Checkboxen und Slider haben **keinen** eigenen Hover-Zustand. Hover gibt es bei Menüzeilen (siehe oben), Toolbar-Knöpfen, Ampel-Knöpfen (Symbole × − + erscheinen) und beim Overlay-Scrollbalken (wird breiter). Die letzten drei sind nicht gemessen.
+
+## 5. Lücken und Folgerungen für die Umsetzung
+
+- **Fensterhintergrund Hell:** `windowBackgroundColor` liefert hier #FFFFFF; das System kann im echten Fenster einen anderen Wert mit Material zeigen. Gegen einen Screenshot prüfen.
+- **Weiter offen:** Fokusring-Breite, Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
+- **Palette:** Die Rollen in 3 lassen sich direkt auf `BColorWhich` abbilden (`PanelBackground`, `ControlBackground`, `ListSelectedBackground`, `ControlMark` usw.); eine `Palette::MacLight()` und `MacDark()` liegt nahe.
+- **Zeichnen:** Mit `FillRRect`, Kapseln, `FillRing` und Alpha reicht das Core-Profil C2 aus (keine Gradienten nötig); nur Schatten (Slider-Knopf, Menü, Fenster) verlangen `blurFilter` oder eine Ersatzzeichnung mit gestapelten Alpha-Flächen.
