@@ -15,6 +15,7 @@
 #include "FuzzTarget.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdlib>
 #include <cstdint>
 #include <filesystem>
@@ -28,6 +29,26 @@
 
 
 namespace {
+
+
+// The variable \a name of the environment, empty if it is not set. MSVC
+// deprecates getenv() (C4996) for _dupenv_s().
+std::string
+Environment(const char* name)
+{
+#if defined(_MSC_VER)
+	char* value = nullptr;
+	std::size_t length = 0;
+	if (_dupenv_s(&value, &length, name) != 0 || value == nullptr)
+		return {};
+	std::string result(value);
+	std::free(value);
+	return result;
+#else
+	const char* value = std::getenv(name);
+	return value != nullptr ? value : std::string();
+#endif
+}
 
 
 class FuzzRegressionTest : public testing::Test {
@@ -59,9 +80,9 @@ FuzzRegressionTest::TestBody()
 
 	// MACLOOK_FUZZ_CORPUS_DIR in the environment runs another corpus, such as the findings of a
 	// fuzz run, without rebuilding
-	const char* corpusDir = getenv("MACLOOK_FUZZ_CORPUS_DIR");
-	const std::filesystem::path corpus
-		= std::filesystem::path(corpusDir != nullptr ? corpusDir : MACLOOK_FUZZ_CORPUS_DIR) / fName;
+	const std::string corpusDir = Environment("MACLOOK_FUZZ_CORPUS_DIR");
+	const std::filesystem::path corpus = std::filesystem::path(
+		!corpusDir.empty() ? corpusDir : std::string(MACLOOK_FUZZ_CORPUS_DIR)) / fName;
 	if (!std::filesystem::is_directory(corpus))
 		return;
 

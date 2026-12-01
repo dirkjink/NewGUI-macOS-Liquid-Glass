@@ -83,7 +83,8 @@ es das ist:
 
 | Was | Solange das Repository privat ist |
 |---|---|
-| Branch-Protection auf `main` (Pflicht-Check `Build`, kein Force-Push, kein Löschen, aufgelöste Review-Konversationen) | nicht einstellbar (GitHub Pro nötig); `gh pr merge --auto` geht damit nicht |
+| Branch-Protection auf `main` (Pflicht-Check `Build`, kein Force-Push, kein Löschen, aufgelöste Review-Konversationen) | nicht einstellbar (GitHub Pro nötig) |
+| Auto-Merge (`gh pr merge --auto`) | nicht einstellbar; Branches werden nach dem Merge gelöscht |
 | CodeQL (`codeql.yml`) | übersprungen: Code Scanning braucht in privaten Repositories GitHub Advanced Security |
 | OpenSSF Scorecard (`scorecard.yml`) | übersprungen: bewertet und veröffentlicht öffentliche Repositories |
 | GitHub Pages (`docs.yml`, Job `Deploy`) | übersprungen; die Site liegt als Artefakt am Lauf, das Coverage-Badge darin |
