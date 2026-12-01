@@ -43,4 +43,8 @@ machen (⇧⌘4, dann Leertaste und Fenster anklicken). Die Bilder nach
 `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
 wie oben ausgemessen werden.
 
-`build/` ist git-ignoriert; die erzeugten Bilder gehören nicht ins Repo.
+`build/` ist git-ignoriert. Der Stand, aus dem `docs/mac-look-masse.md` gemessen ist,
+liegt in `mac-reference/` (Bilder, `metrics*.txt`, `colors.txt`, `screenshots/`); nach einem
+neuen Lauf die Ausgabe dorthin kopieren. Die Bilder sind nur Vergleichsmaterial, keine Assets des
+Looks; die gebauten Programme bleiben draußen (`.gitignore`). Ausmessen des eingecheckten
+Stands: `/tmp/pv/bin/python tools/mac-reference/analyze.py mac-reference`.
