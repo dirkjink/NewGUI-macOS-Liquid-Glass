@@ -1,0 +1,341 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+#pragma once
+
+
+#include <memory>
+
+#include <ngui/ControlLook.h>
+
+
+namespace maclook {
+
+
+// The names of NewGUI's look interface, as the sources use them
+using ngui::ArrowDirection;
+using ngui::BAlignment;
+using ngui::BBorderStyle;
+using ngui::BControl;
+using ngui::BHashMarkLocation;
+using ngui::BOrientation;
+using ngui::BackgroundType;
+using ngui::Border;
+using ngui::BorderFlags;
+using ngui::ControlLook;
+using ngui::ControlStateFlags;
+using ngui::DrawContext;
+using ngui::FrameType;
+using ngui::Insets;
+using ngui::KnobStyle;
+using ngui::LookInfo;
+using ngui::Palette;
+using ngui::TextSystem;
+namespace gfx = ngui::gfx;
+
+
+/*!	The macOS look (CreateMacLook()).
+
+	Every method still hands its work to a base look, NewGUI's flat look:
+	the drawing in the macOS style replaces these methods one by one, with
+	the measurements of docs/mac-look-masse.md. The base look is const and
+	without state after construction, as the look itself (rule L4).
+*/
+class MacControlLook final : public ControlLook {
+public:
+								MacControlLook();
+
+			LookInfo		Info() const override;
+
+			BAlignment	DefaultLabelAlignment() const override;
+			float				DefaultLabelSpacing(const TextSystem& text)
+									const override;
+			float				DefaultItemSpacing(const TextSystem& text)
+									const override;
+
+			void				DrawButtonFrame(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+			void				DrawButtonFrame(DrawContext& context,
+									gfx::Rect& rect, float radius,
+									const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+			void				DrawButtonFrame(DrawContext& context,
+									gfx::Rect& rect, float leftTopRadius,
+									float rightTopRadius, float leftBottomRadius,
+									float rightBottomRadius, const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawButtonBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+			void				DrawButtonBackground(DrawContext& context,
+									gfx::Rect& rect, float radius,
+									const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+			void				DrawButtonBackground(DrawContext& context,
+									gfx::Rect& rect, float leftTopRadius,
+									float rightTopRadius, float leftBottomRadius,
+									float rightBottomRadius, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+
+			void				DrawMenuBarBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawMenuFieldFrame(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+			void				DrawMenuFieldFrame(DrawContext& context,
+									gfx::Rect& rect, float radius,
+									const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+			void				DrawMenuFieldFrame(DrawContext& context,
+									gfx::Rect& rect, float leftTopRadius,
+									float rightTopRadius, float leftBottomRadius,
+									float rightBottomRadius, const gfx::Color& base,
+									const gfx::Color& background,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawMenuFieldBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									bool popupIndicator,
+									ControlStateFlags flags) const override;
+			void				DrawMenuFieldBackground(DrawContext& context,
+									gfx::Rect& rect, float radius,
+									const gfx::Color& base, bool popupIndicator,
+									ControlStateFlags flags) const override;
+			void				DrawMenuFieldBackground(DrawContext& context,
+									gfx::Rect& rect, float leftTopRadius,
+									float rightTopRadius, float leftBottomRadius,
+									float rightBottomRadius, const gfx::Color& base,
+									bool popupIndicator,
+									ControlStateFlags flags) const override;
+			void				DrawMenuFieldBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawMenuBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawMenuItemBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawStatusBar(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									const gfx::Color& barColor,
+									float progressPosition) const override;
+
+			void				DrawCheckBox(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags) const override;
+
+			void				DrawRadioButton(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags) const override;
+
+			void				DrawScrollBarBackground(DrawContext& context,
+									gfx::Rect& rect1, gfx::Rect& rect2,
+									const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+			void				DrawScrollBarBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+
+			void				DrawScrollViewFrame(DrawContext& context,
+									gfx::Rect& rect,
+									gfx::Rect verticalScrollBarFrame,
+									gfx::Rect horizontalScrollBarFrame,
+									const gfx::Color& base,
+									BBorderStyle borderStyle,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawArrowShape(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ArrowDirection direction,
+									ControlStateFlags flags, float tint)
+									const override;
+
+			gfx::Color	SliderBarColor(const Palette& palette,
+									const gfx::Color& base) const override;
+
+			void				DrawSliderBar(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& base,
+									gfx::Color leftFillColor,
+									gfx::Color rightFillColor, float sliderScale,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+			void				DrawSliderBar(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& base,
+									gfx::Color fillColor,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+
+			void				DrawSliderThumb(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+
+			void				DrawSliderTriangle(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+			void				DrawSliderTriangle(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									const gfx::Color& fill,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+
+			void				DrawSliderHashMarks(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									std::int32_t count, BHashMarkLocation location,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+
+			void				DrawActiveTab(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									Border side, std::int32_t index,
+									std::int32_t selected, std::int32_t first,
+									std::int32_t last) const override;
+			void				DrawInactiveTab(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									Border side, std::int32_t index,
+									std::int32_t selected, std::int32_t first,
+									std::int32_t last) const override;
+
+			void				DrawSplitter(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									BOrientation orientation,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawBorder(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									BBorderStyle borderStyle,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawRaisedBorder(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			void				DrawGroupFrame(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									BorderFlags borders) const override;
+
+			void				DrawTextControlBorder(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BorderFlags borders) const override;
+
+			// The non-virtual overload with an icon and without alignment
+			using ControlLook::DrawLabel;
+			void				DrawLabel(DrawContext& context,
+									std::string_view label, gfx::Rect rect,
+									const gfx::Color& base,
+									ControlStateFlags flags,
+									const gfx::Color* textColor) const override;
+			void				DrawLabel(DrawContext& context,
+									std::string_view label, gfx::Rect rect,
+									const gfx::Color& base,
+									ControlStateFlags flags,
+									const BAlignment& alignment,
+									const gfx::Color* textColor) const override;
+			void				DrawLabel(DrawContext& context,
+									std::string_view label, const gfx::Color& base,
+									ControlStateFlags flags,
+									const gfx::Point& where,
+									const gfx::Color* textColor) const override;
+			void				DrawLabel(DrawContext& context,
+									std::string_view label, gfx::ImageHandle icon,
+									gfx::Rect rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									const BAlignment& alignment,
+									const gfx::Color* textColor) const override;
+
+			Insets		FrameInsets(const TextSystem& text,
+									FrameType frameType,
+									ControlStateFlags flags) const override;
+			Insets		BackgroundInsets(const TextSystem& text,
+									BackgroundType backgroundType,
+									ControlStateFlags flags) const override;
+
+			void				DrawButtonWithPopUpBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+			void				DrawButtonWithPopUpBackground(DrawContext& context,
+									gfx::Rect& rect, float radius,
+									const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+			void				DrawButtonWithPopUpBackground(DrawContext& context,
+									gfx::Rect& rect, float leftTopRadius,
+									float rightTopRadius, float leftBottomRadius,
+									float rightBottomRadius, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BOrientation orientation) const override;
+
+			void				DrawTabFrame(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags, BorderFlags borders,
+									BBorderStyle borderStyle,
+									Border side) const override;
+
+			void				DrawScrollBarButton(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& base,
+									const gfx::Color& text,
+									ControlStateFlags flags,
+									ArrowDirection direction,
+									BOrientation orientation, bool down)
+									const override;
+			void				DrawScrollBarThumb(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation,
+									KnobStyle knobStyle) const override;
+			void				DrawScrollBarBorder(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& base,
+									ControlStateFlags flags,
+									BOrientation orientation) const override;
+			float				ScrollBarWidth(const TextSystem& text,
+									BOrientation orientation) const override;
+
+			ControlStateFlags Flags(const BControl& control) const override;
+
+private:
+			std::shared_ptr<const ControlLook> fBase;
+									// The flat look, which draws what is not yet
+									// drawn in the macOS style.
+};
+
+
+} // namespace maclook

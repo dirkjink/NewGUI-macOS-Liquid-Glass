@@ -1,0 +1,61 @@
+# The macOS look (Liquid Glass) for NewGUI:
+#   - src: the look "mac" as a static library (maclook::look, for
+#     applications that register it) and as a look plugin (maclook_plugin,
+#     for LookRegistry::LoadPlugin())
+#   - external/NewGUI: the toolkit (git submodule)
+
+cmake_minimum_required(VERSION 3.27)
+
+# Static libraries appear on a link line only as often as the linker needs
+# them (CMake 3.29+): Apple's ld warns about repeated ones.
+if(POLICY CMP0156)
+    cmake_policy(SET CMP0156 NEW)
+endif()
+
+project(MacLook
+    VERSION 0.1.0
+    DESCRIPTION "macOS look (Liquid Glass) for NewGUI"
+    HOMEPAGE_URL "https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass"
+    LANGUAGES CXX)
+
+option(MACLOOK_BUILD_TESTS "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
+option(MACLOOK_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(MACLOOK_COVERAGE "Instrument for coverage measurement (GCC and Clang)" OFF)
+option(MACLOOK_BUILD_API_DOCS "Add the target maclook_api_docs (requires Doxygen)" OFF)
+option(MACLOOK_FUZZING "Build the libFuzzer executables with sanitizers (Clang)" OFF)
+
+if(MACLOOK_FUZZING AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "MACLOOK_FUZZING requires Clang (libFuzzer)")
+endif()
+if(MACLOOK_COVERAGE AND MSVC)
+    message(FATAL_ERROR "MACLOOK_COVERAGE requires GCC or Clang")
+endif()
+
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(MacLookCompilerOptions)
+
+# NewGUI's core: a look draws only through the DrawContext (Canvas, Palette,
+# TextSystem), so it needs no drawing backend, platform or text subsystem.
+# Its tests and tools are its own; its test kit is for ours.
+set(NGUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(NGUI_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(NGUI_BUILD_TESTKIT ${MACLOOK_BUILD_TESTS} CACHE BOOL "" FORCE)
+# The look hands most of its drawing to NewGUI's looks: the fuzzer follows
+# it there, with the sanitizers.
+set(NGUI_FUZZING ${MACLOOK_FUZZING} CACHE BOOL "" FORCE)
+# An application that adds the look with add_subdirectory() and has NewGUI
+# already keeps its own.
+if(NOT TARGET ngui::ngui)
+    add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL)
+endif()
+
+add_subdirectory(src)
+
+if(MACLOOK_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+if(MACLOOK_BUILD_API_DOCS)
+    include(MacLookApiDocs)
+endif()
