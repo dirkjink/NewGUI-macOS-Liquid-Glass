@@ -13,6 +13,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `PaletteTest.cpp` | die Systemfarben (`MacPalette()`): gemessene Rollen hell und dunkel, die Akzentfarbe, der Look bringt sie der Anwendung |
 | `SliderTest.cpp` | Slider und Fortschrittsbalken: Füllung in der Akzentfarbe oder der Farbe der Anwendung; mit Skia gegen `slider.*` und `progress.*.2x.png` und gegen ihren Snapshot |
 | `BoxTest.cpp` | Gruppenbox und Trennlinie: Fläche, Linie, Ränder, Abstand des Inhalts; mit Skia gegen `box.*` und `separator.*.2x.png`; eine `BBox` mit Controls in einem Fenster im macOS-Look, die auf der Fläche liegen, und ihr Snapshot |
+| `TabTest.cpp` | die Tab-Leiste als Segmented Control: Segmente mit geteiltem Pixel, gewähltes Segment, weiße Beschriftung nur am Tab; mit Skia gegen `tabs.*.2x.png`; eine `BTabView` in einem Fenster im macOS-Look als Snapshot |
 | `PopUpTest.cpp` | der Popup-Button (`BMenuField`): Rahmen mit Fokus, Fläche mit und ohne Doppelpfeil; mit Skia gegen `popup.*.2x.png` und gegen seinen Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |

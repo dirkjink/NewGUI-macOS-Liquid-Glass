@@ -21,6 +21,8 @@ Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
 - **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
   Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
   der Controls.
+- **Tab-Ansicht** (`BTabView`): die Tabs als Segmented Control, mittig auf der Oberkante der
+  Fläche, das gewählte Segment in der Akzentfarbe mit weißer Beschriftung.
 - **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
   Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, oben
   abgerundete Ecken.

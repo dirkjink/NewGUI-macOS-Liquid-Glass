@@ -35,6 +35,7 @@ using ngui::Insets;
 using ngui::KnobStyle;
 using ngui::LookInfo;
 using ngui::Palette;
+using ngui::TabBarLayout;
 using ngui::TextSystem;
 namespace gfx = ngui::gfx;
 
@@ -48,8 +49,10 @@ namespace gfx = ngui::gfx;
 	DrawMenuFieldBackground()), the slider (DrawSliderBar(),
 	DrawSliderThumb(), SliderBarColor()), the progress bar
 	(DrawStatusBar()), the group box and the separator (DrawGroupFrame(),
-	GroupBackground(), the frame insets of FrameType::Group, DrawBorder())
-	and the window frame (CreateWindowDecorator(), MacWindowDecorator); the
+	GroupBackground(), the frame insets of FrameType::Group, DrawBorder()),
+	the tab bar as a segmented control (DrawActiveTab(), DrawInactiveTab(),
+	DrawTabFrame(), TabBar(), the label of the selected tab) and the window
+	frame (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -357,6 +360,9 @@ public:
 									const override;
 									// The surface of boxes and tab views (NewGUI
 									// specification 18.11).
+			TabBarLayout		TabBar() const override;
+									// The tabs centered on the content's surface
+									// (NewGUI specification 18.12).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
