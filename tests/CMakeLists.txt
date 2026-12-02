@@ -8,6 +8,7 @@ file(GLOB fuzzTargetSources CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/fuzz/*Fuzz.cpp")
 
 add_executable(maclook_tests
+    ButtonTest.cpp
     MacLookTest.cpp
     fuzz/FuzzRegressionTest.cpp
     fuzz/FuzzTarget.h
@@ -18,11 +19,13 @@ target_include_directories(maclook_tests PRIVATE
     "${PROJECT_SOURCE_DIR}/external/NewGUI/tests")
 target_link_libraries(maclook_tests PRIVATE
     maclook::look
+    ngui::skia
     ngui::testkit_main)
 # The plugin the test LoadsAsLookPlugin loads, built before the tests
 add_dependencies(maclook_tests maclook_plugin)
 target_compile_definitions(maclook_tests PRIVATE
     MACLOOK_PLUGIN_FILE="$<TARGET_FILE:maclook_plugin>"
+    MACLOOK_REFERENCE_DIR="${PROJECT_SOURCE_DIR}/mac-reference"
     MACLOOK_FUZZ_CORPUS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fuzz/corpus")
 maclook_configure_target(maclook_tests)
 # Image snapshots (NewGUI's test kit): the references go under

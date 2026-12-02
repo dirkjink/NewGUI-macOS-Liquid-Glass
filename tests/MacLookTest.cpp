@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -43,6 +45,12 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 	call.draw(context, rect, flags);
 	return gfx::DumpText(*canvas.Finish());
 }
+
+
+// The drawing methods drawn in the macOS style (names of
+// test::EveryLookCall()), each tested on its own (ButtonTest.cpp)
+const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
+	"DrawButtonBackground"};
 
 
 bool
@@ -122,9 +130,9 @@ TEST(MacLookTest, LoadsAsLookPlugin)
 TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 {
 	// What is tested: Every drawing method of the look with all its
-	//   overloads (NewGUI's test::EveryLookCall()), drawn with the macOS look
-	//   and with the flat look, normal, pressed, focused, activated and
-	//   disabled.
+	//   overloads (NewGUI's test::EveryLookCall()) that is not yet drawn in the
+	//   macOS style (kMacStyle), drawn with the macOS look and with the flat
+	//   look, normal, pressed, focused, activated and disabled.
 	// Success criteria: Both looks record the same drawing commands and leave
 	//   the same rectangle.
 	// Why it matters: Until a control is drawn in the macOS style, the look
@@ -139,6 +147,8 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 	ASSERT_EQ(macCalls.size(), flatCalls.size());
 
 	for (std::size_t i = 0; i < macCalls.size(); i++) {
+		if (kMacStyle.contains(macCalls[i].name))
+			continue;
 		SCOPED_TRACE(macCalls[i].name);
 		for (const ControlStateFlags flags : {ControlStateFlags{},
 				ControlStateFlags{ControlState::Clicked}, ControlStateFlags{ControlState::Focused},
@@ -161,6 +171,7 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	//   scroll bar width in both orientations, the insets of every frame and
 	//   background type with and without the default-button state, and the
 	//   slider bar color.
+	//   The frame of a button is the macOS look's own (ButtonTest.cpp).
 	// Success criteria: Every metric equals the flat look's.
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,
@@ -180,6 +191,8 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	for (const ControlStateFlags flags : {ControlStateFlags{},
 			ControlStateFlags{ControlState::DefaultButton}}) {
 		for (int type = 0; type <= static_cast<int>(FrameType::TextControl); type++) {
+			if (static_cast<FrameType>(type) == FrameType::Button)
+				continue;
 			EXPECT_EQ(mac->FrameInsets(text, static_cast<FrameType>(type), flags),
 				flat->FrameInsets(text, static_cast<FrameType>(type), flags)) << type;
 		}
