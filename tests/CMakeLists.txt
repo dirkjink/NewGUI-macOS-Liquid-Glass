@@ -13,6 +13,7 @@ add_executable(maclook_tests
     CheckBoxTest.cpp
     MacLookTest.cpp
     PaletteTest.cpp
+    PopUpTest.cpp
     SliderTest.cpp
     Reference.h
     WindowFrameTest.cpp
