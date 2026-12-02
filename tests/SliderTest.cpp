@@ -20,6 +20,7 @@
 
 #include <ngui/Palette.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Dump.h>
 #include <ngui/gfx/SkiaBackend.h>
 #include <ngui/test/GTest.h>
 #include <ngui/test/Image.h>
@@ -156,6 +157,103 @@ TEST(SliderTest, MatchesTheReferenceImages)
 			EXPECT_TRUE(agreement.AtLeast(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
+	}
+}
+
+
+TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb)
+{
+	// What is tested: DrawSliderHashMarks() of a horizontal bar from x = 20
+	//   to 163 with 6 points on either side (BSlider's HashMarksFrame()), 10
+	//   marks below, above and on both sides, and 1 mark; DrawSliderTriangle()
+	//   against DrawSliderThumb() in the same frame.
+	// Success criteria: Below and above 10 dots 2 across each, barely
+	//   rounded, both sides 20, 1 mark still 2 (the ends, as in Haiku); the
+	//   triangle is drawn as the thumb.
+	// Why it matters: macOS marks a slider's stops with dots, not lines, and
+	//   has one kind of thumb; Haiku's triangle thumb must not fall back to
+	//   the flat look's.
+	const auto look = maclook::CreateMacLook();
+	const Palette light = maclook::MacPalette(false);
+	const auto recorded = [&](auto draw) {
+		gfx::Canvas canvas({0, 0, 200, 60});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, light, TextSystem::Default(), 1};
+		draw(context);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	const auto marks = [&](std::int32_t count, BHashMarkLocation location) {
+		return recorded([&](DrawContext& context) {
+			gfx::Rect rect{20, 19, 163, 37};
+			look->DrawSliderHashMarks(context, rect, {}, count, location, {},
+				BOrientation::Horizontal);
+		});
+	};
+	const auto count = [](const std::string& text) {
+		int found = 0;
+		for (std::size_t at = text.find("FillRRect"); at != std::string::npos;
+				at = text.find("FillRRect", at + 1)) {
+			found++;
+		}
+		return found;
+	};
+	const std::string triangle = recorded([&](DrawContext& context) {
+		gfx::Rect rect{40, 20, 60, 36};
+		look->DrawSliderTriangle(context, rect, {}, {}, BOrientation::Horizontal);
+	});
+	const std::string thumb = recorded([&](DrawContext& context) {
+		gfx::Rect rect{40, 20, 60, 36};
+		look->DrawSliderThumb(context, rect, {}, {}, BOrientation::Horizontal);
+	});
+
+	EXPECT_EQ(count(marks(10, BHashMarkLocation::BottomOrRight)), 10);
+	EXPECT_EQ(count(marks(10, BHashMarkLocation::TopOrLeft)), 10);
+	EXPECT_EQ(count(marks(10, BHashMarkLocation::Both)), 20);
+	EXPECT_EQ(count(marks(1, BHashMarkLocation::BottomOrRight)), 2);
+	EXPECT_NE(marks(10, BHashMarkLocation::BottomOrRight).find(
+		"FillRRect rrect=[21 34 23 36] radii=(0.5 0.5 0.5 0.5)"), std::string::npos)
+		<< marks(10, BHashMarkLocation::BottomOrRight);
+	EXPECT_EQ(triangle, thumb);
+}
+
+
+TEST(SliderTest, TheTickMarksMatchTheReferenceImages)
+{
+	// What is tested: The tick marks of macOS 26's slider with eleven of
+	//   them, light and dark, rendered by Skia at scale 2 in the place of the
+	//   reference images (mac-reference/slider-ticks.*.2x.png: the dots
+	//   2 across at y = 35, from x = 22 to 162, 14 apart), as BSlider asks
+	//   for them (the bar with 6 on either side, from x = 20 to 163),
+	//   compared in the row of the dots except under the thumb and its
+	//   shadow, which hide the fifth.
+	// Success criteria: At least 97 % of the compared pixels are within 6 of
+	//   the reference in every component. Measured: 98.1 % light and dark;
+	//   the rest are the dots' corners.
+	// Why it matters: The reference images are what the look imitates; this
+	//   ties the dots' size, color and place to them.
+	const auto look = maclook::CreateMacLook();
+	for (const bool dark : {false, true}) {
+		const Palette palette = maclook::MacPalette(dark);
+		const std::string file = std::string("slider-ticks") + (dark ? ".dark" : ".light")
+			+ ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const auto image = Rendered([](const ControlLook& slider, DrawContext& context) {
+			gfx::Rect rect{20, 19, 163, 37};
+			slider.DrawSliderHashMarks(context, rect, {}, 11,
+				BHashMarkLocation::BottomOrRight, {}, BOrientation::Horizontal);
+		}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+			BackgroundOf(*expected));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		// the row of the dots, without the thumb
+		const Agreement agreement = Compare(*image, *expected, 6,
+			[](std::int32_t x, std::int32_t y) {
+				const bool thumb = x >= 134 && x < 178;
+				return x >= 30 && x < 340 && y >= 66 && y < 74 && !thumb;
+			});
+		EXPECT_TRUE(agreement.AtLeast(97))
+			<< agreement.matching << " of " << agreement.compared;
 	}
 }
 

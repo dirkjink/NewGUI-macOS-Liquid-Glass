@@ -1,0 +1,176 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The sizes of the macOS look (NewGUI specification 18.13): the heights of
+// buttons, popup buttons, text fields and tabs (ControlHeight()), as the
+// controls take them in a window in the macOS look, and those controls
+// together, rendered by Skia.
+
+
+#include <maclook/MacLook.h>
+
+#include <cmath>
+#include <memory>
+
+#include <gtest/gtest.h>
+
+#include <ngui/Button.h>
+#include <ngui/CheckBox.h>
+#include <ngui/LookRegistry.h>
+#include <ngui/Menu.h>
+#include <ngui/MenuField.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Palette.h>
+#include <ngui/ScrollBar.h>
+#include <ngui/Slider.h>
+#include <ngui/TabView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/test/GTest.h>
+#include <ngui/test/Image.h>
+#include <ngui/test/Render.h>
+
+
+namespace {
+
+
+using namespace ngui;
+
+
+// The macOS look for \a window.
+void
+UseMacLook(BWindow& window)
+{
+	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	(void)registered;
+	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+}
+
+
+// A menu with the item "First", marked.
+std::unique_ptr<BMenu>
+Menu()
+{
+	auto menu = std::make_unique<BMenu>("menu");
+	menu->SetLabelFromMarked(true);
+	auto item = std::make_unique<BMenuItem>("First", nullptr);
+	item->SetMarked(true);
+	(void)menu->AddItem(std::move(item));
+	return menu;
+}
+
+
+TEST(MetricsTest, TheControlsHaveMacOSsHeights)
+{
+	// What is tested: ControlHeight() at the plain font's size and at 13
+	//   points (macOS's system font) scaled from it; a button, a popup button,
+	//   a text field and a tab view in a window in the macOS look.
+	// Success criteria: At 13 points the bezels are macOS's 24 (button and
+	//   popup button 24 plus the focus ring's frame of 2 and 2), the text
+	//   field 24 with its ring (22 inside), the tabs 24. At the plain font's
+	//   size they are scaled by size / 13, rounded; the controls in the window
+	//   are that high, the tabs too (TabHeight() one less, Haiku's measure).
+	// Why it matters: Haiku's controls compute their heights from the font
+	//   (a button 1.8 times the text); macOS's are fixed per size, and a
+	//   layout of the macOS look should be as tall as macOS's.
+	const auto look = maclook::CreateMacLook();
+	const TextSystem& text = TextSystem::Default();
+	const float scale = text.FontSize(FontRole::Plain) / 13;
+	const float frame = 2 * std::ceil(2 * text.FontSize(FontRole::Plain) / 12);
+	const float button = std::round(24 * scale) + frame;
+
+	BWindow window({0, 0, 400, 300}, "metrics");
+	UseMacLook(window);
+	auto* pushButton = static_cast<BButton*>(window.AddChild(
+		std::make_unique<BButton>("button", "OK", nullptr)));
+	auto* popUp = static_cast<BMenuField*>(window.AddChild(
+		std::make_unique<BMenuField>("popup", "", Menu())));
+	auto* field = static_cast<BTextControl*>(window.AddChild(
+		std::make_unique<BTextControl>("text", "", "Text", nullptr)));
+	auto* tabs = static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
+		gfx::Rect{0, 100, 300, 250}, "tabs")));
+	tabs->AddTab(std::make_unique<BView>("page", BViewFlag::WillDraw));
+
+	EXPECT_EQ(look->ControlHeight(ControlKind::Button, text), button);
+	EXPECT_EQ(look->ControlHeight(ControlKind::MenuField, text), button);
+	EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), std::round(24 * scale));
+	EXPECT_EQ(look->ControlHeight(ControlKind::TabBar, text), std::round(24 * scale));
+	EXPECT_EQ(pushButton->PreferredSize().h, button);
+	EXPECT_EQ(popUp->PreferredSize().h, button);
+	EXPECT_EQ(field->PreferredSize().h, std::round(24 * scale));
+	EXPECT_EQ(tabs->TabHeight(), std::round(24 * scale) - 1);
+}
+
+
+TEST(MetricsTest, MatchesItsSnapshot)
+{
+	// What is tested: A window in the macOS look with a button, a pull-down
+	//   button, a popup button, a text field, a check box, a slider with
+	//   eleven tick marks below and a scroll bar, each at its preferred
+	//   height, light and dark side by side (each in a window made while the
+	//   application's colors are the macOS palette of that scheme, as the
+	//   text view takes its colors from them), rendered by Skia at scale 1
+	//   and 2 against MetricsTest_Controls.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The other tests draw each control alone; this pins
+	//   them as the controls lay them out in the macOS look, at its sizes.
+	const gfx::Caps caps;
+	gfx::Canvas canvas({0, 0, 440, 230});
+	const Palette previous = Palette::Current();
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		Palette::SetCurrent(palette);
+		BWindow window({0, 0, 440, 230}, "controls");
+		UseMacLook(window);
+		const float left = scheme * 220.0f;
+		canvas.FillRect({left, 0, left + 220, 230},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		float top = 8;
+		const auto place = [&](std::unique_ptr<BView> made, float width) {
+			BView* view = window.AddChild(std::move(made));
+			view->MoveTo({left + 10, top});
+			view->ResizeTo(width, view->PreferredSize().h);
+			view->Layout(true);
+			canvas.DrawList(view->RecordTree({caps, palette, TextSystem::Default(), 1}),
+				{view->Frame().x0, view->Frame().y0});
+			top += view->Frame().Height() + 6;
+		};
+		place(std::make_unique<BButton>("button", "OK", nullptr), 90);
+		auto pullDown = std::make_unique<BButton>("pull-down", "Actions", nullptr);
+		pullDown->SetBehavior(BButton::BBehavior::PopUp);
+		place(std::move(pullDown), 120);
+		place(std::make_unique<BMenuField>("popup", "", Menu()), 120);
+		place(std::make_unique<BTextControl>("text", "", "Text", nullptr), 180);
+		place(std::make_unique<BCheckBox>("check", "Check", nullptr), 120);
+		auto slider = std::make_unique<BSlider>("slider", "", nullptr, 0, 10,
+			BOrientation::Horizontal);
+		slider->SetHashMarks(BHashMarkLocation::BottomOrRight);
+		slider->SetHashMarkCount(11);
+		slider->SetValue(4);
+		place(std::move(slider), 180);
+		auto bar = std::make_unique<BScrollBar>("bar", nullptr, 0, 100, BOrientation::Horizontal);
+		bar->SetProportion(0.3f);
+		bar->SetValue(40);
+		place(std::move(bar), 180);
+	}
+	Palette::SetCurrent(previous);
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "Controls", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+} // namespace

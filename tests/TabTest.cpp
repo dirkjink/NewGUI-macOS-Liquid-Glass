@@ -153,16 +153,19 @@ TEST(TabTest, MatchesTheReferenceImages)
 	//   rendered by Skia at scale 2 in the size and place of the reference
 	//   images (mac-reference/tabs.*.2x.png: the segments "One", "Two"
 	//   (selected) and "Three" from x = 42, 92, 141.5 to 202, from y = 17 to
-	//   41, over the content's surface from y = 28), compared pixel by pixel
-	//   in the bar and 2 points around it, except the labels, which BTab
-	//   draws. The translucent track of the reference is put over the window
-	//   and the surface first.
+	//   41, over the pages' frame (DrawTabContentFrame()) from (19, 28) to
+	//   (225, 102)), compared pixel by pixel in the bar and 2 points around
+	//   it, except the labels, which BTab draws, and in the pages' frame
+	//   below the bar. The translucent track of the reference is put over the
+	//   window and the surface first.
 	// Success criteria: At least 97 % of the compared pixels are within 6 of
-	//   the reference in every component. Measured: 99.4 % light and dark;
-	//   the rest are the ends of the bar and of the selected segment, which
-	//   macOS rounds as continuous curves, and the surface's edge.
+	//   the reference in every component, in each part. Measured: bar 99.4 %
+	//   light and dark, the rest the ends of the bar and of the selected
+	//   segment, which macOS rounds as continuous curves; pages 99.9 % (all
+	//   but 2 and 11 pixels at the corners).
 	// Why it matters: The reference images are what the look imitates; this
-	//   ties the track's translucency, the accent and the radii to them.
+	//   ties the track's translucency, the accent, the radii and the pages'
+	//   edge to them.
 	const auto look = maclook::CreateMacLook();
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string("tabs") + (dark ? ".dark" : ".light") + ".2x.png";
@@ -176,8 +179,8 @@ TEST(TabTest, MatchesTheReferenceImages)
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
-		gfx::Rect content{19, 28, 224.5f, 101.5f};
-		look->DrawGroupFrame(context, content, base, kAllBorders);
+		gfx::Rect content{19, 28, 225, 102};
+		look->DrawTabContentFrame(context, content, base, kAllBorders);
 		// BTabView's tabs share a pixel (1 point here) with the next
 		gfx::Rect one{42, 17, 93, 41};
 		gfx::Rect two{92, 17, 142.5f, 41};
@@ -199,6 +202,13 @@ TEST(TabTest, MatchesTheReferenceImages)
 			});
 		EXPECT_TRUE(agreement.AtLeast(97))
 			<< agreement.matching << " of " << agreement.compared;
+
+		// the pages' frame below the bar and 2 points around it
+		const Agreement pages = Compare(*image, expected, 6,
+			[](std::int32_t x, std::int32_t y) {
+				return x >= 34 && x < 453 && y >= 86 && y < 207;
+			});
+		EXPECT_TRUE(pages.AtLeast(97)) << pages.matching << " of " << pages.compared;
 	}
 }
 

@@ -53,7 +53,9 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
 	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
 	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
-	"DrawGroupFrame", "DrawBorder", "DrawTabs"};
+	"DrawGroupFrame", "DrawBorder", "DrawTabs", "DrawScrollBarBackground",
+	"DrawScrollViewFrame", "DrawSliderTriangle", "DrawSliderHashMarks", "DrawTextControlBorder",
+	"DrawButtonWithPopUpBackground", "DrawScrollBarThumb", "DrawScrollBarBorder"};
 
 
 bool
@@ -171,10 +173,11 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 TEST(MacLookTest, MeasuresAsTheFlatLook)
 {
 	// What is tested: The metrics of the look: label alignment and spacings,
-	//   scroll bar width in both orientations, the insets of every frame and
-	//   background type with and without the default-button state.
-	//   The frames of a button and a group and the slider bar's color are
-	//   the macOS look's own (ButtonTest.cpp, BoxTest.cpp, SliderTest.cpp).
+	//   the insets of every frame and background type with and without the
+	//   default-button state.
+	//   The frames of a button and a group, the slider bar's color and the
+	//   scroll bar's width are the macOS look's own (ButtonTest.cpp,
+	//   BoxTest.cpp, SliderTest.cpp, ScrollBarTest.cpp).
 	// Success criteria: Every metric equals the flat look's.
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,
@@ -186,8 +189,6 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	EXPECT_EQ(mac->DefaultLabelAlignment(), flat->DefaultLabelAlignment());
 	EXPECT_EQ(mac->DefaultLabelSpacing(text), flat->DefaultLabelSpacing(text));
 	EXPECT_EQ(mac->DefaultItemSpacing(text), flat->DefaultItemSpacing(text));
-	for (const BOrientation orientation : {BOrientation::Horizontal, BOrientation::Vertical})
-		EXPECT_EQ(mac->ScrollBarWidth(text, orientation), flat->ScrollBarWidth(text, orientation));
 	for (const ControlStateFlags flags : {ControlStateFlags{},
 			ControlStateFlags{ControlState::DefaultButton}}) {
 		for (int type = 0; type <= static_cast<int>(FrameType::TextControl); type++) {

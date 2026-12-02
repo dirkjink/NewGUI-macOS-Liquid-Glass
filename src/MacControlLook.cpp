@@ -140,6 +140,55 @@ constexpr gfx::Color kSelectedTabText = Hex(0xFFFFFF);
 constexpr float kLineWidth = 1;
 
 
+// The content of a tab view (mac-reference/tabs.*.2x.png): the group's
+// surface, rounded 5 pt, with a soft edge of 1 pt (its outer half #ECECEC /
+// #404040, its inner #F4F4F4 / #313131).
+constexpr float kTabContentRadius = 5;
+constexpr Shade kTabContentEdge{Hex(0xECECEC), Hex(0x404040)};
+constexpr Shade kTabContentInnerEdge{Hex(0xF4F4F4), Hex(0x313131)};
+
+// The scroll bar in the legacy style (mac-reference/scroller-*-legacy.*.1x.png;
+// the 2x images hold the same drawing at 1x): 17 pt across, without arrows;
+// the slot a band 11 pt thick, 3 pt in from the bar's sides and ends, with a
+// 1-pt edge on either side, the darker one below a horizontal bar and left of
+// a vertical one; the thumb a capsule 8 pt thick, 1 pt from the lighter edge
+// (4 pt from the top of a horizontal bar, 5 from the left of a vertical
+// one).
+constexpr float kScrollBarWidth = 17;
+constexpr Shade kScrollSlot{Hex(0xFAFAFA), Hex(0x2B2B2B)};
+constexpr Shade kScrollSlotEdge{Hex(0xEFEFEF), Hex(0x2C2C2C)};
+constexpr Shade kScrollSlotDarkEdge{Hex(0xEAEAEA), Hex(0x3B3B3B)};
+constexpr Shade kScrollThumb{Hex(0x7D7D7D), Hex(0x959595)};
+constexpr float kScrollSlotThickness = 11;
+constexpr float kScrollThumbThickness = 8;
+
+// The text field (mac-reference/textfield.*.2x.png): rounded 6 pt, a ring
+// of 1 pt (#E8E8E8 / #272727) around the document's color; the text lies
+// 4 pt in from the sides and 3 pt from top and bottom (fitted to where macOS
+// starts the selection).
+constexpr float kTextFieldRadius = 6;
+constexpr Shade kTextFieldRing{Hex(0xE8E8E8), Hex(0x272727)};
+constexpr Insets kTextFieldInsets{4, 3, 4, 3};
+
+// The slider's tick marks (mac-reference/slider-ticks.*.2x.png): squares
+// 2 pt across, barely rounded (#BDBDBD inside, a lighter rim; the look takes
+// the mean, #C1C1C1 / #525252), 4 pt beside the bar, where Haiku puts its
+// lines.
+constexpr float kTickSize = 2;
+constexpr float kTickRadius = 0.5f;
+constexpr float kTickDistance = 4;
+constexpr Shade kTick{Hex(0xC1C1C1), Hex(0x525252)};
+
+// The heights of macOS's controls at its system font of 13 pt (metrics.txt):
+// the bezels of the push button and the popup button and the tab bar 24, the
+// text field 22 inside a ring of 1 pt. The look scales them with the plain
+// font; buttons and popup buttons add the frame for the focus ring.
+constexpr float kMacFontSize = 13;
+constexpr float kBezelHeight = 24;
+constexpr float kTextFieldHeight = 24;
+constexpr float kTabBarHeight = 24;
+
+
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
@@ -559,26 +608,52 @@ MacControlLook::DrawScrollBarBackground(DrawContext& context, gfx::Rect& rect1,
 	gfx::Rect& rect2, const gfx::Color& base, ControlStateFlags flags,
 	BOrientation orientation) const
 {
-	fBase->DrawScrollBarBackground(context, rect1, rect2, base, flags, orientation);
+	// the slot runs under the thumb, from the first part to the second
+	gfx::Rect slot{std::min(rect1.x0, rect2.x0), std::min(rect1.y0, rect2.y0),
+		std::max(rect1.x1, rect2.x1), std::max(rect1.y1, rect2.y1)};
+	DrawScrollBarBackground(context, slot, base, flags, orientation);
 }
 
 
 void
 MacControlLook::DrawScrollBarBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BOrientation orientation) const
+	const gfx::Color& /*base*/, ControlStateFlags /*flags*/, BOrientation orientation) const
 {
-	fBase->DrawScrollBarBackground(context, rect, base, flags, orientation);
+	// \a rect is the bar inside BScrollBar's border of 1: the slot is 2 in
+	// from its sides and ends
+	const bool horizontal = orientation == BOrientation::Horizontal;
+	const float across0 = (horizontal ? rect.y0 : rect.x0) + 2;
+	const float across1 = across0 + kScrollSlotThickness;
+	const float along0 = (horizontal ? rect.x0 : rect.y0) + 2;
+	const float along1 = (horizontal ? rect.x1 : rect.y1) - 2;
+	if (along0 >= along1)
+		return;
+	const auto band = [horizontal, along0, along1](float from, float to) {
+		return horizontal ? gfx::Rect{along0, from, along1, to}
+			: gfx::Rect{from, along0, to, along1};
+	};
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const Shade& first = horizontal ? kScrollSlotEdge : kScrollSlotDarkEdge;
+	const Shade& second = horizontal ? kScrollSlotDarkEdge : kScrollSlotEdge;
+	canvas.FillRect(band(across0, across0 + kLineWidth), {.color = first.For(palette)});
+	canvas.FillRect(band(across0 + kLineWidth, across1 - kLineWidth),
+		{.color = kScrollSlot.For(palette)});
+	canvas.FillRect(band(across1 - kLineWidth, across1), {.color = second.For(palette)});
 }
 
 
 void
 MacControlLook::DrawScrollViewFrame(DrawContext& context, gfx::Rect& rect,
-	gfx::Rect verticalScrollBarFrame, gfx::Rect horizontalScrollBarFrame,
-	const gfx::Color& base, BBorderStyle borderStyle, ControlStateFlags flags,
+	gfx::Rect /*verticalScrollBarFrame*/, gfx::Rect /*horizontalScrollBarFrame*/,
+	const gfx::Color& /*base*/, BBorderStyle borderStyle, ControlStateFlags /*flags*/,
 	BorderFlags borders) const
 {
-	fBase->DrawScrollViewFrame(context, rect, verticalScrollBarFrame,
-		horizontalScrollBarFrame, base, borderStyle, flags, borders);
+	// A line of 1 pt around the scroll view (#E5E5E5 / #353535 measured, the
+	// controls' border color within 1), plain or fancy alike
+	if (borderStyle == BBorderStyle::None)
+		return;
+	_DrawLines(context, rect, borders);
 }
 
 
@@ -676,25 +751,58 @@ void
 MacControlLook::DrawSliderTriangle(DrawContext& context, gfx::Rect& rect,
 	const gfx::Color& base, ControlStateFlags flags, BOrientation orientation) const
 {
-	fBase->DrawSliderTriangle(context, rect, base, flags, orientation);
+	// macOS has one thumb; Haiku's triangle is drawn as it, in the frame the
+	// slider gives
+	DrawSliderThumb(context, rect, base, flags, orientation);
 }
 
 
 void
 MacControlLook::DrawSliderTriangle(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, const gfx::Color& fill, ControlStateFlags flags,
+	const gfx::Color& base, const gfx::Color& /*fill*/, ControlStateFlags flags,
 	BOrientation orientation) const
 {
-	fBase->DrawSliderTriangle(context, rect, base, fill, flags, orientation);
+	DrawSliderThumb(context, rect, base, flags, orientation);
 }
 
 
 void
 MacControlLook::DrawSliderHashMarks(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, std::int32_t count, BHashMarkLocation location,
+	const gfx::Color& /*base*/, std::int32_t count, BHashMarkLocation location,
 	ControlStateFlags flags, BOrientation orientation) const
 {
-	fBase->DrawSliderHashMarks(context, rect, base, count, location, flags, orientation);
+	// Dots where Haiku draws its lines: \a rect is the bar with 6 on either
+	// side; spaced as Haiku spaces them, at least the two ends
+	const std::int32_t marks = std::max(count, std::int32_t{2});
+	const bool horizontal = orientation == BOrientation::Horizontal;
+	const float start = (horizontal ? rect.x0 : rect.y0) + 2;
+	const float length = (horizontal ? rect.x1 - rect.x0 : rect.y1 - rect.y0) - 3;
+	if (!(length > 0))
+		return;
+	const float step = length / static_cast<float>(marks - 1);
+	gfx::Color color = kTick.For(context.palette);
+	if (flags.Has(ControlState::Disabled))
+		color = color.WithAlpha(0.5f);
+	const float half = kTickSize / 2;
+	const auto dots = [&](float across) {
+		for (std::int32_t i = 0; i < marks; i++) {
+			const float along = start + static_cast<float>(i) * step;
+			const gfx::Point center = horizontal ? gfx::Point{along, across}
+				: gfx::Point{across, along};
+			context.canvas.FillRRect({{center.x - half, center.y - half, center.x + half,
+				center.y + half}, gfx::Radii::Uniform(kTickRadius)}, {.color = color});
+		}
+	};
+	const float before = (horizontal ? rect.y0 : rect.x0) + 6 - kTickDistance;
+	const float after = (horizontal ? rect.y1 : rect.x1) - 6 + kTickDistance;
+	if ((static_cast<std::uint32_t>(location)
+			& static_cast<std::uint32_t>(BHashMarkLocation::TopOrLeft)) != 0) {
+		dots(before);
+	}
+	if ((static_cast<std::uint32_t>(location)
+			& static_cast<std::uint32_t>(BHashMarkLocation::BottomOrRight)) != 0) {
+		dots(after);
+	}
 }
 
 
@@ -784,9 +892,26 @@ MacControlLook::DrawGroupFrame(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawTextControlBorder(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags /*borders*/) const
 {
-	fBase->DrawTextControlBorder(context, rect, base, flags, borders);
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	// the ring, or with the keyboard focus the focus ring 2 pt wide in its
+	// place, then the document's color inside
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const bool focused = flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled);
+	const float ring = focused ? 2 * kLineWidth : kLineWidth;
+	const gfx::RRect outer{rect, gfx::Radii::Uniform(kTextFieldRadius)};
+	const gfx::Rect inside{rect.x0 + ring, rect.y0 + ring, rect.x1 - ring, rect.y1 - ring};
+	const gfx::RRect inner{inside, gfx::Radii::Uniform(std::max(0.0f, kTextFieldRadius - ring))};
+	if (inside.x0 < inside.x1 && inside.y0 < inside.y1) {
+		canvas.FillRing(outer, inner,
+			{.color = focused ? FocusRing(palette) : kTextFieldRing.For(palette)});
+		canvas.FillRRect(inner, {.color = palette.Get(BColorWhich::DocumentBackground)});
+	}
+	rect = {rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
+		rect.y1 - kLineWidth};
 }
 
 
@@ -855,31 +980,32 @@ MacControlLook::BackgroundInsets(const TextSystem& text, BackgroundType backgrou
 
 void
 MacControlLook::DrawButtonWithPopUpBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders,
-	BOrientation orientation) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags borders,
+	BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonWithPopUpBackground(context, rect, base, flags, borders, orientation);
+	_DrawPullDownBackground(context, rect, gfx::Radii::Uniform(kButtonRadius), flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonWithPopUpBackground(DrawContext& context, gfx::Rect& rect,
-	float radius, const gfx::Color& base, ControlStateFlags flags, BorderFlags borders,
-	BOrientation orientation) const
+	float /*radius*/, const gfx::Color& /*base*/, ControlStateFlags flags,
+	BorderFlags borders, BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonWithPopUpBackground(context, rect, radius, base, flags, borders,
-		orientation);
+	_DrawPullDownBackground(context, rect, gfx::Radii::Uniform(kButtonRadius), flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonWithPopUpBackground(DrawContext& context, gfx::Rect& rect,
 	float leftTopRadius, float rightTopRadius, float leftBottomRadius,
-	float rightBottomRadius, const gfx::Color& base, ControlStateFlags flags,
-	BorderFlags borders, BOrientation orientation) const
+	float rightBottomRadius, const gfx::Color& /*base*/, ControlStateFlags flags,
+	BorderFlags borders, BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonWithPopUpBackground(context, rect, leftTopRadius, rightTopRadius,
-		leftBottomRadius, rightBottomRadius, base, flags, borders, orientation);
+	// as the push button's radii: square where the caller joins buttons
+	const auto radius = [](float given) { return given > 0 ? kButtonRadius : 0.0f; };
+	_DrawPullDownBackground(context, rect, {radius(leftTopRadius), radius(rightTopRadius),
+		radius(rightBottomRadius), radius(leftBottomRadius)}, flags, borders);
 }
 
 
@@ -905,25 +1031,41 @@ MacControlLook::DrawScrollBarButton(DrawContext& context, gfx::Rect rect,
 
 void
 MacControlLook::DrawScrollBarThumb(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BOrientation orientation,
-	KnobStyle knobStyle) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BOrientation orientation,
+	KnobStyle /*knobStyle*/) const
 {
-	fBase->DrawScrollBarThumb(context, rect, base, flags, orientation, knobStyle);
+	// Nothing to scroll: an empty slot. \a rect lies inside BScrollBar's
+	// border of 1, as the slot's: the thumb 1 from the slot's lighter edge
+	// and 3 in from either end, so that it starts 1 into the slot.
+	if (flags.Has(ControlState::Disabled))
+		return;
+	const bool horizontal = orientation == BOrientation::Horizontal;
+	const float across0 = horizontal ? rect.y0 + 3 : rect.x0 + 4;
+	const float across1 = across0 + kScrollThumbThickness;
+	const float along0 = (horizontal ? rect.x0 : rect.y0) + 3;
+	const float along1 = (horizontal ? rect.x1 : rect.y1) - 3;
+	if (along0 >= along1)
+		return;
+	const gfx::Rect thumb = horizontal ? gfx::Rect{along0, across0, along1, across1}
+		: gfx::Rect{across0, along0, across1, along1};
+	context.canvas.FillRRect(Capsule(thumb), {.color = kScrollThumb.For(context.palette)});
 }
 
 
 void
-MacControlLook::DrawScrollBarBorder(DrawContext& context, gfx::Rect rect,
-	const gfx::Color& base, ControlStateFlags flags, BOrientation orientation) const
+MacControlLook::DrawScrollBarBorder(DrawContext& /*context*/, gfx::Rect /*rect*/,
+	const gfx::Color& /*base*/, ControlStateFlags /*flags*/,
+	BOrientation /*orientation*/) const
 {
-	fBase->DrawScrollBarBorder(context, rect, base, flags, orientation);
+	// macOS's scroll bar has no border; the slot lies on the window's color.
 }
 
 
 float
-MacControlLook::ScrollBarWidth(const TextSystem& text, BOrientation orientation) const
+MacControlLook::ScrollBarWidth(const TextSystem& /*text*/, BOrientation /*orientation*/) const
 {
-	return fBase->ScrollBarWidth(text, orientation);
+	// Haiku's measure, one less than the pixel count
+	return kScrollBarWidth - 1;
 }
 
 
@@ -1061,6 +1203,86 @@ float
 MacControlLook::_ButtonFrameInset(const TextSystem& text) const
 {
 	return std::ceil(kButtonFrameInset * text.FontSize(FontRole::Plain) / 12.0f);
+}
+
+
+// A button with a menu (BButton with BBehavior::PopUp, a pull-down button):
+// the push button's bezel with a chevron down where the popup button has its
+// double arrow (not measured; macOS's pull-down button shows one chevron).
+void
+MacControlLook::_DrawPullDownBackground(DrawContext& context, gfx::Rect& rect,
+	const gfx::Radii& radii, ControlStateFlags flags, BorderFlags borders) const
+{
+	const gfx::Rect bezel = rect;
+	_DrawButtonBackground(context, rect, radii, flags, borders);
+	if (bezel.x0 >= bezel.x1 || bezel.y0 >= bezel.y1)
+		return;
+	const float x = bezel.x1 - kPopUpArrowInset;
+	const float y = (bezel.y0 + bezel.y1) / 2;
+	gfx::Color color = context.palette.Get(BColorWhich::ControlText);
+	if (flags.Has(ControlState::Disabled))
+		color = color.WithAlpha(kDisabledArrowOpacity);
+	else if (flags.Has(ControlState::DefaultButton))
+		color = kDefaultButtonText;
+	const float half = (kChevronFar - kChevronNear) / 2;
+	const gfx::Point down[] = {{x - kChevronHalfWidth, y - half}, {x, y + half},
+		{x + kChevronHalfWidth, y - half}};
+	context.canvas.StrokePolyline(down, false, {.color = color, .strokeWidth = kChevronWidth,
+		.cap = gfx::Paint::Cap::Round, .join = gfx::Paint::Join::Round});
+}
+
+
+std::optional<float>
+MacControlLook::ControlHeight(ControlKind kind, const TextSystem& text) const
+{
+	const float scale = text.FontSize(FontRole::Plain) / kMacFontSize;
+	const auto scaled = [scale](float height) { return std::round(height * scale); };
+	switch (kind) {
+		case ControlKind::Button:
+		case ControlKind::MenuField:
+			// the bezel, and the frame for the focus ring around it
+			return scaled(kBezelHeight) + 2 * _ButtonFrameInset(text);
+		case ControlKind::TextControl:
+			return scaled(kTextFieldHeight);
+		case ControlKind::TabBar:
+			return scaled(kTabBarHeight);
+	}
+	return std::nullopt;
+}
+
+
+Insets
+MacControlLook::TextControlInsets(const TextSystem& /*text*/) const
+{
+	return kTextFieldInsets;
+}
+
+
+bool
+MacControlLook::HasScrollBarArrows() const
+{
+	return false;
+}
+
+
+void
+MacControlLook::DrawTabContentFrame(DrawContext& context, gfx::Rect& rect,
+	const gfx::Color& /*base*/, BorderFlags /*borders*/) const
+{
+	// the surface, rounded less than a box's, with a soft edge of 1 pt in two
+	// halves; it has no frame, so the rectangle stays (L6)
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const auto inset = [&rect](float by) {
+		return gfx::RRect{{rect.x0 + by, rect.y0 + by, rect.x1 - by, rect.y1 - by},
+			gfx::Radii::Uniform(std::max(0.0f, kTabContentRadius - by))};
+	};
+	const float half = kLineWidth / 2;
+	canvas.FillRRect(inset(0), {.color = kTabContentEdge.For(palette)});
+	canvas.FillRRect(inset(half), {.color = kTabContentInnerEdge.For(palette)});
+	canvas.FillRRect(inset(kLineWidth), {.color = kGroupSurface.For(palette)});
 }
 
 

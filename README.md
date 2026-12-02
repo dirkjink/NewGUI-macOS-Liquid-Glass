@@ -15,14 +15,20 @@ Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
   Akzentfarbe mit weißer Beschriftung.
 - **Checkbox und Radio-Button:** Kästchen und Kreis ohne Randlinie, an in der Akzentfarbe mit
   weißem Häkchen, Strich oder Punkt.
-- **Popup-Button** (`BMenuField`): Fläche wie der Button, mit Doppelpfeil.
+- **Popup-Button** (`BMenuField`): Fläche wie der Button, mit Doppelpfeil; der Pull-down-Button
+  (`BButton` mit Menü) mit einem Winkel nach unten.
 - **Slider und Fortschrittsbalken:** Kapseln, gefüllt in der Akzentfarbe, der Slider-Knopf weiß
-  mit Schatten.
+  mit Schatten, Teilstriche als Punkte.
+- **Textfeld** (`BTextControl`): gerundeter Ring um die Dokumentfarbe, Fokusring in der
+  Akzentfarbe.
+- **Scrollbalken:** ohne Pfeile, schmaler Schlitz, grauer Knopf (Legacy-Stil).
 - **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
   Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
   der Controls.
 - **Tab-Ansicht** (`BTabView`): die Tabs als Segmented Control, mittig auf der Oberkante der
   Fläche, das gewählte Segment in der Akzentfarbe mit weißer Beschriftung.
+- **Maße:** Buttons, Popup-Buttons, Textfelder und Tabs so hoch wie bei macOS (mit der Schrift
+  skaliert).
 - **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
   Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, oben
   abgerundete Ecken.
