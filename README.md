@@ -9,15 +9,17 @@ nach dem Vorbild von Haikus Interface Kit: Er zeichnet die Controls wie macOS 26
 Die Maße und Farben, denen er folgt, stehen in [docs/mac-look-masse.md](docs/mac-look-masse.md),
 gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
-Der Look hat die Id `mac`. Noch zeichnet er jedes Control wie NewGUIs flacher Look
-(`ngui::CreateFlatLook()`); die Controls bekommen nacheinander ihre macOS-Gestalt.
+Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher den Push-Button (Fläche je
+Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, keine Randlinie);
+alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
+bekommen nacheinander ihre macOS-Gestalt.
 
 | Teil | Inhalt |
 |---|---|
 | `include/maclook/MacLook.h` | `maclook::CreateMacLook()` und `maclook::RegisterMacLook()` |
 | `src/` | der Look (`MacControlLook`) als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac` |
-| `tests/` | GoogleTest mit NewGUIs Test-Kit, die Fuzz-Ziele ([tests/README.md](tests/README.md)) |
-| `external/NewGUI` | das Toolkit, als git-Submodule (nur sein Kern: ein Look zeichnet über den `DrawContext`) |
+| `tests/` | GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft, die Fuzz-Ziele ([tests/README.md](tests/README.md)) |
+| `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |
 | `mac-reference/` | die Referenzbilder und Messwerte der nativen Controls, aus denen die Maßtabelle stammt |
 | `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
 | `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/tools`) |

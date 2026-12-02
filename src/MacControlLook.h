@@ -9,6 +9,7 @@
 #include <memory>
 
 #include <ngui/ControlLook.h>
+#include <ngui/gfx/RRect.h>
 
 
 namespace maclook {
@@ -38,10 +39,13 @@ namespace gfx = ngui::gfx;
 
 /*!	The macOS look (CreateMacLook()).
 
-	Every method still hands its work to a base look, NewGUI's flat look:
-	the drawing in the macOS style replaces these methods one by one, with
-	the measurements of docs/mac-look-masse.md. The base look is const and
-	without state after construction, as the look itself (rule L4).
+	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
+	DrawButtonBackground(), the frame insets of FrameType::Button and the
+	label of the default button). Every other method still hands its work to
+	a base look, NewGUI's flat look; the drawing in the macOS style replaces
+	them one by one, with the measurements of docs/mac-look-masse.md. The
+	base look is const and without state after construction, as the look
+	itself (rule L4).
 */
 class MacControlLook final : public ControlLook {
 public:
@@ -332,6 +336,14 @@ public:
 			ControlStateFlags Flags(const BControl& control) const override;
 
 private:
+			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
+									const gfx::Radii& radii, ControlStateFlags flags,
+									BorderFlags borders) const;
+			void				_DrawButtonBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Radii& radii,
+									ControlStateFlags flags, BorderFlags borders) const;
+			float				_ButtonFrameInset(const TextSystem& text) const;
+
 			std::shared_ptr<const ControlLook> fBase;
 									// The flat look, which draws what is not yet
 									// drawn in the macOS style.

@@ -5,8 +5,10 @@
 # is the check for "main". The dependency scan runs alongside, outside it.
 #
 # Taken from Beezer's build.yml, with NewGUI's jobs for Windows and macOS.
-# The look needs NewGUI's core only (vcpkg.json): no Skia, SDL3 or window
-# system headers to build.
+# The look needs NewGUI's core only; its tests render it with Skia (vcpkg
+# feature tests), which every job that builds the tests builds (once per
+# compiler, then from the binary cache). The jobs that build the look as it
+# ships (preset package) need no Skia.
 #
 # All actions are pinned to commit SHAs, not mutable tags: a moved tag would
 # otherwise run foreign code with this workflow's token. Dependabot keeps the
@@ -32,11 +34,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Skia's OpenGL backend (vcpkg port skia, feature gl) builds against the
+  # system's headers of EGL, OpenGL and GLES.
+  GL_HEADERS: libegl-dev libgl-dev libgles-dev
+
 jobs:
   linux:
     name: Linux (${{ matrix.compiler.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Skia from source on a cold cache takes 15 to 20 minutes
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +67,9 @@ jobs:
       # Ubuntu archive.
       - name: Install the compiler
         run: command -v "$CXX" || .github/scripts/apt-install.sh "$CC"
+
+      - name: Install the GL headers
+        run: .github/scripts/apt-install.sh $GL_HEADERS
 
       - name: Set up vcpkg
         uses: ./.github/actions/setup-vcpkg
@@ -86,7 +97,9 @@ jobs:
   windows:
     name: Windows (msvc-2022)
     runs-on: windows-2022
-    timeout-minutes: 45
+    # Skia with cl.exe on a cold cache takes up to two hours (NewGUI's job
+    # "skia-windows")
+    timeout-minutes: 150
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,7 +140,7 @@ jobs:
   macos:
     name: macOS (apple-clang)
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -160,7 +173,7 @@ jobs:
   asan:
     name: Linux (asan, gcc-13)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       CC: gcc-13
       CXX: g++-13
@@ -170,6 +183,9 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
+
+      - name: Install the GL headers
+        run: .github/scripts/apt-install.sh $GL_HEADERS
 
       # The sanitizers are in the preset's flags, not in vcpkg's triplet: the
       # packages are those of the job "linux" with gcc-13.

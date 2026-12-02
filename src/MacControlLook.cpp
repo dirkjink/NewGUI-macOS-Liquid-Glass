@@ -7,12 +7,104 @@
 
 #include "MacControlLook.h"
 
+#include <cmath>
+#include <cstdint>
+
 #include <ngui/FlatLook.h>
 
 #include <maclook/MacLook.h>
 
 
 using namespace ngui;
+
+
+namespace {
+
+
+// The colors of docs/mac-look-masse.md (section 3), light and dark.
+struct Shade {
+	gfx::Color	light;
+	gfx::Color	dark;
+
+	gfx::Color For(const Palette& palette) const { return palette.IsDark() ? dark : light; }
+};
+
+
+constexpr gfx::Color
+Hex(std::uint32_t rgb, float alpha = 1.0f)
+{
+	return gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
+		static_cast<std::uint8_t>(rgb >> 8), static_cast<std::uint8_t>(rgb), 255)
+		.WithAlpha(alpha);
+}
+
+
+// Push button (section 1): rounded 6 pt, no outline, one flat color per state.
+constexpr float kButtonRadius = 6;
+constexpr Shade kButton{Hex(0xEBEBEB), Hex(0x303030)};
+constexpr Shade kButtonPressed{Hex(0xD4D4D4), Hex(0x444444)};
+constexpr Shade kButtonDisabled{Hex(0xF5F5F5), Hex(0x262626)};
+constexpr Shade kDefaultButton{Hex(0x007AFF), Hex(0x007AFF)};
+// Not measured: the default button while pressed, the accent darkened by
+// what the normal button darkens (#EBEBEB to #D4D4D4, about 10 %).
+constexpr Shade kDefaultButtonPressed{Hex(0x006EE6), Hex(0x006EE6)};
+constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
+// The keyboard focus (section 3): the accent at half opacity, in the frame
+// around the button. Its width is not measured; the look takes the frame's.
+constexpr Shade kFocusRing{Hex(0x0067F4, 0.5f), Hex(0x1AA9FF, 0.5f)};
+
+// The frame around a button, for the focus ring, at the plain font's size
+// 12 (as Haiku's frame insets, scaled with the font)
+constexpr float kButtonFrameInset = 2;
+
+
+// The radii of a rounded rectangle whose sides not in \a borders join a
+// neighbour: the corners on such a side are square.
+gfx::Radii
+CornerRadii(float leftTop, float rightTop, float leftBottom, float rightBottom,
+	BorderFlags borders)
+{
+	const bool left = borders.Has(Border::Left);
+	const bool right = borders.Has(Border::Right);
+	const bool top = borders.Has(Border::Top);
+	const bool bottom = borders.Has(Border::Bottom);
+	return {left && top ? leftTop : 0, right && top ? rightTop : 0,
+		right && bottom ? rightBottom : 0, left && bottom ? leftBottom : 0};
+}
+
+
+// \a rect shrunk by \a inset on the sides in \a borders.
+gfx::Rect
+Inset(const gfx::Rect& rect, float inset, BorderFlags borders)
+{
+	return {rect.x0 + (borders.Has(Border::Left) ? inset : 0),
+		rect.y0 + (borders.Has(Border::Top) ? inset : 0),
+		rect.x1 - (borders.Has(Border::Right) ? inset : 0),
+		rect.y1 - (borders.Has(Border::Bottom) ? inset : 0)};
+}
+
+
+// The radii grown by \a inset, for the ring around them
+gfx::Radii
+Grown(const gfx::Radii& radii, float inset)
+{
+	const auto grow = [inset](float radius) { return radius > 0 ? radius + inset : 0; };
+	return {grow(radii.tl), grow(radii.tr), grow(radii.br), grow(radii.bl)};
+}
+
+
+// The text color of a label: white on an enabled default button, otherwise
+// as the caller asks.
+const gfx::Color*
+LabelColor(ControlStateFlags flags, const gfx::Color* textColor)
+{
+	if (flags.Has(ControlState::DefaultButton) && !flags.Has(ControlState::Disabled))
+		return &kDefaultButtonText;
+	return textColor;
+}
+
+
+} // namespace
 
 
 namespace maclook {
@@ -57,59 +149,63 @@ MacControlLook::DefaultItemSpacing(const TextSystem& text) const
 
 void
 MacControlLook::DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, const gfx::Color& background, ControlStateFlags flags,
+	const gfx::Color& /*base*/, const gfx::Color& /*background*/, ControlStateFlags flags,
 	BorderFlags borders) const
 {
-	fBase->DrawButtonFrame(context, rect, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(kButtonRadius, kButtonRadius, kButtonRadius,
+		kButtonRadius, borders), flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonFrame(DrawContext& context, gfx::Rect& rect, float radius,
-	const gfx::Color& base, const gfx::Color& background, ControlStateFlags flags,
+	const gfx::Color& /*base*/, const gfx::Color& /*background*/, ControlStateFlags flags,
 	BorderFlags borders) const
 {
-	fBase->DrawButtonFrame(context, rect, radius, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(radius, radius, radius, radius, borders),
+		flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
 	float leftTopRadius, float rightTopRadius, float leftBottomRadius,
-	float rightBottomRadius, const gfx::Color& base, const gfx::Color& background,
+	float rightBottomRadius, const gfx::Color& /*base*/, const gfx::Color& /*background*/,
 	ControlStateFlags flags, BorderFlags borders) const
 {
-	fBase->DrawButtonFrame(context, rect, leftTopRadius, rightTopRadius, leftBottomRadius,
-		rightBottomRadius, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(leftTopRadius, rightTopRadius,
+		leftBottomRadius, rightBottomRadius, borders), flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders,
-	BOrientation orientation) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags borders,
+	BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonBackground(context, rect, base, flags, borders, orientation);
+	_DrawButtonBackground(context, rect, CornerRadii(kButtonRadius, kButtonRadius,
+		kButtonRadius, kButtonRadius, borders), flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonBackground(DrawContext& context, gfx::Rect& rect, float radius,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders,
-	BOrientation orientation) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags borders,
+	BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonBackground(context, rect, radius, base, flags, borders, orientation);
+	_DrawButtonBackground(context, rect, CornerRadii(radius, radius, radius, radius, borders),
+		flags, borders);
 }
 
 
 void
 MacControlLook::DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 	float leftTopRadius, float rightTopRadius, float leftBottomRadius,
-	float rightBottomRadius, const gfx::Color& base, ControlStateFlags flags,
-	BorderFlags borders, BOrientation orientation) const
+	float rightBottomRadius, const gfx::Color& /*base*/, ControlStateFlags flags,
+	BorderFlags borders, BOrientation /*orientation*/) const
 {
-	fBase->DrawButtonBackground(context, rect, leftTopRadius, rightTopRadius,
-		leftBottomRadius, rightBottomRadius, base, flags, borders, orientation);
+	_DrawButtonBackground(context, rect, CornerRadii(leftTopRadius, rightTopRadius,
+		leftBottomRadius, rightBottomRadius, borders), flags, borders);
 }
 
 
@@ -390,7 +486,7 @@ void
 MacControlLook::DrawLabel(DrawContext& context, std::string_view label, gfx::Rect rect,
 	const gfx::Color& base, ControlStateFlags flags, const gfx::Color* textColor) const
 {
-	fBase->DrawLabel(context, label, rect, base, flags, textColor);
+	fBase->DrawLabel(context, label, rect, base, flags, LabelColor(flags, textColor));
 }
 
 
@@ -399,7 +495,8 @@ MacControlLook::DrawLabel(DrawContext& context, std::string_view label, gfx::Rec
 	const gfx::Color& base, ControlStateFlags flags, const BAlignment& alignment,
 	const gfx::Color* textColor) const
 {
-	fBase->DrawLabel(context, label, rect, base, flags, alignment, textColor);
+	fBase->DrawLabel(context, label, rect, base, flags, alignment,
+		LabelColor(flags, textColor));
 }
 
 
@@ -408,7 +505,7 @@ MacControlLook::DrawLabel(DrawContext& context, std::string_view label,
 	const gfx::Color& base, ControlStateFlags flags, const gfx::Point& where,
 	const gfx::Color* textColor) const
 {
-	fBase->DrawLabel(context, label, base, flags, where, textColor);
+	fBase->DrawLabel(context, label, base, flags, where, LabelColor(flags, textColor));
 }
 
 
@@ -418,7 +515,8 @@ MacControlLook::DrawLabel(DrawContext& context, std::string_view label,
 	ControlStateFlags flags, const BAlignment& alignment,
 	const gfx::Color* textColor) const
 {
-	fBase->DrawLabel(context, label, icon, rect, base, flags, alignment, textColor);
+	fBase->DrawLabel(context, label, icon, rect, base, flags, alignment,
+		LabelColor(flags, textColor));
 }
 
 
@@ -426,6 +524,12 @@ Insets
 MacControlLook::FrameInsets(const TextSystem& text, FrameType frameType,
 	ControlStateFlags flags) const
 {
+	// A default button is as large as any other: the accent color marks it,
+	// not a wider frame as in Haiku's looks.
+	if (frameType == FrameType::Button) {
+		const float inset = _ButtonFrameInset(text);
+		return {inset, inset, inset, inset};
+	}
 	return fBase->FrameInsets(text, frameType, flags);
 }
 
@@ -515,6 +619,60 @@ ControlStateFlags
 MacControlLook::Flags(const BControl& control) const
 {
 	return fBase->Flags(control);
+}
+
+
+void
+MacControlLook::_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
+	const gfx::Radii& radii, ControlStateFlags flags, BorderFlags borders) const
+{
+	// No outline (section 2): the frame holds only the focus ring.
+	const gfx::Rect inner = Inset(rect, _ButtonFrameInset(context.text), borders);
+	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)
+		&& inner.x0 < inner.x1 && inner.y0 < inner.y1) {
+		const float inset = _ButtonFrameInset(context.text);
+		context.canvas.FillRing({rect, Grown(radii, inset)}, {inner, radii},
+			{.color = kFocusRing.For(context.palette)});
+	}
+	rect = inner;
+}
+
+
+void
+MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
+	const gfx::Radii& radii, ControlStateFlags flags, BorderFlags borders) const
+{
+	const bool pressed = flags.HasAny(ControlState::Clicked | ControlState::Activated
+		| ControlState::PartiallyActivated);
+	// A flat button (a toolbar's) shows its surface only under the mouse or
+	// while it is pressed or on.
+	const bool visible = !flags.Has(ControlState::Flat) || pressed
+		|| (flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled));
+	if (visible) {
+		const Palette& palette = context.palette;
+		gfx::Color color = kButton.For(palette);
+		if (flags.Has(ControlState::Disabled))
+			color = kButtonDisabled.For(palette);
+		else if (flags.Has(ControlState::DefaultButton))
+			color = pressed ? kDefaultButtonPressed.For(palette) : kDefaultButton.For(palette);
+		else if (pressed)
+			color = kButtonPressed.For(palette);
+		context.canvas.FillRRect({rect, radii}, {.color = color});
+	}
+
+	// The label's room, as in the flat look (BackgroundInsets())
+	const Insets insets = BackgroundInsets(context.text, BackgroundType::Button, flags);
+	rect.x0 += borders.Has(Border::Left) ? insets.left : 0;
+	rect.y0 += borders.Has(Border::Top) ? insets.top : 0;
+	rect.x1 -= borders.Has(Border::Right) ? insets.right : 0;
+	rect.y1 -= borders.Has(Border::Bottom) ? insets.bottom : 0;
+}
+
+
+float
+MacControlLook::_ButtonFrameInset(const TextSystem& text) const
+{
+	return std::ceil(kButtonFrameInset * text.FontSize(FontRole::Plain) / 12.0f);
 }
 
 

@@ -1,15 +1,24 @@
 # Die Tests des macOS-Looks
 
-GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`). `MacLookTest.cpp` prüft, wer der Look
-ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet, was noch nicht in
-macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look.
+GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpkg-Feature
+`tests`).
 
-Für Bildvergleiche gibt es `EXPECT_IMAGE_SNAPSHOT` aus dem Test-Kit: Referenzen liegen unter
+| Datei | Inhalt |
+|---|---|
+| `MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
+| `ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
+| `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |
+
+Ein Control in macOS-Gestalt bekommt eine eigene Testdatei, und seine Methoden kommen in
+`kMacStyle` in `MacLookTest.cpp`: Von da an vergleicht der Test sie nicht mehr mit dem flachen
+Look. Wo es ein Referenzbild gibt, prüft der Test die Pixel außerhalb der Beschriftung dagegen
+(die Beschriftung ist bei macOS SF, bei NewGUI eine andere Schrift).
+
+Snapshots vergleicht `EXPECT_IMAGE_SNAPSHOT` aus dem Test-Kit: Referenzen liegen unter
 `tests/snapshots/`, neue oder geänderte entstehen mit `--update-snapshots` beim Aufruf von
 `maclook_tests` (oder `NGUI_UPDATE_SNAPSHOTS=1 ctest --preset <Preset>`); ein fehlgeschlagener
 Vergleich legt seinen Bericht in `build/<Preset>/snapshot-report/`, in der CI als Artefakt
-`snapshot-report-<Job>`. Gerenderte Bilder brauchen ein Backend (Skia, NewGUIs vcpkg-Feature
-`skia`); die bisherigen Tests vergleichen die aufgezeichneten Zeichenbefehle (`gfx::DumpText()`).
+`snapshot-report-<Job>`. Ein neuer Snapshot wird vor dem Einchecken angesehen.
 
 ## Begründungsblock
 

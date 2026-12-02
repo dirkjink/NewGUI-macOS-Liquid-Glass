@@ -112,6 +112,8 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
 ## 5. Lücken und Folgerungen für die Umsetzung
 
 - **Fensterhintergrund Hell:** `windowBackgroundColor` liefert hier #FFFFFF; das System kann im echten Fenster einen anderen Wert mit Material zeigen. Gegen einen Screenshot prüfen.
-- **Weiter offen:** Fokusring-Breite, Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
+- **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
+  dunkler wie der normale Button beim Drücken, etwa 10 %).
+- **Weiter offen:** Fokusring-Breite (der Look nimmt den 2-pt-Rahmen um den Button), Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
 - **Palette:** Die Rollen in 3 lassen sich direkt auf `BColorWhich` abbilden (`PanelBackground`, `ControlBackground`, `ListSelectedBackground`, `ControlMark` usw.); eine `Palette::MacLight()` und `MacDark()` liegt nahe.
 - **Zeichnen:** Mit `FillRRect`, Kapseln, `FillRing` und Alpha reicht das Core-Profil C2 aus (keine Gradienten nötig); nur Schatten (Slider-Knopf, Menü, Fenster) verlangen `blurFilter` oder eine Ersatzzeichnung mit gestapelten Alpha-Flächen.

@@ -62,8 +62,10 @@ jobs:
     needs: targets
     if: needs.targets.outputs.targets != '[]'
     runs-on: ubuntu-24.04
-    # libFuzzer itself stops after SECONDS_PER_TARGET.
-    timeout-minutes: 45
+    # vcpkg's packages come from the cache of the Build workflow's job
+    # "linux" with clang-20 (Skia from source on a cold cache); libFuzzer
+    # itself stops after SECONDS_PER_TARGET.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -81,9 +83,10 @@ jobs:
           submodules: true
 
       # The newest Clang of the Ubuntu archive, with the runtimes of
-      # libFuzzer and the sanitizers.
-      - name: Install the compiler
-        run: .github/scripts/apt-install.sh clang-20 libclang-rt-20-dev
+      # libFuzzer and the sanitizers; Skia (a dependency of the configure
+      # step, not of the targets) builds against the GL headers.
+      - name: Install the compiler and the GL headers
+        run: .github/scripts/apt-install.sh clang-20 libclang-rt-20-dev libegl-dev libgl-dev libgles-dev
 
       - name: Set up vcpkg
         uses: ./.github/actions/setup-vcpkg
