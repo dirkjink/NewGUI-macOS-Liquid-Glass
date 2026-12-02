@@ -44,7 +44,8 @@ namespace gfx = ngui::gfx;
 	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
 	DrawButtonBackground(), the frame insets of FrameType::Button and the
 	label of the default button), the check box (DrawCheckBox()), the
-	radio button (DrawRadioButton()), the slider (DrawSliderBar(),
+	radio button (DrawRadioButton()), the popup button (DrawMenuFieldFrame(),
+	DrawMenuFieldBackground()), the slider (DrawSliderBar(),
 	DrawSliderThumb(), SliderBarColor()), the progress bar
 	(DrawStatusBar()) and the window frame
 	(CreateWindowDecorator(), MacWindowDecorator); the look brings macOS's
@@ -359,6 +360,9 @@ private:
 			void				_DrawButtonBackground(DrawContext& context,
 									gfx::Rect& rect, const gfx::Radii& radii,
 									ControlStateFlags flags, BorderFlags borders) const;
+			void				_DrawMenuFieldBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Radii& radii,
+									bool popupIndicator, ControlStateFlags flags) const;
 			float				_ButtonFrameInset(const TextSystem& text) const;
 			gfx::Rect			_DrawMarkBox(DrawContext& context, const gfx::Rect& rect,
 									float radiusPer16, ControlStateFlags flags) const;

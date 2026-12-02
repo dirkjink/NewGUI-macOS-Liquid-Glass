@@ -49,10 +49,10 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 
 // The drawing methods drawn in the macOS style (names of
 // test::EveryLookCall()), each tested on its own (ButtonTest.cpp,
-// CheckBoxTest.cpp, SliderTest.cpp)
+// CheckBoxTest.cpp, PopUpTest.cpp, SliderTest.cpp)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
-	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawSliderBar",
-	"DrawSliderThumb", "DrawStatusBar"};
+	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
+	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar"};
 
 
 bool

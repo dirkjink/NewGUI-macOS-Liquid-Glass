@@ -101,6 +101,19 @@ constexpr ShadowRing kThumbShadow[] = {{0.5f, 0.03f}, {1.5f, 0.02f}, {3, 0.015f}
 constexpr gfx::Color kDarkThumbEdge = Hex(0x1B1B1B);
 
 
+// The popup button (mac-reference/popup.*.2x.png, BMenuField): a bezel like
+// the push button's, the double arrow at its right, its centre 13.75 pt from
+// the right edge: two chevrons 6 pt wide and 3 pt high, 3.2 pt apart,
+// stroked 1.4 pt round in the control text's color.
+constexpr float kPopUpArrowInset = 13.75f;
+constexpr float kChevronHalfWidth = 3;
+constexpr float kChevronNear = 1.6f;
+constexpr float kChevronFar = 4.6f;
+constexpr float kChevronWidth = 1.4f;
+// Disabled (not measured): the arrow at a quarter, as disabled text
+constexpr float kDisabledArrowOpacity = 0.25f;
+
+
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
@@ -322,66 +335,71 @@ MacControlLook::DrawMenuBarBackground(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawMenuFieldFrame(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, const gfx::Color& background, ControlStateFlags flags,
+	const gfx::Color& /*base*/, const gfx::Color& /*background*/, ControlStateFlags flags,
 	BorderFlags borders) const
 {
-	fBase->DrawMenuFieldFrame(context, rect, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(kButtonRadius, kButtonRadius, kButtonRadius,
+		kButtonRadius, borders), flags, borders);
 }
 
 
 void
 MacControlLook::DrawMenuFieldFrame(DrawContext& context, gfx::Rect& rect, float radius,
-	const gfx::Color& base, const gfx::Color& background, ControlStateFlags flags,
+	const gfx::Color& /*base*/, const gfx::Color& /*background*/, ControlStateFlags flags,
 	BorderFlags borders) const
 {
-	fBase->DrawMenuFieldFrame(context, rect, radius, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(radius, radius, radius, radius, borders),
+		flags, borders);
 }
 
 
 void
 MacControlLook::DrawMenuFieldFrame(DrawContext& context, gfx::Rect& rect,
 	float leftTopRadius, float rightTopRadius, float leftBottomRadius,
-	float rightBottomRadius, const gfx::Color& base, const gfx::Color& background,
+	float rightBottomRadius, const gfx::Color& /*base*/, const gfx::Color& /*background*/,
 	ControlStateFlags flags, BorderFlags borders) const
 {
-	fBase->DrawMenuFieldFrame(context, rect, leftTopRadius, rightTopRadius,
-		leftBottomRadius, rightBottomRadius, base, background, flags, borders);
+	_DrawButtonFrame(context, rect, CornerRadii(leftTopRadius, rightTopRadius,
+		leftBottomRadius, rightBottomRadius, borders), flags, borders);
 }
 
 
 void
 MacControlLook::DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, bool popupIndicator, ControlStateFlags flags) const
+	const gfx::Color& /*base*/, bool popupIndicator, ControlStateFlags flags) const
 {
-	fBase->DrawMenuFieldBackground(context, rect, base, popupIndicator, flags);
+	_DrawMenuFieldBackground(context, rect, gfx::Radii::Uniform(kButtonRadius),
+		popupIndicator, flags);
 }
 
 
 void
 MacControlLook::DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
-	float radius, const gfx::Color& base, bool popupIndicator,
+	float radius, const gfx::Color& /*base*/, bool popupIndicator,
 	ControlStateFlags flags) const
 {
-	fBase->DrawMenuFieldBackground(context, rect, radius, base, popupIndicator, flags);
+	_DrawMenuFieldBackground(context, rect, gfx::Radii::Uniform(radius), popupIndicator,
+		flags);
 }
 
 
 void
 MacControlLook::DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
 	float leftTopRadius, float rightTopRadius, float leftBottomRadius,
-	float rightBottomRadius, const gfx::Color& base, bool popupIndicator,
+	float rightBottomRadius, const gfx::Color& /*base*/, bool popupIndicator,
 	ControlStateFlags flags) const
 {
-	fBase->DrawMenuFieldBackground(context, rect, leftTopRadius, rightTopRadius,
-		leftBottomRadius, rightBottomRadius, base, popupIndicator, flags);
+	_DrawMenuFieldBackground(context, rect, {leftTopRadius, rightTopRadius,
+		rightBottomRadius, leftBottomRadius}, popupIndicator, flags);
 }
 
 
 void
 MacControlLook::DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags borders) const
 {
-	fBase->DrawMenuFieldBackground(context, rect, base, flags, borders);
+	_DrawMenuFieldBackground(context, rect, CornerRadii(kButtonRadius, kButtonRadius,
+		kButtonRadius, kButtonRadius, borders), false, flags);
 }
 
 
@@ -907,6 +925,38 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 	if (fill.x0 < fill.x1)
 		context.canvas.FillRRect({fill, gfx::Radii::Uniform(radius)}, {.color = color});
 	return box;
+}
+
+
+// The popup button's surface, as the push button's (no outline, one color
+// per state), with the double arrow at its right if \a popupIndicator.
+void
+MacControlLook::_DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
+	const gfx::Radii& radii, bool popupIndicator, ControlStateFlags flags) const
+{
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const bool disabled = flags.Has(ControlState::Disabled);
+	canvas.FillRRect({rect, radii},
+		{.color = disabled ? kButtonDisabled.For(palette) : kButton.For(palette)});
+	if (!popupIndicator)
+		return;
+
+	const float x = rect.x1 - kPopUpArrowInset;
+	const float y = (rect.y0 + rect.y1) / 2;
+	gfx::Color color = palette.Get(BColorWhich::ControlText);
+	if (disabled)
+		color = color.WithAlpha(kDisabledArrowOpacity);
+	const gfx::Paint stroke{.color = color, .strokeWidth = kChevronWidth,
+		.cap = gfx::Paint::Cap::Round, .join = gfx::Paint::Join::Round};
+	const gfx::Point up[] = {{x - kChevronHalfWidth, y - kChevronNear}, {x, y - kChevronFar},
+		{x + kChevronHalfWidth, y - kChevronNear}};
+	const gfx::Point down[] = {{x - kChevronHalfWidth, y + kChevronNear},
+		{x, y + kChevronFar}, {x + kChevronHalfWidth, y + kChevronNear}};
+	canvas.StrokePolyline(up, false, stroke);
+	canvas.StrokePolyline(down, false, stroke);
 }
 
 

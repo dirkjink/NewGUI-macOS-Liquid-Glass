@@ -11,7 +11,7 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 | Control | Rahmengröße (pt) | Sichtbar (pt) | Radius (pt) | Form |
 |---|---|---|---|---|
 | Push-Button | Höhe 24, Breite = Text + 24 | 65 × 24 | 6 | Rechteck mit Rundung |
-| Popup-Button | 94 × 24 | 94 × 24 | 6 | wie Button, mit Doppelpfeil |
+| Popup-Button | 94 × 24 | 94 × 24 | 6 | wie Button (#EBEBEB / #303030); Doppelpfeil rechts, Mitte 13,75 pt vom rechten Rand: zwei Winkel je 6 × 3 pt, 3,2 pt auseinander, 1,4 pt stark, in der Farbe des Control-Texts (#242424 / #DFDFDF) |
 | Segmented Control | Höhe 24 | 148 × 24 (3 Segmente) | 6 | gewähltes Segment heller abgesetzt |
 | Stepper | 20 × 26 | 20 × 26 | 6 | zwei Hälften, Trennlinie in der Mitte |
 | Checkbox | Kästchen 16 × 16 | 16 × 16 | 4,5–5 | Häkchen weiß auf Akzentfarbe |
@@ -128,6 +128,7 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   macOS kann es an jedem Rand, von einem Saum außerhalb des Fensters aus). Ein Fenster, schmaler als
   seine Buttons, behält eine Leiste von 78 pt.
 - **Slider und Fortschrittsbalken:** Der Knopf füllt den Rahmen, den `BSlider` ihm gibt (18 × 14 bei der Spurdicke 6, macOS 20 × 16). Ohne eigene Füllfarbe der Anwendung füllt der Look den Teil vor dem Knopf in der Akzentfarbe, wie macOS. Nicht gemessen: der Schatten des Knopfs genau (der Look legt Ringe mit 3, 2 und 1,5 % Schwarz um ihn, macOS zeichnet ihn weich), ein deaktivierter Slider (Füllung wie ein deaktivierter Akzent, Knopf halb zum Fensterhintergrund) und ein fokussierter (Ring in der Fokusfarbe um den Knopf); Teilstriche und Dreieck-Knopf zeichnet noch der flache Look.
+- **Popup-Button:** `BMenuField` zeichnet den Rahmen um seine Menüleiste (der Look: Fokusring im 2-pt-Rand, wie beim Button), die Leiste ihren Hintergrund mit dem Doppelpfeil. Nicht gemessen: deaktiviert (Fläche wie der deaktivierte Button, Pfeil mit 25 %). Ein Button mit Popup-Verhalten (`BButton`, `DrawButtonWithPopUpBackground()`) zeichnet noch der flache Look.
 - **Textfeld:** noch nicht in macOS-Gestalt. `BTextControl` legt seine Text-View nur 2 Pixel in den Rahmen, und die Text-View füllt ihr eckiges Rechteck selbst; ein Rand mit 6–7 pt Rundung würde an den Ecken verdeckt. Dafür muss NewGUI den Abstand dem Look überlassen.
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).

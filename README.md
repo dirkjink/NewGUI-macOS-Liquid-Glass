@@ -9,16 +9,22 @@ nach dem Vorbild von Haikus Interface Kit: Er zeichnet die Controls wie macOS 26
 Die Maße und Farben, denen er folgt, stehen in [docs/mac-look-masse.md](docs/mac-look-masse.md),
 gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
-Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher den Push-Button (Fläche je
-Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, keine Randlinie),
-die Checkbox und den Radio-Button (Kästchen und Kreis ohne Randlinie, an in Akzentfarbe mit
-weißem Häkchen, Strich oder Punkt), Slider und Fortschrittsbalken (Kapseln, gefüllt in der
-Akzentfarbe, der Slider-Knopf weiß mit Schatten) und den Fensterrahmen, wenn NewGUI ihn zeichnet
-(`BWindowFrames::Look`): Titelleiste mit den drei Buttons links, die ihre Symbole unter der Maus
-zeigen, Titel daneben, feine Außenlinie, oben abgerundete Ecken. Er bringt die Systemfarben von
-macOS mit (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten sie hell und dunkel,
-mit der Akzentfarbe des Systems, in der auch Default-Button, Checkbox, Radio-Button und
-Fokusring erscheinen. Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
+Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
+
+- **Push-Button:** Fläche je Zustand, keine Randlinie, Fokusring; der Default-Button in der
+  Akzentfarbe mit weißer Beschriftung.
+- **Checkbox und Radio-Button:** Kästchen und Kreis ohne Randlinie, an in der Akzentfarbe mit
+  weißem Häkchen, Strich oder Punkt.
+- **Popup-Button** (`BMenuField`): Fläche wie der Button, mit Doppelpfeil.
+- **Slider und Fortschrittsbalken:** Kapseln, gefüllt in der Akzentfarbe, der Slider-Knopf weiß
+  mit Schatten.
+- **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
+  Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, oben
+  abgerundete Ecken.
+- **Systemfarben** (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten die Farben von
+  macOS, hell und dunkel, mit der Akzentfarbe des Systems.
+
+Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`); die Controls
 bekommen nacheinander ihre macOS-Gestalt.
 
 | Teil | Inhalt |
