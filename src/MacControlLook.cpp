@@ -7,6 +7,7 @@
 
 #include "MacControlLook.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -52,6 +53,35 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 // The keyboard focus (section 3): the accent at half opacity, in the frame
 // around the button. Its width is not measured; the look takes the frame's.
 constexpr Shade kFocusRing{Hex(0x0067F4, 0.5f), Hex(0x1AA9FF, 0.5f)};
+
+// Check box and radio button (sections 1 and 3): a box of 16 pt, the check
+// box rounded, the radio button round, no outline; off a light grey, on (and
+// mixed) the accent with a white mark. The radius and the marks are fitted
+// to mac-reference/{checkbox,radio}-*.2x.png, in points of the 16-point box:
+// a circular radius of 5.5 comes closest to macOS's continuous corners
+// (measured 4.5 to 5 by a circle fit, section 1).
+constexpr float kMarkBoxSize = 16;
+constexpr float kCheckBoxRadius = 5.5f;
+constexpr Shade kMarkBoxOff{Hex(0xE6E6E6), Hex(0x343434)};
+constexpr Shade kMarkBoxOn{Hex(0x0077F9), Hex(0x067DFF)};
+constexpr Shade kMarkBoxOnDisabled{Hex(0x8FC2FB), Hex(0x154981)};
+// Not measured: off and disabled (the off color at half opacity), and
+// pressed (off as the pressed push button, on as the pressed default button).
+constexpr Shade kMarkBoxOffDisabled{Hex(0xE6E6E6, 0.5f), Hex(0x343434, 0.5f)};
+constexpr Shade kMarkBoxOffPressed{Hex(0xD4D4D4), Hex(0x444444)};
+constexpr Shade kMarkBoxOnPressed{Hex(0x006EE6), Hex(0x006EE6)};
+// The mark: white, at half opacity when disabled (measured on
+// checkbox-disabled.*.2x.png)
+constexpr gfx::Color kMark = Hex(0xFFFFFF);
+constexpr gfx::Color kMarkDisabled = Hex(0xFFFFFF, 0.5f);
+// The check mark: a hook through three points, stroked 2 pt round
+constexpr gfx::Point kCheckMark[] = {{3.95f, 8.7f}, {6.95f, 12.05f}, {11.8f, 4.65f}};
+constexpr float kCheckMarkWidth = 2;
+// The mixed state: a bar of 6.5 x 2 pt in the middle, rounded 1 pt
+constexpr gfx::Rect kMixedMark{4.75f, 7, 11.25f, 9};
+// The radio button's dot: 5 pt across, in the middle
+constexpr float kRadioDot = 5;
+
 
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
@@ -308,17 +338,42 @@ MacControlLook::DrawStatusBar(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawCheckBox(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags) const
+	const gfx::Color& /*base*/, ControlStateFlags flags) const
 {
-	fBase->DrawCheckBox(context, rect, base, flags);
+	const gfx::Rect box = _DrawMarkBox(context, rect, kCheckBoxRadius, flags);
+	const float unit = (box.x1 - box.x0) / kMarkBoxSize;
+	const gfx::Color mark = flags.Has(ControlState::Disabled) ? kMarkDisabled : kMark;
+	const auto at = [&box, unit](gfx::Point point) {
+		return gfx::Point{box.x0 + point.x * unit, box.y0 + point.y * unit};
+	};
+	if (flags.Has(ControlState::PartiallyActivated)) {
+		const gfx::Point from = at({kMixedMark.x0, kMixedMark.y0});
+		const gfx::Point to = at({kMixedMark.x1, kMixedMark.y1});
+		context.canvas.FillRRect({{from.x, from.y, to.x, to.y}, gfx::Radii::Uniform(unit)},
+			{.color = mark});
+	} else if (flags.Has(ControlState::Activated)) {
+		const gfx::Point points[] = {at(kCheckMark[0]), at(kCheckMark[1]), at(kCheckMark[2])};
+		context.canvas.StrokePolyline(points, false, {.color = mark,
+			.strokeWidth = kCheckMarkWidth * unit, .cap = gfx::Paint::Cap::Round,
+			.join = gfx::Paint::Join::Round});
+	}
+	rect = box;
 }
 
 
 void
 MacControlLook::DrawRadioButton(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags) const
+	const gfx::Color& /*base*/, ControlStateFlags flags) const
 {
-	fBase->DrawRadioButton(context, rect, base, flags);
+	const gfx::Rect box = _DrawMarkBox(context, rect, kMarkBoxSize / 2, flags);
+	if (flags.HasAny(ControlState::Activated | ControlState::PartiallyActivated)) {
+		const float dot = kRadioDot * (box.x1 - box.x0) / kMarkBoxSize;
+		const float x = (box.x0 + box.x1) / 2;
+		const float y = (box.y0 + box.y1) / 2;
+		context.canvas.FillEllipse({x - dot / 2, y - dot / 2, x + dot / 2, y + dot / 2},
+			{.color = flags.Has(ControlState::Disabled) ? kMarkDisabled : kMark});
+	}
+	rect = box;
 }
 
 
@@ -666,6 +721,48 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 	rect.y0 += borders.Has(Border::Top) ? insets.top : 0;
 	rect.x1 -= borders.Has(Border::Right) ? insets.right : 0;
 	rect.y1 -= borders.Has(Border::Bottom) ? insets.bottom : 0;
+}
+
+
+// The box of a check box or radio button: the largest square in the middle
+// of \a rect, rounded by \a radiusPer16 at 16 pt, filled with the color of
+// its state; with the keyboard focus, the ring takes the outer 2 pt of 16
+// and the fill the rest, so that the box keeps its size. Gives the square.
+gfx::Rect
+MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float radiusPer16,
+	ControlStateFlags flags) const
+{
+	const float size = std::max(0.0f, std::min(rect.x1 - rect.x0, rect.y1 - rect.y0));
+	const float x0 = rect.x0 + (rect.x1 - rect.x0 - size) / 2;
+	const float y0 = rect.y0 + (rect.y1 - rect.y0 - size) / 2;
+	const gfx::Rect box{x0, y0, x0 + size, y0 + size};
+	if (size <= 0)
+		return box;
+	const float unit = size / kMarkBoxSize;
+
+	const Palette& palette = context.palette;
+	const bool on = flags.HasAny(ControlState::Activated | ControlState::PartiallyActivated);
+	const bool disabled = flags.Has(ControlState::Disabled);
+	const bool pressed = flags.Has(ControlState::Clicked) && !disabled;
+	gfx::Color color = on ? kMarkBoxOn.For(palette) : kMarkBoxOff.For(palette);
+	if (disabled)
+		color = on ? kMarkBoxOnDisabled.For(palette) : kMarkBoxOffDisabled.For(palette);
+	else if (pressed)
+		color = on ? kMarkBoxOnPressed.For(palette) : kMarkBoxOffPressed.For(palette);
+
+	gfx::Rect fill = box;
+	float radius = radiusPer16 * unit;
+	if (flags.Has(ControlState::Focused) && !disabled) {
+		const float ring = std::max(1.0f, std::round(2 * unit));
+		fill = {box.x0 + ring, box.y0 + ring, box.x1 - ring, box.y1 - ring};
+		context.canvas.FillRing({box, gfx::Radii::Uniform(radius)},
+			{fill, gfx::Radii::Uniform(std::max(0.0f, radius - ring))},
+			{.color = kFocusRing.For(palette)});
+		radius = std::max(0.0f, radius - ring);
+	}
+	if (fill.x0 < fill.x1)
+		context.canvas.FillRRect({fill, gfx::Radii::Uniform(radius)}, {.color = color});
+	return box;
 }
 
 

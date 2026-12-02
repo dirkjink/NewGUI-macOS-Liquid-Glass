@@ -15,7 +15,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstdlib>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -29,11 +28,14 @@
 #include <ngui/test/Image.h>
 #include <ngui/test/Render.h>
 
+#include "Reference.h"
+
 
 namespace {
 
 
 using namespace ngui;
+using namespace maclook_test;
 
 
 const gfx::Color kBase = Palette::Default().Get(BColorWhich::ControlBackground);
@@ -240,14 +242,6 @@ const ReferenceButton kReferenceButtons[] = {
 };
 
 
-bool
-SameColor(test::Rgba8 a, test::Rgba8 b, int tolerance)
-{
-	return std::abs(a.r - b.r) <= tolerance && std::abs(a.g - b.g) <= tolerance
-		&& std::abs(a.b - b.b) <= tolerance;
-}
-
-
 // The bezel drawn by \a look for \a flags, as BButton draws it: frame, then
 // background, in a canvas of \a width x \a height points whose bezel covers
 // \a bezel, rendered by Skia at \a scale on \a clear.
@@ -291,48 +285,26 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 			const std::string file = std::string(button.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
-			const auto reference = test::ReadPng(std::string(MACLOOK_REFERENCE_DIR) + "/" + file);
+			const auto reference = ReadReference(file);
 			ASSERT_TRUE(reference.has_value()) << reference.error().message;
+			const PixelBox bezel = ControlBox(*reference);
+			ASSERT_FALSE(bezel.IsEmpty());
 
-			// The bezel in the reference: what differs from its background
-			const test::Rgba8 background = reference->At(0, 0);
-			std::int32_t x0 = reference->Width();
-			std::int32_t y0 = reference->Height();
-			std::int32_t x1 = 0;
-			std::int32_t y1 = 0;
-			for (std::int32_t y = 0; y < reference->Height(); y++) {
-				for (std::int32_t x = 0; x < reference->Width(); x++) {
-					if (reference->At(x, y) != background) {
-						x0 = std::min(x0, x);
-						y0 = std::min(y0, y);
-						x1 = std::max(x1, x + 1);
-						y1 = std::max(y1, y + 1);
-					}
-				}
-			}
-			ASSERT_LT(x0, x1);
-
-			const gfx::Color clear = gfx::Color::FromRgba8(background.r, background.g,
-				background.b, 255);
 			const auto image = RenderedBezel(*look, palette, button.flags,
-				{x0 / 2.0f, y0 / 2.0f, x1 / 2.0f, y1 / 2.0f}, reference->Width() / 2.0f,
-				reference->Height() / 2.0f, 2, clear);
+				{bezel.x0 / 2.0f, bezel.y0 / 2.0f, bezel.x1 / 2.0f, bezel.y1 / 2.0f},
+				reference->Width() / 2.0f, reference->Height() / 2.0f, 2,
+				BackgroundOf(*reference));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			ASSERT_EQ(image->Width(), reference->Width());
 			ASSERT_EQ(image->Height(), reference->Height());
 
-			int compared = 0;
-			int matching = 0;
-			for (std::int32_t y = 0; y < reference->Height(); y++) {
-				for (std::int32_t x = 0; x < reference->Width(); x++) {
-					if (x >= x0 + 20 && x < x1 - 20)
-						continue;
-					compared++;
-					if (SameColor(image->At(x, y), reference->At(x, y), 6))
-						matching++;
-				}
-			}
-			EXPECT_GE(matching * 100, compared * 98) << matching << " of " << compared;
+			// Outside the label, the middle of the bezel 10 points from each end
+			const Agreement agreement = Compare(*image, *reference, 6,
+				[&bezel](std::int32_t x, std::int32_t) {
+					return x < bezel.x0 + 20 || x >= bezel.x1 - 20;
+				});
+			EXPECT_TRUE(agreement.AtLeast(98))
+				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
 }
