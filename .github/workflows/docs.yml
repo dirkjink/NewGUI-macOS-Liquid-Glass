@@ -49,7 +49,9 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Skia comes from the binary cache of the Build workflow's job "linux"
+    # (gcc-13); built from source on a cold cache.
+    timeout-minutes: 120
     env:
       # The coverage notes must be read by the gcov of the same compiler.
       CC: gcc-13
@@ -66,10 +68,12 @@ jobs:
         with:
           cache-key: gcc-13
 
-      # Doxygen from the signed Ubuntu archive (1.9.8 on 24.04, the minimum
-      # cmake/MacLookApiDocs.cmake asks for).
-      - name: Install Doxygen
-        run: .github/scripts/apt-install.sh doxygen
+      # Skia's OpenGL backend (the tests render with Skia) builds against the
+      # system's headers of EGL, OpenGL and GLES. Doxygen from the signed
+      # Ubuntu archive (1.9.8 on 24.04, the minimum cmake/MacLookApiDocs.cmake
+      # asks for).
+      - name: Install the GL headers and Doxygen
+        run: .github/scripts/apt-install.sh libegl-dev libgl-dev libgles-dev doxygen
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

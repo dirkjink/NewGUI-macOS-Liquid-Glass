@@ -36,10 +36,12 @@ include(MacLookCompilerOptions)
 
 # NewGUI's core: a look draws only through the DrawContext (Canvas, Palette,
 # TextSystem), so it needs no drawing backend, platform or text subsystem.
-# Its tests and tools are its own; its test kit is for ours.
+# Its tests and tools are its own; its test kit is for ours, and Skia renders
+# the look in our tests (vcpkg feature tests).
 set(NGUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(NGUI_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(NGUI_BUILD_TESTKIT ${MACLOOK_BUILD_TESTS} CACHE BOOL "" FORCE)
+set(NGUI_WITH_SKIA ${MACLOOK_BUILD_TESTS} CACHE BOOL "" FORCE)
 # The look hands most of its drawing to NewGUI's looks: the fuzzer follows
 # it there, with the sanitizers.
 set(NGUI_FUZZING ${MACLOOK_FUZZING} CACHE BOOL "" FORCE)
