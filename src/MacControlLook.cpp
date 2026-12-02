@@ -75,6 +75,32 @@ constexpr gfx::Rect kMixedMark{4.75f, 7, 11.25f, 9};
 constexpr float kRadioDot = 5;
 
 
+// The progress bar (mac-reference/progress.*.2x.png): a capsule 8 pt high in
+// the middle of its frame, the track with a 0.5-pt edge, the fill (the bar's
+// color, the accent) a capsule over it from the left, without edge.
+constexpr float kProgressHeight = 8;
+constexpr float kProgressEdge = 0.5f;
+constexpr Shade kProgressTrack{Hex(0xF0F0F0), Hex(0x303030)};
+constexpr Shade kProgressTrackEdge{Hex(0xDFDFDF), Hex(0x383838)};
+
+// The slider (mac-reference/slider.*.2x.png): a track 6 pt thick, rounded,
+// left of the thumb in the accent (BColorWhich::ControlMark), right of it
+// grey; the thumb a capsule, white in light mode with a soft shadow,
+// #DDDDDD in dark mode with a dark edge below. The thumb fills the frame
+// BSlider gives it (18 x 14 at the bar's thickness 6; macOS's is 20 x 16).
+constexpr Shade kSliderTrack{Hex(0xE6E6E6), Hex(0x343434)};
+constexpr Shade kSliderThumb{Hex(0xFFFFFF), Hex(0xDDDDDD)};
+// The shadow, which macOS blurs, as rings of falling opacity around the
+// thumb (light: black at 3, 2 and 1.5 %, together about 7 % at the edge and
+// 1.5 % 3 pt out, as measured), and in dark mode a darker edge below
+struct ShadowRing {
+	float	width;
+	float	opacity;
+};
+constexpr ShadowRing kThumbShadow[] = {{0.5f, 0.03f}, {1.5f, 0.02f}, {3, 0.015f}};
+constexpr gfx::Color kDarkThumbEdge = Hex(0x1B1B1B);
+
+
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
@@ -108,6 +134,30 @@ gfx::Color
 FocusRing(const Palette& palette)
 {
 	return palette.Get(BColorWhich::KeyboardNavigation).WithAlpha(kFocusRingOpacity);
+}
+
+
+// \a rect as a capsule: rounded by half its smaller side.
+gfx::RRect
+Capsule(const gfx::Rect& rect)
+{
+	const float radius = std::max(0.0f, std::min(rect.x1 - rect.x0, rect.y1 - rect.y0) / 2);
+	return {rect, gfx::Radii::Uniform(radius)};
+}
+
+
+// A band \a thickness thick in the middle of \a rect, across \a orientation.
+gfx::Rect
+Band(const gfx::Rect& rect, float thickness, BOrientation orientation)
+{
+	if (orientation == BOrientation::Horizontal) {
+		const float middle = (rect.y0 + rect.y1) / 2;
+		const float half = std::min(thickness, rect.y1 - rect.y0) / 2;
+		return {rect.x0, middle - half, rect.x1, middle + half};
+	}
+	const float middle = (rect.x0 + rect.x1) / 2;
+	const float half = std::min(thickness, rect.x1 - rect.x0) / 2;
+	return {middle - half, rect.y0, middle + half, rect.y1};
 }
 
 
@@ -353,9 +403,31 @@ MacControlLook::DrawMenuItemBackground(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawStatusBar(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, const gfx::Color& barColor, float progressPosition) const
+	const gfx::Color& /*base*/, const gfx::Color& barColor, float progressPosition) const
 {
-	fBase->DrawStatusBar(context, rect, base, barColor, progressPosition);
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const gfx::Rect track = Band(rect, kProgressHeight, BOrientation::Horizontal);
+	if (track.x0 >= track.x1 || track.y0 >= track.y1)
+		return;
+	const gfx::RRect outer = Capsule(track);
+	const gfx::Rect inner{track.x0 + kProgressEdge, track.y0 + kProgressEdge,
+		track.x1 - kProgressEdge, track.y1 - kProgressEdge};
+	canvas.FillRRect(outer, {.color = kProgressTrackEdge.For(palette)});
+	if (inner.x0 < inner.x1 && inner.y0 < inner.y1)
+		canvas.FillRRect(Capsule(inner), {.color = kProgressTrack.For(palette)});
+
+	// the fill: a capsule from the left to the position, at least round,
+	// inside the track
+	const float end = std::min(progressPosition, track.x1);
+	if (end > track.x0) {
+		const float height = track.y1 - track.y0;
+		canvas.Save();
+		canvas.ClipRect(track);
+		canvas.FillRRect(Capsule({track.x0, track.y0, std::max(end, track.x0 + height),
+			track.y1}), {.color = barColor});
+		canvas.Restore();
+	}
 }
 
 
@@ -438,36 +510,83 @@ MacControlLook::DrawArrowShape(DrawContext& context, gfx::Rect& rect,
 
 
 gfx::Color
-MacControlLook::SliderBarColor(const Palette& palette, const gfx::Color& base) const
+MacControlLook::SliderBarColor(const Palette& palette, const gfx::Color& /*base*/) const
 {
-	return fBase->SliderBarColor(palette, base);
+	return kSliderTrack.For(palette);
 }
 
 
 void
 MacControlLook::DrawSliderBar(DrawContext& context, gfx::Rect rect,
-	const gfx::Color& base, gfx::Color leftFillColor, gfx::Color rightFillColor,
+	const gfx::Color& /*base*/, gfx::Color leftFillColor, gfx::Color rightFillColor,
 	float sliderScale, ControlStateFlags flags, BOrientation orientation) const
 {
-	fBase->DrawSliderBar(context, rect, base, leftFillColor, rightFillColor, sliderScale,
-		flags, orientation);
+	// BSlider asks for a fill only with UseFillColor(); macOS always fills
+	// the part before the thumb, in the accent
+	if (leftFillColor == rightFillColor)
+		leftFillColor = context.palette.Get(BColorWhich::ControlMark);
+	if (flags.Has(ControlState::Disabled))
+		leftFillColor = Disabled(leftFillColor, context.palette);
+	gfx::Canvas& canvas = context.canvas;
+	const gfx::RRect bar = Capsule(rect);
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	canvas.FillRRect(bar, {.color = rightFillColor});
+
+	// before the thumb: left of it, or below it in a vertical slider
+	const float scale = std::clamp(sliderScale, 0.0f, 1.0f);
+	canvas.Save();
+	if (orientation == BOrientation::Horizontal) {
+		canvas.ClipRect({rect.x0, rect.y0, rect.x0 + (rect.x1 - rect.x0) * scale, rect.y1});
+	} else {
+		canvas.ClipRect({rect.x0, rect.y1 - (rect.y1 - rect.y0) * scale, rect.x1, rect.y1});
+	}
+	canvas.FillRRect(bar, {.color = leftFillColor});
+	canvas.Restore();
 }
 
 
 void
 MacControlLook::DrawSliderBar(DrawContext& context, gfx::Rect rect,
-	const gfx::Color& base, gfx::Color fillColor, ControlStateFlags flags,
-	BOrientation orientation) const
+	const gfx::Color& /*base*/, gfx::Color fillColor, ControlStateFlags /*flags*/,
+	BOrientation /*orientation*/) const
 {
-	fBase->DrawSliderBar(context, rect, base, fillColor, flags, orientation);
+	if (rect.x0 < rect.x1 && rect.y0 < rect.y1)
+		context.canvas.FillRRect(Capsule(rect), {.color = fillColor});
 }
 
 
 void
 MacControlLook::DrawSliderThumb(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BOrientation orientation) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BOrientation /*orientation*/) const
 {
-	fBase->DrawSliderThumb(context, rect, base, flags, orientation);
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const gfx::RRect thumb = Capsule(rect);
+	if (palette.IsDark()) {
+		canvas.FillRRect(Capsule({rect.x0, rect.y0 + 1, rect.x1, rect.y1 + 1}),
+			{.color = kDarkThumbEdge});
+	} else {
+		for (const ShadowRing& ring : kThumbShadow) {
+			const gfx::Rect grown{rect.x0 - ring.width, rect.y0 - ring.width,
+				rect.x1 + ring.width, rect.y1 + ring.width};
+			canvas.FillRing(Capsule(grown), thumb,
+				{.color = Hex(0x000000, ring.opacity)});
+		}
+	}
+	// disabled (not measured): half way to the window's background, opaque,
+	// so that the bar does not show through
+	gfx::Color color = kSliderThumb.For(palette);
+	if (flags.Has(ControlState::Disabled)) {
+		const gfx::Color background = palette.Get(BColorWhich::PanelBackground);
+		color = {(color.r + background.r) / 2, (color.g + background.g) / 2,
+			(color.b + background.b) / 2, 1};
+	}
+	canvas.FillRRect(thumb, {.color = color});
+	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled))
+		canvas.StrokeRRect(thumb, {.color = FocusRing(palette), .strokeWidth = 2});
 }
 
 

@@ -49,9 +49,10 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 
 // The drawing methods drawn in the macOS style (names of
 // test::EveryLookCall()), each tested on its own (ButtonTest.cpp,
-// CheckBoxTest.cpp)
+// CheckBoxTest.cpp, SliderTest.cpp)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
-	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton"};
+	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawSliderBar",
+	"DrawSliderThumb", "DrawStatusBar"};
 
 
 bool
@@ -170,9 +171,9 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 {
 	// What is tested: The metrics of the look: label alignment and spacings,
 	//   scroll bar width in both orientations, the insets of every frame and
-	//   background type with and without the default-button state, and the
-	//   slider bar color.
-	//   The frame of a button is the macOS look's own (ButtonTest.cpp).
+	//   background type with and without the default-button state.
+	//   The frame of a button and the slider bar's color are the macOS look's
+	//   own (ButtonTest.cpp, SliderTest.cpp).
 	// Success criteria: Every metric equals the flat look's.
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,
@@ -180,13 +181,10 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	const auto mac = maclook::CreateMacLook();
 	const auto flat = CreateFlatLook();
 	const TextSystem& text = TextSystem::Default();
-	const gfx::Color base = Palette::Default().Get(BColorWhich::PanelBackground);
 
 	EXPECT_EQ(mac->DefaultLabelAlignment(), flat->DefaultLabelAlignment());
 	EXPECT_EQ(mac->DefaultLabelSpacing(text), flat->DefaultLabelSpacing(text));
 	EXPECT_EQ(mac->DefaultItemSpacing(text), flat->DefaultItemSpacing(text));
-	EXPECT_EQ(mac->SliderBarColor(Palette::Default(), base),
-		flat->SliderBarColor(Palette::Default(), base));
 	for (const BOrientation orientation : {BOrientation::Horizontal, BOrientation::Vertical})
 		EXPECT_EQ(mac->ScrollBarWidth(text, orientation), flat->ScrollBarWidth(text, orientation));
 	for (const ControlStateFlags flags : {ControlStateFlags{},

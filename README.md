@@ -12,7 +12,8 @@ gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/R
 Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher den Push-Button (Fläche je
 Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, keine Randlinie),
 die Checkbox und den Radio-Button (Kästchen und Kreis ohne Randlinie, an in Akzentfarbe mit
-weißem Häkchen, Strich oder Punkt) und den Fensterrahmen, wenn NewGUI ihn zeichnet
+weißem Häkchen, Strich oder Punkt), Slider und Fortschrittsbalken (Kapseln, gefüllt in der
+Akzentfarbe, der Slider-Knopf weiß mit Schatten) und den Fensterrahmen, wenn NewGUI ihn zeichnet
 (`BWindowFrames::Look`): Titelleiste mit den drei Buttons links, die ihre Symbole unter der Maus
 zeigen, Titel daneben, feine Außenlinie, oben abgerundete Ecken. Er bringt die Systemfarben von
 macOS mit (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten sie hell und dunkel,
