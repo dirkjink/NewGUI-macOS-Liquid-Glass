@@ -44,7 +44,7 @@ const gfx::Color kBase = Palette::Default().Get(BColorWhich::ControlBackground);
 // The drawing commands \a draw records on a canvas of 100 x 40, as text.
 template<typename Draw>
 std::string
-Recorded(Draw draw, const Palette& palette = Palette::Default())
+Recorded(Draw draw, const Palette& palette = maclook::MacPalette(false))
 {
 	gfx::Canvas canvas({0, 0, 100, 40});
 	const gfx::Caps caps;
@@ -280,7 +280,8 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 	const auto look = maclook::CreateMacLook();
 
 	for (const bool dark : {false, true}) {
-		const Palette& palette = dark ? Palette::Dark() : Palette::Default();
+		// the colors an application in the macOS look has
+		const Palette palette = maclook::MacPalette(dark);
 		for (const ReferenceButton& button : kReferenceButtons) {
 			const std::string file = std::string(button.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
@@ -328,7 +329,7 @@ TEST(ButtonTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 6 * 80, 2 * 36});
 	const gfx::Caps caps;
 	for (int row = 0; row < 2; row++) {
-		const Palette& palette = row == 0 ? Palette::Default() : Palette::Dark();
+		const Palette palette = maclook::MacPalette(row != 0);
 		const gfx::Color window = row == 0 ? gfx::Color{1, 1, 1, 1}
 			: gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};

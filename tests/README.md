@@ -6,6 +6,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | Datei | Inhalt |
 |---|---|
 | `MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
+| `AccentTest.cpp` | die Controls in der Akzentfarbe des Systems: Default-Button, Checkbox und Radio-Button an, gedrückt und deaktiviert, Fokusring, mit Skia gerendert |
 | `ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
 | `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
 | `CheckBoxTest.cpp` | Checkbox und Radio-Button: Kästchen, Markierung je Wert, Fokusring; mit Skia gegen die Referenzbilder und gegen ihren Snapshot |

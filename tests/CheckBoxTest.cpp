@@ -57,7 +57,8 @@ Recorded(const BoxDraw& draw, ControlStateFlags flags, gfx::Rect& rect)
 	const auto look = maclook::CreateMacLook();
 	gfx::Canvas canvas({0, 0, 40, 40});
 	const gfx::Caps caps;
-	DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(), 1};
+	const Palette palette = maclook::MacPalette(false);
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 	draw(*look, context, rect, flags);
 	return gfx::DumpText(*canvas.Finish());
 }
@@ -169,7 +170,8 @@ TEST(CheckBoxTest, MatchesTheReferenceImages)
 	const auto look = maclook::CreateMacLook();
 
 	for (const bool dark : {false, true}) {
-		const Palette& palette = dark ? Palette::Dark() : Palette::Default();
+		// the colors an application in the macOS look has
+		const Palette palette = maclook::MacPalette(dark);
 		for (const ReferenceBox& reference : kReferenceBoxes) {
 			const std::string file = std::string(reference.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
@@ -229,7 +231,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 5 * 24, 2 * 4 * 24});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette& palette = scheme == 0 ? Palette::Default() : Palette::Dark();
+		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float top = scheme * 4 * 24.0f;
 		canvas.FillRect({0, top, 5 * 24, top + 4 * 24}, {.color = scheme == 0

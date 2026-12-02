@@ -32,14 +32,22 @@ constexpr float kButtonRadius = 6;
 constexpr Shade kButton{Hex(0xEBEBEB), Hex(0x303030)};
 constexpr Shade kButtonPressed{Hex(0xD4D4D4), Hex(0x444444)};
 constexpr Shade kButtonDisabled{Hex(0xF5F5F5), Hex(0x262626)};
-constexpr Shade kDefaultButton{Hex(0x007AFF), Hex(0x007AFF)};
-// Not measured: the default button while pressed, the accent darkened by
-// what the normal button darkens (#EBEBEB to #D4D4D4, about 10 %).
-constexpr Shade kDefaultButtonPressed{Hex(0x006EE6), Hex(0x006EE6)};
 constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
-// The keyboard focus (section 3): the accent at half opacity, in the frame
-// around the button. Its width is not measured; the look takes the frame's.
-constexpr Shade kFocusRing{Hex(0x0067F4, 0.5f), Hex(0x1AA9FF, 0.5f)};
+
+// The accent colors come from the palette (MacPalette(), with the system's
+// accent color): the default button BColorWhich::ControlHighlight (#007AFF),
+// check box and radio button on BColorWhich::ControlMark (#0077F9 /
+// #067DFF), the keyboard focus BColorWhich::KeyboardNavigation (#0067F4 /
+// #1AA9FF) at half opacity, in the frame around the control (its width is
+// not measured; the look takes the frame's).
+constexpr float kFocusRingOpacity = 0.5f;
+// Not measured: an accent pressed, darkened by what the push button darkens
+// (#EBEBEB to #D4D4D4, about 10 %; #007AFF gives #006EE6).
+constexpr float kPressedAccent = 0.9f;
+// An accent disabled: at 44 % over the window's background. Fitted to the
+// check box on and disabled (checkbox-disabled.*.2x.png: #8FC2FB light,
+// #154981 dark; the rule gives #8FC3FC and #134881).
+constexpr float kDisabledAccentOpacity = 0.44f;
 
 // Check box and radio button (sections 1 and 3): a box of 16 pt, the check
 // box rounded, the radio button round, no outline; off a light grey, on (and
@@ -50,13 +58,10 @@ constexpr Shade kFocusRing{Hex(0x0067F4, 0.5f), Hex(0x1AA9FF, 0.5f)};
 constexpr float kMarkBoxSize = 16;
 constexpr float kCheckBoxRadius = 5.5f;
 constexpr Shade kMarkBoxOff{Hex(0xE6E6E6), Hex(0x343434)};
-constexpr Shade kMarkBoxOn{Hex(0x0077F9), Hex(0x067DFF)};
-constexpr Shade kMarkBoxOnDisabled{Hex(0x8FC2FB), Hex(0x154981)};
-// Not measured: off and disabled (the off color at half opacity), and
-// pressed (off as the pressed push button, on as the pressed default button).
+// Not measured: off and disabled (the off color at half opacity), and off
+// pressed (as the pressed push button). On, the accent (above).
 constexpr Shade kMarkBoxOffDisabled{Hex(0xE6E6E6, 0.5f), Hex(0x343434, 0.5f)};
 constexpr Shade kMarkBoxOffPressed{Hex(0xD4D4D4), Hex(0x444444)};
-constexpr Shade kMarkBoxOnPressed{Hex(0x006EE6), Hex(0x006EE6)};
 // The mark: white, at half opacity when disabled (measured on
 // checkbox-disabled.*.2x.png)
 constexpr gfx::Color kMark = Hex(0xFFFFFF);
@@ -73,6 +78,37 @@ constexpr float kRadioDot = 5;
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
+
+
+// An accent color pressed: darker by kPressedAccent.
+gfx::Color
+Pressed(const gfx::Color& accent)
+{
+	return {accent.r * kPressedAccent, accent.g * kPressedAccent, accent.b * kPressedAccent,
+		accent.a};
+}
+
+
+// An accent color disabled: at kDisabledAccentOpacity over the window's
+// background of \a palette, opaque.
+gfx::Color
+Disabled(const gfx::Color& accent, const Palette& palette)
+{
+	const gfx::Color background = palette.Get(BColorWhich::PanelBackground);
+	const auto over = [](float color, float under) {
+		return kDisabledAccentOpacity * color + (1 - kDisabledAccentOpacity) * under;
+	};
+	return {over(accent.r, background.r), over(accent.g, background.g),
+		over(accent.b, background.b), 1};
+}
+
+
+// The keyboard focus of \a palette, at half opacity.
+gfx::Color
+FocusRing(const Palette& palette)
+{
+	return palette.Get(BColorWhich::KeyboardNavigation).WithAlpha(kFocusRingOpacity);
+}
 
 
 // The radii of a rounded rectangle whose sides not in \a borders join a
@@ -674,7 +710,7 @@ MacControlLook::_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
 		&& inner.x0 < inner.x1 && inner.y0 < inner.y1) {
 		const float inset = _ButtonFrameInset(context.text);
 		context.canvas.FillRing({rect, Grown(radii, inset)}, {inner, radii},
-			{.color = kFocusRing.For(context.palette)});
+			{.color = FocusRing(context.palette)});
 	}
 	rect = inner;
 }
@@ -692,11 +728,12 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 		|| (flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled));
 	if (visible) {
 		const Palette& palette = context.palette;
+		const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
 		gfx::Color color = kButton.For(palette);
 		if (flags.Has(ControlState::Disabled))
 			color = kButtonDisabled.For(palette);
 		else if (flags.Has(ControlState::DefaultButton))
-			color = pressed ? kDefaultButtonPressed.For(palette) : kDefaultButton.For(palette);
+			color = pressed ? Pressed(accent) : accent;
 		else if (pressed)
 			color = kButtonPressed.For(palette);
 		context.canvas.FillRRect({rect, radii}, {.color = color});
@@ -731,11 +768,12 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 	const bool on = flags.HasAny(ControlState::Activated | ControlState::PartiallyActivated);
 	const bool disabled = flags.Has(ControlState::Disabled);
 	const bool pressed = flags.Has(ControlState::Clicked) && !disabled;
-	gfx::Color color = on ? kMarkBoxOn.For(palette) : kMarkBoxOff.For(palette);
+	const gfx::Color accent = palette.Get(BColorWhich::ControlMark);
+	gfx::Color color = on ? accent : kMarkBoxOff.For(palette);
 	if (disabled)
-		color = on ? kMarkBoxOnDisabled.For(palette) : kMarkBoxOffDisabled.For(palette);
+		color = on ? Disabled(accent, palette) : kMarkBoxOffDisabled.For(palette);
 	else if (pressed)
-		color = on ? kMarkBoxOnPressed.For(palette) : kMarkBoxOffPressed.For(palette);
+		color = on ? Pressed(accent) : kMarkBoxOffPressed.For(palette);
 
 	gfx::Rect fill = box;
 	float radius = radiusPer16 * unit;
@@ -744,7 +782,7 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 		fill = {box.x0 + ring, box.y0 + ring, box.x1 - ring, box.y1 - ring};
 		context.canvas.FillRing({box, gfx::Radii::Uniform(radius)},
 			{fill, gfx::Radii::Uniform(std::max(0.0f, radius - ring))},
-			{.color = kFocusRing.For(palette)});
+			{.color = FocusRing(palette)});
 		radius = std::max(0.0f, radius - ring);
 	}
 	if (fill.x0 < fill.x1)

@@ -16,7 +16,8 @@ weißem Häkchen, Strich oder Punkt) und den Fensterrahmen, wenn NewGUI ihn zeic
 (`BWindowFrames::Look`): Titelleiste mit den drei Buttons links, die ihre Symbole unter der Maus
 zeigen, Titel daneben, feine Außenlinie, oben abgerundete Ecken. Er bringt die Systemfarben von
 macOS mit (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten sie hell und dunkel,
-mit der Akzentfarbe des Systems. Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
+mit der Akzentfarbe des Systems, in der auch Default-Button, Checkbox, Radio-Button und
+Fokusring erscheinen. Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
 bekommen nacheinander ihre macOS-Gestalt.
 
 | Teil | Inhalt |
