@@ -11,6 +11,7 @@ add_executable(maclook_tests
     ButtonTest.cpp
     CheckBoxTest.cpp
     MacLookTest.cpp
+    PaletteTest.cpp
     Reference.h
     WindowFrameTest.cpp
     fuzz/FuzzRegressionTest.cpp

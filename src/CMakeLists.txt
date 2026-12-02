@@ -5,6 +5,7 @@ add_library(maclook_look
     MacColors.h
     MacControlLook.cpp
     MacControlLook.h
+    MacPalette.cpp
     MacWindowDecorator.cpp
     MacWindowDecorator.h
     "${PROJECT_SOURCE_DIR}/include/maclook/MacLook.h")
