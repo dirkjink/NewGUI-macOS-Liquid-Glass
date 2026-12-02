@@ -7,6 +7,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 |---|---|
 | `MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
 | `ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
+| `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
 | `CheckBoxTest.cpp` | Checkbox und Radio-Button: Kästchen, Markierung je Wert, Fokusring; mit Skia gegen die Referenzbilder und gegen ihren Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |
@@ -52,7 +53,9 @@ Code, der Daten von außen verarbeitet, bekommt ein Fuzz-Ziel `tests/fuzz/<Name>
 Rumpf prüft seine Invarianten mit `MACLOOK_FUZZ_CHECK` und trägt denselben Begründungsblock wie
 ein Test. Beim Look sind das seine Zeichenmethoden: Views geben ihm ihre Grenzen, ihren Zustand
 und ihre Beschriftungen, wie sie sind. `LookDraw` liest seine Eingabe als Folge von Aufrufen: ein
-Byte wählt die Methode, die folgenden Bytes ihre Argumente. Ein Ziel läuft auf zwei Arten:
+Byte wählt die Methode, die folgenden Bytes ihre Argumente. `WindowFrame` gibt dem Fensterrahmen
+einen Zustand (Fenster-Look, Flags, Größe, Fokus, Titel, gedrückter Button, Hover) und fragt ihn
+dann nach beliebigen Punkten. Ein Ziel läuft auf zwei Arten:
 
 - **Regression, in jedem Testlauf** und mit jedem Compiler als Test `FuzzRegressionTest.<Name>`:
   die leere Eingabe und alle Dateien in `tests/fuzz/corpus/<Name>/`. Die Umgebungsvariable

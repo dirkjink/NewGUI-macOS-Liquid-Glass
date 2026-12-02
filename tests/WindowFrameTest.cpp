@@ -1,0 +1,419 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The window frame of the macOS look (MacWindowDecorator, NewGUI
+// specification 18.9): its geometry, its states, rendered by Skia against
+// the reference images of mac-reference/, and in a window on NewGUI's
+// headless platform.
+
+
+#include <maclook/MacLook.h>
+
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <ngui/AppDefs.h>
+#include <ngui/Application.h>
+#include <ngui/Looper.h>
+#include <ngui/LookRegistry.h>
+#include <ngui/Palette.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/WindowDecorator.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Dump.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/platform/HeadlessPlatform.h>
+#include <ngui/test/Driver.h>
+#include <ngui/test/GTest.h>
+#include <ngui/test/Image.h>
+#include <ngui/test/Render.h>
+
+#include "Reference.h"
+
+
+namespace {
+
+
+using namespace ngui;
+using namespace maclook_test;
+using namespace std::chrono_literals;
+using Region = WindowDecorator::Region;
+
+
+// The macOS look's frame for a content of 320 x 160, as the reference
+// images have it, in \a look with \a flags.
+std::unique_ptr<WindowDecorator>
+Frame(BWindowLook look = BWindowLook::Titled, BWindowFlags flags = {})
+{
+	std::unique_ptr<WindowDecorator> frame
+		= maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	frame->SetWindowLook(look);
+	frame->SetFlags(flags);
+	frame->SetContentSize({320, 160});
+	return frame;
+}
+
+
+bool
+IsEmpty(const gfx::Rect& rect)
+{
+	return !(rect.x0 < rect.x1 && rect.y0 < rect.y1);
+}
+
+
+TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
+{
+	// What is tested: The frame of a titled window with a content of
+	//   320 x 160: its bounds, title bar, footprint, buttons and the parts at
+	//   a few points.
+	// Success criteria: A title bar of 32 above the content and a 1-point
+	//   outline around all ({-1, -33, 321, 161}); the buttons 14 across,
+	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
+	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
+	//   footprint the title bar and the three sides of the outline; the
+	//   title bar, the outline's sides and corners and the content where
+	//   they are.
+	// Why it matters: The window system places the content and passes on
+	//   the clicks by this geometry; the numbers are the ones measured on
+	//   macOS 26 (mac-reference/window-plain-*.2x.png).
+	const auto frame = Frame();
+
+	EXPECT_EQ(frame->Bounds(), (gfx::Rect{-1, -33, 321, 161}));
+	EXPECT_EQ(frame->TitleBarRect(), (gfx::Rect{-1, -33, 321, 0}));
+	EXPECT_EQ(frame->ButtonRect(Region::CloseButton), (gfx::Rect{9, -23, 23, -9}));
+	EXPECT_EQ(frame->ButtonRect(Region::MinimizeButton), (gfx::Rect{32, -23, 46, -9}));
+	EXPECT_EQ(frame->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
+	EXPECT_EQ(frame->Footprint(), (std::vector<gfx::Rect>{{-1, -33, 321, 0},
+		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}}));
+	const std::vector<Region> regions = {frame->RegionAt({16, -16}),
+		frame->RegionAt({39, -16}), frame->RegionAt({62, -16}), frame->RegionAt({200, -16}),
+		frame->RegionAt({-0.5f, 80}), frame->RegionAt({320.5f, 80}),
+		frame->RegionAt({100, 160.5f}), frame->RegionAt({-0.5f, 160.5f}),
+		frame->RegionAt({100, 80}), frame->RegionAt({400, 80})};
+	EXPECT_EQ(regions, (std::vector<Region>{Region::CloseButton, Region::MinimizeButton,
+		Region::ZoomButton, Region::TitleBar, Region::LeftBorder, Region::RightBorder,
+		Region::BottomBorder, Region::LeftBottomCorner, Region::None, Region::None}));
+}
+
+
+TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
+{
+	// What is tested: The frame for a window that is not zoomable and not
+	//   resizable, for a resizable one, for a bordered and a modal window and
+	//   for one without border.
+	// Success criteria: Without zoom the zoom button takes no click (empty,
+	//   the title bar there); resizable, the right bottom corner resizes
+	//   ({317, 157, 321, 161}), not resizable it does not. Bordered and modal
+	//   windows have only the outline ({-1, -1, 321, 161}), no title bar and
+	//   no buttons; without border there is no frame at all.
+	// Why it matters: The flags take buttons away (BWindowFlag), the window
+	//   look decides on the title bar; a button that took clicks though the
+	//   window does without it would close or zoom a window that must not.
+	const auto fixed = Frame(BWindowLook::Titled,
+		BWindowFlag::NotZoomable | BWindowFlag::NotResizable);
+	const auto resizable = Frame();
+
+	EXPECT_TRUE(IsEmpty(fixed->ButtonRect(Region::ZoomButton)));
+	EXPECT_EQ(fixed->RegionAt({62, -16}), Region::TitleBar);
+	EXPECT_TRUE(IsEmpty(fixed->ResizeRect()));
+	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{317, 157, 321, 161}));
+	EXPECT_EQ(resizable->RegionAt({319, 159}), Region::RightBottomCorner);
+	for (const BWindowLook look : {BWindowLook::Bordered, BWindowLook::Modal}) {
+		const auto bordered = Frame(look);
+		EXPECT_EQ(bordered->Bounds(), (gfx::Rect{-1, -1, 321, 161}));
+		EXPECT_TRUE(IsEmpty(bordered->TitleBarRect()));
+		EXPECT_TRUE(IsEmpty(bordered->ButtonRect(Region::CloseButton)));
+	}
+	const auto bare = Frame(BWindowLook::NoBorder);
+	EXPECT_EQ(bare->Bounds(), (gfx::Rect{0, 0, 320, 160}));
+	EXPECT_TRUE(bare->Footprint().empty());
+	EXPECT_EQ(bare->RegionAt({-0.5f, 80}), Region::None);
+}
+
+
+TEST(WindowFrameTest, ANarrowWindowKeepsRoomForItsButtons)
+{
+	// What is tested: The frame of a titled window whose content is 40 x 20,
+	//   narrower than the three buttons, and of one with an empty content.
+	// Success criteria: The title bar is 78 wide inside the outline
+	//   ({-1, -33, 79, 0}), so the zoom button ({55, -23, 69, -9}) lies in it
+	//   and in the bounds ({-1, -33, 79, 21}); the outline beside and below
+	//   the content keeps the content's width (the right side at 40, a point
+	//   right of it below the title bar is no part of the frame). The empty
+	//   content gives the same title bar.
+	// Why it matters: A window can be made narrower than its buttons, or
+	//   empty (NewGUI keeps the content size at 0 then); buttons outside the
+	//   frame could not be drawn or clicked, as fuzzing found.
+	const auto narrow = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	narrow->SetContentSize({40, 20});
+	const auto empty = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+
+	EXPECT_EQ(narrow->TitleBarRect(), (gfx::Rect{-1, -33, 79, 0}));
+	EXPECT_EQ(narrow->Bounds(), (gfx::Rect{-1, -33, 79, 21}));
+	EXPECT_EQ(narrow->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
+	EXPECT_EQ(narrow->RegionAt({40.5f, 10}), Region::RightBorder);
+	EXPECT_EQ(narrow->RegionAt({60, 10}), Region::None);
+	EXPECT_EQ(empty->TitleBarRect(), (gfx::Rect{-1, -33, 79, 0}));
+}
+
+
+// The frame rendered by Skia at scale 2 on a window of the reference's size:
+// the title bar (32) over a content of 320 x 160 in the window's background.
+std::expected<test::Image, Error>
+Rendered(WindowDecorator& frame, const Palette& palette)
+{
+	const gfx::Color window = palette.IsDark() ? gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255)
+		: gfx::Color{1, 1, 1, 1};
+	gfx::Canvas canvas({0, 0, 320, 192});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+	canvas.FillRect({0, 0, 320, 192}, {.color = window});
+	canvas.Save();
+	canvas.Translate(0, 32);
+	frame.Draw(context);
+	canvas.Restore();
+	gfx::SkiaBackend backend;
+	return test::RenderToImage(backend, *canvas.Finish(), 2, window);
+}
+
+
+TEST(WindowFrameTest, MatchesTheReferenceImages)
+{
+	// What is tested: The frame of a titled window with the title "Window",
+	//   active and inactive, light and dark, rendered by Skia at scale 2 over
+	//   the reference images of macOS 26
+	//   (mac-reference/window-plain-{active,inactive}.{light,dark}.2x.png),
+	//   compared pixel by pixel in the title bar, except the title and the
+	//   top corners.
+	// Success criteria: At least 97 % of the compared pixels are within 6 of
+	//   the reference in every component. Measured: 98.4 % active and 99.1 %
+	//   inactive, light and dark alike; every other pixel lies on the edge of
+	//   a button (its darker ring and the anti-aliasing), the background, the
+	//   separator and the dark top edge match. The title is left out:
+	//   macOS draws it in SF, the tests in the text system's placeholder; the
+	//   corners because the reference renders the title bar square, without
+	//   the window's rounded corners.
+	// Why it matters: The reference images are what the frame imitates; this
+	//   ties the title bar's height and color, the separator, the dark top
+	//   edge and the buttons' places and colors, active and inactive, to them.
+	for (const bool dark : {false, true}) {
+		for (const bool active : {true, false}) {
+			const std::string file = std::string("window-plain-")
+				+ (active ? "active" : "inactive") + (dark ? ".dark" : ".light") + ".2x.png";
+			SCOPED_TRACE(file);
+			const auto expected = ReadReference(file);
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto frame = Frame();
+			frame->SetTitle("Window");
+			frame->SetFocus(active);
+
+			const auto image = Rendered(*frame, dark ? Palette::Dark() : Palette::Default());
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			ASSERT_EQ(image->Width(), expected->Width());
+			ASSERT_EQ(image->Height(), expected->Height());
+
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[](std::int32_t x, std::int32_t y) {
+					const bool title = x >= 160 && x < 320 && y < 62;
+					const bool corner = y < 40 && (x < 40 || x >= 600);
+					return y < 64 && !title && !corner;
+				});
+			EXPECT_TRUE(agreement.AtLeast(97))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+	}
+}
+
+
+TEST(WindowFrameTest, TheButtonsShowTheirSymbolsUnderTheMouse)
+{
+	// What is tested: The drawing commands of an active frame without and
+	//   with the mouse over the minimize button, and of one that is not
+	//   zoomable with the mouse over its buttons.
+	// Success criteria: Without the mouse no symbol (no stroked line); with
+	//   it the close button's two strokes, the minimize button's one and the
+	//   zoom button's two (5); without zoom the zoom button shows none (3).
+	// Why it matters: macOS shows ×, − and + only while the mouse is over
+	//   the buttons; a button the window does without must not offer its
+	//   symbol, since it takes no click.
+	const auto strokes = [](WindowDecorator& frame) {
+		gfx::Canvas canvas({0, -40, 320, 0});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(), 1};
+		frame.Draw(context);
+		const std::string dump = gfx::DumpText(*canvas.Finish());
+		int count = 0;
+		for (std::size_t at = dump.find("StrokePolyline"); at != std::string::npos;
+				at = dump.find("StrokePolyline", at + 1)) {
+			count++;
+		}
+		return count;
+	};
+	const auto frame = Frame();
+	frame->SetFocus(true);
+	const int idle = strokes(*frame);
+	frame->SetHover(Region::MinimizeButton);
+	const int hovered = strokes(*frame);
+	const auto noZoom = Frame(BWindowLook::Titled, BWindowFlag::NotZoomable);
+	noZoom->SetHover(Region::CloseButton);
+
+	EXPECT_EQ(idle, 0);
+	EXPECT_EQ(hovered, 5);
+	EXPECT_EQ(strokes(*noZoom), 3);
+}
+
+
+TEST(WindowFrameTest, MatchesItsSnapshot)
+{
+	// What is tested: The frame of a titled window of 200 x 24 in six
+	//   states - active, inactive, inactive with the mouse over a button,
+	//   active with the close button pressed, without zoom, and bordered -
+	//   light and dark, rendered by Skia at scale 1 and 2 against
+	//   WindowFrameTest_Frames.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The reference images show the frame active and
+	//   inactive only; the snapshot pins the rounded corners, the outline,
+	//   the symbols under the mouse, a pressed and a missing button.
+	struct State {
+		BWindowLook		look;
+		BWindowFlags	flags;
+		bool			focus;
+		Region			hover;
+		Region			pressed;
+	};
+	const State states[] = {
+		{BWindowLook::Titled, {}, true, Region::None, Region::None},
+		{BWindowLook::Titled, {}, false, Region::None, Region::None},
+		{BWindowLook::Titled, {}, false, Region::ZoomButton, Region::None},
+		{BWindowLook::Titled, {}, true, Region::CloseButton, Region::CloseButton},
+		{BWindowLook::Titled, BWindowFlag::NotZoomable, true, Region::None, Region::None},
+		{BWindowLook::Bordered, {}, true, Region::None, Region::None},
+	};
+
+	gfx::Canvas canvas({0, 0, 2 * 220, 6 * 72});
+	const gfx::Caps caps;
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette& palette = scheme == 0 ? Palette::Default() : Palette::Dark();
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		canvas.FillRect({scheme * 220.0f, 0, (scheme + 1) * 220.0f, 6 * 72}, {.color = scheme == 0
+			? gfx::Color{0.9f, 0.9f, 0.9f, 1} : gfx::Color{0.1f, 0.1f, 0.1f, 1}});
+		for (int row = 0; row < 6; row++) {
+			const State& state = states[row];
+			auto frame = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+			frame->SetWindowLook(state.look);
+			frame->SetFlags(state.flags);
+			frame->SetContentSize({200, 24});
+			frame->SetFocus(state.focus);
+			frame->SetHover(state.hover);
+			frame->SetPressed(state.pressed, true);
+			canvas.Save();
+			canvas.Translate(scheme * 220.0f + 10, row * 72.0f + 40);
+			frame->Draw(context);
+			canvas.Restore();
+		}
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "Frames", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+// A window "Frame" of 320 x 160 at (100, 100) with \a flags, with an empty
+// view to run code on the window's thread.
+class FramedWindow : public BWindow {
+public:
+	explicit FramedWindow(BWindowFlags flags)
+		:
+		BWindow({100, 100, 420, 260}, "Frame", BWindowLook::Titled, flags)
+	{
+		AddChild(std::make_unique<BView>(gfx::Rect{0, 0, 0, 0}, "probe", kFollowLeftTop,
+			BViewFlags()));
+	}
+};
+
+
+TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
+{
+	// What is tested: A window on NewGUI's headless platform with the frames
+	//   of the look (BWindowFrames::Look) in the macOS look; its minimize
+	//   button is clicked. A second window, not minimizable, is clicked at
+	//   the same place.
+	// Success criteria: The content lies 1 to the right of the window's left
+	//   and 33 below its top (outline and title bar); the window system is
+	//   told the three buttons as areas the window gets the mouse in; the
+	//   click minimizes the first window. The second offers two buttons and
+	//   stays shown.
+	// Why it matters: This is the frame as an application shows it: NewGUI
+	//   asks the look for it (CreateWindowDecorator()), places the content by
+	//   it and carries out its buttons.
+	//
+	// Given
+	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	(void)registered;
+	const std::string previous(LookRegistry::Default().Current()->Info().id);
+	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::kMacLookId).has_value());
+	BApplication::SetWindowFrames(BWindowFrames::Look);
+
+	struct Result {
+		gfx::Point offset;
+		int buttons = 0;
+		bool minimized = false;
+	};
+	const auto run = [](BWindowFlags flags) {
+		const test::TestEnvironment environment;
+		BApplication app("application/x-vnd.maclook-window-frame-test");
+		(void)app.UsePlatform(std::make_unique<platform::HeadlessPlatform>());
+		test::Driver driver(app);
+		auto window = std::make_unique<FramedWindow>(flags);
+		window->Show();
+		const BMessenger messenger = *BLooper::Run(std::move(window));
+		(void)driver.WaitForIdle();
+		Result result;
+		platform::HeadlessWindow* platformWindow = driver.Window("Frame").PlatformWindow();
+		if (platformWindow != nullptr) {
+			result.offset = platformWindow->FrameLayout().contentOffset;
+			for (const platform::WindowFrameArea& area : platformWindow->FrameLayout().areas) {
+				if (area.hit == platform::WindowFrameHit::Normal)
+					result.buttons++;
+			}
+			(void)driver.ClickAt(driver.Window("Frame"), {39, -16});
+			(void)driver.WaitForIdle();
+			result.minimized = platformWindow->IsMinimized();
+		}
+		(void)messenger.SendMessage(kQuitRequested);
+		(void)messenger.WaitForLooperQuit(5s);
+		return result;
+	};
+
+	// When
+	const Result minimizable = run({});
+	const Result fixed = run(BWindowFlag::NotMinimizable);
+	BApplication::SetWindowFrames(BWindowFrames::System);
+	(void)LookRegistry::Default().SetCurrent(previous);
+
+	// Then
+	EXPECT_EQ(minimizable.offset, (gfx::Point{1, 33}));
+	EXPECT_EQ(minimizable.buttons, 3);
+	EXPECT_TRUE(minimizable.minimized);
+	EXPECT_EQ(fixed.buttons, 2);
+	EXPECT_FALSE(fixed.minimized);
+}
+
+
+} // namespace

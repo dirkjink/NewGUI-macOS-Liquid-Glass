@@ -9,6 +9,7 @@
 #include <memory>
 
 #include <ngui/ControlLook.h>
+#include <ngui/WindowDecorator.h>
 #include <ngui/gfx/RRect.h>
 
 
@@ -41,8 +42,9 @@ namespace gfx = ngui::gfx;
 
 	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
 	DrawButtonBackground(), the frame insets of FrameType::Button and the
-	label of the default button), the check box (DrawCheckBox()) and the
-	radio button (DrawRadioButton()). Every other method still hands its work to
+	label of the default button), the check box (DrawCheckBox()), the
+	radio button (DrawRadioButton()) and the window frame
+	(CreateWindowDecorator(), MacWindowDecorator). Every other method still hands its work to
 	a base look, NewGUI's flat look; the drawing in the macOS style replaces
 	them one by one, with the measurements of docs/mac-look-masse.md. The
 	base look is const and without state after construction, as the look
@@ -335,6 +337,11 @@ public:
 									BOrientation orientation) const override;
 
 			ControlStateFlags Flags(const BControl& control) const override;
+
+			std::unique_ptr<ngui::WindowDecorator> CreateWindowDecorator(
+									const TextSystem& text) const override;
+									// MacWindowDecorator: the title bar with the
+									// three buttons (NewGUI specification 18.9).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,

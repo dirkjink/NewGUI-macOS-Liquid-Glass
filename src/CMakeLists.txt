@@ -2,8 +2,11 @@
 # it (maclook::RegisterMacLook()). Position-independent, as the plugin below
 # links it into a shared module.
 add_library(maclook_look
+    MacColors.h
     MacControlLook.cpp
     MacControlLook.h
+    MacWindowDecorator.cpp
+    MacWindowDecorator.h
     "${PROJECT_SOURCE_DIR}/include/maclook/MacLook.h")
 add_library(maclook::look ALIAS maclook_look)
 target_include_directories(maclook_look

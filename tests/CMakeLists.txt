@@ -12,6 +12,7 @@ add_executable(maclook_tests
     CheckBoxTest.cpp
     MacLookTest.cpp
     Reference.h
+    WindowFrameTest.cpp
     fuzz/FuzzRegressionTest.cpp
     fuzz/FuzzTarget.h
     ${fuzzTargetSources})

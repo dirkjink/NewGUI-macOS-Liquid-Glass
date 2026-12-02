@@ -80,14 +80,16 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
 | Höhe ohne Toolbar | 32 pt (66 pt mit Toolbar) |
 | Ampel-Knöpfe | Ø 14 pt, Mittelpunkte bei x = 16, 39, 62 pt (Abstand 23 pt), y = 16 pt (mit Toolbar x = 26, 49, 72, y = 26) |
 | Ampelfarben aktiv | rot #FF5C5F, gelb #FAC800, grün #34C759 (am Mittelpunkt gemessen) |
-| Ampel inaktiv | alle drei #DCDCDC (hell) |
+| Ampel-Ring | 0,5 pt dunkler: rot #FF2025 / #EF1015, gelb #F8B300 / #E8A400, grün #00B21C / #00A30C (hell / dunkel) |
+| Ampel inaktiv | alle drei #DCDCDC hell, #414141 dunkel; Ring #CFCFCF / #4D4D4D |
 | Trennlinie unter der Leiste | 1 pt, #E6E6E6 hell / #232323 dunkel (nur ohne Toolbar) |
-| Titel | fett (SF Bold 13 pt), Text beginnt bei x ≈ 84 pt (Fenster 320 pt breit, Text 51 pt lang); Farbe wie Text |
-| Dunkel | oben eine 0,5-pt-Lichtkante #353535 |
+| Titel | fett (SF Bold 13 pt), linksbündig ab x = 84,5 pt (Fenster 320 pt breit, Text 51 pt lang), Grundlinie bei y ≈ 21,5 pt; Farbe aktiv #1F1F1F hell / #9A9A9A dunkel, inaktiv #858585 / #5F5F5F |
+| Dunkel | oben eine Lichtkante von 1 pt: 0,5 pt #4B4B4B, darunter 0,5 pt #353535 |
 | Fensterhintergrund | #FFFFFF hell, #1E1E1E dunkel |
 | Fensterecke | Radius ≈ 18 pt (Handscreenshot, 2x), oben und unten gleich |
 | Fensterschatten | schwarz, nach unten versetzt: unten ≈ 30 pt Ausdehnung (Alpha 122→0 hell, 247→0 dunkel), seitlich ≈ 20 pt, oben ≈ 12 pt; Deckkraft hell ≈ 26 %, dunkel ≈ 45 % |
-| Fensterrand dunkel | 1 pt Außenlinie ≈ #525554, innen Fläche ≈ #272B29 |
+| Fensterrand dunkel | 1 pt Außenlinie ≈ #525554, außen davor 0,5 pt fast Schwarz; innen Fläche ≈ #272B29 (Material über dem Hintergrund, im gerenderten Fenster #1E1E1E) |
+| Fensterrand hell | 0,5 pt Außenlinie, Schwarz mit etwa 20 % Deckkraft (aus dem Handscreenshot, vom Schatten getrennt) |
 | Menü (Material) | Radius ≈ 13–14 pt; Hintergrund halbtransparent mit Weichzeichner (hell ≈ #F8FBF9 über Inhalt, dunkel ≈ #282C2B); 1 pt Rand hell ≈ #B2B2B2, dunkel ≈ #060706 mit hellem Innenrand |
 | Menüschatten | weich, ≈ 18 pt Ausdehnung, unten stärker |
 | Menüzeile Auswahl | 130×24 pt, Abstand 5 pt seitlich, Radius ≈ 7; hell #6BA0F9, dunkel #315FC4 (halbtransparentes Akzentblau, nicht #007AFF) |
@@ -118,6 +120,13 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   Nicht gemessen: aus und deaktiviert (der Look nimmt die Aus-Farbe mit 50 % Deckkraft), gedrückt
   (aus wie der gedrückte Button, an wie der gedrückte Default-Button). Die Markierung deaktiviert
   ist Weiß mit 50 % Deckkraft (gemessen).
+- **Fensterrahmen:** Der Look zeichnet die Außenlinie 1 pt breit (hell Schwarz 20 %, dunkel #525554)
+  und rundet nur die oberen Ecken (18 pt); die unteren bleiben eckig, bis NewGUI den Inhalt maskieren
+  kann, und der Schatten fehlt noch. Nicht gemessen: die Symbole × − + unter der Maus (Schwarz 50 %,
+  1,25 pt), der gedrückte Button (20 % dunkler), die Leiste eines schwebenden Fensters (wie die
+  normale) und wo das Fenster seine Größe ändert (der Look: unten rechts, 3 pt in den Inhalt hinein;
+  macOS kann es an jedem Rand, von einem Saum außerhalb des Fensters aus). Ein Fenster, schmaler als
+  seine Buttons, behält eine Leiste von 78 pt.
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).
 - **Weiter offen:** Fokusring-Breite (der Look nimmt den 2-pt-Rahmen um den Button), Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
