@@ -125,6 +125,15 @@ constexpr float kGroupRadius = 11.5f;
 // (3.4 pt), so that no view reaches out of them.
 constexpr float kGroupInset = 6;
 
+// The tab bar (mac-reference/tabs.*.2x.png): the tabs as a segmented
+// control, centered on the top edge of the content's surface (TabBar(),
+// NewGUI specification 18.12). The track is black at 8 % (dark mode: white)
+// over what lies beneath, rounded 6 pt at its ends; the selected segment is
+// the accent (BColorWhich::ControlMark), rounded 6 pt, its label white.
+constexpr Shade kTabTrack{Hex(0x000000, 20 / 255.0f), Hex(0xFFFFFF, 20 / 255.0f)};
+constexpr float kTabRadius = 6;
+constexpr gfx::Color kSelectedTabText = Hex(0xFFFFFF);
+
 // The separator (mac-reference/separator.*.2x.png) and the borders of the
 // look: a line of 1 pt in the controls' border color
 // (BColorWhich::ControlBorder, #E6E6E6 / #343434).
@@ -226,14 +235,52 @@ Grown(const gfx::Radii& radii, float inset)
 }
 
 
-// The text color of a label: white on an enabled default button, otherwise
-// as the caller asks.
+// The text color of a label: white on an enabled default button and on the
+// selected tab (activated, but not a control: NewGUI specification 18.12),
+// otherwise as the caller asks.
 const gfx::Color*
 LabelColor(ControlStateFlags flags, const gfx::Color* textColor)
 {
-	if (flags.Has(ControlState::DefaultButton) && !flags.Has(ControlState::Disabled))
+	if (flags.Has(ControlState::Disabled))
+		return textColor;
+	if (flags.Has(ControlState::DefaultButton))
 		return &kDefaultButtonText;
+	if (flags.Has(ControlState::Activated) && !flags.Has(ControlState::IsControl))
+		return &kSelectedTabText;
 	return textColor;
+}
+
+
+// The segment of tab \a index (\a first to \a last) in \a rect, on the bar
+// along \a side: without the pixel BTabView lets a tab share with the next,
+// rounded at the ends of the bar.
+gfx::RRect
+TabSegment(gfx::Rect rect, Border side, std::int32_t index, std::int32_t first,
+	std::int32_t last)
+{
+	const bool across = side == Border::Top || side == Border::Bottom;
+	if (index != last) {
+		if (across)
+			rect.x1 -= 1;
+		else
+			rect.y1 -= 1;
+	}
+	gfx::Radii radii{0, 0, 0, 0};
+	if (index == first) {
+		radii.tl = kTabRadius;
+		if (across)
+			radii.bl = kTabRadius;
+		else
+			radii.tr = kTabRadius;
+	}
+	if (index == last) {
+		radii.br = kTabRadius;
+		if (across)
+			radii.tr = kTabRadius;
+		else
+			radii.bl = kTabRadius;
+	}
+	return {rect, radii};
 }
 
 
@@ -653,23 +700,35 @@ MacControlLook::DrawSliderHashMarks(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawActiveTab(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders, Border side,
-	std::int32_t index, std::int32_t selected, std::int32_t first,
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags /*borders*/, Border side,
+	std::int32_t index, std::int32_t /*selected*/, std::int32_t first,
 	std::int32_t last) const
 {
-	fBase->DrawActiveTab(context, rect, base, flags, borders, side, index, selected, first,
-		last);
+	// the track goes on under the selected segment, which is rounded all
+	// round
+	const gfx::RRect segment = TabSegment(rect, side, index, first, last);
+	if (segment.rect.x0 >= segment.rect.x1 || segment.rect.y0 >= segment.rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	context.canvas.FillRRect(segment, {.color = kTabTrack.For(palette)});
+	gfx::Color accent = palette.Get(BColorWhich::ControlMark);
+	if (flags.Has(ControlState::Disabled))
+		accent = Disabled(accent, palette);
+	context.canvas.FillRRect({segment.rect, gfx::Radii::Uniform(kTabRadius)},
+		{.color = accent});
 }
 
 
 void
 MacControlLook::DrawInactiveTab(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders, Border side,
-	std::int32_t index, std::int32_t selected, std::int32_t first,
+	const gfx::Color& /*base*/, ControlStateFlags /*flags*/, BorderFlags /*borders*/,
+	Border side, std::int32_t index, std::int32_t /*selected*/, std::int32_t first,
 	std::int32_t last) const
 {
-	fBase->DrawInactiveTab(context, rect, base, flags, borders, side, index, selected,
-		first, last);
+	const gfx::RRect segment = TabSegment(rect, side, index, first, last);
+	if (segment.rect.x0 >= segment.rect.x1 || segment.rect.y0 >= segment.rect.y1)
+		return;
+	context.canvas.FillRRect(segment, {.color = kTabTrack.For(context.palette)});
 }
 
 
@@ -825,11 +884,12 @@ MacControlLook::DrawButtonWithPopUpBackground(DrawContext& context, gfx::Rect& r
 
 
 void
-MacControlLook::DrawTabFrame(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders,
-	BBorderStyle borderStyle, Border side) const
+MacControlLook::DrawTabFrame(DrawContext& /*context*/, gfx::Rect& /*rect*/,
+	const gfx::Color& /*base*/, ControlStateFlags /*flags*/, BorderFlags /*borders*/,
+	BBorderStyle /*borderStyle*/, Border /*side*/) const
 {
-	fBase->DrawTabFrame(context, rect, base, flags, borders, borderStyle, side);
+	// The strip behind the tabs stays empty: the tabs are the segmented
+	// control, over the content's surface (TabBar()).
 }
 
 
@@ -1015,6 +1075,13 @@ std::optional<gfx::Color>
 MacControlLook::GroupBackground(const Palette& palette) const
 {
 	return kGroupSurface.For(palette);
+}
+
+
+TabBarLayout
+MacControlLook::TabBar() const
+{
+	return {.centered = true, .overContent = true};
 }
 
 

@@ -53,7 +53,7 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
 	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
 	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
-	"DrawGroupFrame", "DrawBorder"};
+	"DrawGroupFrame", "DrawBorder", "DrawTabs"};
 
 
 bool

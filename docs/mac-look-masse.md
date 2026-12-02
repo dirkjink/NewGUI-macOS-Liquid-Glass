@@ -12,7 +12,7 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 |---|---|---|---|---|
 | Push-Button | Höhe 24, Breite = Text + 24 | 65 × 24 | 6 | Rechteck mit Rundung |
 | Popup-Button | 94 × 24 | 94 × 24 | 6 | wie Button (#EBEBEB / #303030); Doppelpfeil rechts, Mitte 13,75 pt vom rechten Rand: zwei Winkel je 6 × 3 pt, 3,2 pt auseinander, 1,4 pt stark, in der Farbe des Control-Texts (#242424 / #DFDFDF) |
-| Segmented Control | Höhe 24 | 148 × 24 (3 Segmente) | 6 | gewähltes Segment heller abgesetzt |
+| Segmented Control | Höhe 24 | 148 × 24 (3 Segmente) | 6 | Spur #EBEBEB / #303030 (über der Tab-Ansicht: Schwarz bzw. Weiß 8 % über dem Untergrund); gewähltes Segment volle Höhe in der Akzentfarbe (#0077F9 / #067DFF), Radius 6, Beschriftung weiß |
 | Stepper | 20 × 26 | 20 × 26 | 6 | zwei Hälften, Trennlinie in der Mitte |
 | Checkbox | Kästchen 16 × 16 | 16 × 16 | 4,5–5 | Häkchen weiß auf Akzentfarbe |
 | Radio-Button | Kreis 16 × 16 | 16 × 16 | 8 | Punkt weiß auf Akzentfarbe |
@@ -23,7 +23,7 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 | Suchfeld | 160 × 22 | 162 × 26 | 13 | Kapsel |
 | Combo-Box | 140 × 24 | 142 × 26 | 6–7 | wie Textfeld |
 | Gruppenbox | beliebig | – | 11,5 | Füllung #F7F7F7 / #252525, kein Rand, Titel darüber (Box 160 × 80: Titel 12 pt, Fläche 160 × 68) |
-| Tab-Ansicht (Fläche) | beliebig | – | 5 | Füllung mit weichem Rand oben |
+| Tab-Ansicht (Fläche) | beliebig | – | 5 | Füllung #F7F7F7 / #252525 mit weichem Rand (1 pt: außen #ECECEC / #404040, innen #F4F4F4 / #313131); die Tabs als Segmented Control mittig auf der Oberkante, die Fläche beginnt in ihrer Mitte |
 | Trennlinie | 1 pt | 1 pt | 0 | `separator`-Farbe |
 | Scrollbalken | Breite 17 (Standard) | Knopf ≈ 4 pt dick | Kapsel | siehe 4 |
 | Systemschrift | SF, 13 pt (klein 11, Beschriftung 10) | | | |
@@ -131,6 +131,7 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
 - **Slider und Fortschrittsbalken:** Der Knopf füllt den Rahmen, den `BSlider` ihm gibt (18 × 14 bei der Spurdicke 6, macOS 20 × 16). Ohne eigene Füllfarbe der Anwendung füllt der Look den Teil vor dem Knopf in der Akzentfarbe, wie macOS. Nicht gemessen: der Schatten des Knopfs genau (der Look legt Ringe mit 3, 2 und 1,5 % Schwarz um ihn, macOS zeichnet ihn weich), ein deaktivierter Slider (Füllung wie ein deaktivierter Akzent, Knopf halb zum Fensterhintergrund) und ein fokussierter (Ring in der Fokusfarbe um den Knopf); Teilstriche und Dreieck-Knopf zeichnet noch der flache Look.
 - **Popup-Button:** `BMenuField` zeichnet den Rahmen um seine Menüleiste (der Look: Fokusring im 2-pt-Rand, wie beim Button), die Leiste ihren Hintergrund mit dem Doppelpfeil. Nicht gemessen: deaktiviert (Fläche wie der deaktivierte Button, Pfeil mit 25 %). Ein Button mit Popup-Verhalten (`BButton`, `DrawButtonWithPopUpBackground()`) zeichnet noch der flache Look.
 - **Gruppenbox und Trennlinie:** Die Box ist eine gefüllte Fläche ohne Rand (Radius 11,5 pt als Kreis, an `box.*.2x.png` angepasst; der Kreis-Fit der Tabelle in 1 ergab 13), ihr Titel steht darüber. NewGUI legt die Views in der Box auf die Fläche und setzt den Titel darüber, weil der Look die Fläche nennt (`GroupBackground()`, NewGUI-Spezifikation 18.11). Nicht gemessen: der Abstand des Inhalts vom Rand der Fläche (der Look nimmt 6 pt, mehr als die Ecken brauchen) und Schrift und Lage des Titels (NewGUI zeichnet ihn fett wie Haiku, ab x = 10; macOS normal, kleiner). Die Trennlinie (`BSeparatorView`, eine Box von 1 pt Höhe) und die Ränder von `DrawBorder()` (Unterkante der Menüleiste, schlichte Tab-Ansicht) sind 1 pt in der Randfarbe der Controls.
+- **Tab-Ansicht:** Die Tabs sind ein Segmented Control (Spur 8 % über dem Untergrund, gewähltes Segment in der Akzentfarbe mit weißer Beschriftung), mittig auf der Oberkante der Fläche, die durch ihre Mitte läuft; NewGUI ordnet sie so an, weil der Look es verlangt (`TabBar()`, NewGUI-Spezifikation 18.12). Abweichungen: Die Fläche zeichnet der Look wie die Gruppenbox (Radius 11,5 statt 5, ohne den weichen Rand), weil `BTabView` sie wie eine Box zeichnen lässt (`DrawGroupFrame()`); Höhe und Breite der Tabs berechnet `BTabView` aus der Schrift (macOS: 24 pt hoch, Breite je Beschriftung); macOS rückt die Fläche 7 pt vom Rand der Ansicht ein, NewGUI nicht. Nicht gemessen: Trennlinien zwischen zwei nicht gewählten Segmenten (der Look zeichnet keine), ein deaktivierter Tab (Akzent wie deaktiviert), der Fokus (NewGUIs Strich unter dem Label). Ein eigenständiges Segmented Control hat NewGUI nicht.
 - **Textfeld:** noch nicht in macOS-Gestalt. `BTextControl` legt seine Text-View nur 2 Pixel in den Rahmen, und die Text-View füllt ihr eckiges Rechteck selbst; ein Rand mit 6–7 pt Rundung würde an den Ecken verdeckt. Dafür muss NewGUI den Abstand dem Look überlassen.
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).
