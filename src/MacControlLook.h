@@ -44,7 +44,9 @@ namespace gfx = ngui::gfx;
 	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
 	DrawButtonBackground(), the frame insets of FrameType::Button and the
 	label of the default button), the check box (DrawCheckBox()), the
-	radio button (DrawRadioButton()) and the window frame
+	radio button (DrawRadioButton()), the slider (DrawSliderBar(),
+	DrawSliderThumb(), SliderBarColor()), the progress bar
+	(DrawStatusBar()) and the window frame
 	(CreateWindowDecorator(), MacWindowDecorator); the look brings macOS's
 	system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS

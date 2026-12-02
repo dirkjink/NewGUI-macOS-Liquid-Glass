@@ -1,0 +1,223 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The slider and the progress bar in the macOS style: DrawSliderBar(),
+// DrawSliderThumb(), SliderBarColor() and DrawStatusBar(), rendered by Skia
+// against the reference images of mac-reference/ (docs/mac-look-masse.md).
+
+
+#include <maclook/MacLook.h>
+
+#include <cstdint>
+#include <string>
+#include <utility>
+
+#include <gtest/gtest.h>
+
+#include <ngui/Palette.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/test/GTest.h>
+#include <ngui/test/Image.h>
+#include <ngui/test/Render.h>
+
+#include "Reference.h"
+
+
+namespace {
+
+
+using namespace ngui;
+using namespace maclook_test;
+
+
+// What \a draw draws on a canvas of \a width x \a height points with the
+// macOS palette, rendered by Skia at scale 2 on \a clear.
+template<typename Draw>
+std::expected<test::Image, Error>
+Rendered(Draw draw, float width, float height, const Palette& palette,
+	const gfx::Color& clear)
+{
+	const auto look = maclook::CreateMacLook();
+	gfx::Canvas canvas({0, 0, width, height});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+	draw(*look, context);
+	gfx::SkiaBackend backend;
+	return test::RenderToImage(backend, *canvas.Finish(), 2, clear);
+}
+
+
+TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb)
+{
+	// What is tested: SliderBarColor() light and dark; the drawing commands of
+	//   DrawSliderBar() at 0.5, rendered by Skia, when BSlider asks for no
+	//   fill (left and right color the same, its default) and when it asks
+	//   for a red one (UseFillColor()).
+	// Success criteria: The bar's color is macOS's track grey (#E6E6E6 /
+	//   #343434). Without a fill of its own the part before the thumb is the
+	//   palette's accent (ControlMark, #0077F9); with one, red.
+	// Why it matters: BSlider fills the bar only on request, macOS always
+	//   does, in the accent; a fill color the application chose must still
+	//   win.
+	const auto look = maclook::CreateMacLook();
+	const Palette light = maclook::MacPalette(false);
+	const gfx::Color track = look->SliderBarColor(light, {});
+	const gfx::Color red{1, 0, 0, 1};
+	// the bar from 0 to 100 at 0.5: a pixel before the middle and one after
+	const auto bar = [&](const gfx::Color& left) {
+		const auto image = Rendered([&](const ControlLook& slider, DrawContext& context) {
+			slider.DrawSliderBar(context, {0, 7, 100, 13}, {}, left, track, 0.5f, {},
+				BOrientation::Horizontal);
+		}, 100, 20, light, {1, 1, 1, 1});
+		if (!image.has_value())
+			return std::pair<test::Rgba8, test::Rgba8>{};
+		return std::pair{image->At(40, 20), image->At(160, 20)};
+	};
+	const auto rgb = [](const gfx::Color& color) {
+		const auto byte = [](float value) { return static_cast<std::uint8_t>(value * 255 + 0.5f); };
+		return test::Rgba8{byte(color.r), byte(color.g), byte(color.b), 255};
+	};
+
+	const auto [plainBefore, plainAfter] = bar(track);
+	const auto [filledBefore, filledAfter] = bar(red);
+
+	EXPECT_EQ(track, gfx::Color::FromRgba8(0xE6, 0xE6, 0xE6, 255));
+	EXPECT_EQ(look->SliderBarColor(maclook::MacPalette(true), {}),
+		gfx::Color::FromRgba8(0x34, 0x34, 0x34, 255));
+	EXPECT_EQ(plainBefore, rgb(light.Get(BColorWhich::ControlMark)));
+	EXPECT_EQ(plainAfter, rgb(track));
+	EXPECT_EQ(filledBefore, rgb(red));
+	EXPECT_EQ(filledAfter, rgb(track));
+}
+
+
+TEST(SliderTest, MatchesTheReferenceImages)
+{
+	// What is tested: The slider (track, fill and thumb) and the progress bar
+	//   of the macOS look, light and dark, rendered by Skia at scale 2 in the
+	//   size and place of the reference images of macOS 26
+	//   (mac-reference/{slider,progress}.{light,dark}.2x.png): the slider's
+	//   frame 160 x 24 at (12, 12) with the thumb 20 x 16 where macOS has
+	//   it; the progress bar's frame 160 x 12 at (12, 12), filled to x = 107.
+	// Success criteria: In the control and 2 points around it, at least 97 %
+	//   of the pixels are within 6 of the reference in every component.
+	//   Measured: progress bar 99.3 % light and dark; slider 98.7 % light and
+	//   98.4 % dark. The rest are the thumb's corners, which macOS rounds as a
+	//   continuous curve and the look as a circle, its shadow, which macOS
+	//   blurs, and the ends of the capsules.
+	// Why it matters: The reference images are what the look imitates; this
+	//   ties the thickness of track and bar, their colors and the thumb to
+	//   them.
+	for (const bool dark : {false, true}) {
+		const Palette palette = maclook::MacPalette(dark);
+		const std::string scheme = dark ? ".dark" : ".light";
+		{
+			SCOPED_TRACE("progress" + scheme);
+			const auto expected = ReadReference("progress" + scheme + ".2x.png");
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered([](const ControlLook& look, DrawContext& context) {
+				gfx::Rect rect{12, 12, 172, 24};
+				look.DrawStatusBar(context, rect, {},
+					context.palette.Get(BColorWhich::StatusBar), 107);
+			}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+				BackgroundOf(*expected));
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			// the bar and 2 points around it
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[](std::int32_t x, std::int32_t y) {
+					return x >= 20 && x < 348 && y >= 24 && y < 48;
+				});
+			EXPECT_TRUE(agreement.AtLeast(97))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+		{
+			SCOPED_TRACE("slider" + scheme);
+			const auto expected = ReadReference("slider" + scheme + ".2x.png");
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered([](const ControlLook& look, DrawContext& context) {
+				const gfx::Color track = look.SliderBarColor(context.palette, {});
+				look.DrawSliderBar(context, {12, 21, 172, 27}, {}, track, track,
+					(77.0f - 12) / 160, {}, BOrientation::Horizontal);
+				gfx::Rect thumb{67, 16, 87, 32};
+				look.DrawSliderThumb(context, thumb, {}, {}, BOrientation::Horizontal);
+			}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+				BackgroundOf(*expected));
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			// the slider and 2 points around it
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[](std::int32_t x, std::int32_t y) {
+					return x >= 20 && x < 348 && y >= 22 && y < 70;
+				});
+			EXPECT_TRUE(agreement.AtLeast(97))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+	}
+}
+
+
+TEST(SliderTest, MatchesItsSnapshot)
+{
+	// What is tested: Horizontal sliders at 0, 0.5 and 1, one focused, one
+	//   disabled, a vertical one, and progress bars at 0, a sliver, half and
+	//   full, light and dark, rendered by Skia at scale 1 and 2 against
+	//   SliderTest_Sliders.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The reference images show one slider and one progress
+	//   bar; the snapshot pins the ends, the focus, the disabled and vertical
+	//   slider and a fill narrower than the bar is high.
+	const auto look = maclook::CreateMacLook();
+	gfx::Canvas canvas({0, 0, 2 * 200, 220});
+	const gfx::Caps caps;
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		const float left = scheme * 200.0f;
+		canvas.FillRect({left, 0, left + 200, 220},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		const gfx::Color track = look->SliderBarColor(palette, {});
+		const struct {
+			float				value;
+			ControlStateFlags	flags;
+		} sliders[] = {{0, {}}, {0.5f, {}}, {1, {}}, {0.3f, ControlState::Focused},
+			{0.7f, ControlState::Disabled}};
+		for (int row = 0; row < 5; row++) {
+			const float y = 10 + row * 24.0f;
+			const gfx::Rect bar{left + 20, y + 9, left + 150, y + 15};
+			look->DrawSliderBar(context, bar, {}, track, track, sliders[row].value,
+				sliders[row].flags, BOrientation::Horizontal);
+			const float x = bar.x0 + (bar.x1 - bar.x0) * sliders[row].value;
+			gfx::Rect thumb{x - 9, y + 5, x + 9, y + 19};
+			look->DrawSliderThumb(context, thumb, {}, sliders[row].flags,
+				BOrientation::Horizontal);
+		}
+		look->DrawSliderBar(context, {left + 172, 20, left + 178, 120}, {}, track, track,
+			0.25f, {}, BOrientation::Vertical);
+		gfx::Rect vertical{left + 168, 86, left + 182, 104};
+		look->DrawSliderThumb(context, vertical, {}, {}, BOrientation::Vertical);
+		const float positions[] = {0, 3, 0.5f, 1};
+		for (int row = 0; row < 4; row++) {
+			const float y = 136 + row * 20.0f;
+			gfx::Rect rect{left + 20, y, left + 180, y + 12};
+			const float end = row == 1 ? rect.x0 + positions[row]
+				: rect.x0 + (rect.x1 - rect.x0) * positions[row];
+			look->DrawStatusBar(context, rect, {}, palette.Get(BColorWhich::StatusBar), end);
+		}
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "Sliders", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+} // namespace

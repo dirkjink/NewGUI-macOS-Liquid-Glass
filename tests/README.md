@@ -11,6 +11,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
 | `CheckBoxTest.cpp` | Checkbox und Radio-Button: Kästchen, Markierung je Wert, Fokusring; mit Skia gegen die Referenzbilder und gegen ihren Snapshot |
 | `PaletteTest.cpp` | die Systemfarben (`MacPalette()`): gemessene Rollen hell und dunkel, die Akzentfarbe, der Look bringt sie der Anwendung |
+| `SliderTest.cpp` | Slider und Fortschrittsbalken: Füllung in der Akzentfarbe oder der Farbe der Anwendung; mit Skia gegen `slider.*` und `progress.*.2x.png` und gegen ihren Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |
 

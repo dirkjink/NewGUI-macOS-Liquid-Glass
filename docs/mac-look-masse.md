@@ -17,8 +17,8 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 | Checkbox | Kästchen 16 × 16 | 16 × 16 | 4,5–5 | Häkchen weiß auf Akzentfarbe |
 | Radio-Button | Kreis 16 × 16 | 16 × 16 | 8 | Punkt weiß auf Akzentfarbe |
 | Switch | 54 × 24 | 54 × 24 | 12 | Kapsel, Knopf weiß |
-| Slider (horizontal) | Höhe 24 | Spur 4 pt dick, Knopf ≈ 20 × 16 | Spur 2, Knopf 8 | Kapsel-Spur, Knopf weiß mit Schatten |
-| Fortschrittsbalken | Höhe 12 | Balken 8 pt hoch | 4 | Kapsel |
+| Slider (horizontal) | Höhe 24 | Spur 6 pt dick, Knopf 20 × 16 | Spur 3, Knopf 8 | Kapsel-Spur, links Akzent (#0077F9 / #067DFF), rechts #E6E6E6 / #343434; Knopf weiß mit weichem Schatten, dunkel #DDDDDD mit dunkler Kante unten |
+| Fortschrittsbalken | Höhe 12 | Balken 8 pt hoch | 4 | Kapsel; Spur #F0F0F0 / #303030 mit 0,5-pt-Rand #DFDFDF / #383838, Füllung #007AFF ohne Rand |
 | Textfeld | 140 × 22 | 142 × 24 | 6–7 | Rand 1 pt, innen Dokumentfarbe |
 | Suchfeld | 160 × 22 | 162 × 26 | 13 | Kapsel |
 | Combo-Box | 140 × 24 | 142 × 26 | 6–7 | wie Textfeld |
@@ -127,6 +127,8 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   normale) und wo das Fenster seine Größe ändert (der Look: unten rechts, 3 pt in den Inhalt hinein;
   macOS kann es an jedem Rand, von einem Saum außerhalb des Fensters aus). Ein Fenster, schmaler als
   seine Buttons, behält eine Leiste von 78 pt.
+- **Slider und Fortschrittsbalken:** Der Knopf füllt den Rahmen, den `BSlider` ihm gibt (18 × 14 bei der Spurdicke 6, macOS 20 × 16). Ohne eigene Füllfarbe der Anwendung füllt der Look den Teil vor dem Knopf in der Akzentfarbe, wie macOS. Nicht gemessen: der Schatten des Knopfs genau (der Look legt Ringe mit 3, 2 und 1,5 % Schwarz um ihn, macOS zeichnet ihn weich), ein deaktivierter Slider (Füllung wie ein deaktivierter Akzent, Knopf halb zum Fensterhintergrund) und ein fokussierter (Ring in der Fokusfarbe um den Knopf); Teilstriche und Dreieck-Knopf zeichnet noch der flache Look.
+- **Textfeld:** noch nicht in macOS-Gestalt. `BTextControl` legt seine Text-View nur 2 Pixel in den Rahmen, und die Text-View füllt ihr eckiges Rechteck selbst; ein Rand mit 6–7 pt Rundung würde an den Ecken verdeckt. Dafür muss NewGUI den Abstand dem Look überlassen.
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).
 - **Weiter offen:** Fokusring-Breite (der Look nimmt den 2-pt-Rahmen um den Button), Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
