@@ -104,6 +104,59 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 }
 
 
+TEST(PopUpTest, APullDownButtonHasOneChevron)
+{
+	// What is tested: The three overloads of DrawButtonWithPopUpBackground()
+	//   (a BButton with a menu), normal, as the default button and disabled;
+	//   the overload with a radius per corner with two of them 0.
+	// Success criteria: Each fills the push button's bezel (one rounded
+	//   rectangle, 6 at the corners) and strokes one chevron pointing down,
+	//   in the control text's color, white on the default button and at a
+	//   quarter disabled; corners the caller makes square stay square.
+	// Why it matters: macOS's pull-down button is a push button with one
+	//   chevron; the double arrow belongs to the popup button, which shows
+	//   its choice.
+	const auto look = maclook::CreateMacLook();
+	const Palette palette = maclook::MacPalette(false);
+	const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+	const auto recorded = [&](auto draw) {
+		gfx::Canvas canvas({0, 0, 120, 40});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		draw(context);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	const auto pullDown = [&](ControlStateFlags flags) {
+		return recorded([&](DrawContext& context) {
+			gfx::Rect rect{0, 0, 94, 24};
+			look->DrawButtonWithPopUpBackground(context, rect, base, flags, kAllBorders,
+				BOrientation::Horizontal);
+		});
+	};
+	const std::string normal = pullDown({});
+	const std::string defaultButton = pullDown(ControlState::DefaultButton);
+	const std::string disabled = pullDown(ControlState::Disabled);
+	const std::string radius = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawButtonWithPopUpBackground(context, rect, 4, base, {}, kAllBorders,
+			BOrientation::Horizontal);
+	});
+	const std::string corners = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawButtonWithPopUpBackground(context, rect, 4, 0, 4, 0, base, {}, kAllBorders,
+			BOrientation::Horizontal);
+	});
+
+	EXPECT_EQ(Count(normal, "FillRRect rrect=[0 0 94 24] radii=(6 6 6 6)"), 1) << normal;
+	EXPECT_EQ(Count(normal, "StrokePolyline"), 1) << normal;
+	EXPECT_EQ(Count(defaultButton, "closed=0 color=(1 1 1 1)"), 1)
+		<< defaultButton;
+	EXPECT_EQ(Count(disabled, " 0.25)"), 1) << disabled;
+	EXPECT_EQ(Count(radius, "radii=(6 6 6 6)"), 1) << radius;
+	EXPECT_EQ(Count(corners, "radii=(6 0 0 6)"), 1) << corners;
+}
+
+
 TEST(PopUpTest, MatchesTheReferenceImages)
 {
 	// What is tested: The popup button's bezel with the double arrow, light

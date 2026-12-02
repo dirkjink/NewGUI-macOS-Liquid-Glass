@@ -51,8 +51,14 @@ namespace gfx = ngui::gfx;
 	(DrawStatusBar()), the group box and the separator (DrawGroupFrame(),
 	GroupBackground(), the frame insets of FrameType::Group, DrawBorder()),
 	the tab bar as a segmented control (DrawActiveTab(), DrawInactiveTab(),
-	DrawTabFrame(), TabBar(), the label of the selected tab) and the window
-	frame (CreateWindowDecorator(), MacWindowDecorator); the
+	DrawTabFrame(), TabBar(), the label of the selected tab) and the pages
+	under it (DrawTabContentFrame()), the text field (DrawTextControlBorder(),
+	TextControlInsets()), the scroll bar (DrawScrollBarBackground(),
+	DrawScrollBarThumb(), DrawScrollBarBorder(), ScrollBarWidth(),
+	HasScrollBarArrows(), DrawScrollViewFrame()), the slider's tick marks
+	and triangle (DrawSliderHashMarks(), DrawSliderTriangle()), the
+	pull-down button (DrawButtonWithPopUpBackground()), macOS's heights
+	(ControlHeight()) and the window frame (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -363,6 +369,17 @@ public:
 			TabBarLayout		TabBar() const override;
 									// The tabs centered on the content's surface
 									// (NewGUI specification 18.12).
+			std::optional<float> ControlHeight(ngui::ControlKind kind,
+									const TextSystem& text) const override;
+			Insets				TextControlInsets(const TextSystem& text)
+									const override;
+			bool				HasScrollBarArrows() const override;
+			void				DrawTabContentFrame(DrawContext& context,
+									gfx::Rect& rect, const gfx::Color& base,
+									BorderFlags borders) const override;
+									// macOS's heights, the text field's room, the
+									// scroll bar without arrows and the tab view's
+									// pages (NewGUI specification 18.13).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
@@ -376,6 +393,9 @@ private:
 									bool popupIndicator, ControlStateFlags flags) const;
 			void				_DrawLines(DrawContext& context, gfx::Rect& rect,
 									BorderFlags borders) const;
+			void				_DrawPullDownBackground(DrawContext& context,
+									gfx::Rect& rect, const gfx::Radii& radii,
+									ControlStateFlags flags, BorderFlags borders) const;
 			float				_ButtonFrameInset(const TextSystem& text) const;
 			gfx::Rect			_DrawMarkBox(DrawContext& context, const gfx::Rect& rect,
 									float radiusPer16, ControlStateFlags flags) const;
