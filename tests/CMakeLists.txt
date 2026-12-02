@@ -9,7 +9,9 @@ file(GLOB fuzzTargetSources CONFIGURE_DEPENDS
 
 add_executable(maclook_tests
     ButtonTest.cpp
+    CheckBoxTest.cpp
     MacLookTest.cpp
+    Reference.h
     fuzz/FuzzRegressionTest.cpp
     fuzz/FuzzTarget.h
     ${fuzzTargetSources})

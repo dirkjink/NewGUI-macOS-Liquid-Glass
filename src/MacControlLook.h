@@ -41,7 +41,8 @@ namespace gfx = ngui::gfx;
 
 	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
 	DrawButtonBackground(), the frame insets of FrameType::Button and the
-	label of the default button). Every other method still hands its work to
+	label of the default button), the check box (DrawCheckBox()) and the
+	radio button (DrawRadioButton()). Every other method still hands its work to
 	a base look, NewGUI's flat look; the drawing in the macOS style replaces
 	them one by one, with the measurements of docs/mac-look-masse.md. The
 	base look is const and without state after construction, as the look
@@ -343,6 +344,8 @@ private:
 									gfx::Rect& rect, const gfx::Radii& radii,
 									ControlStateFlags flags, BorderFlags borders) const;
 			float				_ButtonFrameInset(const TextSystem& text) const;
+			gfx::Rect			_DrawMarkBox(DrawContext& context, const gfx::Rect& rect,
+									float radiusPer16, ControlStateFlags flags) const;
 
 			std::shared_ptr<const ControlLook> fBase;
 									// The flat look, which draws what is not yet

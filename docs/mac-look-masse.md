@@ -112,6 +112,12 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
 ## 5. Lücken und Folgerungen für die Umsetzung
 
 - **Fensterhintergrund Hell:** `windowBackgroundColor` liefert hier #FFFFFF; das System kann im echten Fenster einen anderen Wert mit Material zeigen. Gegen einen Screenshot prüfen.
+- **Checkbox und Radio-Button:** Der Look zeichnet die Ecken der Checkbox mit 5,5 pt Kreisradius,
+  Häkchen (Linienzug (3,95 | 8,7) – (6,95 | 12,05) – (11,8 | 4,65), 2 pt, runde Enden), Strich
+  (6,5 × 2 pt) und Punkt (Ø 5 pt) sind an die Referenzbilder angepasst (Punkte im 16-pt-Kästchen).
+  Nicht gemessen: aus und deaktiviert (der Look nimmt die Aus-Farbe mit 50 % Deckkraft), gedrückt
+  (aus wie der gedrückte Button, an wie der gedrückte Default-Button). Die Markierung deaktiviert
+  ist Weiß mit 50 % Deckkraft (gemessen).
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).
 - **Weiter offen:** Fokusring-Breite (der Look nimmt den 2-pt-Rahmen um den Button), Overlay-Scrollbalken-Spur, Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).

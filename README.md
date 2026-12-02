@@ -10,8 +10,9 @@ Die Maße und Farben, denen er folgt, stehen in [docs/mac-look-masse.md](docs/ma
 gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
 Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher den Push-Button (Fläche je
-Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, keine Randlinie);
-alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
+Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, keine Randlinie),
+die Checkbox und den Radio-Button (Kästchen und Kreis ohne Randlinie, an in Akzentfarbe mit
+weißem Häkchen, Strich oder Punkt); alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
 bekommen nacheinander ihre macOS-Gestalt.
 
 | Teil | Inhalt |

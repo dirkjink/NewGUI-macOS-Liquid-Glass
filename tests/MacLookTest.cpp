@@ -48,9 +48,10 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 
 
 // The drawing methods drawn in the macOS style (names of
-// test::EveryLookCall()), each tested on its own (ButtonTest.cpp)
+// test::EveryLookCall()), each tested on its own (ButtonTest.cpp,
+// CheckBoxTest.cpp)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
-	"DrawButtonBackground"};
+	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton"};
 
 
 bool
