@@ -114,6 +114,23 @@ constexpr float kChevronWidth = 1.4f;
 constexpr float kDisabledArrowOpacity = 0.25f;
 
 
+// The group box and the content of a tab view (mac-reference/box.*.2x.png):
+// a filled area without outline, its title above it (NewGUI specification
+// 18.11); a circular radius of 11.5 pt comes closest to macOS's continuous
+// corners. The views in it lie on the surface.
+constexpr Shade kGroupSurface{Hex(0xF7F7F7), Hex(0x252525)};
+constexpr float kGroupRadius = 11.5f;
+// Not measured: how far the box's content lies from its edge (NSBox's
+// content margins). The look takes 6 pt, more than the corners need
+// (3.4 pt), so that no view reaches out of them.
+constexpr float kGroupInset = 6;
+
+// The separator (mac-reference/separator.*.2x.png) and the borders of the
+// look: a line of 1 pt in the controls' border color
+// (BColorWhich::ControlBorder, #E6E6E6 / #343434).
+constexpr float kLineWidth = 1;
+
+
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
@@ -666,10 +683,14 @@ MacControlLook::DrawSplitter(DrawContext& context, gfx::Rect& rect,
 
 
 void
-MacControlLook::DrawBorder(DrawContext& context, gfx::Rect& rect, const gfx::Color& base,
-	BBorderStyle borderStyle, ControlStateFlags flags, BorderFlags borders) const
+MacControlLook::DrawBorder(DrawContext& context, gfx::Rect& rect, const gfx::Color& /*base*/,
+	BBorderStyle borderStyle, ControlStateFlags /*flags*/, BorderFlags borders) const
 {
-	fBase->DrawBorder(context, rect, base, borderStyle, flags, borders);
+	// Plain and fancy alike: macOS has one kind of line (BSeparatorView,
+	// the menu bar's bottom, a plain tab view)
+	if (borderStyle == BBorderStyle::None)
+		return;
+	_DrawLines(context, rect, borders);
 }
 
 
@@ -683,9 +704,22 @@ MacControlLook::DrawRaisedBorder(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawGroupFrame(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, BorderFlags borders) const
+	const gfx::Color& /*base*/, BorderFlags borders) const
 {
-	fBase->DrawGroupFrame(context, rect, base, borders);
+	// A box as a separator has one border (BBox: the top of a horizontal
+	// one, the left of a vertical one): a line.
+	if (borders == BorderFlags(Border::Top) || borders == BorderFlags(Border::Left)) {
+		_DrawLines(context, rect, borders);
+		return;
+	}
+
+	// A box, or the content of a tab view, whichever sides it has: the
+	// surface, rounded at every corner. It has no frame, so the rectangle
+	// stays (L6).
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	context.canvas.FillRRect({rect, gfx::Radii::Uniform(kGroupRadius)},
+		{.color = kGroupSurface.For(context.palette)});
 }
 
 
@@ -745,6 +779,9 @@ MacControlLook::FrameInsets(const TextSystem& text, FrameType frameType,
 		const float inset = _ButtonFrameInset(text);
 		return {inset, inset, inset, inset};
 	}
+	// A box spaces its content by these from the surface (18.11).
+	if (frameType == FrameType::Group)
+		return {kGroupInset, kGroupInset, kGroupInset, kGroupInset};
 	return fBase->FrameInsets(text, frameType, flags);
 }
 
@@ -974,10 +1011,43 @@ MacControlLook::Colors(bool dark, const std::optional<gfx::Color>& accent) const
 }
 
 
+std::optional<gfx::Color>
+MacControlLook::GroupBackground(const Palette& palette) const
+{
+	return kGroupSurface.For(palette);
+}
+
+
 std::unique_ptr<WindowDecorator>
 MacControlLook::CreateWindowDecorator(const TextSystem& text) const
 {
 	return std::make_unique<MacWindowDecorator>(text);
+}
+
+
+// A line of kLineWidth on each side of \a rect in \a borders, in the
+// controls' border color; \a rect shrinks by them (L6).
+void
+MacControlLook::_DrawLines(DrawContext& context, gfx::Rect& rect, BorderFlags borders) const
+{
+	gfx::Canvas& canvas = context.canvas;
+	const gfx::Paint paint{.color = context.palette.Get(BColorWhich::ControlBorder)};
+	if (borders.Has(Border::Left)) {
+		canvas.FillRect({rect.x0, rect.y0, rect.x0 + kLineWidth, rect.y1}, paint);
+		rect.x0 += kLineWidth;
+	}
+	if (borders.Has(Border::Top)) {
+		canvas.FillRect({rect.x0, rect.y0, rect.x1, rect.y0 + kLineWidth}, paint);
+		rect.y0 += kLineWidth;
+	}
+	if (borders.Has(Border::Right)) {
+		canvas.FillRect({rect.x1 - kLineWidth, rect.y0, rect.x1, rect.y1}, paint);
+		rect.x1 -= kLineWidth;
+	}
+	if (borders.Has(Border::Bottom)) {
+		canvas.FillRect({rect.x0, rect.y1 - kLineWidth, rect.x1, rect.y1}, paint);
+		rect.y1 -= kLineWidth;
+	}
 }
 
 

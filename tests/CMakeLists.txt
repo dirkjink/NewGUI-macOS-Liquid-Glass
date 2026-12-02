@@ -9,6 +9,7 @@ file(GLOB fuzzTargetSources CONFIGURE_DEPENDS
 
 add_executable(maclook_tests
     AccentTest.cpp
+    BoxTest.cpp
     ButtonTest.cpp
     CheckBoxTest.cpp
     MacLookTest.cpp

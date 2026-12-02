@@ -47,9 +47,10 @@ namespace gfx = ngui::gfx;
 	radio button (DrawRadioButton()), the popup button (DrawMenuFieldFrame(),
 	DrawMenuFieldBackground()), the slider (DrawSliderBar(),
 	DrawSliderThumb(), SliderBarColor()), the progress bar
-	(DrawStatusBar()) and the window frame
-	(CreateWindowDecorator(), MacWindowDecorator); the look brings macOS's
-	system colors (Colors(), MacPalette()). Every other method still hands
+	(DrawStatusBar()), the group box and the separator (DrawGroupFrame(),
+	GroupBackground(), the frame insets of FrameType::Group, DrawBorder())
+	and the window frame (CreateWindowDecorator(), MacWindowDecorator); the
+	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
 	docs/mac-look-masse.md. The base look is const and without state after
@@ -345,13 +346,17 @@ public:
 
 			std::unique_ptr<ngui::WindowDecorator> CreateWindowDecorator(
 									const TextSystem& text) const override;
+									// MacWindowDecorator: the title bar with the
+									// three buttons (NewGUI specification 18.9).
 			std::optional<Palette> Colors(bool dark,
 									const std::optional<gfx::Color>& accent)
 									const override;
 									// MacPalette(): macOS's system colors (NewGUI
 									// specification 18.10).
-									// MacWindowDecorator: the title bar with the
-									// three buttons (NewGUI specification 18.9).
+			std::optional<gfx::Color> GroupBackground(const Palette& palette)
+									const override;
+									// The surface of boxes and tab views (NewGUI
+									// specification 18.11).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
@@ -363,6 +368,8 @@ private:
 			void				_DrawMenuFieldBackground(DrawContext& context,
 									gfx::Rect& rect, const gfx::Radii& radii,
 									bool popupIndicator, ControlStateFlags flags) const;
+			void				_DrawLines(DrawContext& context, gfx::Rect& rect,
+									BorderFlags borders) const;
 			float				_ButtonFrameInset(const TextSystem& text) const;
 			gfx::Rect			_DrawMarkBox(DrawContext& context, const gfx::Rect& rect,
 									float radiusPer16, ControlStateFlags flags) const;

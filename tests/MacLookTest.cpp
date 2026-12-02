@@ -52,7 +52,8 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 // CheckBoxTest.cpp, PopUpTest.cpp, SliderTest.cpp)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
 	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
-	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar"};
+	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
+	"DrawGroupFrame", "DrawBorder"};
 
 
 bool
@@ -172,8 +173,8 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	// What is tested: The metrics of the look: label alignment and spacings,
 	//   scroll bar width in both orientations, the insets of every frame and
 	//   background type with and without the default-button state.
-	//   The frame of a button and the slider bar's color are the macOS look's
-	//   own (ButtonTest.cpp, SliderTest.cpp).
+	//   The frames of a button and a group and the slider bar's color are
+	//   the macOS look's own (ButtonTest.cpp, BoxTest.cpp, SliderTest.cpp).
 	// Success criteria: Every metric equals the flat look's.
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,
@@ -190,8 +191,10 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	for (const ControlStateFlags flags : {ControlStateFlags{},
 			ControlStateFlags{ControlState::DefaultButton}}) {
 		for (int type = 0; type <= static_cast<int>(FrameType::TextControl); type++) {
-			if (static_cast<FrameType>(type) == FrameType::Button)
+			if (static_cast<FrameType>(type) == FrameType::Button
+					|| static_cast<FrameType>(type) == FrameType::Group) {
 				continue;
+			}
 			EXPECT_EQ(mac->FrameInsets(text, static_cast<FrameType>(type), flags),
 				flat->FrameInsets(text, static_cast<FrameType>(type), flags)) << type;
 		}

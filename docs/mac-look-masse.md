@@ -22,7 +22,7 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 | Textfeld | 140 × 22 | 142 × 24 | 6–7 | Rand 1 pt, innen Dokumentfarbe |
 | Suchfeld | 160 × 22 | 162 × 26 | 13 | Kapsel |
 | Combo-Box | 140 × 24 | 142 × 26 | 6–7 | wie Textfeld |
-| Gruppenbox | beliebig | – | 13 | Füllung, kein Rand |
+| Gruppenbox | beliebig | – | 11,5 | Füllung #F7F7F7 / #252525, kein Rand, Titel darüber (Box 160 × 80: Titel 12 pt, Fläche 160 × 68) |
 | Tab-Ansicht (Fläche) | beliebig | – | 5 | Füllung mit weichem Rand oben |
 | Trennlinie | 1 pt | 1 pt | 0 | `separator`-Farbe |
 | Scrollbalken | Breite 17 (Standard) | Knopf ≈ 4 pt dick | Kapsel | siehe 4 |
@@ -37,7 +37,8 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 | Scrollview-Rand | 1 pt | #E5E5E5 / #353535 |
 | Trennlinie | 1 pt | #E6E6E6 / #343434 |
 | Buttons, Checkbox, Radio, Segmented | **keine** Randlinie, nur Fläche | – |
-| Tab-Fläche, Gruppenbox | 0–1 pt, weicher Verlauf zum Rand | #ECECEC → #F7F7F7 / #404040 → #252525 |
+| Tab-Fläche | 0–1 pt, weicher Verlauf zum Rand | #ECECEC → #F7F7F7 / #404040 → #252525 |
+| Gruppenbox | keine (Fläche bis an den Rand, `box.*.2x.png`) | – |
 
 ## 3. Farben
 
@@ -129,6 +130,7 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   seine Buttons, behält eine Leiste von 78 pt.
 - **Slider und Fortschrittsbalken:** Der Knopf füllt den Rahmen, den `BSlider` ihm gibt (18 × 14 bei der Spurdicke 6, macOS 20 × 16). Ohne eigene Füllfarbe der Anwendung füllt der Look den Teil vor dem Knopf in der Akzentfarbe, wie macOS. Nicht gemessen: der Schatten des Knopfs genau (der Look legt Ringe mit 3, 2 und 1,5 % Schwarz um ihn, macOS zeichnet ihn weich), ein deaktivierter Slider (Füllung wie ein deaktivierter Akzent, Knopf halb zum Fensterhintergrund) und ein fokussierter (Ring in der Fokusfarbe um den Knopf); Teilstriche und Dreieck-Knopf zeichnet noch der flache Look.
 - **Popup-Button:** `BMenuField` zeichnet den Rahmen um seine Menüleiste (der Look: Fokusring im 2-pt-Rand, wie beim Button), die Leiste ihren Hintergrund mit dem Doppelpfeil. Nicht gemessen: deaktiviert (Fläche wie der deaktivierte Button, Pfeil mit 25 %). Ein Button mit Popup-Verhalten (`BButton`, `DrawButtonWithPopUpBackground()`) zeichnet noch der flache Look.
+- **Gruppenbox und Trennlinie:** Die Box ist eine gefüllte Fläche ohne Rand (Radius 11,5 pt als Kreis, an `box.*.2x.png` angepasst; der Kreis-Fit der Tabelle in 1 ergab 13), ihr Titel steht darüber. NewGUI legt die Views in der Box auf die Fläche und setzt den Titel darüber, weil der Look die Fläche nennt (`GroupBackground()`, NewGUI-Spezifikation 18.11). Nicht gemessen: der Abstand des Inhalts vom Rand der Fläche (der Look nimmt 6 pt, mehr als die Ecken brauchen) und Schrift und Lage des Titels (NewGUI zeichnet ihn fett wie Haiku, ab x = 10; macOS normal, kleiner). Die Trennlinie (`BSeparatorView`, eine Box von 1 pt Höhe) und die Ränder von `DrawBorder()` (Unterkante der Menüleiste, schlichte Tab-Ansicht) sind 1 pt in der Randfarbe der Controls.
 - **Textfeld:** noch nicht in macOS-Gestalt. `BTextControl` legt seine Text-View nur 2 Pixel in den Rahmen, und die Text-View füllt ihr eckiges Rechteck selbst; ein Rand mit 6–7 pt Rundung würde an den Ecken verdeckt. Dafür muss NewGUI den Abstand dem Look überlassen.
 - **Default-Button gedrückt:** nicht gemessen; der Look nimmt #006EE6 (das Akzentblau um so viel
   dunkler wie der normale Button beim Drücken, etwa 10 %).

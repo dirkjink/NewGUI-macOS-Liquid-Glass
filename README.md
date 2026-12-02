@@ -18,6 +18,9 @@ Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
 - **Popup-Button** (`BMenuField`): Fläche wie der Button, mit Doppelpfeil.
 - **Slider und Fortschrittsbalken:** Kapseln, gefüllt in der Akzentfarbe, der Slider-Knopf weiß
   mit Schatten.
+- **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
+  Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
+  der Controls.
 - **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
   Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, oben
   abgerundete Ecken.
