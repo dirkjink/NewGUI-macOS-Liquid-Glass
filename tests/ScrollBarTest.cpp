@@ -164,8 +164,8 @@ TEST(ScrollBarTest, MatchesTheReferenceImages)
 			const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
 			gfx::Rect before = along(1, 1);
 			// the thumb where macOS has it: from 4 to 39 and from 32 to 69
-			const float thumbStart = horizontal ? 1 : 29;
-			const float thumbEnd = horizontal ? 42 : 72;
+			const float thumbStart = horizontal ? 1.0f : 29.0f;
+			const float thumbEnd = horizontal ? 42.0f : 72.0f;
 			gfx::Rect after = along(thumbEnd, length - 1);
 			look->DrawScrollBarBackground(context, before, after, base, {}, orientation);
 			gfx::Rect thumb = along(thumbStart, thumbEnd);
@@ -218,9 +218,9 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 		const auto add = [&](gfx::Rect frame, BOrientation orientation, bool scrolls) {
 			auto* bar = static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
 				gfx::Rect{left + frame.x0, frame.y0, left + frame.x1, frame.y1}, "bar", nullptr,
-				0, scrolls ? 100 : 0, orientation)));
-			bar->SetProportion(scrolls ? 0.3f : 1);
-			bar->SetValue(scrolls ? 40 : 0);
+				0.0f, scrolls ? 100.0f : 0.0f, orientation)));
+			bar->SetProportion(scrolls ? 0.3f : 1.0f);
+			bar->SetValue(scrolls ? 40.0f : 0.0f);
 			canvas.DrawList(bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
 				{bar->Frame().x0, bar->Frame().y0});
 		};

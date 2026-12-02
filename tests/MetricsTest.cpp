@@ -155,9 +155,10 @@ TEST(MetricsTest, MatchesItsSnapshot)
 		slider->SetHashMarkCount(11);
 		slider->SetValue(4);
 		place(std::move(slider), 180);
-		auto bar = std::make_unique<BScrollBar>("bar", nullptr, 0, 100, BOrientation::Horizontal);
+		auto bar = std::make_unique<BScrollBar>("bar", nullptr, 0.0f, 100.0f,
+			BOrientation::Horizontal);
 		bar->SetProportion(0.3f);
-		bar->SetValue(40);
+		bar->SetValue(40.0f);
 		place(std::move(bar), 180);
 	}
 	Palette::SetCurrent(previous);
