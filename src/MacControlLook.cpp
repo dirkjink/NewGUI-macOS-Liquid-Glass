@@ -15,29 +15,16 @@
 
 #include <maclook/MacLook.h>
 
+#include "MacColors.h"
+#include "MacWindowDecorator.h"
+
 
 using namespace ngui;
+using maclook::Hex;
+using maclook::Shade;
 
 
 namespace {
-
-
-// The colors of docs/mac-look-masse.md (section 3), light and dark.
-struct Shade {
-	gfx::Color	light;
-	gfx::Color	dark;
-
-	gfx::Color For(const Palette& palette) const { return palette.IsDark() ? dark : light; }
-};
-
-
-constexpr gfx::Color
-Hex(std::uint32_t rgb, float alpha = 1.0f)
-{
-	return gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
-		static_cast<std::uint8_t>(rgb >> 8), static_cast<std::uint8_t>(rgb), 255)
-		.WithAlpha(alpha);
-}
 
 
 // Push button (section 1): rounded 6 pt, no outline, one flat color per state.
@@ -770,6 +757,13 @@ float
 MacControlLook::_ButtonFrameInset(const TextSystem& text) const
 {
 	return std::ceil(kButtonFrameInset * text.FontSize(FontRole::Plain) / 12.0f);
+}
+
+
+std::unique_ptr<WindowDecorator>
+MacControlLook::CreateWindowDecorator(const TextSystem& text) const
+{
+	return std::make_unique<MacWindowDecorator>(text);
 }
 
 
