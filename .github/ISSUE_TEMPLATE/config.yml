@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke
+    url: https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/security/advisories/new
+    about: Sicherheitsprobleme bitte vertraulich melden, nicht als Issue.
+  - name: Fehler im Toolkit (NewGUI)
+    url: https://github.com/dirkjink/NewGUI/issues/new/choose
+    about: Fehler, die nicht am Look, sondern an NewGUI liegen, gehören dorthin.

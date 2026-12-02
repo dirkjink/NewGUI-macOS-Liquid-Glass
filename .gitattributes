@@ -1,0 +1,7 @@
+# Headers are C++ (GitHub language statistics, OpenSSF Scorecard).
+*.h linguist-language=C++
+# The reference images and the reference programs built for macOS are data.
+*.png binary
+mac-reference/** linguist-generated
+# The fuzz corpus is data, byte for byte.
+tests/fuzz/corpus/** -text -diff

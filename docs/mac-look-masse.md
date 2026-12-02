@@ -1,8 +1,8 @@
 # Maßtabelle für den macOS-Look
 
-Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referenz für einen eigenen Look `mac`. Die Werte sind interne Vergleichsgrößen. Bilder und Apple-Assets gehören nicht ins Repository, der Look wird eigenständig gezeichnet.
+Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referenz für einen eigenen Look `mac`. Die Werte sind interne Vergleichsgrößen, der Look wird eigenständig gezeichnet. Die Referenzbilder, aus denen sie stammen, liegen in `mac-reference/` (nur zum Vergleich, keine Assets des Looks).
 
-**Quelle und Wiederholung:** `tools/mac-reference/run.sh` rendert die Controls (Hell/Dunkel, 1x/2x, Fenster aktiv) nach `build/mac-reference/`. `analyze.py` misst die PNGs aus (Pillow und numpy nötig). Längen in Punkten (pt), Farben sRGB.
+**Quelle und Wiederholung:** `tools/mac-reference/run.sh` rendert die Controls (Hell/Dunkel, 1x/2x, Fenster aktiv) nach `build/mac-reference/`; der eingecheckte Stand liegt in `mac-reference/`. `analyze.py` misst die PNGs aus (Pillow und numpy nötig). Längen in Punkten (pt), Farben sRGB.
 
 **Genauigkeit:** Radien sind per Kreis-Fit an die 2x-Bilder geschätzt (±0,5 pt). Die sichtbaren Grenzen enthalten bei Textfeldern die 1-pt-Randlinie und bei Slidern den Schatten.
 

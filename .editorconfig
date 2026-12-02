@@ -1,0 +1,50 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# The look's code as NewGUI's (external/NewGUI/.editorconfig): tabs
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 100
+
+# The scripts of the workflows (.github/scripts), as in NewGUI
+[*.py]
+indent_style = space
+indent_size = 4
+
+# The reference programs for macOS and their measurement: tabs, as the
+# look's code
+[tools/mac-reference/*.{swift,py}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[*.sh]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[{CMakeLists.txt,*.cmake}]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,toml}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 2
+
+# The fuzz corpus: inputs byte for byte
+[tests/fuzz/corpus/**]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

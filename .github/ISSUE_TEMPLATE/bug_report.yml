@@ -1,0 +1,41 @@
+name: Fehlerbericht
+description: Einen Fehler im macOS-Look melden
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was ist passiert?
+      description: >
+        Was hast du beobachtet, und was hättest du stattdessen erwartet? Ein Screenshot des
+        Controls neben dem nativen macOS-Control (Hell oder Dunkel) hilft am meisten.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduktion
+      description: Schritte, und wenn möglich ein kleines Programm oder ein Test, mit dem es auftritt.
+    validations:
+      required: false
+  - type: input
+    id: control
+    attributes:
+      label: Control
+      description: "Button, Checkbox, Slider, Scrollbalken, Menü, Fensterrahmen ..."
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Commit
+      description: Des Looks und, wenn bekannt, von NewGUI.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Umgebung
+      description: "Betriebssystem, Compiler, Backend (Skia, Blend2D ...), als Bibliothek oder als Plugin geladen."
+    validations:
+      required: false

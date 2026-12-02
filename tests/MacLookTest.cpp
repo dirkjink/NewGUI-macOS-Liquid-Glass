@@ -1,0 +1,194 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+#include <maclook/MacLook.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <ngui/Error.h>
+#include <ngui/FlatLook.h>
+#include <ngui/LookRegistry.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Dump.h>
+
+// NewGUI's list of every drawing method (external/NewGUI/tests), so that a
+// method NewGUI adds is drawn here as well
+#include "look/LookCalls.h"
+
+
+namespace {
+
+
+using namespace ngui;
+
+
+// What \a call records on a canvas of 100 x 40 with the default palette, as
+// text, and the rectangle it leaves.
+std::string
+Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
+{
+	gfx::Canvas canvas({0, 0, 100, 40});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(), 1};
+	rect = {0, 0, 100, 40};
+	call.draw(context, rect, flags);
+	return gfx::DumpText(*canvas.Finish());
+}
+
+
+bool
+Contains(const std::vector<std::string>& ids, std::string_view id)
+{
+	return std::ranges::find(ids, id) != ids.end();
+}
+
+
+TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
+{
+	// What is tested: Info() of the look CreateMacLook() makes.
+	// Success criteria: id "mac" (kMacLookId), the name "macOS", version 1 and
+	//   conformance level C2.
+	// Why it matters: The id is what the setting ngui.controlLook and
+	//   Window::SetControlLook() name, and the level decides on which backends
+	//   the registry offers the look (rule L9); C2 because the flat look draws
+	//   the parts not yet drawn in the macOS style, with linear gradients.
+	const auto look = maclook::CreateMacLook();
+	ASSERT_NE(look, nullptr);
+
+	const LookInfo info = look->Info();
+
+	EXPECT_EQ(info.id, "mac");
+	EXPECT_EQ(info.id, maclook::kMacLookId);
+	EXPECT_EQ(info.displayName, "macOS");
+	EXPECT_EQ(info.version, 1u);
+	EXPECT_EQ(info.required, ConformanceLevel::C2);
+}
+
+
+TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
+{
+	// What is tested: RegisterMacLook() in an empty registry, twice, and
+	//   Find() of the look for a backend with the core profile.
+	// Success criteria: The first registration succeeds and lists "mac", the
+	//   second is refused; Find() gives a look with the id "mac".
+	// Why it matters: An application registers the look at start; a second
+	//   registration must not replace a look windows already draw with, and a
+	//   look the registry cannot find would leave the application on the
+	//   fallback look without notice.
+	LookRegistry registry;
+
+	EXPECT_TRUE(maclook::RegisterMacLook(registry));
+	EXPECT_FALSE(maclook::RegisterMacLook(registry));
+
+	EXPECT_TRUE(Contains(registry.Ids(), "mac"));
+	const auto found = registry.Find(maclook::kMacLookId, gfx::Caps{});
+	ASSERT_TRUE(found.has_value());
+	EXPECT_EQ((*found)->Info().id, "mac");
+}
+
+
+TEST(MacLookTest, LoadsAsLookPlugin)
+{
+	// What is tested: LookRegistry::LoadPlugin() with the plugin this project
+	//   builds (ngui-look-mac).
+	// Success criteria: The plugin loads with the id "mac", and the registry
+	//   then finds the look under that id with the same info as
+	//   CreateMacLook()'s.
+	// Why it matters: The plugin is how an application takes the look
+	//   without linking it; a plugin with another build key, interface
+	//   version or missing export is refused by the loader, and that must be
+	//   noticed here, not by the application.
+	LookRegistry registry;
+
+	const auto id = registry.LoadPlugin(MACLOOK_PLUGIN_FILE);
+
+	ASSERT_TRUE(id.has_value()) << ErrorCodeName(id.error().code) << ": " << id.error().message;
+	EXPECT_EQ(*id, "mac");
+	const auto found = registry.Find("mac", gfx::Caps{});
+	ASSERT_TRUE(found.has_value());
+	EXPECT_EQ((*found)->Info().displayName, maclook::CreateMacLook()->Info().displayName);
+}
+
+
+TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
+{
+	// What is tested: Every drawing method of the look with all its
+	//   overloads (NewGUI's test::EveryLookCall()), drawn with the macOS look
+	//   and with the flat look, normal, pressed, focused, activated and
+	//   disabled.
+	// Success criteria: Both looks record the same drawing commands and leave
+	//   the same rectangle.
+	// Why it matters: Until a control is drawn in the macOS style, the look
+	//   hands it to the flat look; an argument forwarded wrongly (a swapped
+	//   color, a lost border flag) would draw a control unlike either look.
+	//   When a method is drawn in the macOS style, it leaves this test for one
+	//   of its own.
+	const auto mac = maclook::CreateMacLook();
+	const auto flat = CreateFlatLook();
+	const std::vector<test::LookCall> macCalls = test::EveryLookCall(*mac);
+	const std::vector<test::LookCall> flatCalls = test::EveryLookCall(*flat);
+	ASSERT_EQ(macCalls.size(), flatCalls.size());
+
+	for (std::size_t i = 0; i < macCalls.size(); i++) {
+		SCOPED_TRACE(macCalls[i].name);
+		for (const ControlStateFlags flags : {ControlStateFlags{},
+				ControlStateFlags{ControlState::Clicked}, ControlStateFlags{ControlState::Focused},
+				ControlStateFlags{ControlState::Activated},
+				ControlStateFlags{ControlState::Disabled}}) {
+			SCOPED_TRACE(flags.Raw());
+			gfx::Rect macRect;
+			gfx::Rect flatRect;
+			EXPECT_EQ(Recorded(macCalls[i], flags, macRect),
+				Recorded(flatCalls[i], flags, flatRect));
+			EXPECT_EQ(macRect, flatRect);
+		}
+	}
+}
+
+
+TEST(MacLookTest, MeasuresAsTheFlatLook)
+{
+	// What is tested: The metrics of the look: label alignment and spacings,
+	//   scroll bar width in both orientations, the insets of every frame and
+	//   background type with and without the default-button state, and the
+	//   slider bar color.
+	// Success criteria: Every metric equals the flat look's.
+	// Why it matters: The metrics decide the layout; a metric forwarded
+	//   wrongly would move every view of a window once the look is switched,
+	//   before any control is drawn in the macOS style.
+	const auto mac = maclook::CreateMacLook();
+	const auto flat = CreateFlatLook();
+	const TextSystem& text = TextSystem::Default();
+	const gfx::Color base = Palette::Default().Get(BColorWhich::PanelBackground);
+
+	EXPECT_EQ(mac->DefaultLabelAlignment(), flat->DefaultLabelAlignment());
+	EXPECT_EQ(mac->DefaultLabelSpacing(text), flat->DefaultLabelSpacing(text));
+	EXPECT_EQ(mac->DefaultItemSpacing(text), flat->DefaultItemSpacing(text));
+	EXPECT_EQ(mac->SliderBarColor(Palette::Default(), base),
+		flat->SliderBarColor(Palette::Default(), base));
+	for (const BOrientation orientation : {BOrientation::Horizontal, BOrientation::Vertical})
+		EXPECT_EQ(mac->ScrollBarWidth(text, orientation), flat->ScrollBarWidth(text, orientation));
+	for (const ControlStateFlags flags : {ControlStateFlags{},
+			ControlStateFlags{ControlState::DefaultButton}}) {
+		for (int type = 0; type <= static_cast<int>(FrameType::TextControl); type++) {
+			EXPECT_EQ(mac->FrameInsets(text, static_cast<FrameType>(type), flags),
+				flat->FrameInsets(text, static_cast<FrameType>(type), flags)) << type;
+		}
+		for (int type = 0; type <= static_cast<int>(BackgroundType::VerticalScrollBar); type++) {
+			EXPECT_EQ(mac->BackgroundInsets(text, static_cast<BackgroundType>(type), flags),
+				flat->BackgroundInsets(text, static_cast<BackgroundType>(type), flags)) << type;
+		}
+	}
+}
+
+
+} // namespace
