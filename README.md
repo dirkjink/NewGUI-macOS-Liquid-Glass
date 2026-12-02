@@ -14,12 +14,14 @@ Zustand, Default-Button in Akzentfarbe mit weißer Beschriftung, Fokusring, kein
 die Checkbox und den Radio-Button (Kästchen und Kreis ohne Randlinie, an in Akzentfarbe mit
 weißem Häkchen, Strich oder Punkt) und den Fensterrahmen, wenn NewGUI ihn zeichnet
 (`BWindowFrames::Look`): Titelleiste mit den drei Buttons links, die ihre Symbole unter der Maus
-zeigen, Titel daneben, feine Außenlinie, oben abgerundete Ecken. Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
+zeigen, Titel daneben, feine Außenlinie, oben abgerundete Ecken. Er bringt die Systemfarben von
+macOS mit (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten sie hell und dunkel,
+mit der Akzentfarbe des Systems. Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`). Die Controls
 bekommen nacheinander ihre macOS-Gestalt.
 
 | Teil | Inhalt |
 |---|---|
-| `include/maclook/MacLook.h` | `maclook::CreateMacLook()` und `maclook::RegisterMacLook()` |
+| `include/maclook/MacLook.h` | `maclook::CreateMacLook()`, `maclook::RegisterMacLook()` und `maclook::MacPalette()` |
 | `src/` | der Look (`MacControlLook`) als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac` |
 | `tests/` | GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft, die Fuzz-Ziele ([tests/README.md](tests/README.md)) |
 | `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |

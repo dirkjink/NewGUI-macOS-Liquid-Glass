@@ -7,10 +7,13 @@
 
 
 #include <memory>
+#include <optional>
 #include <string_view>
 
 #include <ngui/ControlLook.h>
 #include <ngui/LookRegistry.h>
+#include <ngui/Palette.h>
+#include <ngui/gfx/Color.h>
 
 
 namespace maclook {
@@ -33,6 +36,20 @@ std::shared_ptr<const ngui::ControlLook> CreateMacLook();
 /*!	Registers the macOS look in \a registry under kMacLookId; false if the
 	id is taken (ngui::LookRegistry::Register()). */
 bool RegisterMacLook(ngui::LookRegistry& registry);
+
+
+/*!	The system colors of macOS 26, light or \a dark (docs/mac-look-masse.md,
+	sections 3 and 4): the window's and the documents' white or #1E1E1E,
+	macOS's text, control, menu, selection, link and accent colors. Roles
+	macOS was not measured for keep Haiku's color. With an \a accent other
+	than macOS's blue, the accent roles (check marks, progress, focus,
+	selection) take it as it is.
+
+	The macOS look supplies these as its colors (ControlLook::Colors(),
+	NewGUI specification 18.10): while it is the application's look, they
+	are the application's palette. */
+ngui::Palette MacPalette(bool dark,
+	const std::optional<ngui::gfx::Color>& accent = std::nullopt);
 
 
 } // namespace maclook

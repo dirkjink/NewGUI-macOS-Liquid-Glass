@@ -760,6 +760,13 @@ MacControlLook::_ButtonFrameInset(const TextSystem& text) const
 }
 
 
+std::optional<Palette>
+MacControlLook::Colors(bool dark, const std::optional<gfx::Color>& accent) const
+{
+	return MacPalette(dark, accent);
+}
+
+
 std::unique_ptr<WindowDecorator>
 MacControlLook::CreateWindowDecorator(const TextSystem& text) const
 {

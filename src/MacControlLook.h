@@ -7,6 +7,7 @@
 
 
 #include <memory>
+#include <optional>
 
 #include <ngui/ControlLook.h>
 #include <ngui/WindowDecorator.h>
@@ -44,11 +45,12 @@ namespace gfx = ngui::gfx;
 	DrawButtonBackground(), the frame insets of FrameType::Button and the
 	label of the default button), the check box (DrawCheckBox()), the
 	radio button (DrawRadioButton()) and the window frame
-	(CreateWindowDecorator(), MacWindowDecorator). Every other method still hands its work to
-	a base look, NewGUI's flat look; the drawing in the macOS style replaces
-	them one by one, with the measurements of docs/mac-look-masse.md. The
-	base look is const and without state after construction, as the look
-	itself (rule L4).
+	(CreateWindowDecorator(), MacWindowDecorator); the look brings macOS's
+	system colors (Colors(), MacPalette()). Every other method still hands
+	its work to a base look, NewGUI's flat look; the drawing in the macOS
+	style replaces them one by one, with the measurements of
+	docs/mac-look-masse.md. The base look is const and without state after
+	construction, as the look itself (rule L4).
 */
 class MacControlLook final : public ControlLook {
 public:
@@ -340,6 +342,11 @@ public:
 
 			std::unique_ptr<ngui::WindowDecorator> CreateWindowDecorator(
 									const TextSystem& text) const override;
+			std::optional<Palette> Colors(bool dark,
+									const std::optional<gfx::Color>& accent)
+									const override;
+									// MacPalette(): macOS's system colors (NewGUI
+									// specification 18.10).
 									// MacWindowDecorator: the title bar with the
 									// three buttons (NewGUI specification 18.9).
 
