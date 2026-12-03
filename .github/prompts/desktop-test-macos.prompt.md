@@ -1,5 +1,5 @@
 ---
-description: Den macOS-Look mit selbst gezeichneten Rahmen auf einem echten macOS-26-Desktop prüfen (Ecken, Schatten, Klicks durch den Schatten, Menüs, Overlay-Scrollbalken)
+description: Den macOS-Look mit selbst gezeichneten Rahmen auf einem echten macOS-26-Desktop prüfen (Ecken, Schatten, Klicks durch den Schatten, Menüs, Overlay-Scrollbalken, Listen, Spaltenköpfe)
 mode: agent
 ---
 
@@ -14,7 +14,9 @@ auf diesem Mac geprüft werden:
 - ob Klicks auf den Schatten an das Fenster darunter gehen (NewGUI setzt die Eingabeform mit `SDL_SetWindowShape()`);
 - ob Menüs runde Ecken und einen sichtbaren Schatten haben und ihre Einträge an der richtigen Stelle auf die Maus
   reagieren;
-- ob Overlay-Scrollbalken beim Scrollen erscheinen und ausblenden.
+- ob Overlay-Scrollbalken beim Scrollen erscheinen und ausblenden;
+- ob Listen ihre Auswahl mit und ohne Fokus richtig zeichnen und neu zeichnen, und ob die Spaltenköpfe einer Tabelle
+  aussehen und reagieren wie bei macOS.
 
 Das Ergebnis ist ein Bericht mit Screenshots, **keine Änderung am Code**. Findest du einen Fehler, beschreibe ihn
 genau (was, wo, wie reproduzierbar); repariere ihn nicht.
@@ -78,13 +80,40 @@ zeigt (Pillow), bevor du weitermachst.
 4. **Overlay-Scrollbalken:** auf einer Seite mit Liste oder Notizen scrollen (Mausrad oder Trackpad).
    - Erscheint der Balken beim Scrollen, schmal, und verschwindet er etwa 1 s danach mit Ausblenden?
    - Wird er breiter mit Spur, wenn die Maus darauf steht?
-5. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die beim Verschieben oder Vergrößern des Fensters falsch
+5. **Listen:** die Seite „Lists“ (deutsch „Listen“) mit einer Liste der Kits links und einer Gliederung der Klassen
+   rechts.
+   - Der Benutzer klickt in der linken Liste auf „Interface Kit“. Erwartet: Die Zeile ist blau hinterlegt, links und
+     rechts eingerückt und mit runden Ecken, etwa 24 pt hoch (keine flache Kapsel um den Text), der Text weiß und
+     innerhalb der blauen Fläche.
+   - Er klickt in die rechte Gliederung auf eine Klasse. Erwartet: Dort ist die Zeile blau über die ganze Breite,
+     eckig; die Auswahl links wird grau, ihr Text wieder dunkel (hell im Dunkelmodus).
+   - Er klickt auf das Fenster mit den Streifen (NewGUI-Fenster inaktiv). Erwartet: Beide Auswahlen sind grau. Ein
+     Klick zurück ins NewGUI-Fenster macht die Auswahl der Liste mit Fokus wieder blau.
+   - Die Winkel der Gliederung: graue Chevrons (nach rechts zu, nach unten auf), keine Dreiecke; ein Klick darauf
+     klappt auf und zu.
+   - Screenshot je hell und dunkel nach dem zweiten Schritt (`desktop-5.<hell|dunkel>.png`).
+6. **Spaltenköpfe:** die Seite „Files“ (deutsch „Dateien“), eine Tabelle mit „Name“, „Size“, „Modified“.
+   - Erwartet: Die Köpfe sind eine schlichte Leiste (etwa 28 pt) ohne Knöpfe, mit kurzen grauen Linien zwischen den
+     Spalten und einer Linie darunter; „Name“ steht fett, rechts in seinem Kopf ein kleiner Winkel nach oben; die
+     Zeilen sind etwa 24 pt hoch.
+   - Der Benutzer klickt auf den Kopf „Name“. Erwartet: Der Winkel zeigt nach unten, die Reihenfolge kehrt sich um.
+     Dann auf „Size“: Der Winkel steht jetzt dort, „Size“ wird fett, „Name“ normal.
+   - Er hält die Maustaste auf einem Kopf gedrückt: Wird der Kopf etwas dunkler (heller im Dunkelmodus)? Das ist
+     ungemessen; beschreib, was zu sehen ist.
+   - Er zieht die Linie zwischen zwei Köpfen nach rechts: Wird die Spalte breiter, und folgen Linie und Winkel?
+   - Er wählt eine Zeile. Erwartet: blau über die ganze Breite, eckig, Text weiß.
+   - Screenshot je hell und dunkel vor dem ersten Klick (`desktop-6.<hell|dunkel>.png`).
+7. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die beim Verschieben oder Vergrößern des Fensters falsch
    gezeichnet werden.
 
 ## Bericht
 
-- Eine Datei `docs/desktop-test-macos.md`: Datum, macOS-Version, Mac-Modell (Apple Silicon oder Intel), für jeden
-  Punkt hell und dunkel „bestanden“, „fehlgeschlagen“ oder „nicht prüfbar“, mit Beobachtung und Screenshot-Datei.
+- Eine Datei `docs/desktop-test-macos.md`: Datum, macOS-Version, Mac-Modell (Apple Silicon oder Intel), der geprüfte
+  Stand (`git rev-parse --short HEAD` und der des Submoduls), für jeden Punkt hell und dunkel „bestanden“,
+  „fehlgeschlagen“ oder „nicht prüfbar“, mit Beobachtung und Screenshot-Datei.
+- **Farben nicht aus Screenshots messen:** ⇧⌘4 speichert im Farbprofil des Displays (z. B. #2A62D9 statt macOS'
+  #0064E1). Für Farben nur „passt“ oder „weicht sichtbar ab“ notieren; Maße in Punkten (Pixel des Screenshots / 2)
+  sind dagegen brauchbar.
 - Die Datei in die Navigation von `mkdocs.yml` eintragen, neben `mac-look-masse.md`.
 - Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/desktop-test-macos`.
 
