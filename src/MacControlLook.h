@@ -33,6 +33,7 @@ using ngui::DrawContext;
 using ngui::FrameType;
 using ngui::Insets;
 using ngui::KnobStyle;
+using ngui::ListKind;
 using ngui::LookInfo;
 using ngui::Palette;
 using ngui::TabBarLayout;
@@ -62,7 +63,9 @@ namespace gfx = ngui::gfx;
 	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
 	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
 	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
-	DrawMenuBackground(), DrawMenuItemBackground()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
+	DrawMenuBackground(), DrawMenuItemBackground()), the rows of lists and the
+	latches of outline lists (ListRowsByLook(), DrawListRow(),
+	ListRowTextColor(), DrawDisclosure()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -407,6 +410,20 @@ public:
 									// specification 18.15).
 			float				MenuCornerRadius() const override;
 									// Rounded menus (NewGUI specification 18.16).
+			bool				ListRowsByLook() const override;
+			void				DrawListRow(DrawContext& context, gfx::Rect row,
+									const gfx::Color& base, ControlStateFlags flags,
+									ListKind kind) const override;
+			void				DrawListRowBackground(DrawContext& context,
+									gfx::Rect row, const gfx::Color& base,
+									ControlStateFlags flags) const override;
+			gfx::Color			ListRowTextColor(const Palette& palette,
+									ControlStateFlags flags) const override;
+			void				DrawDisclosure(DrawContext& context, gfx::Rect rect,
+									const gfx::Color& base, bool expanded,
+									ControlStateFlags flags) const override;
+									// The rows of lists and the latches of outline
+									// lists (NewGUI specification 18.17).
 			Insets				MenuShadowInsets() const override;
 			void				DrawMenuShadow(DrawContext& context,
 									gfx::Rect menu) const override;

@@ -110,7 +110,8 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
 	//   the content, sliders, tabs and their content, switches, steppers,
-	//   menus with their rows and shadow, the group's and menu bar's
+	//   menus with their rows and shadow, the rows of lists and the latches
+	//   of outline lists, the group's and menu bar's
 	//   backgrounds, labels) and its metrics and sizes, in any order, light
 	//   and dark, with arbitrary rectangles, states, border sides, colors,
 	//   orientations, opacities and labels.
@@ -140,7 +141,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 28) {
+		switch ((method & 0x7f) % 31) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -257,6 +258,18 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				(void)look->MenuCornerRadius();
 				break;
 			}
+			case 27:
+				look->DrawListRow(context, rect, base, flags,
+					static_cast<ListKind>(input.Byte() % 3));
+				break;
+			case 28:
+				look->DrawDisclosure(context, rect, base, input.Byte() % 2 == 0, flags);
+				break;
+			case 29:
+				look->DrawListRowBackground(context, rect, base, flags);
+				(void)look->ListRowTextColor(context.palette, flags);
+				(void)look->ListRowsByLook();
+				break;
 			default:
 				(void)look->FrameInsets(context.text,
 					static_cast<FrameType>(input.Byte() % 5), flags);

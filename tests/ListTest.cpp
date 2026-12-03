@@ -1,0 +1,413 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The rows of lists and the latches of outline lists in the macOS style
+// (NewGUI specification 18.17): ListRowsByLook(), DrawListRow(),
+// ListRowTextColor() and DrawDisclosure(), as recorded drawing commands,
+// rendered by Skia against the reference images and screenshots of
+// mac-reference/ (docs/mac-look-masse.md section 6), and in a window.
+
+
+#include <maclook/MacLook.h>
+
+#include <cstdint>
+#include <memory>
+#include <string>
+
+#include <gtest/gtest.h>
+
+#include <ngui/AppDefs.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/ColumnTypes.h>
+#include <ngui/ListView.h>
+#include <ngui/LookRegistry.h>
+#include <ngui/Message.h>
+#include <ngui/OutlineListView.h>
+#include <ngui/Palette.h>
+#include <ngui/StringItem.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Dump.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/test/GTest.h>
+#include <ngui/test/Image.h>
+#include <ngui/test/Render.h>
+
+#include "Reference.h"
+
+
+namespace {
+
+
+using namespace ngui;
+using namespace maclook_test;
+
+
+// What \a draw draws, recorded with the macOS palette (\a dark or not).
+template<typename Draw>
+std::string
+Recorded(bool dark, Draw draw)
+{
+	const auto look = maclook::CreateMacLook();
+	const Palette palette = maclook::MacPalette(dark);
+	gfx::Canvas canvas({0, 0, 200, 40});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+	draw(*look, context);
+	return gfx::DumpText(*canvas.Finish());
+}
+
+
+// What \a draw draws on a canvas of \a width x \a height points, with the
+// macOS palette (\a dark or not), rendered by Skia at scale 2 on
+// \a background.
+template<typename Draw>
+std::expected<test::Image, Error>
+Rendered(float width, float height, bool dark, const gfx::Color& background, Draw draw)
+{
+	const auto look = maclook::CreateMacLook();
+	const Palette palette = maclook::MacPalette(dark);
+	gfx::Canvas canvas({0, 0, width, height});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+	draw(*look, context);
+	gfx::SkiaBackend backend;
+	return test::RenderToImage(backend, *canvas.Finish(), 2, background);
+}
+
+
+// The pixels of \a image from (\a x, \a y), \a width x \a height.
+test::Image
+Cropped(const test::Image& image, std::int32_t x, std::int32_t y, std::int32_t width,
+	std::int32_t height)
+{
+	test::Image part(width, height);
+	for (std::int32_t row = 0; row < height; row++) {
+		for (std::int32_t column = 0; column < width; column++)
+			part.Set(column, row, image.At(x + column, y + row));
+	}
+	return part;
+}
+
+
+// Whether \a pixel is the selection's blue (or something bluish over it).
+bool
+IsBlue(const test::Rgba8& pixel)
+{
+	return pixel.b > 150 && pixel.b > pixel.r + 60;
+}
+
+
+TEST(ListTest, TheRowsDependOnTheKindOfListAndTheFocus)
+{
+	// What is tested: ListRowsByLook(); DrawListRow() of a selected row
+	//   (0, 0, 200, 24) of a list, an outline list and a column list, with
+	//   and without the focus, and of a row that is not selected;
+	//   DrawListRowBackground(); ListRowTextColor() in each state.
+	// Success criteria: The look draws the lists' rows. A selected row of a
+	//   list is a rounded rectangle of 8.5, 10 in from the sides; of an
+	//   outline or column list the whole row, square. With the focus it has
+	//   the palette's selection color, without it #DCDCDC (dark #464646); a
+	//   row that is not selected has nothing. DrawListRowBackground() draws
+	//   as a list's row. The text is white only on a selected row with the
+	//   focus, else the list's text color.
+	// Why it matters: macOS 26 draws a table's selection inset and rounded,
+	//   an outline view's and a table with column headers' across the row,
+	//   in the accent with the focus and grey without
+	//   (docs/mac-look-masse.md section 6).
+	const auto look = maclook::CreateMacLook();
+	const ControlStateFlags focused = ControlState::Activated | ControlState::Focused;
+	const auto row = [](ListKind kind, ControlStateFlags flags, bool dark = false) {
+		return Recorded(dark, [kind, flags](const ControlLook& look, DrawContext& context) {
+			look.DrawListRow(context, {0, 0, 200, 24}, {}, flags, kind);
+		});
+	};
+	const std::string list = row(ListKind::List, focused);
+	const std::string listUnfocused = row(ListKind::List, ControlState::Activated);
+	const std::string darkUnfocused = row(ListKind::List, ControlState::Activated, true);
+	const std::string outline = row(ListKind::Outline, focused);
+	const std::string columns = row(ListKind::Columns, ControlState::Activated);
+	const std::string plain = row(ListKind::List, ControlState::Focused);
+	const std::string background = Recorded(false,
+		[focused](const ControlLook& look, DrawContext& context) {
+			look.DrawListRowBackground(context, {0, 0, 200, 24}, {}, focused);
+		});
+	const Palette light = maclook::MacPalette(false);
+
+	EXPECT_TRUE(look->ListRowsByLook());
+	EXPECT_NE(list.find("FillRRect rrect=[10 0 190 24] radii=(8.5 8.5 8.5 8.5)"),
+		std::string::npos) << list;
+	EXPECT_NE(list.find("color=(0 0.392 0.882 1)"), std::string::npos) << list;
+	EXPECT_NE(listUnfocused.find("color=(0.863 0.863 0.863 1)"), std::string::npos)
+		<< listUnfocused;
+	EXPECT_NE(darkUnfocused.find("color=(0.275 0.275 0.275 1)"), std::string::npos)
+		<< darkUnfocused;
+	EXPECT_NE(outline.find("FillRect rect=[0 0 200 24]"), std::string::npos) << outline;
+	EXPECT_NE(columns.find("FillRect rect=[0 0 200 24]"), std::string::npos) << columns;
+	EXPECT_EQ(plain.find("Fill"), std::string::npos) << plain;
+	EXPECT_EQ(background, list);
+	EXPECT_EQ(look->ListRowTextColor(light, focused),
+		light.Get(BColorWhich::ListSelectedItemText));
+	EXPECT_EQ(look->ListRowTextColor(light, ControlState::Activated),
+		light.Get(BColorWhich::ListItemText));
+	EXPECT_EQ(look->ListRowTextColor(light, ControlState::Focused),
+		light.Get(BColorWhich::ListItemText));
+}
+
+
+TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages)
+{
+	// What is tested: The selected row of an outline list with the focus
+	//   (mac-reference/outline-inset.*.2x.png: the band from y = 92 to 140,
+	//   x = 24 to 384, compared in its right part, which has no text) and of
+	//   a table without it (table-inset-unfocused.*.2x.png: the band from
+	//   y = 92 to 140 in the table from x = 24 to 344, inset and rounded,
+	//   compared with 4 pixels around it but without its text), light and
+	//   dark, rendered by Skia at scale 2.
+	// Success criteria: At least 99 % (outline) and 97 % (table) of the
+	//   compared pixels are within 2 of the reference in every component.
+	//   Measured: outline 100 % light and dark; table 99.25 % light and
+	//   99.2 % dark, the rest at the rounded corners.
+	// Why it matters: The reference images draw the selection's color as
+	//   macOS has it in sRGB (#0064E1 / #0059D1, unfocused #DCDCDC /
+	//   #464646), and the unfocused table's inset and rounding; only the
+	//   focused table's shape they draw wrong (ATablesSelectionHasThe
+	//   ScreenshotsShape).
+	struct Band {
+		const char*			file;
+		gfx::Rect			row;
+		ControlStateFlags	flags;
+		ListKind			kind;
+		int					percent;
+	};
+	const Band bands[] = {
+		{"outline-inset", {12, 46, 192, 70}, ControlState::Activated | ControlState::Focused,
+			ListKind::Outline, 99},
+		{"table-inset-unfocused", {12, 46, 172, 70}, ControlState::Activated,
+			ListKind::List, 97},
+	};
+	for (const Band& band : bands) {
+		for (const bool dark : {false, true}) {
+			const std::string file = std::string(band.file) + (dark ? ".dark" : ".light")
+				+ ".2x.png";
+			SCOPED_TRACE(file);
+			const auto expected = ReadReference(file);
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f,
+				dark, BackgroundOf(*expected),
+				[&band](const ControlLook& look, DrawContext& context) {
+					look.DrawListRow(context, band.row, {}, band.flags, band.kind);
+				});
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			const bool table = band.kind == ListKind::List;
+			const Agreement agreement = Compare(*image, *expected, 2,
+				[table](std::int32_t x, std::int32_t y) {
+					if (!table)
+						return x >= 250 && x < 380 && y >= 96 && y < 136;
+					// the text "Zwei" from 19 points into the table
+					const bool text = x >= 56 && x < 140 && y >= 96 && y < 136;
+					return x >= 20 && x < 348 && y >= 88 && y < 144 && !text;
+				});
+			EXPECT_TRUE(agreement.AtLeast(band.percent))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+	}
+}
+
+
+TEST(ListTest, ATablesSelectionHasTheScreenshotsShape)
+{
+	// What is tested: The selected row of a list (a table, 160 points wide)
+	//   with the focus, as macOS 26 showed it in a window
+	//   (mac-reference/screenshots/listen-fokus-tabelle.*.png, 2x: the table
+	//   from x = 152, the row from y = 308 to 356), light and dark, rendered
+	//   by Skia at scale 2; compared as a mask, the selection's blue or not,
+	//   in the row and 4 pixels around it, without the text.
+	// Success criteria: At least 98 % of the compared pixels agree. Measured:
+	//   99.9 % light and 99.8 % dark; the rest are the rounded corners.
+	// Why it matters: The screenshots are the only source of the selection's
+	//   inset of 10 points and its rounding; their colors are in the
+	//   display's profile, so only the shape is compared.
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("screenshots/listen-fokus-tabelle")
+			+ (dark ? ".dark" : ".light") + ".png";
+		SCOPED_TRACE(file);
+		const auto screenshot = ReadReference(file);
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		const test::Image expected = Cropped(*screenshot, 152, 304, 320, 56);
+		const auto image = Rendered(160, 28, dark, {1, 1, 1, 1},
+			[](const ControlLook& look, DrawContext& context) {
+				look.DrawListRow(context, {0, 2, 160, 26}, {},
+					ControlState::Activated | ControlState::Focused, ListKind::List);
+			});
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		int compared = 0;
+		int matching = 0;
+		for (std::int32_t y = 0; y < 56; y++) {
+			for (std::int32_t x = 0; x < 320; x++) {
+				// the text "Zwei" from 19 points on
+				if (x >= 34 && x < 110 && y >= 10 && y < 46)
+					continue;
+				compared++;
+				if (IsBlue(image->At(x, y)) == IsBlue(expected.At(x, y)))
+					matching++;
+			}
+		}
+		EXPECT_GE(matching * 100, compared * 98) << matching << " of " << compared;
+	}
+}
+
+
+TEST(ListTest, TheLatchIsTheReferenceImagesChevron)
+{
+	// What is tested: DrawDisclosure() expanded and collapsed, centered where
+	//   macOS draws its chevrons (mac-reference/outline-inset.*.2x.png: the
+	//   open one at (30.5, 35.25), the closed one at (31, 106.75)), light
+	//   and dark, rendered by Skia at scale 2, compared 9 points around each.
+	// Success criteria: At least 94 % of the compared pixels are within 16 of
+	//   the reference in every component. Measured: 96.7 % light and 96.6 %
+	//   dark; the rest are the stroke's edges, which macOS draws as an
+	//   image.
+	// Why it matters: macOS's outline views show a chevron, not Haiku's
+	//   triangle; NewGUI's outline lists draw their latches through the look
+	//   (specification 18.17).
+	struct Chevron {
+		bool	expanded;
+		float	x;
+		float	y;
+	};
+	const Chevron chevrons[] = {{true, 30.5f, 35.25f}, {false, 31, 106.75f}};
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("outline-inset") + (dark ? ".dark" : ".light")
+			+ ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+			BackgroundOf(*expected), [&chevrons](const ControlLook& look, DrawContext& context) {
+				for (const Chevron& chevron : chevrons) {
+					look.DrawDisclosure(context,
+						{chevron.x - 6, chevron.y - 6, chevron.x + 6, chevron.y + 6}, {},
+						chevron.expanded, {});
+				}
+			});
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		const Agreement agreement = Compare(*image, *expected, 16,
+			[&chevrons](std::int32_t x, std::int32_t y) {
+				for (const Chevron& chevron : chevrons) {
+					if (x >= (chevron.x - 9) * 2 && x < (chevron.x + 9) * 2
+						&& y >= (chevron.y - 9) * 2 && y < (chevron.y + 9) * 2)
+						return true;
+				}
+				return false;
+			});
+		EXPECT_TRUE(agreement.AtLeast(94))
+			<< agreement.matching << " of " << agreement.compared;
+	}
+}
+
+
+// \a window in the macOS look.
+void
+UseMacLook(BWindow& window)
+{
+	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	(void)registered;
+	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+}
+
+
+TEST(ListTest, MatchesItsSnapshot)
+{
+	// What is tested: In a window in the macOS look, light and dark side by
+	//   side: a list with "Eins" to "Vier", "Zwei" selected, without and with
+	//   the focus; an outline list with "Eins" (expanded, its child "Kind"
+	//   selected) and "Zwei" (collapsed); a column list with the rows "a"
+	//   (with a child, collapsed) and "b", "b" selected; rendered by Skia at
+	//   scale 1 and 2 against ListTest_Lists.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The snapshot pins the lists as the macOS look draws
+	//   them through NewGUI's views.
+	BWindow window({0, 0, 640, 200}, "lists");
+	UseMacLook(window);
+	BMessage activated(kWindowActivated);
+	(void)activated.AddBool("active", true);
+	window.DispatchMessage(&activated, &window);
+	const gfx::Caps caps;
+	gfx::Canvas canvas({0, 0, 640, 200});
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		const float left = scheme * 320.0f;
+		canvas.FillRect({left, 0, left + 320, 200},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
+		const auto record = [&](BView* view) {
+			canvas.DrawList(view->RecordTree(environment), {view->Frame().x0, view->Frame().y0});
+		};
+		for (const bool focus : {false, true}) {
+			const float x = left + (focus ? 110 : 10);
+			auto* list = static_cast<BListView*>(window.AddChild(
+				std::make_unique<BListView>(gfx::Rect{x, 10, x + 100, 90}, "list")));
+			for (const char* name : {"Eins", "Zwei", "Drei", "Vier"})
+				(void)list->AddItem(std::make_unique<BStringItem>(name));
+			(void)list->Select(1);
+			if (focus)
+				list->MakeFocus(true);
+			record(list);
+			if (focus)
+				list->MakeFocus(false);
+		}
+		auto* outline = static_cast<BOutlineListView*>(window.AddChild(
+			std::make_unique<BOutlineListView>(gfx::Rect{left + 210, 10, left + 310, 90},
+				"outline")));
+		auto one = std::make_unique<BStringItem>("Eins");
+		BListItem* oneItem = one.get();
+		(void)outline->AddItem(std::move(one));
+		(void)outline->AddUnder(std::make_unique<BStringItem>("Kind", 1), oneItem);
+		auto two = std::make_unique<BStringItem>("Zwei");
+		BListItem* twoItem = two.get();
+		(void)outline->AddItem(std::move(two));
+		(void)outline->AddUnder(std::make_unique<BStringItem>("Kind", 1), twoItem);
+		outline->Collapse(twoItem);
+		(void)outline->Select(1);
+		outline->MakeFocus(true);
+		record(outline);
+		outline->MakeFocus(false);
+		auto* columns = static_cast<BColumnListView*>(window.AddChild(
+			std::make_unique<BColumnListView>(gfx::Rect{left + 10, 100, left + 310, 190},
+				"columns", kFollowLeftTop, BViewFlag::Navigable)));
+		columns->AddColumn(std::make_unique<BStringColumn>("Name", 120.0f, 20.0f, 400.0f), 0);
+		const auto row = [](const char* name) {
+			auto made = std::make_unique<BRow>();
+			made->SetField(std::make_unique<BStringField>(name), 0);
+			return made;
+		};
+		auto a = row("a");
+		BRow* aRow = a.get();
+		(void)columns->AddRow(std::move(a));
+		(void)columns->AddRow(row("a1"), aRow);
+		auto b = row("b");
+		BRow* bRow = b.get();
+		(void)columns->AddRow(std::move(b));
+		columns->AddToSelection(bRow);
+		columns->MakeFocus(true);
+		record(columns);
+		columns->MakeFocus(false);
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "Lists", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+} // namespace

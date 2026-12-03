@@ -8,6 +8,7 @@
 #include "MacControlLook.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 
@@ -241,6 +242,26 @@ constexpr float kDarkMenuShadowFalloff = 1;
 constexpr int kMenuShadowRings = 16;
 constexpr float kMenuSelectionInset = 5;
 constexpr float kMenuSelectionRadius = 7;
+
+// The rows of lists (docs/mac-look-masse.md section 6; colors from
+// mac-reference/table-inset*.2x.png, sRGB, the shapes from
+// screenshots/listen-fokus-*.png): the selected row with the focus in the
+// palette's selection color (#0064E1 / #0059D1), without it grey; in a list
+// (a macOS table) 10 pt in from the sides and rounded 8.5, in an outline
+// list and a list with columns across the whole row, square. Its text is
+// white only with the focus.
+constexpr Shade kUnfocusedSelection{Hex(0xDCDCDC), Hex(0x464646)};
+constexpr float kListSelectionInset = 10;
+constexpr float kListSelectionRadius = 8.5f;
+
+// The latch of an outline list (mac-reference/outline-inset.*.2x.png): a
+// chevron, its arms 3.5 pt from the tip to each side and 3.5 pt deep,
+// stroked 1.5 pt with round ends, pointing right when collapsed and down
+// when expanded, #7F7F7F / #9A9A9A.
+constexpr float kDisclosureHalfSpan = 3.5f;
+constexpr float kDisclosureDepth = 3.5f;
+constexpr float kDisclosureStroke = 1.5f;
+constexpr Shade kDisclosure{Hex(0x7F7F7F), Hex(0x9A9A9A)};
 
 // The check box and radio button are 16 pt and the slider's thumb 20 x 16
 // (upright 16 x 20) at macOS's font of 13 pt.
@@ -1533,6 +1554,77 @@ float
 MacControlLook::MenuCornerRadius() const
 {
 	return kMenuRadius;
+}
+
+
+bool
+MacControlLook::ListRowsByLook() const
+{
+	return true;
+}
+
+
+void
+MacControlLook::DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Color& /*base*/,
+	ControlStateFlags flags, ListKind kind) const
+{
+	// only a selected row has a background of its own
+	if (!flags.Has(ControlState::Activated) || !row.IsFinite() || row.x0 >= row.x1
+		|| row.y0 >= row.y1)
+		return;
+	const Palette& palette = context.palette;
+	const gfx::Color color = flags.Has(ControlState::Focused)
+		? palette.Get(BColorWhich::ListSelectedBackground) : kUnfocusedSelection.For(palette);
+	if (kind != ListKind::List) {
+		context.canvas.FillRect(row, {.color = color});
+		return;
+	}
+	gfx::Rect inset{row.x0 + kListSelectionInset, row.y0, row.x1 - kListSelectionInset, row.y1};
+	if (inset.x0 >= inset.x1)
+		inset = row;
+	const float radius = std::min({kListSelectionRadius, (inset.x1 - inset.x0) / 2,
+		(inset.y1 - inset.y0) / 2});
+	context.canvas.FillRRect({inset, gfx::Radii::Uniform(radius)}, {.color = color});
+}
+
+
+void
+MacControlLook::DrawListRowBackground(DrawContext& context, gfx::Rect row,
+	const gfx::Color& base, ControlStateFlags flags) const
+{
+	DrawListRow(context, row, base, flags, ListKind::List);
+}
+
+
+gfx::Color
+MacControlLook::ListRowTextColor(const Palette& palette, ControlStateFlags flags) const
+{
+	// white on the accent only; without the focus the selection is grey and
+	// the text as in the other rows
+	if (flags.Has(ControlState::Activated) && flags.Has(ControlState::Focused))
+		return palette.Get(BColorWhich::ListSelectedItemText);
+	return palette.Get(BColorWhich::ListItemText);
+}
+
+
+void
+MacControlLook::DrawDisclosure(DrawContext& context, gfx::Rect rect, const gfx::Color& /*base*/,
+	bool expanded, ControlStateFlags /*flags*/) const
+{
+	// the chevron in the middle of the latch's rectangle; pressed it stays
+	// as it is (not measured)
+	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const float x = (rect.x0 + rect.x1) / 2;
+	const float y = (rect.y0 + rect.y1) / 2;
+	const float span = kDisclosureHalfSpan;
+	const float depth = kDisclosureDepth / 2;
+	const std::array<gfx::Point, 3> chevron = expanded
+		? std::array<gfx::Point, 3>{{{x - span, y - depth}, {x, y + depth}, {x + span, y - depth}}}
+		: std::array<gfx::Point, 3>{{{x - depth, y - span}, {x + depth, y}, {x - depth, y + span}}};
+	context.canvas.StrokePolyline(chevron, false, {.color = kDisclosure.For(context.palette),
+		.strokeWidth = kDisclosureStroke, .cap = gfx::Paint::Cap::Round,
+		.join = gfx::Paint::Join::Round});
 }
 
 
