@@ -51,9 +51,7 @@ Mauszeiger weit weg vom Fenster halten, Fenster mit ⇧⌘4, Leertaste fotografi
 jeweils; Namen:
 
 - `mac-reference/screenshots/overlay-scroller-idle.light.png`, `overlay-scroller-idle.dark.png`
-  (ohne Maus)
-- `mac-reference/screenshots/overlay-scroller-hover.light.png`, `overlay-scroller-hover.dark.png`
-  (Zeiger auf dem Balken, zum Vergleich)
+  (ohne Maus; vorhanden)
 
 ### Gedrückte Zustände
 
