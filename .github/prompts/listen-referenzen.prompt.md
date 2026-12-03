@@ -18,6 +18,8 @@ in einem eigenen PR.
 
 - **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
 - **Systemeinstellungen:** Akzentfarbe Blau, Kontrast normal, „Transparenz reduzieren“ aus. Abweichungen melden.
+- **Unterwegs berichten:** Kommst du an einer Stelle nicht weiter (Build, Rendern, ein leeres Bild), halt dort an und
+  sag dem Benutzer, was fehlt. Hör nicht ohne Meldung und ohne Daten auf.
 - **Lesen:**
   - `tools/mac-reference/README.md`, `MacReference.swift` (Controls), `MacReferenceWindow.swift`, `analyze.py`;
   - `docs/mac-look-masse.md` (Aufbau der Tabellen, Abschnitt 5);
@@ -38,10 +40,19 @@ Einträge und Dateinamen nicht ändern. Inhalt jeweils Zeilen „Eins“, „Zwe
 | `outline-sourcelist` | dasselbe im Stil `.sourceList` |
 | `colorwell-default`, `colorwell-minimal`, `colorwell-expanded` | `NSColorWell` in den drei Stilen, Farbe Rot (#FF0000) |
 
-Erfasst `cacheDisplay` einen Teil nicht (z. B. die Auswahl, wenn macOS sie als eigene Layer zeichnet): wie beim
-Overlay-Scrollbalken ein Fenster-Screenshot mit `tools/mac-reference/demo.sh` bzw. einem eigenen Demo-Fenster, abgelegt
-unter `mac-reference/screenshots/`. Braucht `screencapture` die Freigabe „Bildschirmaufnahme“: den Benutzer fragen, nicht
-umgehen.
+Das Rendern mit `tools/mac-reference/run.sh` braucht **keine Freigabe**: Die Programme zeichnen ihre eigenen Fenster
+in Bilder (`cacheDisplay`). Auf diesem Mac lassen sich „Bildschirmaufnahme“ und „Bedienungshilfen“ nicht einschalten;
+benutze kein `screencapture` und frag nicht nach diesen Freigaben.
+
+Erfasst `cacheDisplay` einen Teil nicht (z. B. die Auswahl, wenn macOS sie als eigene Layer zeichnet; prüf jedes Bild
+mit Pillow), dann:
+
+1. Zeig ihn in einem Demo-Fenster: `tools/mac-reference/MacReferenceDemo.swift` erweitern, gestartet mit
+   `tools/mac-reference/demo.sh`.
+2. Bitte den Benutzer um einen Screenshot mit ⇧⌘4, Leertaste und Klick auf das Fenster (macOS' eigenes Werkzeug, ohne
+   Freigabe). Nenn ihm den Dateinamen unter `mac-reference/screenshots/` und sag, was im Fenster vorher einzustellen ist
+   (hell oder dunkel, welche Zeile gewählt, Fokus).
+3. Prüf, ob die Datei da ist und das Richtige zeigt, bevor du weitermachst.
 
 ## Was messen
 

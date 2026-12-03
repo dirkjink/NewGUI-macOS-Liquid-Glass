@@ -23,9 +23,14 @@ genau (was, wo, wie reproduzierbar); repariere ihn nicht.
 
 - **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
 - **Repository:** auf `main`, mit Submodul (`git submodule update --init`), `VCPKG_ROOT` gesetzt (siehe `README.md`).
-- **Freigaben:** Für Screenshots einzelner Fenster und für simulierte Klicks braucht das Terminal (bzw. VS Code) die
-  Freigaben „Bildschirmaufnahme“ und „Bedienungshilfen“. Frag den Benutzer danach, umgeh sie nicht. Wenn er sie nicht
-  geben will: Bitte ihn, die Klicks selbst auszuführen, und beschreibe genau, wohin.
+- **Ohne Freigaben:** Auf diesem Mac lassen sich „Bildschirmaufnahme“ und „Bedienungshilfen“ nicht einschalten.
+  Benutze weder `screencapture` noch simulierte Klicks und frag nicht nach diesen Freigaben. Den Teil am Bildschirm macht
+  der Benutzer, du führst ihn:
+  - **Klicks und Mausbewegungen:** Sag ihm Schritt für Schritt, was er tun soll und wohin, und frag nach jedem Schritt,
+    was er sieht.
+  - **Screenshots:** Er macht sie mit ⇧⌘4, dann Leertaste und Klick auf das Fenster (macOS' eigenes Werkzeug, ohne
+    Freigabe), und legt sie unter dem Namen ab, den du ihm nennst.
+  - **Bauen, Starten, Bericht:** machst du.
 
 ## Bauen
 
@@ -35,7 +40,8 @@ genau (was, wo, wie reproduzierbar); repariere ihn nicht.
    `cd external/NewGUI && cmake --preset skia && cmake --build --preset skia --target ngui_example_button`.
    Den Ort des Programms mit `find build -name ngui_example_button -type f` suchen.
 
-Schlägt ein Build fehl: Fehlermeldung in den Bericht, anhalten.
+Schlägt ein Build fehl: Fehlermeldung in den Bericht, anhalten und dem Benutzer sagen, was fehlt. Hör nicht ohne
+Meldung auf.
 
 ## Starten
 
@@ -52,12 +58,15 @@ farbigen Streifen) und das NewGUI-Fenster davor schieben.
 
 ## Prüfen
 
-Jeweils hell und dunkel; zu jedem Punkt ein Screenshot (`screencapture`, mit `-l <Fenster-ID>` oder `-R x,y,w,h`),
-abgelegt unter `mac-reference/screenshots/desktop-<punkt>.<hell|dunkel>.png`.
+Jeweils hell und dunkel. Zu jedem Punkt bittest du den Benutzer um einen Screenshot (⇧⌘4, Leertaste, Fenster
+anklicken; für Punkt 2 und 3 mit ⇧⌘4 einen Bereich aufziehen, der den Schatten mit erfasst), abgelegt unter
+`mac-reference/screenshots/desktop-<punkt>.<hell|dunkel>.png`. Prüf selbst, ob die Datei da ist und das Richtige
+zeigt (Pillow), bevor du weitermachst.
 
 1. **Fenster:** Sind die Ecken oben und unten rund? Ist rund um das Fenster ein Schatten zu sehen, unten stärker?
    Schneidet etwas den Schatten ab, oder ist dort ein schwarzer oder weißer Rand statt Transparenz?
-2. **Klick durch den Schatten:** ein Klick etwa 10 pt links neben dem Fenster auf halber Höhe, im Schatten. Erwartet:
+2. **Klick durch den Schatten:** Der Benutzer klickt etwa 10 pt links neben das Fenster auf halber Höhe, in den
+   Schatten. Erwartet:
    Das Fenster dahinter (die Streifen) wird aktiv, das NewGUI-Fenster inaktiv (seine Ampel wird grau). Gegenprobe: ein
    Klick 2 pt innerhalb des Fensterrands macht das NewGUI-Fenster aktiv.
 3. **Menü:** das Menü der Menüleiste im Fenster öffnen (nicht macOS' Menüleiste oben am Bildschirm, falls NewGUI dort
