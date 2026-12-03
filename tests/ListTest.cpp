@@ -5,9 +5,10 @@
  */
 
 
-// The rows of lists and the latches of outline lists in the macOS style
-// (NewGUI specification 18.17): ListRowsByLook(), DrawListRow(),
-// ListRowTextColor() and DrawDisclosure(), as recorded drawing commands,
+// The rows of lists, the latches of outline lists and the titles of column
+// lists in the macOS style (NewGUI specification 18.17): ListRowsByLook(),
+// DrawListRow(), ListRowTextColor(), DrawDisclosure(), the rows' height and
+// text inset and the column titles' methods, as recorded drawing commands,
 // rendered by Skia against the reference images and screenshots of
 // mac-reference/ (docs/mac-look-masse.md section 6), and in a window.
 
@@ -15,6 +16,7 @@
 #include <maclook/MacLook.h>
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <string>
 
@@ -311,6 +313,119 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron)
 }
 
 
+TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
+{
+	// What is tested: ListRowHeight() of 16, 30 and NaN; ListRowTextInset()
+	//   in a list and an outline list; ColumnTitleHeight() of 19;
+	//   BoldSortedColumnTitle(); SortIndicatorFrame() of a title
+	//   (0, 12, 147, 40) and of one 30 wide; the lines after and below that
+	//   title; DrawSortIndicator() of a column not sorted by first;
+	//   DrawColumnTitleBackground() plain and pressed.
+	// Success criteria: Rows are at least 24 high (24 for NaN), titles 28;
+	//   a list's text begins 19 in, an outline list's at the label spacing;
+	//   the sorted title is bold. The indicator is 7 x 4.5, its right 8 left
+	//   of the title's, 0.75 below the middle of the bar above the line, and
+	//   missing in the narrow title. The line after the title is 1 x 16, 6
+	//   below its top, #E5E5E5; the one below is its last pixel row,
+	//   #E5E5E5. A second sort column has no indicator. The background is
+	//   the base; pressed, a 6 % black over it.
+	// Why it matters: macOS's rows are 24 points high and its table header
+	//   a bar of 28 points (docs/mac-look-masse.md section 6).
+	const auto look = maclook::CreateMacLook();
+	const gfx::Rect title{0, 12, 147, 40};
+	const std::string after = Recorded(false, [title](const ControlLook& look,
+			DrawContext& context) {
+		look.DrawColumnTitleSeparator(context, title, {}, {}, BOrientation::Vertical);
+	});
+	const std::string below = Recorded(false, [title](const ControlLook& look,
+			DrawContext& context) {
+		look.DrawColumnTitleSeparator(context, title, {}, {}, BOrientation::Horizontal);
+	});
+	const std::string secondary = Recorded(false, [](const ControlLook& look,
+			DrawContext& context) {
+		look.DrawSortIndicator(context, {132, 24, 139, 28.5f}, {}, true, false);
+	});
+	const auto background = [](ControlStateFlags flags) {
+		return Recorded(false, [flags](const ControlLook& look, DrawContext& context) {
+			look.DrawColumnTitleBackground(context, {0, 0, 100, 28}, {1, 1, 1, 1}, flags);
+		});
+	};
+	const std::string plain = background({});
+	const std::string pressed = background(ControlState::Clicked);
+
+	EXPECT_EQ(look->ListRowHeight(16), 24.0f);
+	EXPECT_EQ(look->ListRowHeight(30), 30.0f);
+	EXPECT_EQ(look->ListRowHeight(std::numeric_limits<float>::quiet_NaN()), 24.0f);
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::List), 19.0f);
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::Outline),
+		look->DefaultLabelSpacing(TextSystem::Default()));
+	EXPECT_EQ(look->ColumnTitleHeight(19), 28.0f);
+	EXPECT_TRUE(look->BoldSortedColumnTitle());
+	EXPECT_EQ(look->SortIndicatorFrame(title), (gfx::Rect{132, 24, 139, 28.5f}));
+	EXPECT_TRUE(look->SortIndicatorFrame({0, 12, 30, 40}).IsEmpty());
+	EXPECT_NE(after.find("FillRect rect=[146 18 147 34] color=(0.898 0.898 0.898 1)"),
+		std::string::npos) << after;
+	EXPECT_NE(below.find("FillRect rect=[0 39 147 40] color=(0.898 0.898 0.898 1)"),
+		std::string::npos) << below;
+	EXPECT_EQ(secondary.find("Stroke"), std::string::npos) << secondary;
+	EXPECT_NE(plain.find("FillRect rect=[0 0 100 28] color=(1 1 1 1)"), std::string::npos)
+		<< plain;
+	EXPECT_EQ(plain.find("color=(0 0 0 0.06)"), std::string::npos) << plain;
+	EXPECT_NE(pressed.find("color=(0 0 0 0.06)"), std::string::npos) << pressed;
+}
+
+
+TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
+{
+	// What is tested: The titles of a column list where macOS draws them in
+	//   mac-reference/table-columns.*.2x.png: the bar (12, 12, 232, 40), the
+	//   title "Name" ending at 147 with its line after it and the indicator
+	//   of an ascending first sort column, and the line below the bar; light
+	//   and dark, rendered by Skia at scale 2, compared without the texts:
+	//   the line after "Name" (140 to 152 across the bar), the chevron
+	//   (129 to 142, 20 to 32) and the line below (y 36 to 40).
+	// Success criteria: At least 99 % of the compared pixels are within 16
+	//   of the reference in every component, and 95 % of the chevron's
+	//   alone. Measured: 99.5 % and 96.5 %, light and dark; the rest are the
+	//   chevron's edges.
+	// Why it matters: macOS's table header is a plain bar with short lines
+	//   and a chevron; Haiku's are buttons with arrows.
+	const gfx::Rect bar{12, 12, 232, 40};
+	const gfx::Rect name{22, 12, 147, 40};
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("table-columns") + (dark ? ".dark" : ".light")
+			+ ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+			BackgroundOf(*expected), [&](const ControlLook& look, DrawContext& context) {
+				const gfx::Color base = context.palette.Get(BColorWhich::PanelBackground);
+				look.DrawColumnTitleBackground(context, bar, base, {});
+				look.DrawSortIndicator(context, look.SortIndicatorFrame(name), base, true,
+					true);
+				look.DrawColumnTitleSeparator(context, name, {}, {}, BOrientation::Vertical);
+				look.DrawColumnTitleSeparator(context, bar, {}, {}, BOrientation::Horizontal);
+			});
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		const Agreement agreement = Compare(*image, *expected, 16,
+			[](std::int32_t x, std::int32_t y) {
+				const auto in = [x, y](float x0, float y0, float x1, float y1) {
+					return x >= x0 * 2 && x < x1 * 2 && y >= y0 * 2 && y < y1 * 2;
+				};
+				return in(140, 12, 152, 40) || in(129, 20, 142, 32) || in(12, 36, 232, 40);
+			});
+		const Agreement chevron = Compare(*image, *expected, 16,
+			[](std::int32_t x, std::int32_t y) {
+				return x >= 129 * 2 && x < 142 * 2 && y >= 20 * 2 && y < 32 * 2;
+			});
+		EXPECT_TRUE(agreement.AtLeast(99))
+			<< agreement.matching << " of " << agreement.compared;
+		EXPECT_TRUE(chevron.AtLeast(95)) << chevron.matching << " of " << chevron.compared;
+	}
+}
+
+
 // \a window in the macOS look.
 void
 UseMacLook(BWindow& window)
@@ -326,9 +441,10 @@ TEST(ListTest, MatchesItsSnapshot)
 	// What is tested: In a window in the macOS look, light and dark side by
 	//   side: a list with "Eins" to "Vier", "Zwei" selected, without and with
 	//   the focus; an outline list with "Eins" (expanded, its child "Kind"
-	//   selected) and "Zwei" (collapsed); a column list with the rows "a"
-	//   (with a child, collapsed) and "b", "b" selected; rendered by Skia at
-	//   scale 1 and 2 against ListTest_Lists.mac.skia.{1,2}x.png.
+	//   selected) and "Zwei" (collapsed); a column list with the columns
+	//   "Name" (sorted by, ascending) and "Size" and the rows "a" (with a
+	//   child, collapsed) and "b", "b" selected; rendered by Skia at scale 1
+	//   and 2 against ListTest_Lists.mac.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The snapshot pins the lists as the macOS look draws
 	//   them through NewGUI's views.
@@ -380,7 +496,11 @@ TEST(ListTest, MatchesItsSnapshot)
 		auto* columns = static_cast<BColumnListView*>(window.AddChild(
 			std::make_unique<BColumnListView>(gfx::Rect{left + 10, 100, left + 310, 190},
 				"columns", kFollowLeftTop, BViewFlag::Navigable)));
-		columns->AddColumn(std::make_unique<BStringColumn>("Name", 120.0f, 20.0f, 400.0f), 0);
+		auto nameColumn = std::make_unique<BStringColumn>("Name", 120.0f, 20.0f, 400.0f);
+		BColumn* name = nameColumn.get();
+		columns->AddColumn(std::move(nameColumn), 0);
+		columns->AddColumn(std::make_unique<BStringColumn>("Size", 80.0f, 20.0f, 400.0f), 1);
+		columns->SetSortColumn(name, false, true);
 		const auto row = [](const char* name) {
 			auto made = std::make_unique<BRow>();
 			made->SetField(std::make_unique<BStringField>(name), 0);

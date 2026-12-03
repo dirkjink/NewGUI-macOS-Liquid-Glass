@@ -141,7 +141,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 31) {
+		switch ((method & 0x7f) % 35) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -269,6 +269,28 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				look->DrawListRowBackground(context, rect, base, flags);
 				(void)look->ListRowTextColor(context.palette, flags);
 				(void)look->ListRowsByLook();
+				break;
+			case 30:
+				look->DrawColumnTitleBackground(context, rect, base, flags);
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ColumnTitleHeight(input.Coordinate())));
+				break;
+			case 31:
+				look->DrawColumnTitleSeparator(context, rect, base, base, orientation);
+				break;
+			case 32:
+			{
+				const gfx::Rect indicator = look->SortIndicatorFrame(rect);
+				MACLOOK_FUZZ_CHECK(indicator.IsEmpty() || IsFinite(indicator));
+				look->DrawSortIndicator(context, indicator, base, input.Byte() % 2 == 0,
+					input.Byte() % 2 == 0);
+				look->DrawSortIndicator(context, rect, base, true, true);
+				break;
+			}
+			case 33:
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowHeight(input.Coordinate())));
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
+					static_cast<ListKind>(input.Byte() % 3))));
+				(void)look->BoldSortedColumnTitle();
 				break;
 			default:
 				(void)look->FrameInsets(context.text,
