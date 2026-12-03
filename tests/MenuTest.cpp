@@ -13,6 +13,7 @@
 
 #include <maclook/MacLook.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -39,42 +40,60 @@ using namespace maclook_test;
 TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 {
 	// What is tested: MenuCornerRadius(); DrawMenuBackground() of a menu of
-	//   135 x 117; DrawMenuItemBackground() of a row of 24 activated (the
-	//   selected item) and not.
+	//   135 x 117, light and dark; DrawMenuItemBackground() of a row of 24
+	//   activated (the selected item) and not.
 	// Success criteria: The menu's corners are rounded 13; its background is
-	//   the menu color in a rounded rectangle of 13 with a ring of 1 around
-	//   it, and the rectangle shrinks by the ring. The selected row is a
+	//   the menu color in a rounded rectangle of 13 with an edge of 1 around
+	//   it, and the rectangle shrinks by the edge. The edge is one ring dark;
+	//   light, a ring of 0.5 (black at 20 %) and a white one of 0.5 inside it
+	//   (mac-reference/screenshots/menu.light.png). The selected row is a
 	//   rounded rectangle of 7, 5 in from the menu's sides, in the selection
 	//   color; a row that is not selected draws nothing.
 	// Why it matters: macOS rounds its menus and their selected row; NewGUI
 	//   rounds the menu's popup by MenuCornerRadius() (specification 18.16).
 	const auto look = maclook::CreateMacLook();
 	const Palette palette = maclook::MacPalette(false);
-	const auto recorded = [&](auto draw) {
+	const Palette darkPalette = maclook::MacPalette(true);
+	const auto recorded = [&](auto draw, const Palette& in) {
 		gfx::Canvas canvas({0, 0, 140, 120});
 		const gfx::Caps caps;
-		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		DrawContext context{canvas, caps, in, TextSystem::Default(), 1};
 		draw(context);
 		return gfx::DumpText(*canvas.Finish());
 	};
 	gfx::Rect menu{0, 0, 135, 117};
 	const std::string background = recorded([&](DrawContext& context) {
 		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
-	});
+	}, palette);
+	gfx::Rect darkMenu{0, 0, 135, 117};
+	const std::string darkBackground = recorded([&](DrawContext& context) {
+		look->DrawMenuBackground(context, darkMenu, {}, {}, kAllBorders);
+	}, darkPalette);
+	const auto count = [](const std::string& dump, const std::string& what) {
+		int found = 0;
+		for (std::size_t at = dump.find(what); at != std::string::npos;
+				at = dump.find(what, at + 1))
+			found++;
+		return found;
+	};
 	const std::string selected = recorded([&](DrawContext& context) {
 		gfx::Rect row{0, 29, 135, 53};
 		look->DrawMenuItemBackground(context, row, {}, ControlState::Activated, kAllBorders);
-	});
+	}, palette);
 	const std::string plain = recorded([&](DrawContext& context) {
 		gfx::Rect row{0, 29, 135, 53};
 		look->DrawMenuItemBackground(context, row, {}, {}, kAllBorders);
-	});
+	}, palette);
 
 	EXPECT_EQ(look->MenuCornerRadius(), 13);
 	EXPECT_NE(background.find("FillRRect rrect=[0 0 135 117] radii=(13 13 13 13)"),
 		std::string::npos) << background;
-	EXPECT_NE(background.find("FillRing"), std::string::npos) << background;
+	EXPECT_EQ(count(background, "FillRing"), 2) << background;
+	EXPECT_NE(background.find("[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5)"),
+		std::string::npos) << background;
+	EXPECT_EQ(count(darkBackground, "FillRing"), 1) << darkBackground;
 	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
+	EXPECT_EQ(darkMenu, menu);
 	EXPECT_NE(selected.find("FillRRect rrect=[5 29 130 53] radii=(7 7 7 7)"),
 		std::string::npos) << selected;
 	EXPECT_EQ(plain.find("Fill"), std::string::npos) << plain;
