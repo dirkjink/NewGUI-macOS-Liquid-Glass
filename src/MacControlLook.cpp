@@ -254,6 +254,34 @@ constexpr Shade kUnfocusedSelection{Hex(0xDCDCDC), Hex(0x464646)};
 constexpr float kListSelectionInset = 10;
 constexpr float kListSelectionRadius = 8.5f;
 
+// The rows are at least 24 pt high, in every kind of list; in a list (a
+// macOS table) the text begins 19 pt from the left, 9 pt inside the
+// selection (mac-reference/table-inset.*.2x.png).
+constexpr float kListRowHeight = 24;
+constexpr float kListTextInset = kListSelectionInset + 9;
+
+// The titles of a column list (mac-reference/table-columns.*.2x.png, sRGB):
+// a bar 28 pt high, the line below included, on the list's background
+// (HeaderBackground, the panel's: #FFFFFF / #1E1E1E); after a title a line
+// of 1 x 16 pt, 6 pt below the top, #E5E5E5 / #424242; below all a line of
+// 1 pt, #E5E5E5 / #383838. The column sorted by first has a chevron of
+// 7 x 4.5 pt, 7 pt left of the line after its title and 0.75 pt below the
+// middle of the bar, pointing up when ascending, #7F7F7F / #9E9E9E, and its
+// title is bold (macOS: semibold). A pressed title is darker (lighter in
+// dark mode) by 6 % (not measured).
+constexpr float kColumnTitleHeight = 28;
+constexpr float kColumnSeparatorHeight = 16;
+constexpr float kColumnSeparatorTop = 6;
+constexpr Shade kColumnSeparator{Hex(0xE5E5E5), Hex(0x424242)};
+constexpr Shade kColumnTitleLine{Hex(0xE5E5E5), Hex(0x383838)};
+constexpr float kSortIndicatorWidth = 7;
+constexpr float kSortIndicatorHeight = 4.5f;
+constexpr float kSortIndicatorGap = 7;
+constexpr float kSortIndicatorDrop = 0.75f;
+constexpr float kSortIndicatorStroke = 1;
+constexpr Shade kSortIndicator{Hex(0x7F7F7F), Hex(0x9E9E9E)};
+constexpr float kPressedTitleShade = 0.06f;
+
 // The latch of an outline list (mac-reference/outline-inset.*.2x.png): a
 // chevron, its arms 3.5 pt from the tip to each side and 3.5 pt deep,
 // stroked 1.5 pt with round ends, pointing right when collapsed and down
@@ -1625,6 +1653,106 @@ MacControlLook::DrawDisclosure(DrawContext& context, gfx::Rect rect, const gfx::
 	context.canvas.StrokePolyline(chevron, false, {.color = kDisclosure.For(context.palette),
 		.strokeWidth = kDisclosureStroke, .cap = gfx::Paint::Cap::Round,
 		.join = gfx::Paint::Join::Round});
+}
+
+
+float
+MacControlLook::ListRowHeight(float height) const
+{
+	return std::isfinite(height) ? std::max(height, kListRowHeight) : kListRowHeight;
+}
+
+
+float
+MacControlLook::ListRowTextInset(const TextSystem& text, ListKind kind) const
+{
+	// in an outline list the text follows the latch, as in Haiku
+	return kind == ListKind::List ? kListTextInset : DefaultLabelSpacing(text);
+}
+
+
+float
+MacControlLook::ColumnTitleHeight(float height) const
+{
+	return std::isfinite(height) ? std::max(height, kColumnTitleHeight) : kColumnTitleHeight;
+}
+
+
+void
+MacControlLook::DrawColumnTitleBackground(DrawContext& context, gfx::Rect rect,
+	const gfx::Color& base, ControlStateFlags flags) const
+{
+	// the list's background, no button
+	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	context.canvas.FillRect(rect, {.color = base});
+	if (flags.Has(ControlState::Clicked)) {
+		const gfx::Color shade = context.palette.IsDark()
+			? gfx::Color{1, 1, 1, kPressedTitleShade} : gfx::Color{0, 0, 0, kPressedTitleShade};
+		context.canvas.FillRect(rect, {.color = shade});
+	}
+}
+
+
+void
+MacControlLook::DrawColumnTitleSeparator(DrawContext& context, gfx::Rect rect,
+	const gfx::Color& /*line*/, const gfx::Color& /*light*/, BOrientation orientation) const
+{
+	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	if (orientation == BOrientation::Horizontal) {
+		context.canvas.FillRect({rect.x0, rect.y1 - 1, rect.x1, rect.y1},
+			{.color = kColumnTitleLine.For(context.palette)});
+		return;
+	}
+
+	// short, in the middle of the bar above the line below it
+	const float bar = rect.y1 - 1 - rect.y0;
+	const float height = std::min(kColumnSeparatorHeight, bar);
+	const float top = rect.y0 + std::min(kColumnSeparatorTop, bar - height);
+	context.canvas.FillRect({rect.x1 - 1, top, rect.x1, top + height},
+		{.color = kColumnSeparator.For(context.palette)});
+}
+
+
+gfx::Rect
+MacControlLook::SortIndicatorFrame(gfx::Rect title) const
+{
+	// left of the line after the title, with room for some text before it
+	constexpr float kRight = 1 + kSortIndicatorGap;
+	if (!title.IsFinite() || title.Width() < kRight + kSortIndicatorWidth + kListTextInset)
+		return {};
+	const float x1 = title.x1 - kRight;
+	const float middle = title.y0 + (title.Height() - 1) / 2 + kSortIndicatorDrop;
+	return {x1 - kSortIndicatorWidth, middle - kSortIndicatorHeight / 2, x1,
+		middle + kSortIndicatorHeight / 2};
+}
+
+
+void
+MacControlLook::DrawSortIndicator(DrawContext& context, gfx::Rect rect,
+	const gfx::Color& /*base*/, bool ascending, bool primary) const
+{
+	// macOS shows the order of the first sort column only
+	if (!primary || !rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const float x = (rect.x0 + rect.x1) / 2;
+	const float y = (rect.y0 + rect.y1) / 2;
+	const float span = std::max((rect.Width() - kSortIndicatorStroke) / 2, 0.0f);
+	const float depth = std::max((rect.Height() - kSortIndicatorStroke) / 2, 0.0f);
+	const float tip = ascending ? -depth : depth;
+	const std::array<gfx::Point, 3> chevron{{{x - span, y - tip}, {x, y + tip},
+		{x + span, y - tip}}};
+	context.canvas.StrokePolyline(chevron, false, {.color = kSortIndicator.For(context.palette),
+		.strokeWidth = kSortIndicatorStroke, .cap = gfx::Paint::Cap::Round,
+		.join = gfx::Paint::Join::Round});
+}
+
+
+bool
+MacControlLook::BoldSortedColumnTitle() const
+{
+	return true;
 }
 
 

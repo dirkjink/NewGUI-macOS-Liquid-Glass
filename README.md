@@ -27,7 +27,8 @@ Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
   als Stepper übereinander.
 - **Menüs:** runde Ecken, gewählte Zeile gerundet in der Akzentfarbe.
 - **Listen:** gewählte Zeile mit Fokus in der Akzentfarbe, ohne Fokus grau; in Listen eingerückt und
-  gerundet, in Gliederungen und Listen mit Spalten über die ganze Zeile; Chevrons statt Dreiecken.
+  gerundet, in Gliederungen und Listen mit Spalten über die ganze Zeile; Chevrons statt Dreiecken;
+  Zeilen 24 pt hoch; Spaltenköpfe als schlichte Leiste mit kurzen Trennlinien und Chevron zur Sortierung.
 - **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
   Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
   der Controls.

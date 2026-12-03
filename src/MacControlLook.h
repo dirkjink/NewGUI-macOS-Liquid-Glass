@@ -65,7 +65,11 @@ namespace gfx = ngui::gfx;
 	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
 	DrawMenuBackground(), DrawMenuItemBackground()), the rows of lists and the
 	latches of outline lists (ListRowsByLook(), DrawListRow(),
-	ListRowTextColor(), DrawDisclosure()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
+	ListRowTextColor(), DrawDisclosure()), the rows' height and text inset
+	(ListRowHeight(), ListRowTextInset()), the titles of column lists
+	(ColumnTitleHeight(), DrawColumnTitleBackground(),
+	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
+	BoldSortedColumnTitle()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -424,6 +428,25 @@ public:
 									ControlStateFlags flags) const override;
 									// The rows of lists and the latches of outline
 									// lists (NewGUI specification 18.17).
+			float				ListRowHeight(float height) const override;
+			float				ListRowTextInset(const TextSystem& text,
+									ListKind kind) const override;
+			float				ColumnTitleHeight(float height) const override;
+			void				DrawColumnTitleBackground(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& base,
+									ControlStateFlags flags) const override;
+			void				DrawColumnTitleSeparator(DrawContext& context,
+									gfx::Rect rect, const gfx::Color& line,
+									const gfx::Color& light,
+									BOrientation orientation) const override;
+			gfx::Rect			SortIndicatorFrame(gfx::Rect title) const override;
+			void				DrawSortIndicator(DrawContext& context, gfx::Rect rect,
+									const gfx::Color& base, bool ascending,
+									bool primary) const override;
+			bool				BoldSortedColumnTitle() const override;
+									// The rows' height and text, the titles of
+									// column lists (NewGUI specification 18.17,
+									// interface version 14).
 			Insets				MenuShadowInsets() const override;
 			void				DrawMenuShadow(DrawContext& context,
 									gfx::Rect menu) const override;
