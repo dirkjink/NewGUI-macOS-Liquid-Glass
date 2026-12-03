@@ -152,26 +152,81 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages)
 }
 
 
+TEST(MenuTest, ItsShadowMatchesTheScreenshots)
+{
+	// What is tested: MenuShadowInsets(); DrawMenuShadow() and
+	//   DrawMenuBackground() of a menu as macOS 26 showed it over a window
+	//   (mac-reference/screenshots/menu.light.png, menu-dark.png, 2x: the
+	//   menu from (311, 483) to (593, 671)), light and dark, rendered by Skia
+	//   at scale 2 on the window's color, compared where the window below is
+	//   plain: 15 points below the menu and 23 right of it.
+	// Success criteria: The shadow reaches 14 above, 17 beside and 20 below
+	//   the menu. At least 93 % of the compared pixels are within 6 of the
+	//   screenshot in every component. Measured: 96.1 % light and 96.6 %
+	//   dark; the rest is the shadow's tail, which macOS blurs and the look
+	//   draws in 16 rings.
+	// Why it matters: macOS's menus cast a soft shadow, stronger below them;
+	//   NewGUI makes the menu's popup larger for it (specification 18.16).
+	const auto look = maclook::CreateMacLook();
+	EXPECT_EQ(look->MenuShadowInsets(), (Insets{17, 14, 17, 20}));
+	for (const bool dark : {false, true}) {
+		const std::string file = dark ? "menu-dark.png" : "menu.light.png";
+		SCOPED_TRACE(file);
+		const auto screenshot = ReadReference("screenshots/" + file);
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		// the part from (300, 470), 350 x 230 pixels
+		test::Image expected(350, 230);
+		for (std::int32_t y = 0; y < 230; y++) {
+			for (std::int32_t x = 0; x < 350; x++)
+				expected.Set(x, y, screenshot->At(300 + x, 470 + y));
+		}
+		const Palette palette = maclook::MacPalette(dark);
+		gfx::Canvas canvas({0, 0, 175, 115});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+		gfx::Rect menu{5.5f, 6.5f, 146.5f, 100.5f};
+		look->DrawMenuShadow(context, menu);
+		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
+		gfx::SkiaBackend backend;
+		// on the window's color, taken right of the menu
+		const test::Rgba8 window = expected.At(340, 90);
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+			gfx::Color::FromRgba8(window.r, window.g, window.b, 255));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		const Agreement agreement = Compare(*image, expected, 6,
+			[](std::int32_t x, std::int32_t y) {
+				const bool below = x >= 11 && x < 293 && y >= 201 && y < 230;
+				const bool right = x >= 293 && x < 340 && y >= 75 && y < 120;
+				return below || right;
+			});
+		EXPECT_TRUE(agreement.AtLeast(93))
+			<< agreement.matching << " of " << agreement.compared;
+	}
+}
+
+
 TEST(MenuTest, MatchesItsSnapshot)
 {
-	// What is tested: A menu of 135 x 117 with its second row selected,
-	//   light and dark, rendered by Skia at scale 1 and 2 against
-	//   MenuTest_Menus.mac.skia.{1,2}x.png.
+	// What is tested: A menu of 135 x 117 with its shadow and its second
+	//   row selected, light and dark, rendered by Skia at scale 1 and 2
+	//   against MenuTest_Menus.mac.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the selection without the
-	//   menu's material and edge; the snapshot pins them together.
+	//   menu's material, edge and shadow; the snapshot pins them together.
 	const auto look = maclook::CreateMacLook();
-	gfx::Canvas canvas({0, 0, 2 * 155, 137});
+	gfx::Canvas canvas({0, 0, 2 * 175, 157});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float left = scheme * 155.0f;
-		canvas.FillRect({left, 0, left + 155, 137},
+		const float left = scheme * 175.0f;
+		canvas.FillRect({left, 0, left + 175, 157},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
-		gfx::Rect menu{left + 10, 10, left + 145, 127};
+		gfx::Rect menu{left + 20, 16, left + 155, 133};
+		look->DrawMenuShadow(context, menu);
 		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
-		gfx::Rect row{left + 10, 39, left + 145, 63};
+		gfx::Rect row{left + 20, 45, left + 155, 69};
 		look->DrawMenuItemBackground(context, row, {}, ControlState::Activated, kAllBorders);
 	}
 	const gfx::DisplayListRef list = canvas.Finish();

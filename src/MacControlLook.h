@@ -61,8 +61,8 @@ namespace gfx = ngui::gfx;
 	(ControlHeight(), SliderThumbSize(), SwitchSize()), the switch
 	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
 	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
-	the menu (MenuCornerRadius(), DrawMenuBackground(),
-	DrawMenuItemBackground()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
+	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
+	DrawMenuBackground(), DrawMenuItemBackground()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -407,6 +407,11 @@ public:
 									// specification 18.15).
 			float				MenuCornerRadius() const override;
 									// Rounded menus (NewGUI specification 18.16).
+			Insets				MenuShadowInsets() const override;
+			void				DrawMenuShadow(DrawContext& context,
+									gfx::Rect menu) const override;
+									// The shadow around an open menu (NewGUI
+									// specification 18.16).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
