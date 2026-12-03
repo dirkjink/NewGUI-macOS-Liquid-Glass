@@ -162,3 +162,79 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
 - **Weiter offen:** Fokusring-Breite (der Look nimmt den 2-pt-Rahmen um den Button), Hover von Ampel und Toolbar (Fenster-/Menüwerte stammen aus Handscreenshots, Genauigkeit ±1 pt).
 - **Palette** (`maclook::MacPalette()`, umgesetzt): Die Rollen aus 3 und 4 sind auf `BColorWhich` abgebildet. Fenster, Dokument, Liste und Titelleiste #FFFFFF / #1E1E1E; Text #000000 / #FFFFFF; Text der Controls und Menüs 85 % (deckend auf dem Fenster: #262626 / #DDDDDD); Titel der Titelleiste aktiv und inaktiv; Außenlinie (hell: 20 % Schwarz auf Weiß = #CCCCCC); Button #EBEBEB / #303030; Rand der Controls wie die Trennlinie; Menü-Material #F8FBF9 / #282C2B, gewählte Menüzeile #1881EF / #246CD9; Auswahl #0064E1 / #0059D1; Checkbox an #0077F9 / #067DFF; Fortschritt und Hervorhebung #007AFF; Tastaturfokus #0067F4 / #1AA9FF; Link #0068DA / #419CFF. **Nicht gemessen**, deshalb Haikus Farbe: Tooltip, Schreibtisch, Glanz und Schatten, Scrollbalken-Knopf, Link-Zustände (Hover, besucht, aktiv), Erfolg, Fehler, Navigationspuls. Mit einer anderen Akzentfarbe des Systems nehmen Checkbox an, Fortschritt, Hervorhebung, Fokus und die gewählten Zeilen sie unverändert; wie macOS die Auswahlfarben aus einer anderen Akzentfarbe ableitet, ist nicht gemessen. Der Look nimmt die Akzentfarben aus der Palette: Default-Button `ControlHighlight`, Checkbox und Radio-Button an `ControlMark`, Tastaturfokus `KeyboardNavigation` mit 50 %. Gedrückt ist ein Akzent um 10 % dunkler (nicht gemessen; #007AFF ergibt #006EE6), deaktiviert liegt er mit 44 % über dem Fensterhintergrund (an `checkbox-disabled.*.2x.png` angepasst: hell #8FC3FC statt gemessen #8FC2FB, dunkel #134881 statt #154981). Die übrigen Farben der Controls (Button grau, Kästchen aus) und des Fensterrahmens bleiben die gemessenen festen Werte.
 - **Zeichnen:** Mit `FillRRect`, Kapseln, `FillRing` und Alpha reicht das Core-Profil C2 aus (keine Gradienten nötig); nur Schatten (Slider-Knopf, Menü, Fenster) verlangen `blurFilter` oder eine Ersatzzeichnung mit gestapelten Alpha-Flächen.
+
+## 6. Listen, Gliederungen, Spaltenköpfe, Farbfelder
+
+Quelle: `MacReference.swift` (`table-*`, `outline-*`, `colorwell-*`, Hell/Dunkel, 1x/2x, `NSTableView`, `NSOutlineView`, `NSColorWell` mit öffentlicher API) und die Handscreenshots `screenshots/listen-fokus-{tabelle,gliederung,sourcelist}.{light,dark}.png` (2x, Fenster „Listen“ aus `demo.sh lists`; Zeilen „Eins“ bis „Vier“, die zweite bzw. in den Gliederungen das erste Kind von „Eins“ gewählt).
+
+**Was `cacheDisplay` nicht trägt:** Die Auswahl zeichnet es anders als das echte Fenster (Inset ohne Einzug und Rundung, Source List schwarz, Farbe #0064E1 statt #2A62D9). Deshalb stammen alle Werte zur **Auswahl, zum Spaltenkopf und zum Farbfeld** aus den Screenshots (Rohwerte im Display-Profil des Macs, wie beim Menü; deshalb z. B. das gewählte Rot #EA3323 statt #FF0000; Fensterhintergrund dunkel dort #292B29 statt #1E1E1E). Zeilenabstände und Textlagen stehen in den `*.2x.png` und stimmen mit den Screenshots überein. Längen in pt, Ränder ± 0,5 pt.
+
+### Zeilen
+
+| Maß | Wert | Quelle |
+|---|---|---|
+| Zeilenhöhe | 24 pt (Zeilenabstand und Auswahlband), alle Stile | `table-*.2x.png`, Screenshots |
+| Textlage `.plain` | Text beginnt 11 pt vom linken Rand der Tabelle | `table-plain.*.2x.png` |
+| Textlage `.inset` | Text beginnt 19 pt vom linken Rand (10 pt Einzug der Auswahl + 9 pt) | `table-inset.*.2x.png`, Screenshots |
+| Schrift | SF 13 pt, Oberlängen 10 pt hoch; Farbe hell #272727, dunkel #DEDFDF | `*.2x.png`, Screenshots |
+
+### Auswahl
+
+| Zustand | Hell | Dunkel |
+|---|---|---|
+| Inset-Tabelle, mit Fokus | Fläche #2A62D9, Text #FFFFFF | #2457C9, Text #FFFFFF |
+| Inset-Tabelle, ohne Fokus | Fläche #DCDCDB, Text wie unmarkiert (#222121) | #464645, Text #E3E3E3 |
+| Gliederung `.inset`, mit Fokus | #2962D9, Text #FFFFFF | #2457CA, Text #FFFFFF |
+| Gliederung `.inset`, ohne Fokus | #DCDCDC | #464646, Text #E3E3E2 |
+| Source List, mit Fokus | #006DF2, Text #FFFFFF | #259FFF, Text #FFFFFF |
+| Source List, ohne Fokus | #DADBDA, Text in Akzentblau (#3478F6) | #545655, Text #3478F6 |
+
+Quelle: `screenshots/listen-fokus-*.png`.
+
+| Maß | Wert |
+|---|---|
+| Einzug links und rechts, Inset-Tabelle und Source List | 10 pt (Auswahl 280 × 24 in der 160 pt breiten Tabelle, 320 × 24 in der 180 pt breiten Source List) |
+| Ecken, Inset-Tabelle und Source List | Radius ≈ 8 pt (Kreis-Fit an die Ecke, 2x) |
+| Gliederung `.inset` | **kein** Einzug, **keine** Rundung: die Auswahl füllt die Zeile bis zum Rand (`outline-inset` im Screenshot) |
+| Tabelle mit Spaltenkopf | ebenfalls ohne Einzug und Rundung, Auswahl über die ganze Breite |
+| Verbundene Auswahl aufeinanderfolgender Zeilen | nicht gemessen: in den Bildern ist nur eine Zeile gewählt |
+| `.plain`-Tabelle, Auswahl | nicht messbar (`cacheDisplay` zeichnet die Auswahl falsch, im Screenshot-Fenster fehlt eine Plain-Tabelle) |
+| Auswahl in `cacheDisplay` | siehe oben, nicht zu verwenden |
+
+### Gliederung und Source List
+
+| Maß | Wert |
+|---|---|
+| Winkel (Disclosure) zu | 5 × 8,5 pt, Mitte 19 pt vom linken Rand der Gliederung, 0,75 pt unter der Zeilenmitte |
+| Winkel auf | 8 × 5 pt, Mitte 18 pt vom linken Rand, 1,5 pt unter der Zeilenmitte |
+| Strichstärke | ≈ 1,5 pt (aus dem Querprofil, grob) |
+| Farbe `.inset` | #7F7F7F hell / #9F9F9F dunkel |
+| Farbe `.sourceList` | #656565 hell / #C6C7C6 dunkel (ohne und mit Fokus gleich) |
+| Einzug je Ebene | 11 pt im Fenster (Text „Eins“ bei 30 pt, Kind bei 41 pt); `cacheDisplay` zeigt 28 und 41 pt (13 pt) |
+| Source List, Hintergrund | #E4E5E4 hell / #494B4A dunkel, deckend über die ganze Fläche (kein Rand); Fensterhintergrund #FFFFFF / #292B29 |
+| Source List, Unterschied zur Inset-Gliederung | Hintergrund getönt; Auswahl mit 10 pt Einzug und 8 pt Rundung (die Inset-Gliederung hat beides nicht); dunklere Winkel; Text „Eins“ bei 30 pt, Kinder bei 40 pt (Inset: 41 pt) |
+
+Quelle: `outline-*.*.2x.png`, `screenshots/listen-fokus-*.png`.
+
+### Spaltenkopf
+
+| Maß | Wert |
+|---|---|
+| Höhe | 28 pt (27 pt Kopf + 1 pt Linie darunter) |
+| Hintergrund | keiner: Fensterfarbe (#FFFFFF / #292B29) |
+| Linie unter dem Kopf | 1 pt, #E5E5E5 hell / #434543 dunkel, über die ganze Breite |
+| Trennlinien zwischen Spalten | 1 pt, 16 pt hoch (6 pt Abstand oben und unten), #E5E5E5 / #4D4F4D; vor „Name“ bei 9 pt und nach der Spalte bei 134 pt vom linken Rand |
+| Text | „Name“ (sortierte Spalte) halbfett, #222221 hell / #FFFFFF dunkel; „Größe“ normal, #212120 / #FFFFFF; erster Text 19 pt vom linken Rand |
+| Sortierpfeil (aufsteigend) | Winkel 7 × 4 pt, Farbe #7F7F7E hell / #A9ACAA dunkel, 7 pt vor der Trennlinie rechts in der Spalte (x 120–127 pt) |
+
+Quelle: `screenshots/listen-fokus-tabelle.*.png`. Die Zeile „Eins“ liegt in beiden Bildarten unter dem Kopf (die Tabelle beginnt unter dem schwebenden Kopf); gemessen sind nur „Zwei“ bis „Vier“.
+
+### Farbfeld (Rot, #FF0000 gesetzt)
+
+| Stil | Größe | Form |
+|---|---|---|
+| `.default` | 48 × 24 pt | Kapsel (Radius 12), Ring #E6E6E6 hell / #3E403E dunkel, Farbfläche 42 × 18 pt mit 3 pt Einzug rundum, Radius 9 (Kapsel) |
+| `.minimal` | 48 × 24 pt | Kapsel (Radius 12), nur die Farbe, kein Ring |
+| `.expanded` | 72 × 24 pt | Farbfeld 48 × 24 pt, Radius ≈ 6, danach 0,5 pt Luft und ein Knopf 24 × 24 pt, Radius ≈ 6, Fläche #ECECEC hell / #393B39 dunkel, mit dem Farbkreis (Ø ≈ 16 pt) |
+
+Rand der Farbfläche (Breite, Farbe) bei `.default`: Ring 3 pt (siehe oben); bei `.minimal` und `.expanded` kein Rand (die Kante ist 1–2 Pixel dunkler als die Fläche, ≈ #D32E1F auf #EA3323, also kein eigener Strich). Quelle: `colorwell-*.*.2x.png`, `screenshots/listen-fokus-tabelle.*.png`.

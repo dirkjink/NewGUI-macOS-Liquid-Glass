@@ -43,6 +43,17 @@ machen (⇧⌘4, dann Leertaste und Fenster anklicken). Die Bilder nach
 `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
 wie oben ausgemessen werden.
 
+### Listen, Gliederungen, Spaltenköpfe, Farbfelder
+
+`MacReference.swift` rendert `table-plain`, `table-inset`, `table-inset-unfocused`, `table-columns`,
+`outline-inset`, `outline-sourcelist` und `colorwell-{default,minimal,expanded}`. Textlagen und Zeilenabstände
+stimmen, die **Auswahl** zeichnet `cacheDisplay` aber anders als das echte Fenster (Inset ohne Einzug und
+Rundung, Source List schwarz). Dafür zeigt `tools/mac-reference/demo.sh lists` das Fenster „Listen“: oben wählt
+„Hell/Dunkel“ den Modus, „Fokus: Tabelle / Gliederung / Source List“ setzt den Fokus. In die Listen nichts
+anklicken. Screenshot mit ⇧⌘4, Leertaste und Klick aufs Fenster; Namen:
+
+- `mac-reference/screenshots/listen-fokus-{tabelle,gliederung,sourcelist}.{light,dark}.png` (vorhanden)
+
 ### Overlay-Scrollbalken ohne Maus
 
 `drawKnob` kennt den Zustand „ohne Maus“ nicht, er lässt sich nur im echten Fenster
