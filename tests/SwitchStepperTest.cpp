@@ -139,6 +139,98 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages)
 }
 
 
+// A reference image of mac-reference/ for a state of the switch or the
+// stepper, what the look draws for it, and which pixels to compare.
+struct State {
+	const char*			name;
+	bool				stepper;
+	ControlStateFlags	flags;
+	// the stepper: which half is pressed (the other one is not)
+	bool				upPressed = false;
+	// the switch pressed: macOS's image lacks the knob, so only the track
+	// beyond it is compared, the end away from the knob
+	bool				trackOnly = false;
+};
+
+
+TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages)
+{
+	// What is tested: The switch off, disabled on and off, pressed on and off
+	//   (mac-reference/switch-*.2x.png: 54 x 24 at (12, 12)), and the stepper
+	//   with its upper or lower half pressed and disabled
+	//   (mac-reference/stepper-*.2x.png: 20 x 26 at (12, 12)), light and
+	//   dark, rendered by Skia at scale 2, compared pixel by pixel in the
+	//   control and 2 points around it; of the pressed switch only the end
+	//   of the track away from the knob, which macOS draws on a layer of its
+	//   own that the images lack.
+	// Success criteria: Of the compared pixels within 6 of the reference in
+	//   every component at least 95 % (switch), 99 % (the pressed switch's
+	//   track) and 90 % (stepper). Measured, light / dark: switch off 98.4 /
+	//   98.6 %, disabled on 95.8 / 96.9 %, disabled off 98.4 / 98.5 %; the
+	//   pressed track 100 % on and off; the stepper's upper half pressed 91.3
+	//   / 91.5 %, its lower half 92.8 / 93.1 %, disabled 92.9 / 93.1 %. The
+	//   rest are the knob's soft shadow, the ends of the capsules and the
+	//   chevrons, as in MatchesTheReferenceImages.
+	// Why it matters: The look's states were estimated before these images
+	//   were taken (macOS 26, tools/mac-reference); this ties the track's
+	//   colors when pressed and disabled, the opaque knob of the disabled
+	//   switch, the stepper's pressed half and its paler line and chevrons
+	//   when disabled to them.
+	const State states[] = {
+		{"switch-off", false, {}},
+		{"switch-disabled-on", false, ControlState::Activated | ControlState::Disabled},
+		{"switch-disabled-off", false, ControlState::Disabled},
+		{"switch-pressed", false, ControlState::Activated | ControlState::Clicked, false, true},
+		{"switch-off-pressed", false, ControlState::Clicked, false, true},
+		{"stepper-pressed-up", true, ControlState::Activated, true},
+		{"stepper-pressed-down", true, ControlState::Activated, false},
+		{"stepper-disabled", true, ControlState::Disabled},
+	};
+	for (const bool dark : {false, true}) {
+		const Palette palette = maclook::MacPalette(dark);
+		for (const State& state : states) {
+			const std::string file = std::string(state.name) + (dark ? ".dark" : ".light")
+				+ ".2x.png";
+			SCOPED_TRACE(file);
+			const auto expected = ReadReference(file);
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered(*expected, palette,
+				[&state](const ControlLook& look, DrawContext& context) {
+					if (!state.stepper) {
+						gfx::Rect rect{12, 12, 66, 36};
+						look.DrawSwitch(context, rect, {}, state.flags);
+						return;
+					}
+					const bool pressed = state.flags.Has(ControlState::Activated);
+					const ControlStateFlags rest
+						= state.flags & ~ControlStateFlags(ControlState::Activated);
+					gfx::Rect up{12, 12, 32, 25};
+					gfx::Rect down{12, 25, 32, 38};
+					look.DrawStepperButton(context, up, {},
+						pressed && state.upPressed ? state.flags : rest, ArrowDirection::Up);
+					look.DrawStepperButton(context, down, {},
+						pressed && !state.upPressed ? state.flags : rest, ArrowDirection::Down);
+				});
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			const bool on = state.flags.Has(ControlState::Activated);
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[&state, on](std::int32_t x, std::int32_t y) {
+					if (state.stepper)
+						return x >= 20 && x < 68 && y >= 20 && y < 80;
+					if (state.trackOnly) {
+						// the end beyond the knob and its shadow, 2 pt in
+						// from the capsule's rounding
+						return y >= 32 && y < 64 && (on ? x >= 36 && x < 58 : x >= 98 && x < 120);
+					}
+					return x >= 20 && x < 136 && y >= 20 && y < 76;
+				});
+			EXPECT_TRUE(agreement.AtLeast(state.stepper ? 90 : state.trackOnly ? 99 : 95))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+	}
+}
+
+
 TEST(SwitchStepperTest, MatchesItsSnapshot)
 {
 	// What is tested: Switches off, on, pressed on and disabled on, and

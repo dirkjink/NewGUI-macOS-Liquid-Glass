@@ -16,8 +16,8 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `TabTest.cpp` | die Tab-Leiste als Segmented Control und die Seiten darunter: Segmente mit geteiltem Pixel, gewähltes Segment, weiße Beschriftung nur am Tab; mit Skia gegen `tabs.*.2x.png`; eine `BTabView` in einem Fenster im macOS-Look als Snapshot |
 | `PopUpTest.cpp` | der Popup-Button (`BMenuField`): Rahmen mit Fokus, Fläche mit und ohne Doppelpfeil; mit Skia gegen `popup.*.2x.png` und gegen seinen Snapshot; der Pull-down-Button (`BButton` mit Menü) |
 | `TextFieldTest.cpp` | das Textfeld: Ring, Fokusring, Abstand der Text-View, ein `BTextControl` im Fenster; mit Skia gegen `textfield.*.2x.png` und gegen seinen Snapshot |
-| `ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; über dem Inhalt mit Spur und Ausblenden, gegen `scroller-v-overlay.*.1x.png`; `BScrollBar` im Fenster in beiden Stilen als Snapshot |
-| `SwitchStepperTest.cpp` | Switch, Stepper und die Maße von Checkbox, Radio-Button und Slider-Knopf; mit Skia gegen `switch-on.*` und `stepper.*.2x.png` und gegen ihren Snapshot |
+| `ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; über dem Inhalt ohne und unter der Maus, gegen Ausschnitte von `screenshots/overlay-scroller-idle.*.png` und `menu*.png`, Ausblenden; `BScrollBar` im Fenster in beiden Stilen als Snapshot |
+| `SwitchStepperTest.cpp` | Switch, Stepper und die Maße von Checkbox, Radio-Button und Slider-Knopf; mit Skia gegen `switch-*` und `stepper*.2x.png` (an, aus, gedrückt, deaktiviert) und gegen ihren Snapshot |
 | `MenuTest.cpp` | das Menü: runde Ecken, Material mit Rand, gewählte Zeile; mit Skia gegen `menu.*.2x.png` und gegen seinen Snapshot |
 | `MetricsTest.cpp` | die Höhen von Button, Popup-Button, Textfeld und Tabs (`ControlHeight()`) und die Controls zusammen in einem Fenster im macOS-Look als Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |

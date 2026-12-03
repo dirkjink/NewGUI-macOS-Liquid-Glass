@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -265,43 +266,85 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 }
 
 
+// A part of a screenshot of mac-reference/screenshots/ around a scroll bar
+// over the content: the file, the left top pixel of the part, its size in
+// pixels (2x), and the thumb as the look gets it, in points within the part.
+struct OverlayShot {
+	const char*		file;
+	std::int32_t	x;
+	std::int32_t	y;
+	std::int32_t	width;
+	std::int32_t	height;
+	bool			hover;
+	gfx::Rect		thumb;
+};
+
+
+// The pixels of \a image from (\a x, \a y), \a width x \a height.
+test::Image
+Cropped(const test::Image& image, std::int32_t x, std::int32_t y, std::int32_t width,
+	std::int32_t height)
+{
+	test::Image part(width, height);
+	for (std::int32_t row = 0; row < height; row++) {
+		for (std::int32_t column = 0; column < width; column++)
+			part.Set(column, row, image.At(x + column, y + row));
+	}
+	return part;
+}
+
+
 TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
 {
 	// What is tested: ScrollBarsOverlay(); the vertical scroll bar of macOS 26
-	//   over the content (mac-reference/scroller-v-overlay.*.1x.png: 17 x 152,
-	//   the thumb from 34 to 77, shown with its track as under the mouse),
-	//   light and dark, rendered by Skia at scale 1 as BScrollBar asks for it
-	//   (DrawOverlayScrollBar(), opacity 1, ControlState::Hover); and at
-	//   opacity 0.5 and 0.
+	//   over the content in real windows, light and dark: without the mouse
+	//   (mac-reference/screenshots/overlay-scroller-idle.*.png) and under it
+	//   (menu.light.png, menu-dark.png), 2x; each the bar's 17 points at the
+	//   right edge of the scroll view, along the thumb's end. Rendered by
+	//   Skia at scale 2 as BScrollBar asks for it (DrawOverlayScrollBar(),
+	//   opacity 1, ControlState::Hover under the mouse), the bar longer than
+	//   the part, the thumb where macOS shows it; and at opacity 0.5 and 0.
 	// Success criteria: The look lays its scroll bars over the content. At
-	//   least 95 % of the pixels are within 6 of the reference in every
-	//   component. Measured: 97.7 % light and 97.0 % dark; the rest are the
-	//   ends of thumb and track. At half opacity the thumb's color has half
-	//   its alpha; at 0 nothing is drawn.
+	//   least 97 % of the pixels are within 6 of the screenshot in every
+	//   component. Measured: without the mouse 98.8 % light and dark, under
+	//   it 98.5 % light and 98.6 % dark; the rest is the thumb's rounded end. At half
+	//   opacity the thumb's color has half its alpha; at 0 nothing is drawn.
 	// Why it matters: macOS's default scroll bars are a thin thumb over the
-	//   content, which fades out; NewGUI shows and fades it (specification
-	//   18.15), the look draws it.
+	//   content, which widens with its track under the mouse and fades out;
+	//   NewGUI shows and fades it (specification 18.15), the look draws it.
 	const auto look = maclook::CreateMacLook();
 	EXPECT_TRUE(look->ScrollBarsOverlay());
-	for (const bool dark : {false, true}) {
-		const std::string file = std::string("scroller-v-overlay") + (dark ? ".dark" : ".light")
-			+ ".1x.png";
-		SCOPED_TRACE(file);
-		const auto expected = ReadReference(file);
-		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+	// the scroll views' right edges at x = 855 (idle light), 833 (idle
+	// dark), 1095 (under the mouse), the window's edge 800 pixels to the left
+	const OverlayShot shots[] = {
+		{"overlay-scroller-idle.light.png", 821, 506, 34, 84, false, {0, 5, 17, 37}},
+		{"overlay-scroller-idle.dark.png", 799, 516, 34, 84, false, {0, 5, 17, 37}},
+		{"menu.light.png", 1061, 740, 34, 60, true, {0, 11.5f, 17, 60}},
+		{"menu-dark.png", 1061, 740, 34, 60, true, {0, 11.5f, 17, 60}},
+	};
+	for (const OverlayShot& shot : shots) {
+		SCOPED_TRACE(shot.file);
+		const auto screenshot = ReadReference(std::string("screenshots/") + shot.file);
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		const test::Image expected = Cropped(*screenshot, shot.x, shot.y, shot.width,
+			shot.height);
+		const bool dark = std::string_view(shot.file).find("dark") != std::string_view::npos;
 		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, 17, 152});
+		const float width = shot.width / 2.0f;
+		const float height = shot.height / 2.0f;
+		gfx::Canvas canvas({0, 0, width, height});
 		const gfx::Caps caps;
-		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		look->DrawOverlayScrollBar(context, {0, 0, 17, 152}, {1, 32, 16, 80}, {},
-			ControlState::Hover, BOrientation::Vertical, 1);
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+		look->DrawOverlayScrollBar(context, {0, -40, width, height + 40}, shot.thumb, {},
+			shot.hover ? ControlStateFlags(ControlState::Hover) : ControlStateFlags{},
+			BOrientation::Vertical, 1);
 		gfx::SkiaBackend backend;
-		const auto image = test::RenderToImage(backend, *canvas.Finish(), 1,
-			BackgroundOf(*expected));
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+			BackgroundOf(expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		const Agreement agreement = Compare(*image, *expected, 6,
+		const Agreement agreement = Compare(*image, expected, 6,
 			[](std::int32_t, std::int32_t) { return true; });
-		EXPECT_TRUE(agreement.AtLeast(95))
+		EXPECT_TRUE(agreement.AtLeast(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 	const auto recorded = [&](float opacity) {
