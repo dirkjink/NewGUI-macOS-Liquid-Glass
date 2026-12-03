@@ -1,0 +1,87 @@
+---
+description: Den macOS-Look mit selbst gezeichneten Rahmen auf einem echten macOS-26-Desktop prüfen (Ecken, Schatten, Klicks durch den Schatten, Menüs, Overlay-Scrollbalken)
+mode: agent
+---
+
+# Den macOS-Look auf dem Desktop prüfen
+
+## Ziel
+
+Die Tests prüfen den Look nur gerendert und auf NewGUIs Headless-Plattform. Was nur ein echtes Fenstersystem zeigt, soll
+auf diesem Mac geprüft werden:
+
+- ob die runden Ecken des Fensters (oben und unten) und sein Schatten sichtbar sind;
+- ob Klicks auf den Schatten an das Fenster darunter gehen (NewGUI setzt die Eingabeform mit `SDL_SetWindowShape()`);
+- ob Menüs runde Ecken und einen sichtbaren Schatten haben und ihre Einträge an der richtigen Stelle auf die Maus
+  reagieren;
+- ob Overlay-Scrollbalken beim Scrollen erscheinen und ausblenden.
+
+Das Ergebnis ist ein Bericht mit Screenshots, **keine Änderung am Code**. Findest du einen Fehler, beschreibe ihn
+genau (was, wo, wie reproduzierbar); repariere ihn nicht.
+
+## Vorbereitung
+
+- **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
+- **Repository:** auf `main`, mit Submodul (`git submodule update --init`), `VCPKG_ROOT` gesetzt (siehe `README.md`).
+- **Freigaben:** Für Screenshots einzelner Fenster und für simulierte Klicks braucht das Terminal (bzw. VS Code) die
+  Freigaben „Bildschirmaufnahme“ und „Bedienungshilfen“. Frag den Benutzer danach, umgeh sie nicht. Wenn er sie nicht
+  geben will: Bitte ihn, die Klicks selbst auszuführen, und beschreibe genau, wohin.
+
+## Bauen
+
+1. Den Look als Plugin: `cmake --preset ci && cmake --build --preset ci --target maclook_plugin`. Das Plugin liegt
+   danach als `build/ci/src/ngui-look-mac.so`; bei abweichendem Ort mit `find build/ci -name 'ngui-look-mac*'` suchen.
+2. NewGUIs Beispielprogramm aus dem Submodul, mit demselben Stand von NewGUI:
+   `cd external/NewGUI && cmake --preset skia && cmake --build --preset skia --target ngui_example_button`.
+   Den Ort des Programms mit `find build -name ngui_example_button -type f` suchen.
+
+Schlägt ein Build fehl: Fehlermeldung in den Bericht, anhalten.
+
+## Starten
+
+```sh
+NGUI_LOOK_PATH=<Verzeichnis des Plugins> NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look \
+NGUI_COLOR_SCHEME=light <Pfad>/ngui_example_button
+```
+
+Danach dasselbe mit `NGUI_COLOR_SCHEME=dark`. Gibt das Programm `ngui: look plugin: …` oder eine Warnung zum Look
+aus, steht sie im Bericht; ohne den Look ist die Prüfung wertlos (anhalten).
+
+Als bunter Hintergrund, auf dem man Schatten und Ecken sieht: `tools/mac-reference/demo.sh` starten (ein Fenster mit
+farbigen Streifen) und das NewGUI-Fenster davor schieben.
+
+## Prüfen
+
+Jeweils hell und dunkel; zu jedem Punkt ein Screenshot (`screencapture`, mit `-l <Fenster-ID>` oder `-R x,y,w,h`),
+abgelegt unter `mac-reference/screenshots/desktop-<punkt>.<hell|dunkel>.png`.
+
+1. **Fenster:** Sind die Ecken oben und unten rund? Ist rund um das Fenster ein Schatten zu sehen, unten stärker?
+   Schneidet etwas den Schatten ab, oder ist dort ein schwarzer oder weißer Rand statt Transparenz?
+2. **Klick durch den Schatten:** ein Klick etwa 10 pt links neben dem Fenster auf halber Höhe, im Schatten. Erwartet:
+   Das Fenster dahinter (die Streifen) wird aktiv, das NewGUI-Fenster inaktiv (seine Ampel wird grau). Gegenprobe: ein
+   Klick 2 pt innerhalb des Fensterrands macht das NewGUI-Fenster aktiv.
+3. **Menü:** das Menü der Menüleiste im Fenster öffnen (nicht macOS' Menüleiste oben am Bildschirm, falls NewGUI dort
+   auch eines anbietet; beide im Bericht nennen).
+   - Sind seine Ecken rund und hat es einen Schatten?
+   - Hebt sich ein Eintrag genau dann hervor, wenn die Maus auf ihm steht? Prüfe die obere und die untere Kante eines
+     Eintrags: Eine Verschiebung um den Schatten (einige Punkte) wäre ein Fehler.
+   - Löst ein Klick auf einen Eintrag ihn aus?
+4. **Overlay-Scrollbalken:** auf einer Seite mit Liste oder Notizen scrollen (Mausrad oder Trackpad).
+   - Erscheint der Balken beim Scrollen, schmal, und verschwindet er etwa 1 s danach mit Ausblenden?
+   - Wird er breiter mit Spur, wenn die Maus darauf steht?
+5. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die beim Verschieben oder Vergrößern des Fensters falsch
+   gezeichnet werden.
+
+## Bericht
+
+- Eine Datei `docs/desktop-test-macos.md`: Datum, macOS-Version, Mac-Modell (Apple Silicon oder Intel), für jeden
+  Punkt hell und dunkel „bestanden“, „fehlgeschlagen“ oder „nicht prüfbar“, mit Beobachtung und Screenshot-Datei.
+- Die Datei in die Navigation von `mkdocs.yml` eintragen, neben `mac-look-masse.md`.
+- Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/desktop-test-macos`.
+
+## Regeln
+
+- **Keine Änderungen** an `src/`, `external/NewGUI`, Tests oder Workflows.
+- **Staging:** Dateien einzeln stagen, kein `git add -A` oder `git add .`.
+- **Sprache:** Bericht, Commit-Message und PR-Text auf Deutsch.
+- **Nicht raten:** Was sich nicht beobachten lässt, ist „nicht prüfbar (Grund)“.
