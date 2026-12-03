@@ -1,0 +1,191 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The switch, the stepper and macOS's sizes of check boxes, radio buttons
+// and the slider's thumb (NewGUI specification 18.14): SwitchSize(),
+// DrawSwitch(), HasStepper(), DrawStepperButton(), ControlHeight() and
+// SliderThumbSize(), rendered by Skia against the reference images of
+// mac-reference/ (docs/mac-look-masse.md).
+
+
+#include <maclook/MacLook.h>
+
+#include <cmath>
+#include <cstdint>
+#include <string>
+
+#include <gtest/gtest.h>
+
+#include <ngui/Palette.h>
+#include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Dump.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/test/GTest.h>
+#include <ngui/test/Image.h>
+#include <ngui/test/Render.h>
+
+#include "Reference.h"
+
+
+namespace {
+
+
+using namespace ngui;
+using namespace maclook_test;
+
+
+TEST(SwitchStepperTest, TheSizesAreMacOSs)
+{
+	// What is tested: SwitchSize(), ControlHeight() of check boxes and radio
+	//   buttons, SliderThumbSize() lying and upright, and HasStepper(), at the
+	//   plain font's size.
+	// Success criteria: The switch is macOS's 54 x 24 at 13 points, the
+	//   boxes 16, the thumb 20 x 16 (16 x 20 upright), each scaled by the
+	//   font's size / 13 and rounded; the look has a stepper.
+	// Why it matters: macOS sizes these controls by its system font; NewGUI
+	//   would derive them from the font's ascent (boxes) or fix them (thumb).
+	const auto look = maclook::CreateMacLook();
+	const TextSystem& text = TextSystem::Default();
+	const float scale = text.FontSize(FontRole::Plain) / 13;
+	const auto scaled = [scale](float value) { return std::round(value * scale); };
+
+	EXPECT_EQ(look->SwitchSize(text), (gfx::Size{scaled(54), scaled(24)}));
+	EXPECT_EQ(look->ControlHeight(ControlKind::CheckBox, text), scaled(16));
+	EXPECT_EQ(look->ControlHeight(ControlKind::RadioButton, text), scaled(16));
+	EXPECT_EQ(look->SliderThumbSize(text, BOrientation::Horizontal),
+		(gfx::Size{scaled(20), scaled(16)}));
+	EXPECT_EQ(look->SliderThumbSize(text, BOrientation::Vertical),
+		(gfx::Size{scaled(16), scaled(20)}));
+	EXPECT_TRUE(look->HasStepper());
+}
+
+
+// What \a draw draws on a canvas of the reference's size in points, with the
+// macOS palette, rendered by Skia at scale 2 on the reference's background.
+template<typename Draw>
+std::expected<test::Image, Error>
+Rendered(const test::Image& reference, const Palette& palette, Draw draw)
+{
+	const auto look = maclook::CreateMacLook();
+	gfx::Canvas canvas({0, 0, reference.Width() / 2.0f, reference.Height() / 2.0f});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+	draw(*look, context);
+	gfx::SkiaBackend backend;
+	return test::RenderToImage(backend, *canvas.Finish(), 2, BackgroundOf(reference));
+}
+
+
+TEST(SwitchStepperTest, MatchesTheReferenceImages)
+{
+	// What is tested: The switch on (mac-reference/switch-on.*.2x.png: 54 x 24
+	//   at (12, 12)) and the stepper (mac-reference/stepper.*.2x.png: 20 x 26
+	//   at (12, 12), its halves meeting at y = 25), light and dark, rendered
+	//   by Skia at scale 2, compared pixel by pixel in the control and 2
+	//   points around it.
+	// Success criteria: At least 92 % (switch) and 90 % (stepper) of the
+	//   compared pixels are within 6 of the reference in every component.
+	//   Measured: switch 94.7 % light and 93.6 % dark; stepper 91.5 % light
+	//   and 91.7 % dark. The rest are the knob's soft shadow, which macOS
+	//   blurs and the look draws as two rings, the ends of the capsules, and
+	//   the stepper's chevrons, which macOS draws as glyphs.
+	// Why it matters: The reference images are what the look imitates; this
+	//   ties the switch's track and knob and the stepper's halves, line and
+	//   chevrons to them.
+	for (const bool dark : {false, true}) {
+		const Palette palette = maclook::MacPalette(dark);
+		const std::string scheme = dark ? ".dark" : ".light";
+		{
+			SCOPED_TRACE("switch-on" + scheme);
+			const auto expected = ReadReference("switch-on" + scheme + ".2x.png");
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered(*expected, palette,
+				[](const ControlLook& look, DrawContext& context) {
+					gfx::Rect rect{12, 12, 66, 36};
+					look.DrawSwitch(context, rect, {}, ControlState::Activated);
+				});
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[](std::int32_t x, std::int32_t y) {
+					return x >= 20 && x < 136 && y >= 20 && y < 76;
+				});
+			EXPECT_TRUE(agreement.AtLeast(92))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+		{
+			SCOPED_TRACE("stepper" + scheme);
+			const auto expected = ReadReference("stepper" + scheme + ".2x.png");
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = Rendered(*expected, palette,
+				[](const ControlLook& look, DrawContext& context) {
+					gfx::Rect up{12, 12, 32, 25};
+					gfx::Rect down{12, 25, 32, 38};
+					look.DrawStepperButton(context, up, {}, {}, ArrowDirection::Up);
+					look.DrawStepperButton(context, down, {}, {}, ArrowDirection::Down);
+				});
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			const Agreement agreement = Compare(*image, *expected, 6,
+				[](std::int32_t x, std::int32_t y) {
+					return x >= 20 && x < 68 && y >= 20 && y < 80;
+				});
+			EXPECT_TRUE(agreement.AtLeast(90))
+				<< agreement.matching << " of " << agreement.compared;
+		}
+	}
+}
+
+
+TEST(SwitchStepperTest, MatchesItsSnapshot)
+{
+	// What is tested: Switches off, on, pressed on and disabled on, and
+	//   steppers normal, with the upper half pressed and disabled, light and
+	//   dark, rendered by Skia at scale 1 and 2 against
+	//   SwitchStepperTest_Switches.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The reference images show one switch on and one
+	//   stepper; the snapshot pins the other states.
+	const auto look = maclook::CreateMacLook();
+	gfx::Canvas canvas({0, 0, 2 * 140, 4 * 34});
+	const gfx::Caps caps;
+	const ControlStateFlags switches[] = {{}, ControlState::Activated,
+		ControlState::Activated | ControlState::Clicked,
+		ControlState::Activated | ControlState::Disabled};
+	const ControlStateFlags steppers[] = {{}, ControlState::Activated, ControlState::Disabled};
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		const float left = scheme * 140.0f;
+		canvas.FillRect({left, 0, left + 140, 4 * 34},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		for (int row = 0; row < 4; row++) {
+			gfx::Rect rect{left + 10, row * 34.0f + 5, left + 64, row * 34.0f + 29};
+			look->DrawSwitch(context, rect, {}, switches[row]);
+		}
+		for (int row = 0; row < 3; row++) {
+			const float x = left + 90;
+			const float y = row * 34.0f + 4;
+			gfx::Rect up{x, y, x + 20, y + 13};
+			gfx::Rect down{x, y + 13, x + 20, y + 26};
+			look->DrawStepperButton(context, up, {}, steppers[row], ArrowDirection::Up);
+			look->DrawStepperButton(context, down, {},
+				steppers[row] & ~ControlStateFlags(ControlState::Activated),
+				ArrowDirection::Down);
+		}
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "Switches", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+} // namespace

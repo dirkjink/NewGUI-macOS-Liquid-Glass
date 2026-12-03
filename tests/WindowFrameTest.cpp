@@ -74,10 +74,13 @@ IsEmpty(const gfx::Rect& rect)
 TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 {
 	// What is tested: The frame of a titled window with a content of
-	//   320 x 160: its bounds, title bar, footprint, buttons and the parts at
-	//   a few points.
+	//   320 x 160: its bounds, title bar, footprint, the content's shape,
+	//   buttons and the parts at a few points.
 	// Success criteria: A title bar of 32 above the content and a 1-point
-	//   outline around all ({-1, -33, 321, 161}); the buttons 14 across,
+	//   outline around all ({-1, -33, 321, 161}), with the shadow 22 above,
+	//   31 beside and 50 below it in the bounds ({-32, -55, 352, 211}); the
+	//   content cut to bottom corners of 17 (18 outside the outline); the
+	//   buttons 14 across,
 	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
 	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
 	//   footprint the title bar and the three sides of the outline; the
@@ -88,7 +91,8 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	//   macOS 26 (mac-reference/window-plain-*.2x.png).
 	const auto frame = Frame();
 
-	EXPECT_EQ(frame->Bounds(), (gfx::Rect{-1, -33, 321, 161}));
+	EXPECT_EQ(frame->Bounds(), (gfx::Rect{-32, -55, 352, 211}));
+	EXPECT_EQ(frame->ContentShape(), (gfx::RRect{{0, 0, 320, 160}, {0, 0, 17, 17}}));
 	EXPECT_EQ(frame->TitleBarRect(), (gfx::Rect{-1, -33, 321, 0}));
 	EXPECT_EQ(frame->ButtonRect(Region::CloseButton), (gfx::Rect{9, -23, 23, -9}));
 	EXPECT_EQ(frame->ButtonRect(Region::MinimizeButton), (gfx::Rect{32, -23, 46, -9}));
@@ -119,6 +123,8 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	// Why it matters: The flags take buttons away (BWindowFlag), the window
 	//   look decides on the title bar; a button that took clicks though the
 	//   window does without it would close or zoom a window that must not.
+	//   (Bordered windows have the shadow around the outline too:
+	//   {-32, -23, 352, 211}.)
 	const auto fixed = Frame(BWindowLook::Titled,
 		BWindowFlag::NotZoomable | BWindowFlag::NotResizable);
 	const auto resizable = Frame();
@@ -130,7 +136,7 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	EXPECT_EQ(resizable->RegionAt({319, 159}), Region::RightBottomCorner);
 	for (const BWindowLook look : {BWindowLook::Bordered, BWindowLook::Modal}) {
 		const auto bordered = Frame(look);
-		EXPECT_EQ(bordered->Bounds(), (gfx::Rect{-1, -1, 321, 161}));
+		EXPECT_EQ(bordered->Bounds(), (gfx::Rect{-32, -23, 352, 211}));
 		EXPECT_TRUE(IsEmpty(bordered->TitleBarRect()));
 		EXPECT_TRUE(IsEmpty(bordered->ButtonRect(Region::CloseButton)));
 	}
@@ -147,7 +153,8 @@ TEST(WindowFrameTest, ANarrowWindowKeepsRoomForItsButtons)
 	//   narrower than the three buttons, and of one with an empty content.
 	// Success criteria: The title bar is 78 wide inside the outline
 	//   ({-1, -33, 79, 0}), so the zoom button ({55, -23, 69, -9}) lies in it
-	//   and in the bounds ({-1, -33, 79, 21}); the outline beside and below
+	//   and in the bounds ({-32, -55, 110, 71} with the shadow); the outline
+	//   beside and below
 	//   the content keeps the content's width (the right side at 40, a point
 	//   right of it below the title bar is no part of the frame). The empty
 	//   content gives the same title bar.
@@ -159,7 +166,7 @@ TEST(WindowFrameTest, ANarrowWindowKeepsRoomForItsButtons)
 	const auto empty = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
 
 	EXPECT_EQ(narrow->TitleBarRect(), (gfx::Rect{-1, -33, 79, 0}));
-	EXPECT_EQ(narrow->Bounds(), (gfx::Rect{-1, -33, 79, 21}));
+	EXPECT_EQ(narrow->Bounds(), (gfx::Rect{-32, -55, 110, 71}));
 	EXPECT_EQ(narrow->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
 	EXPECT_EQ(narrow->RegionAt({40.5f, 10}), Region::RightBorder);
 	EXPECT_EQ(narrow->RegionAt({60, 10}), Region::None);
@@ -354,11 +361,11 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 	//   of the look (BWindowFrames::Look) in the macOS look; its minimize
 	//   button is clicked. A second window, not minimizable, is clicked at
 	//   the same place.
-	// Success criteria: The content lies 1 to the right of the window's left
-	//   and 33 below its top (outline and title bar); the window system is
-	//   told the three buttons as areas the window gets the mouse in; the
-	//   click minimizes the first window. The second offers two buttons and
-	//   stays shown.
+	// Success criteria: The content lies 32 to the right of the window's
+	//   left and 55 below its top (shadow, outline and title bar); the window
+	//   system is told the three buttons as areas the window gets the mouse
+	//   in; the click minimizes the first window. The second offers two
+	//   buttons and stays shown.
 	// Why it matters: This is the frame as an application shows it: NewGUI
 	//   asks the look for it (CreateWindowDecorator()), places the content by
 	//   it and carries out its buttons.
@@ -408,7 +415,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 	(void)LookRegistry::Default().SetCurrent(previous);
 
 	// Then
-	EXPECT_EQ(minimizable.offset, (gfx::Point{1, 33}));
+	EXPECT_EQ(minimizable.offset, (gfx::Point{32, 55}));
 	EXPECT_EQ(minimizable.buttons, 3);
 	EXPECT_TRUE(minimizable.minimized);
 	EXPECT_EQ(fixed.buttons, 2);

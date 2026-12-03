@@ -8,7 +8,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
 | `AccentTest.cpp` | die Controls in der Akzentfarbe des Systems: Default-Button, Checkbox und Radio-Button an, gedrückt und deaktiviert, Fokusring, mit Skia gerendert |
 | `ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
-| `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
+| `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie mit Schatten und runden Ecken des Inhalts, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
 | `CheckBoxTest.cpp` | Checkbox und Radio-Button: Kästchen, Markierung je Wert, Fokusring; mit Skia gegen die Referenzbilder und gegen ihren Snapshot |
 | `PaletteTest.cpp` | die Systemfarben (`MacPalette()`): gemessene Rollen hell und dunkel, die Akzentfarbe, der Look bringt sie der Anwendung |
 | `SliderTest.cpp` | Slider und Fortschrittsbalken: Füllung in der Akzentfarbe oder der Farbe der Anwendung, Teilstriche als Punkte, der Dreieck-Knopf als Knopf; mit Skia gegen `slider.*`, `slider-ticks.*` und `progress.*.2x.png` und gegen ihren Snapshot |
@@ -16,7 +16,9 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `TabTest.cpp` | die Tab-Leiste als Segmented Control und die Seiten darunter: Segmente mit geteiltem Pixel, gewähltes Segment, weiße Beschriftung nur am Tab; mit Skia gegen `tabs.*.2x.png`; eine `BTabView` in einem Fenster im macOS-Look als Snapshot |
 | `PopUpTest.cpp` | der Popup-Button (`BMenuField`): Rahmen mit Fokus, Fläche mit und ohne Doppelpfeil; mit Skia gegen `popup.*.2x.png` und gegen seinen Snapshot; der Pull-down-Button (`BButton` mit Menü) |
 | `TextFieldTest.cpp` | das Textfeld: Ring, Fokusring, Abstand der Text-View, ein `BTextControl` im Fenster; mit Skia gegen `textfield.*.2x.png` und gegen seinen Snapshot |
-| `ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; `BScrollBar` im Fenster als Snapshot |
+| `ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; über dem Inhalt mit Spur und Ausblenden, gegen `scroller-v-overlay.*.1x.png`; `BScrollBar` im Fenster in beiden Stilen als Snapshot |
+| `SwitchStepperTest.cpp` | Switch, Stepper und die Maße von Checkbox, Radio-Button und Slider-Knopf; mit Skia gegen `switch-on.*` und `stepper.*.2x.png` und gegen ihren Snapshot |
+| `MenuTest.cpp` | das Menü: runde Ecken, Material mit Rand, gewählte Zeile; mit Skia gegen `menu.*.2x.png` und gegen seinen Snapshot |
 | `MetricsTest.cpp` | die Höhen von Button, Popup-Button, Textfeld und Tabs (`ControlHeight()`) und die Controls zusammen in einem Fenster im macOS-Look als Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |

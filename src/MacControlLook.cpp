@@ -161,6 +161,60 @@ constexpr Shade kScrollSlotDarkEdge{Hex(0xEAEAEA), Hex(0x3B3B3B)};
 constexpr Shade kScrollThumb{Hex(0x7D7D7D), Hex(0x959595)};
 constexpr float kScrollSlotThickness = 11;
 constexpr float kScrollThumbThickness = 8;
+// dark mode: a darker rim of 1 pt around the thumb
+constexpr gfx::Color kDarkScrollThumbRim = Hex(0x242424);
+
+// The scroll bar over the content (mac-reference/scroller-*-overlay.*.1x.png,
+// NewGUI specification 18.15): only the thumb, a capsule 7 pt thick, 2 pt
+// from the bar's far side; under the mouse a faint track behind it, 6 pt
+// thick. The
+// look applies the opacity NewGUI gives while it fades.
+constexpr float kOverlayThumbThickness = 7;
+constexpr float kOverlayThumbInset = 2;
+constexpr Shade kOverlayThumb{Hex(0x7D7D7D), Hex(0x9C9C9C)};
+constexpr Shade kOverlayTrack{Hex(0xFBFBFB), Hex(0x383838)};
+// the track's inner edge (towards the content) 1 pt darker; in dark mode a
+// dark rim of 1 pt around the thumb
+constexpr Shade kOverlayTrackEdge{Hex(0xEAEAEA), Hex(0x414141)};
+constexpr gfx::Color kDarkOverlayThumbRim = Hex(0x191919);
+
+// The switch (mac-reference/switch-on.*.2x.png, NSSwitch): a capsule of
+// 54 x 24 at 13 pt, on in the accent (ControlMark), off in the check box's
+// grey; the knob a capsule 2 pt in from the track, a little more than half
+// as wide, white (dark mode: white at 85 %, the accent shows through).
+constexpr gfx::Size kSwitchSize{54, 24};
+constexpr float kSwitchKnobInset = 2;
+constexpr float kSwitchKnobWidth = 0.6f;
+constexpr Shade kSwitchKnob{Hex(0xFFFFFF), Hex(0xFFFFFF, 0.85f)};
+// the knob's soft shadow on the track, which macOS blurs: mostly below it,
+// black at 3 % up to 2 pt down and wider, then 3 % up to 1 pt
+constexpr ShadowRing kSwitchKnobShadow[] = {{2, 0.03f}, {1, 0.03f}};
+
+// The stepper (mac-reference/stepper.*.2x.png, NSStepper): two halves of the
+// push button's color, rounded 6 at the outer corners, a line of the pressed
+// button's color between them, a chevron in the control text's color in
+// each.
+constexpr float kStepperRadius = 6;
+// fitted to the reference: the line between the halves 0.5 pt, the chevrons
+// 10 pt wide and 4 pt high in the middles of the halves, stroked as the
+// popup button's
+constexpr float kStepperLine = 0.5f;
+constexpr float kStepperChevronHalfWidth = 5;
+constexpr float kStepperChevronHalfHeight = 2;
+
+// The menu (measured by hand, docs/mac-look-masse.md section 4): its corners
+// rounded 13, its material opaque in the measured color (macOS blurs what is
+// behind), an edge of 1 pt; the selected row rounded 7, 5 pt in from the
+// sides.
+constexpr float kMenuRadius = 13;
+constexpr Shade kMenuEdge{Hex(0x000000, 0.15f), Hex(0x060706)};
+constexpr float kMenuSelectionInset = 5;
+constexpr float kMenuSelectionRadius = 7;
+
+// The check box and radio button are 16 pt and the slider's thumb 20 x 16
+// (upright 16 x 20) at macOS's font of 13 pt.
+constexpr float kMarkBoxSide = 16;
+constexpr gfx::Size kSliderThumbSize{20, 16};
 
 // The text field (mac-reference/textfield.*.2x.png): rounded 6 pt, a ring
 // of 1 pt (#E8E8E8 / #272727) around the document's color; the text lies
@@ -518,17 +572,37 @@ MacControlLook::DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders) const
+	const gfx::Color& /*base*/, ControlStateFlags /*flags*/, BorderFlags /*borders*/) const
 {
-	fBase->DrawMenuBackground(context, rect, base, flags, borders);
+	// the material, rounded, inside an edge of 1 pt; its corners are the
+	// popup's (MenuCornerRadius())
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	const gfx::RRect outer{rect, gfx::Radii::Uniform(kMenuRadius)};
+	const gfx::Rect inside{rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
+		rect.y1 - kLineWidth};
+	const gfx::RRect inner{inside, gfx::Radii::Uniform(kMenuRadius - kLineWidth)};
+	context.canvas.FillRRect(outer, {.color = palette.Get(BColorWhich::MenuBackground)});
+	if (inside.x0 < inside.x1 && inside.y0 < inside.y1)
+		context.canvas.FillRing(outer, inner, {.color = kMenuEdge.For(palette)});
+	rect = inside;
 }
 
 
 void
 MacControlLook::DrawMenuItemBackground(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, ControlStateFlags flags, BorderFlags borders) const
+	const gfx::Color& /*base*/, ControlStateFlags flags, BorderFlags /*borders*/) const
 {
-	fBase->DrawMenuItemBackground(context, rect, base, flags, borders);
+	// the selected row: rounded, 5 pt in from the menu's sides
+	if (!flags.Has(ControlState::Activated))
+		return;
+	const gfx::Rect row{rect.x0 + kMenuSelectionInset, rect.y0, rect.x1 - kMenuSelectionInset,
+		rect.y1};
+	if (row.x0 >= row.x1 || row.y0 >= row.y1)
+		return;
+	context.canvas.FillRRect({row, gfx::Radii::Uniform(kMenuSelectionRadius)},
+		{.color = context.palette.Get(BColorWhich::MenuSelectedBackground)});
 }
 
 
@@ -1048,6 +1122,10 @@ MacControlLook::DrawScrollBarThumb(DrawContext& context, gfx::Rect& rect,
 		return;
 	const gfx::Rect thumb = horizontal ? gfx::Rect{along0, across0, along1, across1}
 		: gfx::Rect{across0, along0, across1, along1};
+	if (context.palette.IsDark()) {
+		context.canvas.FillRRect(Capsule({thumb.x0 - kLineWidth, thumb.y0 - kLineWidth,
+			thumb.x1 + kLineWidth, thumb.y1 + kLineWidth}), {.color = kDarkScrollThumbRim});
+	}
 	context.canvas.FillRRect(Capsule(thumb), {.color = kScrollThumb.For(context.palette)});
 }
 
@@ -1246,8 +1324,173 @@ MacControlLook::ControlHeight(ControlKind kind, const TextSystem& text) const
 			return scaled(kTextFieldHeight);
 		case ControlKind::TabBar:
 			return scaled(kTabBarHeight);
+		case ControlKind::CheckBox:
+		case ControlKind::RadioButton:
+			return scaled(kMarkBoxSide);
 	}
 	return std::nullopt;
+}
+
+
+std::optional<gfx::Size>
+MacControlLook::SliderThumbSize(const TextSystem& text, BOrientation orientation) const
+{
+	const float scale = text.FontSize(FontRole::Plain) / kMacFontSize;
+	const float along = std::round(kSliderThumbSize.w * scale);
+	const float across = std::round(kSliderThumbSize.h * scale);
+	if (orientation == BOrientation::Horizontal)
+		return gfx::Size{along, across};
+	return gfx::Size{across, along};
+}
+
+
+gfx::Size
+MacControlLook::SwitchSize(const TextSystem& text) const
+{
+	const float scale = text.FontSize(FontRole::Plain) / kMacFontSize;
+	return {std::round(kSwitchSize.w * scale), std::round(kSwitchSize.h * scale)};
+}
+
+
+void
+MacControlLook::DrawSwitch(DrawContext& context, gfx::Rect& rect, const gfx::Color& /*base*/,
+	ControlStateFlags flags) const
+{
+	// the track, the knob at the end it is switched to
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	const bool on = flags.Has(ControlState::Activated);
+	const bool disabled = flags.Has(ControlState::Disabled);
+	gfx::Color track = kMarkBoxOff.For(palette);
+	if (on) {
+		const gfx::Color accent = palette.Get(BColorWhich::ControlMark);
+		track = disabled ? Disabled(accent, palette)
+			: flags.Has(ControlState::Clicked) ? Pressed(accent) : accent;
+	} else if (disabled)
+		track = kMarkBoxOffDisabled.For(palette);
+	context.canvas.FillRRect(Capsule(rect), {.color = track});
+	const float knobWidth = std::round((rect.x1 - rect.x0) * kSwitchKnobWidth);
+	const gfx::Rect knob = on
+		? gfx::Rect{rect.x1 - kSwitchKnobInset - knobWidth, rect.y0 + kSwitchKnobInset,
+			rect.x1 - kSwitchKnobInset, rect.y1 - kSwitchKnobInset}
+		: gfx::Rect{rect.x0 + kSwitchKnobInset, rect.y0 + kSwitchKnobInset,
+			rect.x0 + kSwitchKnobInset + knobWidth, rect.y1 - kSwitchKnobInset};
+	gfx::Color knobColor = kSwitchKnob.For(palette);
+	if (disabled)
+		knobColor = knobColor.WithAlpha(knobColor.a * 0.5f);
+	else {
+		for (const ShadowRing& ring : kSwitchKnobShadow) {
+			context.canvas.FillRRect(Capsule({knob.x0 - ring.width, knob.y0 + ring.width,
+				knob.x1 + ring.width, knob.y1 + ring.width}), {.color = {0, 0, 0, ring.opacity}});
+		}
+	}
+	context.canvas.FillRRect(Capsule(knob), {.color = knobColor});
+}
+
+
+bool
+MacControlLook::HasStepper() const
+{
+	return true;
+}
+
+
+void
+MacControlLook::DrawStepperButton(DrawContext& context, gfx::Rect& rect,
+	const gfx::Color& /*base*/, ControlStateFlags flags, ArrowDirection direction) const
+{
+	// one half: the push button's color, rounded at the outer corners; the
+	// lower half begins with the line between them; a chevron in the middle
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const bool up = direction == ArrowDirection::Up;
+	const bool disabled = flags.Has(ControlState::Disabled);
+	gfx::Color fill = kButton.For(palette);
+	if (disabled)
+		fill = kButtonDisabled.For(palette);
+	else if (flags.Has(ControlState::Activated))
+		fill = kButtonPressed.For(palette);
+	const float r = kStepperRadius;
+	canvas.FillRRect({rect, up ? gfx::Radii{r, r, 0, 0} : gfx::Radii{0, 0, r, r}},
+		{.color = fill});
+	if (!up) {
+		canvas.FillRect({rect.x0, rect.y0, rect.x1, rect.y0 + kStepperLine},
+			{.color = kButtonPressed.For(palette)});
+	}
+	const float x = (rect.x0 + rect.x1) / 2;
+	const float y = (rect.y0 + rect.y1) / 2;
+	const float half = kStepperChevronHalfHeight;
+	gfx::Color color = palette.Get(BColorWhich::ControlText);
+	if (disabled)
+		color = color.WithAlpha(kDisabledArrowOpacity);
+	const float wide = kStepperChevronHalfWidth;
+	const gfx::Point chevron[] = {{x - wide, up ? y + half : y - half},
+		{x, up ? y - half : y + half}, {x + wide, up ? y + half : y - half}};
+	canvas.StrokePolyline(chevron, false, {.color = color, .strokeWidth = kChevronWidth,
+		.cap = gfx::Paint::Cap::Round, .join = gfx::Paint::Join::Round});
+}
+
+
+bool
+MacControlLook::ScrollBarsOverlay() const
+{
+	return true;
+}
+
+
+void
+MacControlLook::DrawOverlayScrollBar(DrawContext& context, gfx::Rect bar, gfx::Rect thumb,
+	const gfx::Color& /*base*/, ControlStateFlags flags, BOrientation orientation,
+	float opacity) const
+{
+	if (opacity <= 0)
+		return;
+	const Palette& palette = context.palette;
+	const bool horizontal = orientation == BOrientation::Horizontal;
+	// across: 7 pt, 2 pt from the bar's far side; along: the thumb 2 pt in
+	// from its ends, the track the bar 2 pt in
+	const float across1 = (horizontal ? bar.y1 : bar.x1) - kOverlayThumbInset;
+	const float across0 = across1 - kOverlayThumbThickness;
+	const auto band = [&](float from, float to) {
+		return horizontal ? gfx::Rect{from, across0, to, across1}
+			: gfx::Rect{across0, from, across1, to};
+	};
+	const float barStart = (horizontal ? bar.x0 : bar.y0) + kOverlayThumbInset;
+	const float barEnd = (horizontal ? bar.x1 : bar.y1) - kOverlayThumbInset;
+	const auto faded = [opacity](gfx::Color color) { return color.WithAlpha(color.a * opacity); };
+	if (flags.Has(ControlState::Hover) && barStart < barEnd) {
+		// the track 1 pt narrower than the thumb, on its inner side
+		gfx::Rect track = band(barStart, barEnd);
+		if (horizontal)
+			track.y1 -= kLineWidth;
+		else
+			track.x1 -= kLineWidth;
+		context.canvas.FillRRect(Capsule(track), {.color = faded(kOverlayTrack.For(palette))});
+		const gfx::Rect edge = horizontal
+			? gfx::Rect{track.x0, track.y0, track.x1, track.y0 + kLineWidth}
+			: gfx::Rect{track.x0, track.y0, track.x0 + kLineWidth, track.y1};
+		context.canvas.FillRect(edge, {.color = faded(kOverlayTrackEdge.For(palette))});
+	}
+	const float thumbStart = (horizontal ? thumb.x0 : thumb.y0) + kOverlayThumbInset;
+	const float thumbEnd = (horizontal ? thumb.x1 : thumb.y1) - kOverlayThumbInset;
+	if (thumbStart >= thumbEnd)
+		return;
+	const gfx::Rect knob = band(thumbStart, thumbEnd);
+	if (palette.IsDark()) {
+		context.canvas.FillRRect(Capsule({knob.x0 - kLineWidth, knob.y0 - kLineWidth,
+			knob.x1 + kLineWidth, knob.y1 + kLineWidth}), {.color = faded(kDarkOverlayThumbRim)});
+	}
+	context.canvas.FillRRect(Capsule(knob), {.color = faded(kOverlayThumb.For(palette))});
+}
+
+
+float
+MacControlLook::MenuCornerRadius() const
+{
+	return kMenuRadius;
 }
 
 
