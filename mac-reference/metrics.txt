@@ -31,6 +31,15 @@ light stepper w=20.0 h=26.0
 light box w=160.0 h=80.0
 light tabs w=220.0 h=100.0
 light scrollview w=140.0 h=140.0
+light table-plain w=160.0 h=110.0
+light table-inset w=160.0 h=110.0
+light table-inset-unfocused w=160.0 h=110.0
+light table-columns w=220.0 h=120.0
+light outline-inset w=180.0 h=130.0
+light outline-sourcelist w=180.0 h=130.0
+light colorwell-default w=48.0 h=24.0
+light colorwell-minimal w=48.0 h=24.0
+light colorwell-expanded w=72.0 h=24.0
 light separator w=120.0 h=1.0
 dark button w=65.0 h=24.0
 dark button-default w=68.0 h=24.0
@@ -65,6 +74,15 @@ dark stepper w=20.0 h=26.0
 dark box w=160.0 h=80.0
 dark tabs w=220.0 h=100.0
 dark scrollview w=140.0 h=140.0
+dark table-plain w=160.0 h=110.0
+dark table-inset w=160.0 h=110.0
+dark table-inset-unfocused w=160.0 h=110.0
+dark table-columns w=220.0 h=120.0
+dark outline-inset w=180.0 h=130.0
+dark outline-sourcelist w=180.0 h=130.0
+dark colorwell-default w=48.0 h=24.0
+dark colorwell-minimal w=48.0 h=24.0
+dark colorwell-expanded w=72.0 h=24.0
 dark separator w=120.0 h=1.0
 scroller-width legacy=17.0 overlay=17.0
 system-font .AppleSystemUIFont size=13.0

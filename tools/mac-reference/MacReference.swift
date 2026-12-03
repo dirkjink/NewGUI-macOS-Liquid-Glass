@@ -25,6 +25,8 @@ struct Item {
 	let name: String
 	// where a mouse button is held down while rendering, as a fraction of the control
 	var pressAt: NSPoint? = nil
+	// the table has the keyboard focus unless this is false
+	var focused = true
 	let make: () -> NSView
 }
 
@@ -59,6 +61,124 @@ func scroller(vertical: Bool) -> NSScroller {
 	s.doubleValue = 0.3
 	s.isEnabled = true
 	return s
+}
+
+// rows "Eins" to "Vier"; the data source is kept here because tables only hold it weakly
+final class Rows: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource,
+	NSOutlineViewDelegate {
+	final class Node {
+		let title: String
+		let children: [Node]
+		init(_ title: String, _ children: [Node] = []) {
+			self.title = title
+			self.children = children
+		}
+	}
+	let flat = ["Eins", "Zwei", "Drei", "Vier"]
+	let sizes = ["1 KB", "2 KB", "3 KB", "4 KB"]
+	let tree = [
+		Node("Eins", [Node("Eins A"), Node("Eins B")]),
+		Node("Zwei", [Node("Zwei A"), Node("Zwei B")]),
+		Node("Drei"), Node("Vier"),
+	]
+
+	func numberOfRows(in tableView: NSTableView) -> Int { flat.count }
+
+	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+		let text = tableColumn?.identifier.rawValue == "size" ? sizes[row] : flat[row]
+		return cell(text)
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
+		(item as? Node)?.children.count ?? tree.count
+	}
+	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
+		(item as? Node)?.children[index] ?? tree[index]
+	}
+	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+		!((item as? Node)?.children.isEmpty ?? true)
+	}
+	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+		cell((item as? Node)?.title ?? "")
+	}
+
+	func cell(_ text: String) -> NSTableCellView {
+		let view = NSTableCellView()
+		let label = NSTextField(labelWithString: text)
+		label.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(label)
+		view.textField = label
+		NSLayoutConstraint.activate([
+			label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 2),
+			label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -2),
+			label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+		])
+		return view
+	}
+}
+let rows = Rows()
+
+func scrolled(_ table: NSTableView, width: CGFloat, height: CGFloat, header: Bool) -> NSScrollView {
+	let v = NSScrollView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+	v.hasVerticalScroller = false
+	v.borderType = .noBorder
+	v.documentView = table
+	table.headerView = header ? NSTableHeaderView() : nil
+	table.dataSource = rows
+	table.delegate = rows
+	return v
+}
+
+func table(style: NSTableView.Style) -> NSScrollView {
+	let t = NSTableView()
+	t.style = style
+	let c = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
+	c.width = 140
+	t.addTableColumn(c)
+	let v = scrolled(t, width: 160, height: 110, header: false)
+	t.reloadData()
+	t.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+	return v
+}
+
+func columnTable() -> NSScrollView {
+	let t = NSTableView()
+	t.style = .inset
+	for (id, title, width) in [("name", "Name", 110.0), ("size", "Größe", 90.0)] {
+		let c = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(id))
+		c.title = title
+		c.width = width
+		c.sortDescriptorPrototype = NSSortDescriptor(key: id, ascending: true)
+		t.addTableColumn(c)
+	}
+	let v = scrolled(t, width: 220, height: 120, header: true)
+	t.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]
+	t.reloadData()
+	t.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+	return v
+}
+
+func outline(style: NSTableView.Style) -> NSScrollView {
+	let o = NSOutlineView()
+	o.style = style
+	let c = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
+	c.width = 160
+	o.addTableColumn(c)
+	o.outlineTableColumn = c
+	let v = scrolled(o, width: 180, height: 130, header: false)
+	o.dataSource = rows
+	o.delegate = rows
+	o.reloadData()
+	o.expandItem(rows.tree[0])
+	// row 1 is the first child of "Eins"
+	o.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+	return v
+}
+
+func colorWell(_ style: NSColorWell.Style) -> NSColorWell {
+	let w = NSColorWell(style: style)
+	w.color = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+	return w
 }
 
 let items: [Item] = [
@@ -202,6 +322,15 @@ let items: [Item] = [
 		v.verticalScroller?.doubleValue = 0.3
 		return v
 	},
+	Item(name: "table-plain") { table(style: .plain) },
+	Item(name: "table-inset") { table(style: .inset) },
+	Item(name: "table-inset-unfocused", focused: false) { table(style: .inset) },
+	Item(name: "table-columns") { columnTable() },
+	Item(name: "outline-inset") { outline(style: .inset) },
+	Item(name: "outline-sourcelist") { outline(style: .sourceList) },
+	Item(name: "colorwell-default") { colorWell(.default) },
+	Item(name: "colorwell-minimal") { colorWell(.minimal) },
+	Item(name: "colorwell-expanded") { colorWell(.expanded) },
 	Item(name: "separator") {
 		let b = NSBox(frame: NSRect(x: 0, y: 0, width: 120, height: 1))
 		b.boxType = .separator
@@ -245,6 +374,10 @@ for (appName, name) in appearances {
 		app.activate(ignoringOtherApps: true)
 		for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
 		defer { window.orderOut(nil) }
+		if let scroll = control as? NSScrollView, let t = scroll.documentView as? NSTableView {
+			window.makeFirstResponder(item.focused ? t : nil)
+			for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		}
 		// the mouse button stays down while the images are taken, then goes up again
 		func mouse(_ type: NSEvent.EventType, _ at: NSPoint, _ number: Int) {
 			if let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [],

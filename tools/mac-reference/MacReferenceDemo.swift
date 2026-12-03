@@ -21,6 +21,56 @@ final class Backdrop: NSView {
 	}
 }
 
+// rows "Eins" to "Vier" for the tables and outlines of the list window
+final class Rows: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource,
+	NSOutlineViewDelegate {
+	final class Node {
+		let title: String
+		let children: [Node]
+		init(_ title: String, _ children: [Node] = []) {
+			self.title = title
+			self.children = children
+		}
+	}
+	let flat = ["Eins", "Zwei", "Drei", "Vier"]
+	let sizes = ["1 KB", "2 KB", "3 KB", "4 KB"]
+	let tree = [
+		Node("Eins", [Node("Eins A"), Node("Eins B")]),
+		Node("Zwei", [Node("Zwei A"), Node("Zwei B")]),
+		Node("Drei"), Node("Vier"),
+	]
+
+	func numberOfRows(in tableView: NSTableView) -> Int { flat.count }
+	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+		cell(tableColumn?.identifier.rawValue == "size" ? sizes[row] : flat[row])
+	}
+	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
+		(item as? Node)?.children.count ?? tree.count
+	}
+	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
+		(item as? Node)?.children[index] ?? tree[index]
+	}
+	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+		!((item as? Node)?.children.isEmpty ?? true)
+	}
+	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+		cell((item as? Node)?.title ?? "")
+	}
+	func cell(_ text: String) -> NSTableCellView {
+		let view = NSTableCellView()
+		let label = NSTextField(labelWithString: text)
+		label.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(label)
+		view.textField = label
+		NSLayoutConstraint.activate([
+			label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 2),
+			label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -2),
+			label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+		])
+		return view
+	}
+}
+
 final class Delegate: NSObject, NSApplicationDelegate {
 	var window: NSWindow!
 	var backdrop: NSWindow!
@@ -31,7 +81,87 @@ final class Delegate: NSObject, NSApplicationDelegate {
 		NSApp.appearance = NSAppearance(named: name)
 	}
 
+	let rows = Rows()
+	var listWindow: NSWindow!
+	// the list that can take the focus: the first inset table, the inset outline, the source list
+	var focusViews: [NSView] = []
+
+	@objc func focus(_ sender: NSSegmentedControl) {
+		listWindow.makeFirstResponder(focusViews[sender.selectedSegment])
+	}
+
+	func addTable(_ content: NSView, _ frame: NSRect, style: NSTableView.Style, header: Bool = false,
+		outline: Bool = false) -> NSTableView {
+		let t: NSTableView = outline ? NSOutlineView() : NSTableView()
+		t.style = style
+		for (id, title, width) in header ? [("name", "Name", 110.0), ("size", "Größe", 90.0)] : [("name", "", frame.width - 20)] {
+			let c = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(id))
+			c.title = title
+			c.width = width
+			if header { c.sortDescriptorPrototype = NSSortDescriptor(key: id, ascending: true) }
+			t.addTableColumn(c)
+			if outline { (t as? NSOutlineView)?.outlineTableColumn = c }
+		}
+		t.headerView = header ? NSTableHeaderView() : nil
+		t.dataSource = rows
+		t.delegate = rows
+		let scroll = NSScrollView(frame: frame)
+		scroll.hasVerticalScroller = false
+		scroll.borderType = .noBorder
+		scroll.documentView = t
+		content.addSubview(scroll)
+		scroll.contentView.scroll(to: NSPoint(x: 0, y: -scroll.contentInsets.top))
+		if header { t.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)] }
+		t.reloadData()
+		if let o = t as? NSOutlineView { o.expandItem(rows.tree[0]) }
+		t.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+		return t
+	}
+
+	// tables, outlines and color wells in a real window, for screenshots of what cacheDisplay misses
+	func showLists() {
+		listWindow = NSWindow(contentRect: NSRect(x: 100, y: 200, width: 700, height: 330),
+			styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+		listWindow.title = "Listen"
+		let content = NSView(frame: NSRect(x: 0, y: 0, width: 700, height: 330))
+		listWindow.contentView = content
+
+		let mode = NSSegmentedControl(labels: ["Hell", "Dunkel"], trackingMode: .selectOne,
+			target: self, action: #selector(toggle(_:)))
+		mode.selectedSegment = 0
+		mode.frame.origin = NSPoint(x: 20, y: 296)
+		content.addSubview(mode)
+		let focusChoice = NSSegmentedControl(labels: ["Fokus: Tabelle", "Fokus: Gliederung", "Fokus: Source List"],
+			trackingMode: .selectOne, target: self, action: #selector(focus(_:)))
+		focusChoice.selectedSegment = 0
+		focusChoice.frame.origin = NSPoint(x: 160, y: 296)
+		content.addSubview(focusChoice)
+
+		let focused = addTable(content, NSRect(x: 20, y: 170, width: 160, height: 110), style: .inset)
+		let unfocused = addTable(content, NSRect(x: 200, y: 170, width: 160, height: 110), style: .inset)
+		_ = addTable(content, NSRect(x: 380, y: 160, width: 220, height: 120), style: .inset, header: true)
+		let insetOutline = addTable(content, NSRect(x: 20, y: 20, width: 180, height: 130), style: .inset, outline: true)
+		let sourceList = addTable(content, NSRect(x: 220, y: 20, width: 180, height: 130), style: .sourceList, outline: true)
+		focusViews = [focused, insetOutline, sourceList]
+		for (i, style) in [NSColorWell.Style.default, .minimal, .expanded].enumerated() {
+			let well = NSColorWell(style: style)
+			well.color = NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
+			well.sizeToFit()
+			well.frame.origin = NSPoint(x: 430, y: 110 - CGFloat(i) * 36)
+			content.addSubview(well)
+		}
+		// pick the focus with the second control; do not click into the lists
+		listWindow.makeKeyAndOrderFront(nil)
+		listWindow.makeFirstResponder(focused)
+		_ = unfocused
+		NSApp.activate(ignoringOtherApps: true)
+	}
+
 	func applicationDidFinishLaunching(_ note: Notification) {
+		if CommandLine.arguments.contains("lists") {
+			showLists()
+			return
+		}
 		backdrop = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 720, height: 520),
 			styleMask: [.titled], backing: .buffered, defer: false)
 		backdrop.title = "Hintergrund"
