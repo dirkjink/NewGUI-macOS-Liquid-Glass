@@ -113,8 +113,8 @@ TEST(MetricsTest, MatchesItsSnapshot)
 {
 	// What is tested: A window in the macOS look with a button, a pull-down
 	//   button, a popup button, a text field, a check box, a slider with
-	//   eleven tick marks below and a scroll bar, each at its preferred
-	//   height, light and dark side by side (each in a window made while the
+	//   eleven tick marks below and a scroll bar (over the content, shown as
+	//   it scrolls), each at its preferred height, light and dark side by side (each in a window made while the
 	//   application's colors are the macOS palette of that scheme, as the
 	//   text view takes its colors from them), rendered by Skia at scale 1
 	//   and 2 against MetricsTest_Controls.mac.skia.{1,2}x.png.
@@ -155,11 +155,17 @@ TEST(MetricsTest, MatchesItsSnapshot)
 		slider->SetHashMarkCount(11);
 		slider->SetValue(4);
 		place(std::move(slider), 180);
-		auto bar = std::make_unique<BScrollBar>("bar", nullptr, 0.0f, 100.0f,
+		// over the content (the look's style) it shows while it scrolls:
+		// placed, then scrolled and drawn again
+		auto made = std::make_unique<BScrollBar>("bar", nullptr, 0.0f, 100.0f,
 			BOrientation::Horizontal);
-		bar->SetProportion(0.3f);
+		made->SetProportion(0.3f);
+		BScrollBar* bar = made.get();
+		const float barTop = top;
+		place(std::move(made), 180);
 		bar->SetValue(40.0f);
-		place(std::move(bar), 180);
+		canvas.DrawList(bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
+			{bar->Frame().x0, barTop});
 	}
 	Palette::SetCurrent(previous);
 	const gfx::DisplayListRef list = canvas.Finish();

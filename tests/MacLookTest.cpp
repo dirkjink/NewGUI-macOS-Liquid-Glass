@@ -55,7 +55,8 @@ const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
 	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
 	"DrawGroupFrame", "DrawBorder", "DrawTabs", "DrawScrollBarBackground",
 	"DrawScrollViewFrame", "DrawSliderTriangle", "DrawSliderHashMarks", "DrawTextControlBorder",
-	"DrawButtonWithPopUpBackground", "DrawScrollBarThumb", "DrawScrollBarBorder"};
+	"DrawButtonWithPopUpBackground", "DrawScrollBarThumb", "DrawScrollBarBorder",
+	"DrawMenuBackground", "DrawMenuItemBackground"};
 
 
 bool

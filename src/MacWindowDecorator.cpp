@@ -41,8 +41,21 @@ constexpr gfx::Color kDarkTopEdgeInner = Hex(0x353535);
 constexpr float kBorder = 1;
 constexpr Shade kOutline{Hex(0x000000, 0.2f), Hex(0x525554)};
 
-// The top corners (handmade screenshot, 2x): about 18 pt
+// The corners, top and bottom alike (handmade screenshot, 2x): about 18 pt
+// (a circle fits 17 to the continuous curve)
 constexpr float kCornerRadius = 18;
+
+// The shadow (screenshots/window-*.png): black, falling off linearly from
+// the frame over 22 pt above it, 31 beside it and 50 below it (macOS throws
+// it downwards); at the frame 19 % in light mode, 33 % in dark mode (beside
+// it; macOS's is stronger below, weaker above). Drawn as rings of falling
+// opacity, since NewGUI has no blur.
+constexpr float kShadowTop = 22;
+constexpr float kShadowSide = 31;
+constexpr float kShadowBottom = 50;
+constexpr float kShadowOpacity = 0.19f;
+constexpr float kDarkShadowOpacity = 0.33f;
+constexpr int kShadowRings = 16;
 
 // The buttons: 14 pt across, centred at x = 16, 39 and 62, y = 16 of the
 // title bar; a ring of 0.5 pt in a darker shade around the color
@@ -112,6 +125,18 @@ MacWindowDecorator::MacWindowDecorator(const TextSystem& text)
 gfx::Rect
 MacWindowDecorator::Bounds() const
 {
+	// the frame and its shadow (NewGUI specification 18.16)
+	const gfx::Rect frame = _Frame();
+	if (!_HasBorder())
+		return frame;
+	return {frame.x0 - kShadowSide, frame.y0 - kShadowTop, frame.x1 + kShadowSide,
+		frame.y1 + kShadowBottom};
+}
+
+
+gfx::Rect
+MacWindowDecorator::_Frame() const
+{
 	const gfx::Size size = ContentSize();
 	if (!_HasBorder())
 		return {0, 0, size.w, size.h};
@@ -121,12 +146,24 @@ MacWindowDecorator::Bounds() const
 }
 
 
+gfx::RRect
+MacWindowDecorator::ContentShape() const
+{
+	if (!_HasBorder())
+		return {{0, 0, 0, 0}, gfx::Radii::Uniform(0)};
+	const gfx::Size size = ContentSize();
+	const float inner = kCornerRadius - kBorder;
+	const float top = _HasTitleBar() ? 0 : inner;
+	return {{0, 0, size.w, size.h}, {top, top, inner, inner}};
+}
+
+
 std::vector<gfx::Rect>
 MacWindowDecorator::Footprint() const
 {
 	if (!_HasBorder())
 		return {};
-	const gfx::Rect bounds = Bounds();
+	const gfx::Rect bounds = _Frame();
 	const gfx::Size size = ContentSize();
 	std::vector<gfx::Rect> footprint;
 	if (_HasTitleBar())
@@ -155,7 +192,7 @@ MacWindowDecorator::RegionAt(gfx::Point where) const
 	if (TitleBarRect().Contains(where))
 		return Region::TitleBar;
 
-	const gfx::Rect bounds = Bounds();
+	const gfx::Rect bounds = _Frame();
 	const gfx::Size size = ContentSize();
 	if (!gfx::Rect{bounds.x0, bounds.y0, size.w + kBorder, bounds.y1}.Contains(where))
 		return Region::None;
@@ -219,19 +256,17 @@ MacWindowDecorator::Draw(DrawContext& context)
 		return;
 	const Palette& palette = context.palette;
 	gfx::Canvas& canvas = context.canvas;
-	const gfx::Rect bounds = Bounds();
-	const gfx::Size size = ContentSize();
-	const float radius = _HasTitleBar() ? kCornerRadius : 0;
+	const gfx::Rect bounds = _Frame();
+	const float radius = kCornerRadius;
 
-	// the outline: around the title bar, rounded at the top, and beside
-	// and below the content
-	const gfx::Color outline = kOutline.For(palette);
-	const gfx::Rect top = _HasTitleBar() ? TitleBarRect()
-		: gfx::Rect{-kBorder, -kBorder, size.w + kBorder, 0};
-	canvas.FillRRect({top, {radius, radius, 0, 0}}, {.color = outline});
-	canvas.FillRect({-kBorder, 0, 0, size.h}, {.color = outline});
-	canvas.FillRect({size.w, 0, size.w + kBorder, size.h}, {.color = outline});
-	canvas.FillRect({-kBorder, size.h, size.w + kBorder, bounds.y1}, {.color = outline});
+	_DrawShadow(context);
+
+	// the outline around the whole window, a ring rounded at every corner;
+	// the content lies inside, cut to its rounded bottom corners
+	// (ContentShape())
+	canvas.FillRing({bounds, gfx::Radii::Uniform(radius)},
+		{{bounds.x0 + kBorder, bounds.y0 + kBorder, bounds.x1 - kBorder, bounds.y1 - kBorder},
+			gfx::Radii::Uniform(radius - kBorder)}, {.color = kOutline.For(palette)});
 	if (!_HasTitleBar())
 		return;
 
@@ -254,6 +289,27 @@ MacWindowDecorator::Draw(DrawContext& context)
 		_DrawButton(context, button);
 	}
 	_DrawTitle(context);
+}
+
+
+// The shadow around the frame: rings from the frame outwards, each wider by
+// a sixteenth of the shadow's reach on every side and a little less opaque.
+void
+MacWindowDecorator::_DrawShadow(DrawContext& context) const
+{
+	const gfx::Rect frame = _Frame();
+	const float opacity = context.palette.IsDark() ? kDarkShadowOpacity : kShadowOpacity;
+	const auto level = [&frame](float u) {
+		return gfx::RRect{{frame.x0 - kShadowSide * u, frame.y0 - kShadowTop * u,
+			frame.x1 + kShadowSide * u, frame.y1 + kShadowBottom * u},
+			gfx::Radii::Uniform(kCornerRadius + kShadowSide * u)};
+	};
+	for (int ring = 0; ring < kShadowRings; ring++) {
+		const float inner = static_cast<float>(ring) / kShadowRings;
+		const float outer = static_cast<float>(ring + 1) / kShadowRings;
+		const float alpha = opacity * (1 - (inner + outer) / 2);
+		context.canvas.FillRing(level(outer), level(inner), {.color = {0, 0, 0, alpha}});
+	}
 }
 
 

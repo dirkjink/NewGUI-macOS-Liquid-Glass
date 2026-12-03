@@ -21,17 +21,21 @@ Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
   mit Schatten, Teilstriche als Punkte.
 - **Textfeld** (`BTextControl`): gerundeter Ring um die Dokumentfarbe, Fokusring in der
   Akzentfarbe.
-- **Scrollbalken:** ohne Pfeile, schmaler Schlitz, grauer Knopf (Legacy-Stil).
+- **Scrollbalken:** über dem Inhalt, nur beim Scrollen sichtbar und ausblendend (macOS'
+  Voreinstellung); im Legacy-Stil ohne Pfeile, mit schmalem Schlitz.
+- **Switch und Stepper:** der neue `BSwitch` als Kapsel mit weißem Knopf; die Buttons eines Spinners
+  als Stepper übereinander.
+- **Menüs:** runde Ecken, gewählte Zeile gerundet in der Akzentfarbe.
 - **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
   Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
   der Controls.
 - **Tab-Ansicht** (`BTabView`): die Tabs als Segmented Control, mittig auf der Oberkante der
   Fläche, das gewählte Segment in der Akzentfarbe mit weißer Beschriftung.
-- **Maße:** Buttons, Popup-Buttons, Textfelder und Tabs so hoch wie bei macOS (mit der Schrift
-  skaliert).
+- **Maße:** Buttons, Popup-Buttons, Textfelder, Tabs, Checkboxen, Slider-Knopf und Switch so groß
+  wie bei macOS (mit der Schrift skaliert).
 - **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
-  Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, oben
-  abgerundete Ecken.
+  Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, runde
+  Ecken oben und unten, Schatten, durch den Klicks an das Fenster darunter gehen.
 - **Systemfarben** (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten die Farben von
   macOS, hell und dunkel, mit der Akzentfarbe des Systems.
 

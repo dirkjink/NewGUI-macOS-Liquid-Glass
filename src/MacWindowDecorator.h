@@ -40,6 +40,9 @@ public:
 			ngui::gfx::Rect		ButtonRect(Region button) const override;
 			ngui::gfx::Rect		TitleBarRect() const override;
 			ngui::gfx::Rect		ResizeRect() const override;
+			ngui::gfx::RRect	ContentShape() const override;
+									// The content's bottom corners, rounded inside the
+									// outline (NewGUI specification 18.16).
 
 			void				Draw(ngui::DrawContext& context) override;
 
@@ -47,6 +50,9 @@ protected:
 			void				StateChanged(Change change) override;
 
 private:
+			ngui::gfx::Rect		_Frame() const;
+									// The visible frame, without the shadow.
+			void				_DrawShadow(ngui::DrawContext& context) const;
 			bool				_HasTitleBar() const;
 			bool				_HasBorder() const;
 			float				_BarWidth() const;

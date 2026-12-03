@@ -57,8 +57,12 @@ namespace gfx = ngui::gfx;
 	DrawScrollBarThumb(), DrawScrollBarBorder(), ScrollBarWidth(),
 	HasScrollBarArrows(), DrawScrollViewFrame()), the slider's tick marks
 	and triangle (DrawSliderHashMarks(), DrawSliderTriangle()), the
-	pull-down button (DrawButtonWithPopUpBackground()), macOS's heights
-	(ControlHeight()) and the window frame (CreateWindowDecorator(), MacWindowDecorator); the
+	pull-down button (DrawButtonWithPopUpBackground()), macOS's sizes
+	(ControlHeight(), SliderThumbSize(), SwitchSize()), the switch
+	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
+	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
+	the menu (MenuCornerRadius(), DrawMenuBackground(),
+	DrawMenuItemBackground()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -380,6 +384,29 @@ public:
 									// macOS's heights, the text field's room, the
 									// scroll bar without arrows and the tab view's
 									// pages (NewGUI specification 18.13).
+			std::optional<gfx::Size> SliderThumbSize(const TextSystem& text,
+									BOrientation orientation) const override;
+			gfx::Size			SwitchSize(const TextSystem& text) const override;
+			void				DrawSwitch(DrawContext& context, gfx::Rect& rect,
+									const gfx::Color& base,
+									ControlStateFlags flags) const override;
+			bool				HasStepper() const override;
+			void				DrawStepperButton(DrawContext& context, gfx::Rect& rect,
+									const gfx::Color& base, ControlStateFlags flags,
+									ArrowDirection direction) const override;
+									// The switch, the stepper and macOS's sizes of
+									// boxes and the slider's thumb (NewGUI
+									// specification 18.14).
+			bool				ScrollBarsOverlay() const override;
+			void				DrawOverlayScrollBar(DrawContext& context,
+									gfx::Rect bar, gfx::Rect thumb,
+									const gfx::Color& base, ControlStateFlags flags,
+									BOrientation orientation,
+									float opacity) const override;
+									// Scroll bars over the content (NewGUI
+									// specification 18.15).
+			float				MenuCornerRadius() const override;
+									// Rounded menus (NewGUI specification 18.16).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,

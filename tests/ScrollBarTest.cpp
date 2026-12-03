@@ -194,18 +194,43 @@ UseMacLook(BWindow& window)
 }
 
 
+// The application's scroll bar style for the scroll bars made while it lives
+// (BScrollBarInfo::style).
+class ScopedStyle {
+public:
+	explicit ScopedStyle(BScrollBarStyle style)
+		:
+		fSaved(GetScrollBarInfo())
+	{
+		BScrollBarInfo info = fSaved;
+		info.style = style;
+		EXPECT_TRUE(SetScrollBarInfo(info).has_value());
+	}
+
+	~ScopedStyle()
+	{
+		(void)SetScrollBarInfo(fSaved);
+	}
+
+private:
+	BScrollBarInfo fSaved;
+};
+
+
 TEST(ScrollBarTest, MatchesItsSnapshot)
 {
 	// What is tested: A horizontal scroll bar of 150 x 17 and a vertical one
 	//   of 17 x 100, from 0 to 100 with a proportion of 0.3, at 40, and one
 	//   with nothing to scroll, in a window in the macOS look, light and dark
-	//   side by side, rendered by Skia at scale 1 and 2 against
+	//   side by side, in the legacy style the application chose
+	//   (BScrollBarInfo::style), rendered by Skia at scale 1 and 2 against
 	//   ScrollBarTest_ScrollBars.mac.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the parts as macOS draws
 	//   them by hand; the snapshot pins BScrollBar in the macOS look: no
 	//   arrows, the thumb in its place along the whole bar, an empty slot
 	//   when there is nothing to scroll.
+	const ScopedStyle legacy(BScrollBarStyle::Legacy);
 	BWindow window({0, 0, 400, 130}, "bars");
 	UseMacLook(window);
 	const gfx::Caps caps;
@@ -235,6 +260,107 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 		EXPECT_IMAGE_SNAPSHOT(*image, "ScrollBars", {.look = "mac", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
+{
+	// What is tested: ScrollBarsOverlay(); the vertical scroll bar of macOS 26
+	//   over the content (mac-reference/scroller-v-overlay.*.1x.png: 17 x 152,
+	//   the thumb from 34 to 77, shown with its track as under the mouse),
+	//   light and dark, rendered by Skia at scale 1 as BScrollBar asks for it
+	//   (DrawOverlayScrollBar(), opacity 1, ControlState::Hover); and at
+	//   opacity 0.5 and 0.
+	// Success criteria: The look lays its scroll bars over the content. At
+	//   least 95 % of the pixels are within 6 of the reference in every
+	//   component. Measured: 97.7 % light and 97.0 % dark; the rest are the
+	//   ends of thumb and track. At half opacity the thumb's color has half
+	//   its alpha; at 0 nothing is drawn.
+	// Why it matters: macOS's default scroll bars are a thin thumb over the
+	//   content, which fades out; NewGUI shows and fades it (specification
+	//   18.15), the look draws it.
+	const auto look = maclook::CreateMacLook();
+	EXPECT_TRUE(look->ScrollBarsOverlay());
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("scroller-v-overlay") + (dark ? ".dark" : ".light")
+			+ ".1x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const Palette palette = maclook::MacPalette(dark);
+		gfx::Canvas canvas({0, 0, 17, 152});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		look->DrawOverlayScrollBar(context, {0, 0, 17, 152}, {1, 32, 16, 80}, {},
+			ControlState::Hover, BOrientation::Vertical, 1);
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 1,
+			BackgroundOf(*expected));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		const Agreement agreement = Compare(*image, *expected, 6,
+			[](std::int32_t, std::int32_t) { return true; });
+		EXPECT_TRUE(agreement.AtLeast(95))
+			<< agreement.matching << " of " << agreement.compared;
+	}
+	const auto recorded = [&](float opacity) {
+		gfx::Canvas canvas({0, 0, 17, 152});
+		const gfx::Caps caps;
+		const Palette palette = maclook::MacPalette(false);
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		look->DrawOverlayScrollBar(context, {0, 0, 17, 152}, {1, 32, 16, 80}, {}, {},
+			BOrientation::Vertical, opacity);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	EXPECT_NE(recorded(0.5f).find(" 0.5)"), std::string::npos) << recorded(0.5f);
+	EXPECT_EQ(recorded(0).find("Fill"), std::string::npos);
+}
+
+
+TEST(ScrollBarTest, OverlayMatchesItsSnapshot)
+{
+	// What is tested: Scroll bars over the content (the macOS look's style)
+	//   in a window, light and dark side by side: one that scrolled (shown),
+	//   one under the mouse (shown with its track) and one that did neither
+	//   (not shown), rendered by Skia at scale 1 and 2 against
+	//   ScrollBarTest_OverlayScrollBars.mac.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The snapshot pins the overlay scroll bars as
+	//   BScrollBar shows them in the macOS look.
+	const ScopedStyle fromLook(BScrollBarStyle::FromLook);
+	BWindow window({0, 0, 400, 130}, "overlay");
+	UseMacLook(window);
+	const gfx::Caps caps;
+	gfx::Canvas canvas({0, 0, 400, 130});
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		const float left = scheme * 200.0f;
+		canvas.FillRect({left, 0, left + 200, 130},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		const auto add = [&](gfx::Rect frame, int how) {
+			auto* bar = static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
+				gfx::Rect{left + frame.x0, frame.y0, left + frame.x1, frame.y1}, "bar", nullptr,
+				0.0f, 100.0f, BOrientation::Horizontal)));
+			bar->SetProportion(0.3f);
+			if (how == 0)
+				bar->SetValue(40.0f);
+			else if (how == 1)
+				bar->MouseMoved({50, 8}, BMouseTransit::Entered, nullptr);
+			canvas.DrawList(bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
+				{bar->Frame().x0, bar->Frame().y0});
+		};
+		add({10, 10, 190, 27}, 0);
+		add({10, 40, 190, 57}, 1);
+		add({10, 70, 190, 87}, 2);
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "OverlayScrollBars", {.look = "mac", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }
