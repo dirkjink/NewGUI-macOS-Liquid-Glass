@@ -43,6 +43,23 @@ machen (⇧⌘4, dann Leertaste und Fenster anklicken). Die Bilder nach
 `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
 wie oben ausgemessen werden.
 
+### Overlay-Scrollbalken ohne Maus
+
+`drawKnob` kennt den Zustand „ohne Maus“ nicht, er lässt sich nur im echten Fenster
+fotografieren. Das Demo-Fenster blendet den Overlay-Balken (unten rechts) alle 0,5 s neu ein.
+Mauszeiger weit weg vom Fenster halten, Fenster mit ⇧⌘4, Leertaste fotografieren, Hell und Dunkel
+jeweils; Namen:
+
+- `mac-reference/screenshots/overlay-scroller-idle.light.png`, `overlay-scroller-idle.dark.png`
+  (ohne Maus; vorhanden)
+
+### Gedrückte Zustände
+
+`MacReference.swift` schickt für Einträge mit `pressAt` ein `leftMouseDown` an das Fenster und
+hält die Maus unten, bis beide Maßstäbe gerendert sind (`switch-pressed`, `switch-off-pressed`,
+`stepper-pressed-up`, `stepper-pressed-down`). Beim gedrückten Switch fehlt der Knopf im Bild
+(eigene Layer, die `cacheDisplay` nicht erfasst); die Spur stimmt.
+
 `build/` ist git-ignoriert. Der Stand, aus dem `docs/mac-look-masse.md` gemessen ist,
 liegt in `mac-reference/` (Bilder, `metrics*.txt`, `colors.txt`, `screenshots/`); nach einem
 neuen Lauf die Ausgabe dorthin kopieren. Die Bilder sind nur Vergleichsmaterial, keine Assets des

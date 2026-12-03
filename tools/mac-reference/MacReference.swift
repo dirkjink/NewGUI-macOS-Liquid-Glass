@@ -23,6 +23,8 @@ final class Host: NSView {
 
 struct Item {
 	let name: String
+	// where a mouse button is held down while rendering, as a fraction of the control
+	var pressAt: NSPoint? = nil
 	let make: () -> NSView
 }
 
@@ -93,6 +95,40 @@ let items: [Item] = [
 	Item(name: "switch-on") {
 		let s = NSSwitch()
 		s.state = .on
+		return s
+	},
+	Item(name: "switch-off") {
+		let s = NSSwitch()
+		s.state = .off
+		return s
+	},
+	Item(name: "switch-disabled-on") {
+		let s = NSSwitch()
+		s.state = .on
+		s.isEnabled = false
+		return s
+	},
+	Item(name: "switch-disabled-off") {
+		let s = NSSwitch()
+		s.state = .off
+		s.isEnabled = false
+		return s
+	},
+	Item(name: "switch-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) {
+		let s = NSSwitch()
+		s.state = .on
+		return s
+	},
+	Item(name: "switch-off-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) {
+		let s = NSSwitch()
+		s.state = .off
+		return s
+	},
+	Item(name: "stepper-pressed-up", pressAt: NSPoint(x: 0.5, y: 0.75)) { NSStepper() },
+	Item(name: "stepper-pressed-down", pressAt: NSPoint(x: 0.5, y: 0.25)) { NSStepper() },
+	Item(name: "stepper-disabled") {
+		let s = NSStepper()
+		s.isEnabled = false
 		return s
 	},
 	Item(name: "slider") { slider(width: 160, height: 24) },
@@ -208,9 +244,24 @@ for (appName, name) in appearances {
 		window.makeKeyAndOrderFront(nil)
 		app.activate(ignoringOtherApps: true)
 		for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		defer { window.orderOut(nil) }
+		// the mouse button stays down while the images are taken, then goes up again
+		func mouse(_ type: NSEvent.EventType, _ at: NSPoint, _ number: Int) {
+			if let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [],
+				timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+				context: nil, eventNumber: number, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0) {
+				window.sendEvent(e)
+			}
+		}
+		var pressPoint: NSPoint?
+		if let p = item.pressAt {
+			pressPoint = NSPoint(x: pad + size.width * p.x, y: pad + size.height * p.y)
+			mouse(.leftMouseDown, pressPoint!, 1)
+			for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		}
 		host.layoutSubtreeIfNeeded()
 		host.displayIfNeeded()
-		defer { window.orderOut(nil) }
+		defer { if let p = pressPoint { mouse(.leftMouseUp, p, 2) } }
 		for scale in [1, 2] {
 			guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
 				pixelsWide: Int(host.bounds.width) * scale, pixelsHigh: Int(host.bounds.height) * scale,

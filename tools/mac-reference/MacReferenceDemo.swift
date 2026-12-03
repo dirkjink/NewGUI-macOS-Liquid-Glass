@@ -24,6 +24,7 @@ final class Backdrop: NSView {
 final class Delegate: NSObject, NSApplicationDelegate {
 	var window: NSWindow!
 	var backdrop: NSWindow!
+	var flashTimer: Timer?
 
 	@objc func toggle(_ sender: NSSegmentedControl) {
 		let name: NSAppearance.Name = sender.selectedSegment == 0 ? .aqua : .darkAqua
@@ -79,9 +80,20 @@ final class Delegate: NSObject, NSApplicationDelegate {
 		content.addSubview(field)
 
 		let scroll = NSScrollView(frame: NSRect(x: 300, y: 20, width: 100, height: 100))
+		scroll.scrollerStyle = .overlay
 		scroll.hasVerticalScroller = true
 		scroll.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 100, height: 400))
 		content.addSubview(scroll)
+		// the overlay knob fades out by itself: show it again and again so that it
+		// can be photographed without the mouse (idle) or under the mouse (hover)
+		var offset: CGFloat = 100
+		flashTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+			// scrolling by a point is what makes the system show an overlay scroller
+			offset += offset > 100 ? -1 : 1
+			scroll.contentView.scroll(to: NSPoint(x: 0, y: offset))
+			scroll.reflectScrolledClipView(scroll.contentView)
+			scroll.flashScrollers()
+		}
 
 		let main = NSMenu()
 		let appItem = NSMenuItem()
