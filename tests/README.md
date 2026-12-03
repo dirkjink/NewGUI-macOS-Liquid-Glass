@@ -18,7 +18,7 @@ GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpk
 | `TextFieldTest.cpp` | das Textfeld: Ring, Fokusring, Abstand der Text-View, ein `BTextControl` im Fenster; mit Skia gegen `textfield.*.2x.png` und gegen seinen Snapshot |
 | `ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; über dem Inhalt ohne und unter der Maus, gegen Ausschnitte von `screenshots/overlay-scroller-idle.*.png` und `menu*.png`, Ausblenden; `BScrollBar` im Fenster in beiden Stilen als Snapshot |
 | `SwitchStepperTest.cpp` | Switch, Stepper und die Maße von Checkbox, Radio-Button und Slider-Knopf; mit Skia gegen `switch-*` und `stepper*.2x.png` (an, aus, gedrückt, deaktiviert) und gegen ihren Snapshot |
-| `MenuTest.cpp` | das Menü: runde Ecken, Material mit Rand, gewählte Zeile; mit Skia gegen `menu.*.2x.png` und gegen seinen Snapshot |
+| `MenuTest.cpp` | das Menü: runde Ecken, Material mit Rand (hell zwei Ringe), gewählte Zeile, Schatten; mit Skia gegen `menu.*.2x.png`, den Schatten gegen `screenshots/menu*.png`, und gegen seinen Snapshot |
 | `MetricsTest.cpp` | die Höhen von Button, Popup-Button, Textfeld und Tabs (`ControlHeight()`) und die Controls zusammen in einem Fenster im macOS-Look als Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |
@@ -64,7 +64,9 @@ Code, der Daten von außen verarbeitet, bekommt ein Fuzz-Ziel `tests/fuzz/<Name>
 Rumpf prüft seine Invarianten mit `MACLOOK_FUZZ_CHECK` und trägt denselben Begründungsblock wie
 ein Test. Beim Look sind das seine Zeichenmethoden: Views geben ihm ihre Grenzen, ihren Zustand
 und ihre Beschriftungen, wie sie sind. `LookDraw` liest seine Eingabe als Folge von Aufrufen: ein
-Byte wählt die Methode, die folgenden Bytes ihre Argumente. `WindowFrame` gibt dem Fensterrahmen
+Byte wählt die Methode (sein oberstes Bit die dunkle Palette), die folgenden Bytes ihre Argumente;
+es erreicht alle Zeichenmethoden und Maße, die der Look überschreibt. Der Korpus hat je Methode
+eine Eingabe, hell und dunkel (`method-NN`, `method-NN-dark`). `WindowFrame` gibt dem Fensterrahmen
 einen Zustand (Fenster-Look, Flags, Größe, Fokus, Titel, gedrückter Button, Hover) und fragt ihn
 dann nach beliebigen Punkten. Ein Ziel läuft auf zwei Arten:
 

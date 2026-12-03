@@ -222,6 +222,23 @@ constexpr float kStepperDisabledChevronOpacity = 0.3f;
 constexpr float kMenuRadius = 13;
 constexpr Shade kMenuEdge{Hex(0x000000, 0.2f), Hex(0x060706)};
 constexpr gfx::Color kLightMenuHighlight = Hex(0xFFFFFF);
+// The menu's shadow (mac-reference/screenshots/menu.light.png, menu-dark.png,
+// 2x, measured on the window below it): black, at the menu's edge 9 % above,
+// 13.5 % beside and 18 % below it (dark 10, 15 and 23 %), fading out over
+// about 15 to 20 pt, light faster than linearly. Drawn as rings around the
+// menu 3 pt smaller and 3 pt lower, 20 pt wide: they reach 14 pt above, 17
+// beside and 20 below, their opacity falling with the square of the
+// distance from 17 % (light: at the menu's edge 8, 12 and 17 %) or linearly
+// from 21 % (dark: 15, 18 and 21 %); fitted to the screenshots.
+constexpr float kMenuShadowShrink = 3;
+constexpr float kMenuShadowDrop = 3;
+constexpr float kMenuShadowReach = 20;
+constexpr float kMenuShadowOpacity = 0.17f;
+constexpr float kDarkMenuShadowOpacity = 0.21f;
+// light, the opacity falls with the square of the distance, dark linearly
+constexpr float kMenuShadowFalloff = 2;
+constexpr float kDarkMenuShadowFalloff = 1;
+constexpr int kMenuShadowRings = 16;
 constexpr float kMenuSelectionInset = 5;
 constexpr float kMenuSelectionRadius = 7;
 
@@ -1516,6 +1533,46 @@ float
 MacControlLook::MenuCornerRadius() const
 {
 	return kMenuRadius;
+}
+
+
+Insets
+MacControlLook::MenuShadowInsets() const
+{
+	const float side = kMenuShadowReach - kMenuShadowShrink;
+	return {side, side - kMenuShadowDrop, side, side + kMenuShadowDrop};
+}
+
+
+void
+MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
+{
+	// rings from the smaller, lower rectangle outwards, each wider by a
+	// sixteenth of the reach and a little less opaque; the menu covers the
+	// inner ones
+	if (!menu.IsFinite() || menu.x0 >= menu.x1 || menu.y0 >= menu.y1)
+		return;
+	const bool dark = context.palette.IsDark();
+	const float opacity = dark ? kDarkMenuShadowOpacity : kMenuShadowOpacity;
+	const float falloff = dark ? kDarkMenuShadowFalloff : kMenuShadowFalloff;
+	const gfx::Rect base{menu.x0 + kMenuShadowShrink, menu.y0 + kMenuShadowShrink + kMenuShadowDrop,
+		menu.x1 - kMenuShadowShrink, menu.y1 - kMenuShadowShrink + kMenuShadowDrop};
+	const auto level = [&base](float u) {
+		const float grow = kMenuShadowReach * u;
+		return gfx::RRect{{base.x0 - grow, base.y0 - grow, base.x1 + grow, base.y1 + grow},
+			gfx::Radii::Uniform(std::max(0.0f, kMenuRadius - kMenuShadowShrink + grow))};
+	};
+	for (int ring = 0; ring < kMenuShadowRings; ring++) {
+		const float inner = static_cast<float>(ring) / kMenuShadowRings;
+		const float outer = static_cast<float>(ring + 1) / kMenuShadowRings;
+		const float alpha = opacity * std::pow(1 - (inner + outer) / 2, falloff);
+		// a menu narrower than the shrinking has no inner ring
+		const gfx::RRect in = level(inner);
+		if (in.rect.x0 < in.rect.x1 && in.rect.y0 < in.rect.y1)
+			context.canvas.FillRing(level(outer), in, {.color = {0, 0, 0, alpha}});
+		else
+			context.canvas.FillRRect(level(outer), {.color = {0, 0, 0, alpha}});
+	}
 }
 
 
