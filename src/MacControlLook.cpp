@@ -242,6 +242,17 @@ constexpr float kDarkMenuShadowFalloff = 1;
 constexpr int kMenuShadowRings = 16;
 constexpr float kMenuSelectionInset = 5;
 constexpr float kMenuSelectionRadius = 7;
+// The menu's items (mac-reference/screenshots/menu.light.png, 2x, from the
+// menu's outer edge): rows of 24 pt, the label 25.5 pt in; the check mark a
+// stroke of 1.9 pt with round ends from (12, +1.2) through (14.65, +4.3) to
+// (19.4, -2.7), y from the row's middle, in the label's color (fitted to the
+// screenshot: 80 % of the pixels where either has ink agree).
+constexpr float kMenuRowHeight = 24;
+constexpr float kMenuLabelInset = 25.5f;
+constexpr gfx::Point kMenuMarkStart{12.0f, 1.2f};
+constexpr gfx::Point kMenuMarkValley{14.65f, 4.3f};
+constexpr gfx::Point kMenuMarkEnd{19.4f, -2.7f};
+constexpr float kMenuMarkStroke = 1.9f;
 
 // The rows of lists (docs/mac-look-masse.md section 6; colors from
 // mac-reference/table-inset*.2x.png, sRGB, the shapes from
@@ -1785,6 +1796,37 @@ bool
 MacControlLook::BoldSortedColumnTitle() const
 {
 	return true;
+}
+
+
+Insets
+MacControlLook::MenuItemMargins(const TextSystem& text) const
+{
+	// the label 25.5 pt in, rows of 24 pt: the menu's row is its font's line,
+	// the margins and a point between the rows (Haiku's inclusive bounds)
+	const Insets base = fBase->MenuItemMargins(text);
+	const FontHeight height = text.Height(FontRole::Plain);
+	const float line = std::ceil(height.ascent + height.descent + height.leading);
+	const float room = std::max(0.0f, kMenuRowHeight - 1 - line);
+	const float top = std::floor(room / 2);
+	return {kMenuLabelInset, top, base.right, room - top};
+}
+
+
+void
+MacControlLook::DrawMenuItemMark(DrawContext& context, const gfx::Rect& margin,
+	const gfx::Color& color, ControlStateFlags /*flags*/) const
+{
+	// macOS's check mark: from the margin's left, around the row's middle
+	const float middle = (margin.y0 + margin.y1) / 2;
+	const auto at = [&margin, middle](gfx::Point point) {
+		return gfx::Point{margin.x0 + point.x, middle + point.y};
+	};
+	const std::array<gfx::Point, 3> mark = {at(kMenuMarkStart), at(kMenuMarkValley),
+		at(kMenuMarkEnd)};
+	context.canvas.StrokePolyline(mark, false, {.color = color,
+		.strokeWidth = kMenuMarkStroke, .cap = gfx::Paint::Cap::Round,
+		.join = gfx::Paint::Join::Round});
 }
 
 

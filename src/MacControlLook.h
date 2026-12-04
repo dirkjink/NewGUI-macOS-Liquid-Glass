@@ -70,7 +70,8 @@ namespace gfx = ngui::gfx;
 	(ListRowHeight(), ListRowTextInset()), the titles of column lists
 	(ColumnTitleHeight(), DrawColumnTitleBackground(),
 	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
-	BoldSortedColumnTitle()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
+	BoldSortedColumnTitle()), the menu items' margins and check mark
+	(MenuItemMargins(), DrawMenuItemMark()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
@@ -453,6 +454,12 @@ public:
 									gfx::Rect menu) const override;
 									// The shadow around an open menu (NewGUI
 									// specification 18.16).
+			Insets				MenuItemMargins(const TextSystem& text) const override;
+			void				DrawMenuItemMark(DrawContext& context,
+									const gfx::Rect& margin, const gfx::Color& color,
+									ControlStateFlags flags) const override;
+									// The items' margins and check mark (NewGUI
+									// specification 18.16, interface version 15).
 
 private:
 			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,

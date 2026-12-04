@@ -206,6 +206,61 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots)
 }
 
 
+TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark)
+{
+	// What is tested: MenuItemMargins() with NewGUI's placeholder font (a
+	//   line of 12); DrawMenuItemMark() of the item "Erster" as macOS 26
+	//   showed it (mac-reference/screenshots/menu.light.png, 2x: the menu's
+	//   outer edge at x = 311, the row's middle at y = 517.5), rendered by
+	//   Skia at scale 2 on the menu's color in the label's (#232323),
+	//   compared in the 40 x 40 pixels around the mark.
+	// Success criteria: The label 25.5 in, the row 24 high (a line of 12, 5
+	//   above and 6 below, a point between the rows), the right margin
+	//   Haiku's. Where either image has ink (60 darker than the menu), at
+	//   least 78 % of the pixels within 24 of the screenshot in every
+	//   component. Measured: 80.3 %; the rest is the edge of macOS's glyph,
+	//   which the look draws as a polyline.
+	// Why it matters: macOS's menus have a column for the check mark inside
+	//   the menu; with Haiku's margin the mark lay on the menu's rounded edge
+	//   (docs/desktop-test-macos.md).
+	const auto look = maclook::CreateMacLook();
+	const Insets margins = look->MenuItemMargins(TextSystem::Default());
+	EXPECT_EQ(margins.left, 25.5f);
+	EXPECT_EQ(margins.top + margins.bottom, 11);
+	EXPECT_EQ(margins.top, 5);
+	const auto screenshot = ReadReference("screenshots/menu.light.png");
+	ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+	// the part from (320, 498), 40 x 40 pixels
+	test::Image expected(40, 40);
+	for (std::int32_t y = 0; y < 40; y++) {
+		for (std::int32_t x = 0; x < 40; x++)
+			expected.Set(x, y, screenshot->At(320 + x, 498 + y));
+	}
+	gfx::Canvas canvas({0, 0, 20, 20});
+	const gfx::Caps caps;
+	DrawContext context{canvas, caps, maclook::MacPalette(false), TextSystem::Default(), 2};
+	// the menu's edge 4.5 left of the part, the row's middle 9.75 below its top
+	look->DrawMenuItemMark(context, {-4.5f, 9.75f - 12, 21, 9.75f + 12},
+		gfx::Color::FromRgba8(0x23, 0x23, 0x23, 255), {});
+	gfx::SkiaBackend backend;
+	const test::Rgba8 menu = expected.At(0, 0);
+	const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+		gfx::Color::FromRgba8(menu.r, menu.g, menu.b, 255));
+	ASSERT_TRUE(image.has_value()) << image.error().message;
+
+	// where the mark is, in either: darker than the menu by more than 60
+	const auto ink = [&menu](test::Rgba8 pixel) {
+		return menu.r + menu.g + menu.b - pixel.r - pixel.g - pixel.b > 3 * 60;
+	};
+	const Agreement agreement = Compare(*image, expected, 24,
+		[&](std::int32_t x, std::int32_t y) {
+			return ink(image->At(x, y)) || ink(expected.At(x, y));
+		});
+	EXPECT_TRUE(agreement.AtLeast(78))
+		<< agreement.matching << " of " << agreement.compared;
+}
+
+
 TEST(MenuTest, MatchesItsSnapshot)
 {
 	// What is tested: A menu of 135 x 117 with its shadow and its second
