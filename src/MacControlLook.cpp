@@ -299,10 +299,14 @@ constexpr gfx::Size kSliderThumbSize{20, 16};
 // The text field (mac-reference/textfield.*.2x.png): rounded 6 pt, a ring
 // of 1 pt (#E8E8E8 / #272727) around the document's color; the text lies
 // 4 pt in from the sides and 3 pt from top and bottom (fitted to where macOS
-// starts the selection).
+// starts the selection), less where the font's line needs the room: the
+// text view lies in the middle, at least the ring away from the edge.
 constexpr float kTextFieldRadius = 6;
 constexpr Shade kTextFieldRing{Hex(0xE8E8E8), Hex(0x272727)};
-constexpr Insets kTextFieldInsets{4, 3, 4, 3};
+constexpr float kTextFieldSideInset = 4;
+constexpr float kTextFieldInset = 3;
+// What BTextView keeps above and below its line inside its rectangle
+constexpr float kTextViewInset = 1;
 
 // The slider's tick marks (mac-reference/slider-ticks.*.2x.png): squares
 // 2 pt across, barely rounded (#BDBDBD inside, a lighter rim; the look takes
@@ -476,6 +480,18 @@ TabSegment(gfx::Rect rect, Border side, std::int32_t index, std::int32_t first,
 			radii.bl = kTabRadius;
 	}
 	return {rect, radii};
+}
+
+
+// The height the text view of a text field needs: BTextView's line
+// (ceil(ascent + descent + 1), with the leading) in the plain font and its
+// room above and below it.
+float
+TextViewHeight(const TextSystem& text)
+{
+	const FontHeight height = text.Height(FontRole::Plain);
+	return std::ceil(height.ascent + height.descent + height.leading + 1)
+		+ 2 * kTextViewInset;
 }
 
 
@@ -1437,7 +1453,8 @@ MacControlLook::ControlHeight(ControlKind kind, const TextSystem& text) const
 			// the bezel, and the frame for the focus ring around it
 			return scaled(kBezelHeight) + 2 * _ButtonFrameInset(text);
 		case ControlKind::TextControl:
-			return scaled(kTextFieldHeight);
+			// at least its text view and the ring, so that no line is cut
+			return std::max(scaled(kTextFieldHeight), TextViewHeight(text) + 2 * kLineWidth);
 		case ControlKind::TabBar:
 			return scaled(kTabBarHeight);
 		case ControlKind::CheckBox:
@@ -1812,9 +1829,14 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 
 
 Insets
-MacControlLook::TextControlInsets(const TextSystem& /*text*/) const
+MacControlLook::TextControlInsets(const TextSystem& text) const
 {
-	return kTextFieldInsets;
+	// the text view in the middle of the field: 3 pt from top and bottom,
+	// less for a taller line, never into the ring
+	const float field = ControlHeight(ControlKind::TextControl, text).value_or(0);
+	const float room = std::floor((field - TextViewHeight(text)) / 2);
+	const float inset = std::clamp(room, kLineWidth, kTextFieldInset);
+	return {kTextFieldSideInset, inset, kTextFieldSideInset, inset};
 }
 
 
