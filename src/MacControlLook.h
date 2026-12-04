@@ -54,7 +54,8 @@ namespace gfx = ngui::gfx;
 	the tab bar as a segmented control (DrawActiveTab(), DrawInactiveTab(),
 	DrawTabFrame(), TabBar(), the label of the selected tab) and the pages
 	under it (DrawTabContentFrame()), the text field (DrawTextControlBorder(),
-	TextControlInsets()), the scroll bar (DrawScrollBarBackground(),
+	TextControlInsets()), the split view's divider (DrawSplitter()), the
+	scroll bar (DrawScrollBarBackground(),
 	DrawScrollBarThumb(), DrawScrollBarBorder(), ScrollBarWidth(),
 	HasScrollBarArrows(), DrawScrollViewFrame()), the slider's tick marks
 	and triangle (DrawSliderHashMarks(), DrawSliderTriangle()), the

@@ -283,6 +283,47 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface)
 }
 
 
+TEST(BoxTest, TheSplitterIsAThinLine)
+{
+	// What is tested: DrawSplitter() of a split view side by side (a
+	//   splitter 6 x 40 at x = 10) and one above the other (40 x 6 at
+	//   y = 10), light and dark, on the surface's color (#F7F7F7 / #252525),
+	//   rendered by Skia at scale 1.
+	// Success criteria: In the middle of the splitter lies a line of 1 in
+	//   the color of the look's lines (BColorWhich::ControlBorder, #E6E6E6 /
+	//   #343434), across the split view's orientation; the rest of the
+	//   splitter is the background.
+	// Why it matters: macOS's split view has a thin divider. The flat look's
+	//   splitter, which the look used before, drew light edges that became a
+	//   white bar on a dark page (docs/desktop-test-macos.md, section 7).
+	const auto look = maclook::CreateMacLook();
+	for (const bool dark : {false, true}) {
+		SCOPED_TRACE(dark ? "dark" : "light");
+		const Palette palette = maclook::MacPalette(dark);
+		const gfx::Color base = dark ? gfx::Color::FromRgba8(0x25, 0x25, 0x25, 255)
+			: gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255);
+		gfx::Canvas canvas({0, 0, 40, 40});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		canvas.FillRect({0, 0, 40, 40}, {.color = gfx::Color::FromRgba8(255, 0, 0, 255)});
+		gfx::Rect across{10, 0, 16, 40};
+		look->DrawSplitter(context, across, base, BOrientation::Horizontal, {}, {});
+		gfx::Rect down{20, 10, 40, 16};
+		look->DrawSplitter(context, down, base, BOrientation::Vertical, {}, {});
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 1);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		const test::Rgba8 line = Rgb(palette.Get(BColorWhich::ControlBorder));
+		const test::Rgba8 background = Rgb(base);
+		for (std::int32_t x = 10; x < 16; x++)
+			EXPECT_EQ(image->At(x, 5), x == 12 ? line : background) << x;
+		for (std::int32_t y = 10; y < 16; y++)
+			EXPECT_EQ(image->At(30, y), y == 12 ? line : background) << y;
+	}
+}
+
+
 TEST(BoxTest, MatchesItsSnapshot)
 {
 	// What is tested: The panel of the test above, light and dark side by

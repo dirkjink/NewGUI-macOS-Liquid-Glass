@@ -1017,10 +1017,25 @@ MacControlLook::DrawInactiveTab(DrawContext& context, gfx::Rect& rect,
 
 void
 MacControlLook::DrawSplitter(DrawContext& context, gfx::Rect& rect,
-	const gfx::Color& base, BOrientation orientation, ControlStateFlags flags,
-	BorderFlags borders) const
+	const gfx::Color& base, BOrientation orientation, ControlStateFlags /*flags*/,
+	BorderFlags /*borders*/) const
 {
-	fBase->DrawSplitter(context, rect, base, orientation, flags, borders);
+	// macOS's thin divider (NSSplitView): the background and a line of 1 pt
+	// in the middle, across the split view's orientation, in the color of
+	// the look's other lines; pressed alike. The flat look's light edges
+	// became white on a dark background.
+	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	gfx::Canvas& canvas = context.canvas;
+	canvas.FillRect(rect, {.color = base});
+	const gfx::Paint line{.color = context.palette.Get(BColorWhich::ControlBorder)};
+	if (orientation == BOrientation::Horizontal) {
+		const float x = std::floor((rect.x0 + rect.x1 - kLineWidth) / 2);
+		canvas.FillRect({x, rect.y0, x + kLineWidth, rect.y1}, line);
+	} else {
+		const float y = std::floor((rect.y0 + rect.y1 - kLineWidth) / 2);
+		canvas.FillRect({rect.x0, y, rect.x1, y + kLineWidth}, line);
+	}
 }
 
 
