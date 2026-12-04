@@ -25,11 +25,11 @@ genau (was, wo, wie reproduzierbar); repariere ihn nicht.
 
 - **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
 - **Repository:** auf `main`, mit Submodul (`git submodule update --init`), `VCPKG_ROOT` gesetzt (siehe `README.md`).
-- **Stand mit den Korrekturen:** Die Punkte 1, 3 und 8 prüfen Korrekturen des Looks (PR #35, Ecke zum Vergrößern)
-  und von NewGUI (PR #304, Schatten von Fenstern und Menüs unter macOS), Punkt 7 die früheren (Look #30, #31,
-  NewGUI #297, #298, #300). Prüf vor dem Bauen, dass `git log --oneline -40` die Merges von #30, #31 und #35 zeigt
-  und `git -C external/NewGUI log --oneline -60` die von #297, #298, #300 und #304. Fehlt einer: anhalten und
-  melden.
+- **Stand mit den Korrekturen:** Die Punkte 3, 6, 7 und 8 prüfen Korrekturen des Looks (zuletzt der PR mit „Menü:
+  Spalte für den Haken“, „Fensterrahmen: an jedem Rand vergrößern“, „Spaltenköpfe: Linie vor jedem Kopf“) und von
+  NewGUI (#305 bis #311). Prüf vor dem Bauen, dass `git log --oneline -60` den Commit „Menü: Spalte für den Haken
+  und Zeilen wie macOS“ zeigt und `git -C external/NewGUI log --oneline -80` die Merges von #305 bis #311. Fehlt
+  einer: anhalten und melden.
 - **Ohne Freigaben:** Auf diesem Mac lassen sich „Bildschirmaufnahme“ und „Bedienungshilfen“ nicht einschalten.
   Benutze weder `screencapture` noch simulierte Klicks und frag nicht nach diesen Freigaben. Den Teil am Bildschirm macht
   der Benutzer, du führst ihn:
@@ -90,9 +90,10 @@ weitermachst.
 3. **Menü:** Unter macOS legt NewGUI die Menüleiste in macOS' Menüleiste oben am Bildschirm; NewGUIs eigene Menüs
    sind die Popup-Menüs der Seite „Bedienelemente“: „Skalenstriche“ und „Schieber“. Eines davon öffnen (Screenshot
    mit aufgezogenem Bereich, der den Schatten erfasst: `desktop-3.<hell|dunkel>.png`).
-   - Sind seine Ecken rund und hat es einen weichen Schatten? Bis Durchgang 2 lag dort ein schwarzes Rechteck
-     (NewGUI #304 macht das Menüfenster durchsichtig).
-   - Bekannt und nicht Gegenstand dieses Punkts: Das Popup öffnet sich nur bei einem Klick nahe seinem Text.
+   - Sind seine Ecken rund und hat es einen weichen Schatten?
+   - Öffnet es sich bei einem Klick irgendwo auf dem Button, auch ganz rechts beim Doppelpfeil (NewGUI #308)?
+   - Der Haken des gewählten Eintrags liegt im Menü, etwa 10 bis 20 pt vom linken Rand, der Text etwa 25 pt; die
+     Zeilen etwa 24 pt hoch, wie macOS' Menüs. Der Text des gewählten Eintrags steht genau über dem des Buttons.
    - Hebt sich ein Eintrag genau dann hervor, wenn die Maus auf ihm steht? Prüfe die obere und die untere Kante eines
      Eintrags: Eine Verschiebung um den Schatten (einige Punkte) wäre ein Fehler.
    - Löst ein Klick auf einen Eintrag ihn aus?
@@ -112,9 +113,9 @@ weitermachst.
      klappt auf und zu.
    - Screenshot je hell und dunkel nach dem zweiten Schritt (`desktop-5.<hell|dunkel>.png`).
 6. **Spaltenköpfe:** die Seite „Files“ (deutsch „Dateien“), eine Tabelle mit „Name“, „Size“, „Modified“.
-   - Erwartet: Die Köpfe sind eine schlichte Leiste (etwa 28 pt) ohne Knöpfe, mit kurzen grauen Linien zwischen den
-     Spalten und einer Linie darunter; „Name“ steht fett, rechts in seinem Kopf ein kleiner Winkel nach oben; die
-     Zeilen sind etwa 24 pt hoch.
+   - Erwartet: Die Köpfe sind eine schlichte Leiste (etwa 28 pt) ohne Knöpfe, mit kurzen grauen Linien vor jeder
+     Spalte (auch vor der ersten, keine nach der letzten) und einer Linie darunter; „Name“ steht fett, rechts in
+     seinem Kopf ein kleiner Winkel nach oben; die Zeilen sind etwa 24 pt hoch, ohne Linien zwischen ihnen.
    - Der Benutzer klickt auf den Kopf „Name“. Erwartet: Der Winkel zeigt nach unten, die Reihenfolge kehrt sich um.
      Dann auf „Size“: Der Winkel steht jetzt dort, „Size“ wird fett, „Name“ normal.
    - Er hält die Maustaste auf einem Kopf gedrückt: Wird der Kopf etwas dunkler (heller im Dunkelmodus)? Das ist
@@ -129,17 +130,21 @@ weitermachst.
      dunkel kein weißer Balken.
    - `fortschritt`: Hinter dem Fortschrittsbalken liegt keine weiße Fläche, hell wie dunkel.
    - `notizen`: Auf der Seite „Notizen“ erscheinen die arabischen, chinesischen, japanischen, koreanischen, thailändischen,
-     griechischen und hebräischen Zeichen als Schrift, keine Kästchen.
+     griechischen und hebräischen Zeichen als Schrift, keine Kästchen und keine Lücken (die Han-Zeichen 日本語 kommen
+     seit NewGUI #306 aus Arial Unicode, da macOS 26' PingFang nicht zeichenbar ist).
    - `dateien`: Auf der Seite „Dateien“ reichen die Zeilen bis an den rechten Rand der Tabelle, ohne grauen Streifen
      dort; „Geändert“ ist ganz zu lesen, wenn das Fenster breit genug ist.
 8. **Verschieben und Vergrößern:** Der Benutzer zieht das Fenster an der Titelleiste über den Bildschirm und
    vergrößert es an der rechten unteren Ecke. Folgen Rahmen, Ecken und Schatten ohne Reste, Flackern oder schwarze
    Flächen? Screenshot nach dem Vergrößern (`desktop-8.<hell|dunkel>.png`).
-   - Die Ecke zum Vergrößern (Look #35) reicht 8 pt ins Fenster und 5 pt hinaus in den Schatten. Lässt sich das
-     Fenster dort fassen, und wird es breiter und höher? Prüf beides: einmal knapp innerhalb der Rundung, einmal
-     knapp außerhalb.
-   - Bekannt: An den übrigen Rändern vergrößert es nicht (SDL verschiebt unter macOS dort), und es lässt sich
-     nicht ganz bis an macOS' Menüleiste schieben. Nur melden, wenn es anders ist.
+   - Die Ecke zum Vergrößern reicht 8 pt ins Fenster und 5 pt hinaus in den Schatten. Lässt sich das Fenster dort
+     fassen, und wird es breiter und höher (die Breite ist seit NewGUI #305 nicht mehr begrenzt)? Prüf beides:
+     einmal knapp innerhalb der Rundung, einmal knapp außerhalb.
+   - An allen übrigen Rändern und Ecken: Ein Ziehen knapp an oder vor der Außenlinie (bis 4 pt hinaus) vergrößert
+     das Fenster an diesem Rand; links und oben bewegt sich dabei die Kante, die gegenüberliegende bleibt stehen.
+     Weiter innen auf der Titelleiste verschiebt es wie bisher.
+   - Bekannt: Der Mauszeiger ändert sich über den Rändern nicht, und das Fenster lässt sich nicht ganz bis an
+     macOS' Menüleiste schieben. Nur melden, wenn es anders ist.
 9. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die falsch gezeichnet werden.
 
 ## Bericht
