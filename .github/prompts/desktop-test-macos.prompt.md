@@ -92,6 +92,8 @@ weitermachst.
    mit aufgezogenem Bereich, der den Schatten erfasst: `desktop-3.<hell|dunkel>.png`).
    - Sind seine Ecken rund und hat es einen weichen Schatten?
    - Öffnet es sich bei einem Klick irgendwo auf dem Button, auch ganz rechts beim Doppelpfeil (NewGUI #308)?
+   - Bleibt die Beschriftung links vom Button („Skalenstriche:“) bei offenem Menü unverändert, ohne blaue Fläche
+     (NewGUI #312)?
    - Der Haken des gewählten Eintrags liegt im Menü, etwa 10 bis 20 pt vom linken Rand, der Text etwa 25 pt; die
      Zeilen etwa 24 pt hoch, wie macOS' Menüs. Der Text des gewählten Eintrags steht genau über dem des Buttons.
    - Hebt sich ein Eintrag genau dann hervor, wenn die Maus auf ihm steht? Prüfe die obere und die untere Kante eines
@@ -126,6 +128,8 @@ weitermachst.
 7. **Behobene Fehler aus Durchgang 1** (in Durchgang 2 bestätigt; nur kurz nachsehen): Ist jeder noch behoben? Je hell und dunkel ein Screenshot
    (`desktop-7-<zusatz>.<hell|dunkel>.png`).
    - `textfeld`: Im Feld „Name“ sind die Unterlängen ganz zu sehen; der Benutzer tippt „gjpqy“ dazu.
+   - `auswahl`: Der Benutzer markiert im Feld „Name“ ein Wort (Doppelklick). Erwartet: hellblau hinterlegt, der Text
+     bleibt dunkel (dunkel: gedämpftes Blau, Text hell); nicht schwarz oder grau invertiert (NewGUI #312).
    - `teiler`: Der Teiler zwischen den Spalten der Seiten „Bedienelemente“ und „Listen“ ist eine dünne graue Linie,
      dunkel kein weißer Balken.
    - `fortschritt`: Hinter dem Fortschrittsbalken liegt keine weiße Fläche, hell wie dunkel.

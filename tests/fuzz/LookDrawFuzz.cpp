@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -302,6 +303,12 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 					MACLOOK_FUZZ_CHECK(std::isfinite(margin) && margin >= 0);
 				}
 				look->DrawMenuItemMark(context, rect, base, flags);
+				if (const std::optional<gfx::Color> selection = look->TextSelectionBackground(
+						context.palette, flags)) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(selection->r) && std::isfinite(selection->g)
+						&& std::isfinite(selection->b) && std::isfinite(selection->a));
+				}
+				(void)look->HighlightsMenuFieldLabel();
 				break;
 			}
 			default:
