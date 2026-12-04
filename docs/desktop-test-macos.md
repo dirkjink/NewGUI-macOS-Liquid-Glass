@@ -99,6 +99,9 @@ außerhalb der Fensterfläche. Screenshots: `desktop-2.dunkel.png`; für hell gi
   Fortschrittsbalken liegt eine weiße Fläche.
 - **Schrift:** Auf der Seite „Notizen“ zeigt der Text Kästchen statt der arabischen und asiatischen Zeichen
   (`desktop-2-hell-notizen.png`): Systemfonts greifen nicht.
+- **Textfeld, Unterlängen** (vom Benutzer nachgetragen): Im Feld „Name“ ist die Unterlänge des „g“ von „Otto Gugenheim“
+  abgeschnitten (`desktop-1b.hell.png`). Die Text-View war für die Zeile von Noto Sans zu niedrig; behoben, siehe
+  `mac-look-masse.md` (Textfeld).
 - **Tabelle „Dateien“:** Die Spalte „Geändert“ ist rechts abgeschnitten („Mo. 24 Nov. 202“, siehe
   `desktop-6.hell.png`).
 - **Abweichende Dateinamen:** `desktop-1-hell.png` und `desktop-2-hell-notizen.png` folgen nicht dem Schema
