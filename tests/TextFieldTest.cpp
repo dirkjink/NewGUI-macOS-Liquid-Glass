@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -108,6 +109,81 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 	EXPECT_EQ(look->TextControlInsets(TextSystem::Default()), (Insets{4, 3, 4, 3}));
 	EXPECT_EQ(field->PreferredSize().h, 22);
 	EXPECT_EQ(field->TextView()->Frame(), (gfx::Rect{4, 3, 196, 19}));
+}
+
+
+// The placeholder text system with other vertical metrics: those of a real
+// font, for the room its line needs.
+class TallTextSystem final : public TextSystem {
+public:
+	explicit TallTextSystem(FontHeight height)
+		:
+		fHeight(height)
+	{
+	}
+
+	float FontSize(FontRole role) const override { return fInner.FontSize(role); }
+	FontHeight Height(FontRole /*role*/) const override { return fHeight; }
+	float StringWidth(std::string_view text, FontRole role) const override
+	{
+		return fInner.StringWidth(text, role);
+	}
+	std::string Truncate(std::string_view text, float width, TruncationMode mode,
+		FontRole role) const override
+	{
+		return fInner.Truncate(text, width, mode, role);
+	}
+	ShapedText Shape(std::string_view text, FontRole role) const override
+	{
+		return fInner.Shape(text, role);
+	}
+
+private:
+	const TextSystem&	fInner = TextSystem::Default();
+	FontHeight			fHeight;
+};
+
+
+TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
+{
+	// What is tested: TextControlInsets() and ControlHeight() of the text
+	//   field, and a BTextControl in a window in the macOS look, with the
+	//   vertical metrics of Noto Sans at 12 (NewGUI's bundled font: ascent
+	//   12.83, descent 3.52) and of a taller font (ascent 16, descent 5).
+	// Success criteria: With Noto Sans the field stays 22 high and its text
+	//   view moves to 1 from top and bottom (20 high), room for BTextView's
+	//   line of 18 and its 1 above and below; the taller font makes the
+	//   field 26 high (its line of 22, 1 above and below, the ring), the
+	//   text view again 1 from the edges.
+	// Why it matters: On macOS the descenders of "Otto Gugenheim" were cut
+	//   off (docs/desktop-test-macos.md): the text view kept 3 from top and
+	//   bottom and was 16 high, too low for Noto Sans' line.
+	struct Case {
+		FontHeight	height;
+		float		field;
+		float		inset;
+	};
+	for (const Case& c : {Case{{12.83f, 3.52f, 0}, 22, 1}, Case{{16, 5, 0}, 26, 1}}) {
+		SCOPED_TRACE(c.field);
+		const TallTextSystem text(c.height);
+		TextSystem::SetDefault(&text);
+		const auto look = maclook::CreateMacLook();
+		EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), c.field);
+		EXPECT_EQ(look->TextControlInsets(text), (Insets{4, c.inset, 4, c.inset}));
+		{
+			BWindow window({0, 0, 300, 100}, "field");
+			UseMacLook(window);
+			auto* field = static_cast<BTextControl*>(window.AddChild(
+				std::make_unique<BTextControl>("text", "", "Otto Gugenheim", nullptr)));
+			field->ResizeTo(200, field->PreferredSize().h);
+			field->Layout(true);
+			const BTextView* view = field->TextView();
+			EXPECT_EQ(field->PreferredSize().h, c.field);
+			EXPECT_EQ(view->Frame(), (gfx::Rect{4, c.inset, 196, c.field - c.inset}));
+			EXPECT_LE(view->LineHeight(0) + 2, view->Frame().Height());
+		}
+		TextSystem::SetDefault(nullptr);
+	}
 }
 
 
