@@ -110,15 +110,16 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
 	//   the content, sliders, tabs and their content, switches, steppers,
-	//   menus with their rows and shadow, the rows of lists and the latches
+	//   menus with their rows, check marks and shadow, the rows of lists and
+	//   the latches
 	//   of outline lists, the group's and menu bar's
 	//   backgrounds, labels) and its metrics and sizes, in any order, light
 	//   and dark, with arbitrary rectangles, states, border sides, colors,
 	//   orientations, opacities and labels.
 	// Success criteria: No call crashes or runs into undefined behaviour
 	//   (ASan, UBSan); every rectangle a frame or background method leaves is
-	//   finite, the menu's shadow insets are finite and not negative, and the
-	//   canvas finishes into a display list.
+	//   finite, the menu's shadow insets and item margins are finite and not
+	//   negative, and the canvas finishes into a display list.
 	// Why it matters: Views hand the look their bounds and state as they are,
 	//   also empty, inverted or huge ones, and labels in any bytes; the look
 	//   draws in every window of an application, so one bad rectangle must
@@ -141,7 +142,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 35) {
+		switch ((method & 0x7f) % 36) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -291,7 +292,18 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
 					static_cast<ListKind>(input.Byte() % 3))));
 				(void)look->BoldSortedColumnTitle();
+				(void)look->ColumnRowDividers();
 				break;
+			case 35:
+			{
+				const Insets margins = look->MenuItemMargins(context.text);
+				for (const float margin : {margins.left, margins.top, margins.right,
+						margins.bottom}) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(margin) && margin >= 0);
+				}
+				look->DrawMenuItemMark(context, rect, base, flags);
+				break;
+			}
 			default:
 				(void)look->FrameInsets(context.text,
 					static_cast<FrameType>(input.Byte() % 5), flags);

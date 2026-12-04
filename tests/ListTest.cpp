@@ -318,24 +318,29 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 	// What is tested: ListRowHeight() of 16, 30 and NaN; ListRowTextInset()
 	//   in a list and an outline list; ColumnTitleHeight() of 19;
 	//   BoldSortedColumnTitle(); SortIndicatorFrame() of a title
-	//   (0, 12, 147, 40) and of one 30 wide; the lines after and below that
-	//   title; DrawSortIndicator() of a column not sorted by first;
+	//   (0, 12, 147, 40) and of one 30 wide; the line before a title
+	//   (22, 12, 147, 40) and the one below it; DrawSortIndicator() of a
+	//   column not sorted by first;
 	//   DrawColumnTitleBackground() plain and pressed.
 	// Success criteria: Rows are at least 24 high (24 for NaN), titles 28;
 	//   a list's text begins 19 in, an outline list's at the label spacing;
-	//   the sorted title is bold. The indicator is 7 x 4.5, its right 8 left
+	//   the sorted title is bold, a column list has no lines between its
+	//   rows. The indicator is 7 x 4.5, its right 8 left
 	//   of the title's, 0.75 below the middle of the bar above the line, and
-	//   missing in the narrow title. The line after the title is 1 x 16, 6
-	//   below its top, #E5E5E5; the one below is its last pixel row,
+	//   missing in the narrow title. The line before the title is 1 x 16
+	//   left of it, 6 below its top, #E5E5E5 (macOS's before the first
+	//   column and between them, none after the last); the one below is its
+	//   last pixel row,
 	//   #E5E5E5. A second sort column has no indicator. The background is
 	//   the base; pressed, a 6 % black over it.
 	// Why it matters: macOS's rows are 24 points high and its table header
 	//   a bar of 28 points (docs/mac-look-masse.md section 6).
 	const auto look = maclook::CreateMacLook();
 	const gfx::Rect title{0, 12, 147, 40};
-	const std::string after = Recorded(false, [title](const ControlLook& look,
+	const std::string before = Recorded(false, [](const ControlLook& look,
 			DrawContext& context) {
-		look.DrawColumnTitleSeparator(context, title, {}, {}, BOrientation::Vertical);
+		look.DrawColumnTitleSeparator(context, {22, 12, 147, 40}, {}, {},
+			BOrientation::Vertical);
 	});
 	const std::string below = Recorded(false, [title](const ControlLook& look,
 			DrawContext& context) {
@@ -361,10 +366,11 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 		look->DefaultLabelSpacing(TextSystem::Default()));
 	EXPECT_EQ(look->ColumnTitleHeight(19), 28.0f);
 	EXPECT_TRUE(look->BoldSortedColumnTitle());
+	EXPECT_FALSE(look->ColumnRowDividers());
 	EXPECT_EQ(look->SortIndicatorFrame(title), (gfx::Rect{132, 24, 139, 28.5f}));
 	EXPECT_TRUE(look->SortIndicatorFrame({0, 12, 30, 40}).IsEmpty());
-	EXPECT_NE(after.find("FillRect rect=[146 18 147 34] color=(0.898 0.898 0.898 1)"),
-		std::string::npos) << after;
+	EXPECT_NE(before.find("FillRect rect=[21 18 22 34] color=(0.898 0.898 0.898 1)"),
+		std::string::npos) << before;
 	EXPECT_NE(below.find("FillRect rect=[0 39 147 40] color=(0.898 0.898 0.898 1)"),
 		std::string::npos) << below;
 	EXPECT_EQ(secondary.find("Stroke"), std::string::npos) << secondary;
@@ -379,19 +385,22 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 {
 	// What is tested: The titles of a column list where macOS draws them in
 	//   mac-reference/table-columns.*.2x.png: the bar (12, 12, 232, 40), the
-	//   title "Name" ending at 147 with its line after it and the indicator
-	//   of an ascending first sort column, and the line below the bar; light
-	//   and dark, rendered by Skia at scale 2, compared without the texts:
-	//   the line after "Name" (140 to 152 across the bar), the chevron
-	//   (129 to 142, 20 to 32) and the line below (y 36 to 40).
+	//   titles "Name" (22 to 147) with the indicator of an ascending first
+	//   sort column and "Size" (147 to 232), the line before each, and the
+	//   line below the bar; light and dark, rendered by Skia at scale 2,
+	//   compared without the texts: the line before "Name" (16 to 28 across
+	//   the bar), the one before "Size" (140 to 152), the chevron (129 to
+	//   142, 20 to 32) and the line below (y 36 to 40).
 	// Success criteria: At least 99 % of the compared pixels are within 16
 	//   of the reference in every component, and 95 % of the chevron's
-	//   alone. Measured: 99.5 % and 96.5 %, light and dark; the rest are the
+	//   alone. Measured: 99.6 % and 96.5 %, light and dark; the rest are the
 	//   chevron's edges.
 	// Why it matters: macOS's table header is a plain bar with short lines
-	//   and a chevron; Haiku's are buttons with arrows.
+	//   before the columns and a chevron; Haiku's are buttons with arrows and
+	//   lines after the columns.
 	const gfx::Rect bar{12, 12, 232, 40};
 	const gfx::Rect name{22, 12, 147, 40};
+	const gfx::Rect size{147, 12, 232, 40};
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string("table-columns") + (dark ? ".dark" : ".light")
 			+ ".2x.png";
@@ -405,6 +414,7 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 				look.DrawSortIndicator(context, look.SortIndicatorFrame(name), base, true,
 					true);
 				look.DrawColumnTitleSeparator(context, name, {}, {}, BOrientation::Vertical);
+				look.DrawColumnTitleSeparator(context, size, {}, {}, BOrientation::Vertical);
 				look.DrawColumnTitleSeparator(context, bar, {}, {}, BOrientation::Horizontal);
 			});
 		ASSERT_TRUE(image.has_value()) << image.error().message;
@@ -413,7 +423,8 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 				const auto in = [x, y](float x0, float y0, float x1, float y1) {
 					return x >= x0 * 2 && x < x1 * 2 && y >= y0 * 2 && y < y1 * 2;
 				};
-				return in(140, 12, 152, 40) || in(129, 20, 142, 32) || in(12, 36, 232, 40);
+				return in(16, 12, 28, 40) || in(140, 12, 152, 40) || in(129, 20, 142, 32)
+					|| in(12, 36, 232, 40);
 			});
 		const Agreement chevron = Compare(*image, *expected, 16,
 			[](std::int32_t x, std::int32_t y) {
