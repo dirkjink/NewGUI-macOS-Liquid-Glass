@@ -1749,11 +1749,13 @@ MacControlLook::DrawColumnTitleSeparator(DrawContext& context, gfx::Rect rect,
 		return;
 	}
 
-	// short, in the middle of the bar above the line below it
+	// short, in the middle of the bar above the line below it; before the
+	// column, as macOS draws one before the first and none after the last
+	// (table-columns.*.2x.png: at 21 and 146, the titles from 22 and 147)
 	const float bar = rect.y1 - 1 - rect.y0;
 	const float height = std::min(kColumnSeparatorHeight, bar);
 	const float top = rect.y0 + std::min(kColumnSeparatorTop, bar - height);
-	context.canvas.FillRect({rect.x1 - 1, top, rect.x1, top + height},
+	context.canvas.FillRect({rect.x0 - 1, top, rect.x0, top + height},
 		{.color = kColumnSeparator.For(context.palette)});
 }
 
