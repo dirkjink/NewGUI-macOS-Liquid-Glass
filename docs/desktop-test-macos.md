@@ -4,6 +4,102 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Durchgang 2026-12-04, zweiter Lauf (nach Korrekturen #35 und NewGUI #304)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-04 |
+| macOS | 26.7.3 |
+| Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
+| Stand | `dc12544` (Repository), `4724de3` (Submodul `external/NewGUI`) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+
+Die Merges von #30, #31, #35 (Look) und #297, #298, #300, #304 (NewGUI) waren im Stand enthalten. Beide Builds liefen
+ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirmaktionen und Screenshots machte der
+Benutzer. Farben wurden nicht aus den Screenshots gemessen. Die gleichnamigen Screenshots des früheren Durchgangs in
+`mac-reference/screenshots/` sind ersetzt.
+
+## Ergebnis
+
+| Punkt | Hell | Dunkel |
+| --- | --- | --- |
+| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
+| 2 Klick durch den Schatten | bestanden | bestanden |
+| 3 Menü | bestanden (Anmerkungen) | bestanden (Anmerkung) |
+| 4 Overlay-Scrollbalken | bestanden | bestanden |
+| 5 Listen | bestanden | bestanden |
+| 6 Spaltenköpfe | bestanden | bestanden |
+| 7 Behobene Fehler | bestanden (Anmerkung zu `notizen`) | bestanden (Anmerkungen) |
+| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern **fehlgeschlagen** | Vergrößern **fehlgeschlagen** |
+| 9 Sonst Auffälliges | bestanden | bestanden |
+
+### 1 Fenster
+
+**Hell und dunkel: bestanden.** `desktop-1-start` und `desktop-1-inaktiv` (je `.hell.png` und `.dunkel.png`).
+Die Ecken oben und unten sind rund, der Schatten läuft rundum ohne Unterbrechung und bricht an keiner geraden Kante ab,
+im aktiven wie im inaktiven Zustand (inaktiv: Ampel grau, Schatten schwächer). Kein eckiger Rand, kein schwarzer oder
+weißer Rahmen. Damit ist der Fehler des ersten Laufs (kein Schatten, eckige Ränder) behoben.
+
+### 2 Klick durch den Schatten
+
+**Hell und dunkel: bestanden.** `desktop-2.hell.png`, `desktop-2.dunkel.png`. Ein Klick etwa 10 pt neben das Fenster
+in den Schatten ging an das Fenster dahinter, das NewGUI-Fenster wurde inaktiv. Die Gegenprobe (2 pt innerhalb des
+Rands) machte es aktiv. Im dunklen Lauf stand danach „Terminal“ in der Menüleiste, unter dem Klick lag also ein
+anderes Fenster als das Streifenfenster; für den Test ohne Belang.
+
+### 3 Menü
+
+**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Runde Ecken und weicher Schatten, kein schwarzes Rechteck mehr (behoben mit NewGUI #304).
+- Hell: Um das Menü liegt eine feine graue Linie an allen vier Seiten. Der Menüschatten ist im Screenshot kaum vom
+  Fensterschatten zu trennen. Der Haken beim gewählten Eintrag sitzt sehr dicht am linken Rand.
+- Dunkel: Ob Schatten und feine Linie vorhanden sind, ist auf dem dunklen Hintergrund nicht erkennbar (nicht prüfbar).
+- Ein Eintrag hebt sich genau dann hervor, wenn die Maus darauf steht; keine Verschiebung an oberer oder unterer Kante.
+  Ein Klick auf einen Eintrag löst ihn aus.
+
+### 4 Overlay-Scrollbalken
+
+**Hell und dunkel: bestanden.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. Der Balken erscheint beim Scrollen,
+verschwindet etwa 1 s danach und wird mit Spur breiter, wenn die Maus darauf steht.
+
+### 5 Listen
+
+**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Auswahl links mit Fokus blau, eingerückt
+und mit runden Ecken, ohne Fokus grau; rechts blau über die ganze Breite, eckig; bei inaktivem Fenster beide grau;
+Chevrons grau, Klick klappt auf und zu.
+
+### 6 Spaltenköpfe
+
+**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Leiste, Trennlinien, Winkel,
+Sortierung, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl wie erwartet (Beobachtungen vom Benutzer
+gemeldet: „alles wie erwartet“). Im dunklen Screenshot ist die Spalte „Geändert“ rechts abgeschnitten, siehe Punkt 7.
+
+### 7 Behobene Fehler
+
+**Hell und dunkel: bestanden, mit Anmerkungen.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`.
+Der Benutzer meldete alle fünf als behoben.
+- `notizen`: Auf beiden Screenshots fehlen chinesische und japanische Zeichen (Lücke hinter „→“). Am Bildschirm war
+  die Schrift laut Benutzer sichtbar (hell). Die Abweichung zwischen Bildschirm und Screenshot ist ungeklärt.
+- `dateien` dunkel: Auf dem Screenshot ist „Geändert“ rechts abgeschnitten (hell vollständig), obwohl der Benutzer
+  „wie erwartet“ meldete. Nicht weiter geprüft, da sich das Fenster nicht vergrößern lässt (Punkt 8).
+- `teiler` und `fortschritt` (dunkel) sowie `textfeld` und `teiler` (hell) sind jeweils dieselbe Datei.
+
+### 8 Verschieben und Vergrößern
+
+**Hell und dunkel: fehlgeschlagen (Vergrößern).** `desktop-8.hell.png`, `desktop-8.dunkel.png` (Fenster in
+Originalgröße, da es sich nicht vergrößern ließ).
+- Verschieben an der Titelleiste: ohne Fehler; Rahmen, Ecken und Schatten folgen ohne Reste, Flackern oder schwarze
+  Flächen.
+- Vergrößern an der rechten unteren Ecke, sowohl knapp innerhalb der Rundung als auch knapp außerhalb im Schatten:
+  das Fenster wird **nicht** größer, der Mauszeiger ändert sich nicht (hell gemeldet; dunkel: Fenster lässt sich nicht
+  vergrößern). Die Ecke aus Look #35 (8 pt hinein, 5 pt hinaus) greift auf diesem Mac also nicht.
+- Grüner Knopf (hell): vergrößert nur vertikal und verschiebt das Fenster in die Mitte.
+- Nicht ermittelt: Ursache (nicht geprüft, nicht geändert).
+
+### 9 Sonst Auffälliges
+
+Hell und dunkel hat der Benutzer ausdrücklich bestätigt: kein Flackern, keine falschen Farben, keine falsch gezeichneten Rahmen.
+
 # Durchgang 2026-12-04 (nach Korrekturen #30, #31 und NewGUI #297, #298, #300)
 
 | | |
