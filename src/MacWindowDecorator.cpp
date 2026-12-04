@@ -97,6 +97,11 @@ constexpr Shade kTitleInactive{Hex(0x858585), Hex(0x5F5F5F)};
 // areas under macOS does not offer yet)
 constexpr float kResizeInside = 8;
 constexpr float kResizeOutside = 5;
+// The other edges and corners resize too (ResizeAreas()), as macOS's
+// windows do: the outline and 4 pt out into the shadow, the corners 8 pt
+// along the edges inward (not measured)
+constexpr float kEdgeOutside = 4;
+constexpr float kEdgeCorner = 8;
 
 
 bool
@@ -149,6 +154,27 @@ MacWindowDecorator::_Frame() const
 }
 
 
+std::vector<WindowDecorator::ResizeArea>
+MacWindowDecorator::ResizeAreas() const
+{
+	if (!_HasBorder() || !IsResizable())
+		return {};
+	// strips along the outline, out into the shadow, and squares at the
+	// corners; the right bottom one is ResizeRect()
+	const gfx::Rect f = _Frame();
+	const float o = kEdgeOutside;
+	const float c = std::min({kEdgeCorner, f.Width() / 3, f.Height() / 3});
+	return {
+		{{f.x0 - o, f.y0 + c, f.x0 + kBorder, f.y1 - c}, Region::LeftBorder},
+		{{f.x1 - kBorder, f.y0 + c, f.x1 + o, f.y1 - c}, Region::RightBorder},
+		{{f.x0 + c, f.y0 - o, f.x1 - c, f.y0 + kBorder}, Region::TopBorder},
+		{{f.x0 + c, f.y1 - kBorder, f.x1 - c, f.y1 + o}, Region::BottomBorder},
+		{{f.x0 - o, f.y0 - o, f.x0 + c, f.y0 + c}, Region::LeftTopCorner},
+		{{f.x1 - c, f.y0 - o, f.x1 + o, f.y0 + c}, Region::RightTopCorner},
+		{{f.x0 - o, f.y1 - c, f.x0 + c, f.y1 + o}, Region::LeftBottomCorner}};
+}
+
+
 gfx::RRect
 MacWindowDecorator::ContentShape() const
 {
@@ -176,10 +202,12 @@ MacWindowDecorator::Footprint() const
 	footprint.push_back({-kBorder, 0, 0, size.h});
 	footprint.push_back({size.w, 0, size.w + kBorder, size.h});
 	footprint.push_back({-kBorder, size.h, size.w + kBorder, bounds.y1});
-	// the corner that resizes reaches into the shadow: the window takes the
-	// mouse there
+	// the corner that resizes reaches into the shadow, the other edges and
+	// corners too: the window takes the mouse there
 	if (const gfx::Rect corner = ResizeRect(); corner.x1 > corner.x0)
 		footprint.push_back(corner);
+	for (const ResizeArea& area : ResizeAreas())
+		footprint.push_back(area.rect);
 	return footprint;
 }
 

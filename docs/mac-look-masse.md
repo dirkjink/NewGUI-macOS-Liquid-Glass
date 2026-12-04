@@ -132,8 +132,9 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   normale) und wo das Fenster seine Größe ändert (der Look: unten rechts, 8 pt in den Inhalt hinein,
   über die Rundung der Ecke (in einem kleinen Fenster höchstens ein Drittel des Inhalts), und 5 pt hinaus in
   den Schatten; mit 3 pt im Inhalt lag die Fläche ganz in der
-  durchsichtigen Rundung und war nicht zu treffen, `desktop-test-macos.md`; macOS kann es an jedem Rand, von einem
-  Saum außerhalb des Fensters aus). Ein Fenster, schmaler als
+  durchsichtigen Rundung und war nicht zu treffen, `desktop-test-macos.md`; an den übrigen Rändern und Ecken wie macOS
+  von der Außenlinie bis 4 pt hinaus in den Schatten, die Ecken 8 pt die Ränder entlang, `ResizeAreas()`,
+  NewGUI-Spezifikation 18.9, Schnittstellenversion 16; nicht gemessen). Ein Fenster, schmaler als
   seine Buttons, behält eine Leiste von 78 pt.
 - **Slider und Fortschrittsbalken:** Der Knopf füllt den Rahmen, den `BSlider` ihm gibt (18 × 14 bei der Spurdicke 6, macOS 20 × 16). Ohne eigene Füllfarbe der Anwendung füllt der Look den Teil vor dem Knopf in der Akzentfarbe, wie macOS. Nicht gemessen: der Schatten des Knopfs genau (der Look legt Ringe mit 3, 2 und 1,5 % Schwarz um ihn, macOS zeichnet ihn weich), ein deaktivierter Slider (Füllung wie ein deaktivierter Akzent, Knopf halb zum Fensterhintergrund) und ein fokussierter (Ring in der Fokusfarbe um den Knopf). Die Teilstriche sind Punkte (Quadrate von 2 pt, leicht gerundet, #C1C1C1 / #525252 als Mittel aus Innerem und Rand), 4 pt neben der Spur, wo Haiku seine Striche setzt. macOS hat nur einen Knopf; Haikus Dreieck-Knopf zeichnet der Look wie ihn.
 - **Popup-Button:** `BMenuField` zeichnet den Rahmen um seine Menüleiste (der Look: Fokusring im 2-pt-Rand, wie beim Button), die Leiste ihren Hintergrund mit dem Doppelpfeil. Nicht gemessen: deaktiviert (Fläche wie der deaktivierte Button, Pfeil mit 25 %). Ein Button mit Popup-Verhalten (`BButton`, `DrawButtonWithPopUpBackground()`, ein Pull-down-Button) ist der Push-Button mit einem Winkel nach unten an der Stelle des Doppelpfeils (nicht gemessen; macOS zeigt beim Pull-down-Button einen Winkel).

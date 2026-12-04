@@ -40,6 +40,10 @@ public:
 			ngui::gfx::Rect		ButtonRect(Region button) const override;
 			ngui::gfx::Rect		TitleBarRect() const override;
 			ngui::gfx::Rect		ResizeRect() const override;
+			std::vector<ResizeArea> ResizeAreas() const override;
+									// The other edges and corners, as macOS's
+									// windows resize there (NewGUI specification
+									// 18.9, interface version 16).
 			ngui::gfx::RRect	ContentShape() const override;
 									// The content's bottom corners, rounded inside the
 									// outline (NewGUI specification 18.16).

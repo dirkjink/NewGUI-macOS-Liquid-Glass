@@ -99,8 +99,8 @@ MACLOOK_FUZZ_TARGET(WindowFrame)
 	//   title bytes, pressed button and part under the mouse: its geometry,
 	//   its drawing, and the parts at arbitrary points.
 	// Success criteria: Nothing crashes or runs into undefined behaviour
-	//   (ASan, UBSan); the bounds hold the content; every button and the
-	//   title bar lie in the bounds; a point in the middle of a non-empty
+	//   (ASan, UBSan); the bounds hold the content; every button, the title
+	//   bar and the areas that resize lie in the bounds; a point in the middle of a non-empty
 	//   content is no part of the frame; a point the frame calls a button
 	//   lies in that button.
 	// Why it matters: The window hands the frame its size and title as they
@@ -130,6 +130,8 @@ MACLOOK_FUZZ_TARGET(WindowFrame)
 	}
 	const gfx::Rect bar = frame->TitleBarRect();
 	MACLOOK_FUZZ_CHECK(IsEmpty(bar) || Inside(bar, bounds));
+	for (const WindowDecorator::ResizeArea& area : frame->ResizeAreas())
+		MACLOOK_FUZZ_CHECK(IsEmpty(area.rect) || Inside(area.rect, bounds));
 	if (size.w > 8 && size.h > 8)
 		MACLOOK_FUZZ_CHECK(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
 

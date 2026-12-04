@@ -13,6 +13,7 @@
 
 #include <maclook/MacLook.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -83,8 +84,9 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	//   buttons 14 across,
 	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
 	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
-	//   footprint the title bar, the three sides of the outline and the
-	//   corner that resizes ({312, 152, 326, 166}); the
+	//   footprint the title bar, the three sides of the outline, the
+	//   corner that resizes ({312, 152, 326, 166}) and the other edges and
+	//   corners that resize (ResizeAreas()); the
 	//   title bar, the outline's sides and corners and the content where
 	//   they are.
 	// Why it matters: The window system places the content and passes on
@@ -99,7 +101,9 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	EXPECT_EQ(frame->ButtonRect(Region::MinimizeButton), (gfx::Rect{32, -23, 46, -9}));
 	EXPECT_EQ(frame->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
 	EXPECT_EQ(frame->Footprint(), (std::vector<gfx::Rect>{{-1, -33, 321, 0},
-		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}, {312, 152, 326, 166}}));
+		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}, {312, 152, 326, 166},
+		{-5, -25, 0, 153}, {320, -25, 325, 153}, {7, -37, 313, -32}, {7, 160, 313, 165},
+		{-5, -37, 7, -25}, {313, -37, 325, -25}, {-5, 153, 7, 165}}));
 	const std::vector<Region> regions = {frame->RegionAt({16, -16}),
 		frame->RegionAt({39, -16}), frame->RegionAt({62, -16}), frame->RegionAt({200, -16}),
 		frame->RegionAt({-0.5f, 80}), frame->RegionAt({320.5f, 80}),
@@ -424,6 +428,65 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 	EXPECT_TRUE(minimizable.minimized);
 	EXPECT_EQ(fixed.buttons, 2);
 	EXPECT_FALSE(fixed.minimized);
+}
+
+
+
+TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
+{
+	// What is tested: ResizeAreas() of a titled window with a content of
+	//   320 x 160 and of one that is not resizable; a window on NewGUI's
+	//   headless platform in the macOS look, its left edge dragged 20 to the
+	//   left from 3 outside the outline, in one step.
+	// Success criteria: Strips along the outline from 4 out in the shadow to
+	//   the outline's inside, at the left, right, top and bottom, and squares
+	//   at three corners reaching 8 along the edges (the right bottom one is
+	//   ResizeRect()); none when not resizable. The drag makes the content 20
+	//   wider, its left edge 20 further left.
+	// Why it matters: macOS's windows resize at every edge, also slightly
+	//   outside them; NewGUI does it with the primary button where the frame
+	//   names it (NewGUI specification 18.9), also under macOS, where SDL
+	//   only moves (docs/desktop-test-macos.md).
+	using Area = WindowDecorator::ResizeArea;
+	const auto frame = Frame();
+	const auto fixed = Frame(BWindowLook::Titled, BWindowFlag::NotResizable);
+	const auto same = [](const std::vector<Area>& a, const std::vector<Area>& b) {
+		return a.size() == b.size() && std::ranges::equal(a, b,
+			[](const Area& x, const Area& y) { return x.rect == y.rect && x.region == y.region; });
+	};
+	EXPECT_TRUE(same(frame->ResizeAreas(), {
+		{{-5, -25, 0, 153}, Region::LeftBorder}, {{320, -25, 325, 153}, Region::RightBorder},
+		{{7, -37, 313, -32}, Region::TopBorder}, {{7, 160, 313, 165}, Region::BottomBorder},
+		{{-5, -37, 7, -25}, Region::LeftTopCorner}, {{313, -37, 325, -25}, Region::RightTopCorner},
+		{{-5, 153, 7, 165}, Region::LeftBottomCorner}}));
+	EXPECT_TRUE(fixed->ResizeAreas().empty());
+
+	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	(void)registered;
+	const std::string previous(LookRegistry::Default().Current()->Info().id);
+	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::kMacLookId).has_value());
+	BApplication::SetWindowFrames(BWindowFrames::Look);
+	gfx::Rect before;
+	gfx::Rect after;
+	{
+		const test::TestEnvironment environment;
+		BApplication app("application/x-vnd.maclook-window-frame-test");
+		(void)app.UsePlatform(std::make_unique<platform::HeadlessPlatform>());
+		test::Driver driver(app);
+		auto window = std::make_unique<FramedWindow>(BWindowFlags{});
+		window->Show();
+		const BMessenger messenger = *BLooper::Run(std::move(window));
+		(void)driver.WaitForIdle();
+		before = driver.Window("Frame").Frame();
+		(void)driver.Drag(driver.Window("Frame"), {-4, 80}, {-24, 80}, 1);
+		(void)driver.WaitForIdle();
+		after = driver.Window("Frame").Frame();
+		(void)messenger.SendMessage(kQuitRequested);
+		(void)messenger.WaitForLooperQuit(5s);
+	}
+	BApplication::SetWindowFrames(BWindowFrames::System);
+	(void)LookRegistry::Default().SetCurrent(previous);
+	EXPECT_EQ(after, (gfx::Rect{before.x0 - 20, before.y0, before.x1, before.y1}));
 }
 
 
