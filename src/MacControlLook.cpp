@@ -314,6 +314,10 @@ constexpr gfx::Size kSliderThumbSize{20, 16};
 // text view lies in the middle, at least the ring away from the edge.
 constexpr float kTextFieldRadius = 6;
 constexpr Shade kTextFieldRing{Hex(0xE8E8E8), Hex(0x272727)};
+// Selected text in a field with the focus (docs/mac-look-masse.md section
+// 1, textfield.*.2x.png): light blue, dark a muted blue; the text keeps its
+// color
+constexpr Shade kTextSelection{Hex(0xB3D7FF), Hex(0x3F638B)};
 constexpr float kTextFieldSideInset = 4;
 constexpr float kTextFieldInset = 3;
 // What BTextView keeps above and below its line inside its rectangle
@@ -1798,6 +1802,22 @@ bool
 MacControlLook::BoldSortedColumnTitle() const
 {
 	return true;
+}
+
+
+std::optional<gfx::Color>
+MacControlLook::TextSelectionBackground(const Palette& palette,
+	ControlStateFlags /*flags*/) const
+{
+	return kTextSelection.For(palette);
+}
+
+
+bool
+MacControlLook::HighlightsMenuFieldLabel() const
+{
+	// macOS leaves a popup button's label as it is while its menu is open
+	return false;
 }
 
 

@@ -449,6 +449,13 @@ public:
 			bool				ColumnRowDividers() const override;
 									// No lines between the rows of a column list, as
 									// macOS's tables (interface version 17).
+			std::optional<gfx::Color> TextSelectionBackground(const Palette& palette,
+									ControlStateFlags flags) const override;
+			bool				HighlightsMenuFieldLabel() const override;
+									// macOS's light blue under selected text, and a
+									// popup button's label as it is while the menu is
+									// open (NewGUI specification 18.18, interface
+									// version 18).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

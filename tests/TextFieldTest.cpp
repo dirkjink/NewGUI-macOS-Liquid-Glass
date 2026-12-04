@@ -20,6 +20,7 @@
 
 #include <gtest/gtest.h>
 
+#include <ngui/AppDefs.h>
 #include <ngui/LookRegistry.h>
 #include <ngui/Palette.h>
 #include <ngui/TextControl.h>
@@ -184,6 +185,44 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
 		}
 		TextSystem::SetDefault(nullptr);
 	}
+}
+
+
+TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
+{
+	// What is tested: TextSelectionBackground() light and dark and
+	//   HighlightsMenuFieldLabel(); a text view with "Hello" selected,
+	//   focused in an active window in the macOS look, recorded with the
+	//   light palette.
+	// Success criteria: The selection is #B3D7FF light and #3F638B dark; a
+	//   menu field's label is not highlighted. The text view fills its
+	//   selection light blue, not inverted (black).
+	// Why it matters: macOS marks selected text light blue under the text;
+	//   Haiku's inversion made it black (docs/desktop-test-macos.md).
+	const auto look = maclook::CreateMacLook();
+	const auto selection = [&look](bool dark) {
+		return look->TextSelectionBackground(maclook::MacPalette(dark), ControlState::Focused);
+	};
+	ASSERT_TRUE(selection(false).has_value());
+	ASSERT_TRUE(selection(true).has_value());
+	EXPECT_EQ(*selection(false), gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
+	EXPECT_EQ(*selection(true), gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
+	EXPECT_FALSE(look->HighlightsMenuFieldLabel());
+
+	BWindow window({0, 0, 300, 100}, "selection");
+	UseMacLook(window);
+	auto* view = static_cast<BTextView*>(window.AddChild(std::make_unique<BTextView>(
+		gfx::Rect{10, 10, 210, 40}, "text", gfx::Rect{0, 0, 200, 30})));
+	view->SetText("Hello");
+	view->MakeFocus(true);
+	BMessage activated(kWindowActivated);
+	(void)activated.AddBool("active", true);
+	window.DispatchMessage(&activated, &window);
+	view->Select(0, 5);
+	const gfx::Caps caps;
+	const std::string dump = gfx::DumpText(*view->RecordTree(
+		{caps, maclook::MacPalette(false), TextSystem::Default(), 1}));
+	EXPECT_EQ(Count(dump, "color=(0.702 0.843 1 1)"), 1) << dump;
 }
 
 
