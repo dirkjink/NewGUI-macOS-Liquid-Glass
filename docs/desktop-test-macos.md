@@ -4,6 +4,116 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Durchgang 2026-12-04 (nach Korrekturen #30, #31 und NewGUI #297, #298, #300)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-04 |
+| macOS | 26.7.3 |
+| Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
+| Stand | `648438e` (Repository), `492be2b` (Submodul `external/NewGUI`) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+
+Das Programm gab hell wie dunkel (auch mit `SDL_RENDER_DRIVER=opengl`) keine Meldung zum Look aus. Beide Builds liefen
+ohne Fehler. Die Screenshots liegen in `mac-reference/screenshots/`; die gleichnamigen Dateien des früheren Durchgangs
+(`desktop-3` bis `desktop-6`) sind damit ersetzt. Farben wurden nicht aus den Screenshots gemessen.
+
+## Ergebnis
+
+| Punkt | Hell | Dunkel |
+| --- | --- | --- |
+| 1 Fenster (Ecken, Schatten) | fehlgeschlagen (kein Schatten, eckige Ränder) | fehlgeschlagen (kein Schatten, eckige Ränder) |
+| 2 Klick durch den Schatten | bestanden | bestanden |
+| 3 Menü | fehlgeschlagen (schwarzes Rechteck statt Schatten) | fehlgeschlagen (schwarzes Rechteck statt Schatten) |
+| 4 Overlay-Scrollbalken | bestanden | bestanden |
+| 5 Listen | bestanden | bestanden |
+| 6 Spaltenköpfe | bestanden | bestanden |
+| 7 Behobene Fehler | alle behoben | alle behoben |
+| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern fehlgeschlagen | Vergrößern fehlgeschlagen |
+| 9 Sonst Auffälliges | siehe unten | siehe unten |
+
+### 1 Fenster
+
+**Hell und dunkel: fehlgeschlagen.** `desktop-1-start`, `desktop-1-inaktiv`, `desktop-1-opengl` (je `.hell.png` und
+`.dunkel.png`).
+
+| Variante | Schatten | Beobachtung |
+| --- | --- | --- |
+| start (aktiv) | keiner (oben, unten, links, rechts) | Ecken oben und unten rund |
+| inaktiv | keiner | Ampel grau |
+| OpenGL | keiner | wie `start` |
+
+- Um die Fensterfläche liegt ein dünnes, leicht getöntes Rechteck mit eckigen Ecken (hell grau, dunkel auf den Streifen
+  violett getönt). Die Fläche außerhalb der runden Ecken ist also nicht durchsichtig. Ein schwarzer oder weißer Rand
+  wurde nicht gesehen.
+- Der Schatten fehlt in allen Varianten, auch beim ersten Start. Der Renderer ändert daran nichts.
+
+### 2 Klick durch den Schatten
+
+**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben dem Fenster aktiviert das Streifenfenster, die Ampel
+von NewGUI wird grau. Die Gegenprobe (2 pt innerhalb des Rands) aktiviert NewGUI wieder. Kein eigener Screenshot.
+
+### 3 Menü
+
+**Hell und dunkel: fehlgeschlagen.** `desktop-3.hell.png`, `desktop-3.dunkel.png` (Popup „Skalenstriche“).
+
+- Die Ecken des Menüs sind rund, aber um das Menü liegt ein **schwarzer, rechteckiger Rahmen** statt eines Schattens
+  (die Fläche für den Schatten wird undurchsichtig schwarz gezeichnet). Hell fällt das stark auf, dunkel schwächer.
+- Die Hervorhebung steht auf dem Eintrag unter der Maus („Oben“), ohne sichtbaren Versatz an der oberen und unteren
+  Kante. Ein Klick auf einen Eintrag löst ihn aus.
+- **Zusatzbefund:** Das Popup öffnet sich nur, wenn man in die Nähe des Textes klickt, nicht auf der ganzen Fläche des
+  Elements.
+
+### 4 Overlay-Scrollbalken
+
+**Hell und dunkel: bestanden.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. Der Balken erscheint beim Scrollen,
+schmal, blendet nach etwa 1 s aus und wird breiter mit Spur, wenn die Maus darauf steht.
+
+### 5 Listen
+
+**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Alles wie erwartet: „Interface Kit“
+blau, eingerückt, rund, weißer Text; die Gliederung blau über die ganze Breite und eckig, die Auswahl links dann grau;
+bei inaktivem Fenster beide grau, nach Rückklick wieder blau; graue Chevrons, die auf- und zuklappen.
+
+### 6 Spaltenköpfe
+
+**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Alles wie beschrieben: schlichte Leiste,
+„Name“ fett mit Winkel, Klick auf „Name“ und „Size“ wechselt Winkel und Reihenfolge, gedrückter Kopf und Spaltenziehen
+wie erwartet (die Abdunklung ist ungemessen), Zeilenauswahl blau, eckig, mit weißem Text.
+
+### 7 Behobene Fehler des letzten Durchgangs
+
+**Hell und dunkel: alle behoben.** `desktop-7-<zusatz>.<hell|dunkel>.png`.
+
+- `textfeld`: Unterlängen von „gjpqy“ ganz zu sehen.
+- `teiler`: dünne graue Linie, dunkel kein weißer Balken.
+- `fortschritt`: hinter dem Balken liegt nur die graue Spur (hell grau, dunkel etwas heller grau), keine weiße Fläche.
+- `notizen`: arabische, chinesische, japanische, koreanische, thailändische, griechische und hebräische Zeichen
+  erscheinen als Schrift, keine Kästchen.
+- `dateien`: Zeilen reichen bis an den rechten Rand, ohne grauen Streifen; „Geändert“ ist hell wie dunkel ganz lesbar.
+
+### 8 Verschieben und Vergrößern
+
+**Fehlgeschlagen (Vergrößern).** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
+
+- Verschieben an der Titelleiste: ohne Artefakte (hell bestätigt; dunkel nicht ausdrücklich gemeldet).
+- Vergrößern an der rechten unteren Ecke: das Fenster lässt sich **nicht** vergrößern. Der grüne Knopf der Ampel
+  vergrößert nur in der Höhe, nicht in der Breite. Mögliche Ursache (nicht geprüft, nicht geändert): Die Fläche zum
+  Vergrößern ist im Look nur 3 pt groß (`src/MacWindowDecorator.cpp`, `kResizeCorner`).
+
+### 9 Sonst Auffälliges
+
+- **Abstand zur Menüleiste:** Das NewGUI-Fenster lässt sich nicht bis an die Menüleiste nach oben schieben, es bleibt
+  ein Abstand (zu sehen auf `desktop-1-start.dunkel.png`).
+- **Menü:** schwarzer Rahmen und Klickfläche des Popups, siehe Punkt 3.
+- **Dateinamen:** Drei Screenshots wurden nach dem Anlegen umbenannt, damit sie dem Schema folgen
+  (`desktop-7-notizen.hell.png`, `desktop-8.hell.png`, `desktop-7-dateien.dunkel.png`).
+- **Offen:** `desktop-2` hat keinen Screenshot (laut Anleitung optional).
+
+---
+
+# Früherer Durchgang 2026-12-04
+
 | | |
 | --- | --- |
 | Datum | 2026-12-04 |
