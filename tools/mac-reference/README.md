@@ -33,7 +33,8 @@ python3 -m venv /tmp/pv && /tmp/pv/bin/pip install pillow numpy
 `font-fallback.sh` zeigt, welche Schrift macOS für Zeichen nimmt, die NewGUIs mitgelieferte Schriften nicht haben
 (chinesisch, japanisch, koreanisch, thailändisch, griechisch, hebräisch, arabisch, Pfeil), so wie NewGUIs
 `CoreTextSource` fragt, und welche Tabellen jede Fläche ihrer Datei hat. Eine Fläche ohne `glyf`, `CFF ` oder `CFF2`
-hat keine Umrisse, die FreeType und damit Skia zeichnen kann. Das Ergebnis steht danach in
+hat keine Umrisse, die FreeType und damit Skia zeichnen kann. Die Zeile „NewGUI:“ unter jedem Zeichen zeigt die
+Schrift, die NewGUI seit NewGUI #306 nimmt, das solche Schriften überspringt. Das Ergebnis steht danach in
 `mac-reference/font-fallback.txt`; das Skript liest nur, es braucht keine Freigabe.
 
 ```sh
