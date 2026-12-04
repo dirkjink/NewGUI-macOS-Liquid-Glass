@@ -4,6 +4,105 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Durchgang 2026-12-05 (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
+| Stand | `2b0c936` (Repository), `cfc0325` (Submodul `external/NewGUI`) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+
+Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
+enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
+aktionen und Screenshots machte der Benutzer, Bauen, Starten und Bericht der Agent. Farben wurden nicht aus den
+Screenshots gemessen. Neu aufgenommen sind die Screenshots zu den Punkten 1, 3, 5 und 6 (hell und dunkel); die zu
+Punkt 7 und 8 sind die des vorigen Laufs (auf Wunsch des Benutzers übernommen), `desktop-7-auswahl.hell.png` und
+`desktop-8.hell.png` gibt es in diesem Lauf nicht neu. Für Punkt 2 und 4 gibt es keinen Screenshot.
+
+## Ergebnis
+
+| Punkt | Hell | Dunkel |
+| --- | --- | --- |
+| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
+| 2 Klick durch den Schatten | bestanden | bestanden |
+| 3 Menü | bestanden | bestanden |
+| 4 Overlay-Scrollbalken | bestanden | bestanden |
+| 5 Listen | bestanden | bestanden |
+| 6 Spaltenköpfe | bestanden | bestanden |
+| 7 Behobene Fehler | bestanden (Screenshots alt, `auswahl` ohne Screenshot) | bestanden (Screenshots alt) |
+| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern **teilweise fehlgeschlagen** | bestanden (ohne neuen Screenshot) |
+| 9 Sonst Auffälliges | bestanden | bestanden |
+
+### 1 Fenster
+
+**Hell und dunkel: bestanden.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
+- Ecken oben und unten rund, außerhalb der Rundung durchsichtig; Schatten rundum, ohne Abbruch an geraden Kanten,
+  ohne schwarzen oder weißen Rand. Dunkel ist der Schatten auf dem Hintergrund schwächer sichtbar, aber vorhanden.
+- Inaktiv: Ampel und Titel grau, Schatten weiter vorhanden.
+- Die Tableiste ist rechts bei „Ic…“ abgeschnitten (Fenster zu schmal für alle Tabs); nicht Gegenstand dieser Prüfung.
+
+### 2 Klick durch den Schatten
+
+**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben das Fenster machte das Fenster dahinter aktiv und das
+NewGUI-Fenster inaktiv. Die Gegenprobe (2 pt innerhalb des Rands) machte NewGUI aktiv (Angabe des Benutzers; dunkel
+zuerst mit „nein“ beantwortet, auf Rückfrage als erwartetes Verhalten bestätigt).
+
+### 3 Menü
+
+**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Ecken rund; der Schatten ist im Screenshot nur als dezenter Rand erkennbar (hell wie dunkel).
+- Öffnet sich beim Klick ganz rechts beim Doppelpfeil; die Beschriftung „Skalenstriche:“ bleibt unverändert ohne blaue
+  Fläche; Haken, Text und Zeilenhöhe wie erwartet, der Text des gewählten Eintrags steht über dem des Buttons;
+  Hervorhebung nur unter der Maus, ohne Versatz an oberer und unterer Kante; Klick löst den Eintrag aus (Angaben des
+  Benutzers).
+
+### 4 Overlay-Scrollbalken
+
+**Hell und dunkel: bestanden.** Der Balken erscheint beim Scrollen, schmal, blendet nach etwa 1 s aus und wird mit Spur
+breiter, wenn die Maus darauf steht (Angabe des Benutzers, ohne Screenshot).
+
+### 5 Listen
+
+**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. „Interface Kit“ links blau, eingerückt,
+mit runden Ecken; in der Gliederung rechts blau über die ganze Breite, eckig, Text weiß; die Auswahl links dann grau
+mit dunklem (dunkel: hellem) Text. Bei inaktivem Fenster beide grau, beim Zurückklicken wieder blau; Chevrons grau,
+Auf- und Zuklappen per Klick (Angabe des Benutzers).
+
+### 6 Spaltenköpfe
+
+**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Linien vor „Name“, „Größe“ und
+„Geändert“, keine nach der letzten Spalte, Linie darunter; „Name“ fett mit Winkel nach oben; Zeilen ohne Linien.
+Sortierung, Winkel, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl laut Benutzer wie erwartet; zum gedrückten
+Kopf liegt keine genauere Beschreibung vor. Im dunklen Screenshot ist das Fenster inaktiv (graue Ampel).
+
+### 7 Behobene Fehler
+
+**Hell und dunkel: bestanden (Angaben des Benutzers).** Screenshots sind die des vorigen Laufs:
+`desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`, `desktop-7-auswahl.dunkel.png`. Zu
+`auswahl` hell gibt es keinen Screenshot. `textfeld` und `teiler` hell sowie `auswahl` und `fortschritt` dunkel sind
+teils byte-gleiche Dateien und belegen nur eines der Themen.
+
+### 8 Verschieben und Vergrößern
+
+- **Verschieben (hell und dunkel): bestanden**, ohne Reste, Flackern oder schwarze Flächen.
+- **Vergrößern hell: teilweise fehlgeschlagen.** Auf die erste Frage antwortete der Benutzer „vergrößern geht nicht
+  mehr“ (Ecke und Ränder „nein“). Bei der genaueren Prüfung ließ sich das Fenster an der **rechten unteren Ecke
+  knapp außerhalb** (3 pt im Schatten) und an der **rechten Kante** (2 pt außerhalb) vergrößern, an der **Ecke knapp
+  innerhalb der Rundung (3 pt) aber nicht**. Erwartet ist laut Anleitung, dass die Ecke 8 pt ins Fenster reicht.
+  Genauere Reproduktion (Position, ob das Fenster stattdessen verschoben wird oder nichts geschieht) liegt nicht vor;
+  ob es nach einem Neustart ebenso ist, weiß der Benutzer nicht.
+- **Vergrößern dunkel: bestanden**: Ecke innen und außen, übrige Ränder und Ecken; ohne Einzelangaben zu
+  links/oben. Hell und dunkel verhalten sich beim Innenbereich der Ecke also unterschiedlich; nicht geklärt, ob das am
+  Zustand des Fensters (zuvor schon verschoben oder vergrößert) liegt.
+- Screenshots: `desktop-8.hell.png` und `desktop-8.dunkel.png` sind die des vorigen Laufs, nicht neu aufgenommen.
+- Der Mauszeiger über den Rändern wurde nicht geprüft (bekannt, wie im Prompt beschrieben).
+
+### 9 Sonst Auffälliges
+
+Hell und dunkel: nichts gemeldet.
+
 # Durchgang 2026-12-04, dritter Lauf (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
 
 | | |
