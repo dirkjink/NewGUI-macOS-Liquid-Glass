@@ -90,10 +90,13 @@ constexpr float kTitleBaseline = 0.42f;
 constexpr Shade kTitle{Hex(0x1F1F1F), Hex(0x9A9A9A)};
 constexpr Shade kTitleInactive{Hex(0x858585), Hex(0x5F5F5F)};
 
-// Where the window resizes: its right bottom corner, the outline and the
-// last 3 pt of the content (not measured; macOS resizes at every edge, from
-// a margin outside the window, which NewGUI's frames cannot offer yet)
-constexpr float kResizeCorner = 3;
+// Where the window resizes: its right bottom corner, 8 pt into the content
+// (beyond the corner's curve, so that the visible edge takes the mouse) and
+// 5 pt out into the shadow, where macOS also lets one take a window (not
+// measured; macOS resizes at every edge, which SDL's moving by the frame's
+// areas under macOS does not offer yet)
+constexpr float kResizeInside = 8;
+constexpr float kResizeOutside = 5;
 
 
 bool
@@ -173,6 +176,10 @@ MacWindowDecorator::Footprint() const
 	footprint.push_back({-kBorder, 0, 0, size.h});
 	footprint.push_back({size.w, 0, size.w + kBorder, size.h});
 	footprint.push_back({-kBorder, size.h, size.w + kBorder, bounds.y1});
+	// the corner that resizes reaches into the shadow: the window takes the
+	// mouse there
+	if (const gfx::Rect corner = ResizeRect(); corner.x1 > corner.x0)
+		footprint.push_back(corner);
 	return footprint;
 }
 
@@ -244,8 +251,11 @@ MacWindowDecorator::ResizeRect() const
 	if (!_HasBorder() || !IsResizable())
 		return {0, 0, 0, 0};
 	const gfx::Size size = ContentSize();
-	return {std::max(0.0f, size.w - kResizeCorner), std::max(0.0f, size.h - kResizeCorner),
-		size.w + kBorder, size.h + kBorder};
+	// at most a third of a small content, which keeps its middle
+	const float insideX = std::min(kResizeInside, size.w / 3);
+	const float insideY = std::min(kResizeInside, size.h / 3);
+	return {size.w - insideX, size.h - insideY, size.w + kBorder + kResizeOutside,
+		size.h + kBorder + kResizeOutside};
 }
 
 

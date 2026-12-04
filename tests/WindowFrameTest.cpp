@@ -83,7 +83,8 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	//   buttons 14 across,
 	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
 	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
-	//   footprint the title bar and the three sides of the outline; the
+	//   footprint the title bar, the three sides of the outline and the
+	//   corner that resizes ({312, 152, 326, 166}); the
 	//   title bar, the outline's sides and corners and the content where
 	//   they are.
 	// Why it matters: The window system places the content and passes on
@@ -98,7 +99,7 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	EXPECT_EQ(frame->ButtonRect(Region::MinimizeButton), (gfx::Rect{32, -23, 46, -9}));
 	EXPECT_EQ(frame->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
 	EXPECT_EQ(frame->Footprint(), (std::vector<gfx::Rect>{{-1, -33, 321, 0},
-		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}}));
+		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}, {312, 152, 326, 166}}));
 	const std::vector<Region> regions = {frame->RegionAt({16, -16}),
 		frame->RegionAt({39, -16}), frame->RegionAt({62, -16}), frame->RegionAt({200, -16}),
 		frame->RegionAt({-0.5f, 80}), frame->RegionAt({320.5f, 80}),
@@ -116,8 +117,9 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	//   resizable, for a resizable one, for a bordered and a modal window and
 	//   for one without border.
 	// Success criteria: Without zoom the zoom button takes no click (empty,
-	//   the title bar there); resizable, the right bottom corner resizes
-	//   ({317, 157, 321, 161}), not resizable it does not. Bordered and modal
+	//   the title bar there); resizable, the right bottom corner resizes,
+	//   8 into the content and 5 out into the shadow ({312, 152, 326, 166}),
+	//   not resizable it does not. Bordered and modal
 	//   windows have only the outline ({-1, -1, 321, 161}), no title bar and
 	//   no buttons; without border there is no frame at all.
 	// Why it matters: The flags take buttons away (BWindowFlag), the window
@@ -132,8 +134,10 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	EXPECT_TRUE(IsEmpty(fixed->ButtonRect(Region::ZoomButton)));
 	EXPECT_EQ(fixed->RegionAt({62, -16}), Region::TitleBar);
 	EXPECT_TRUE(IsEmpty(fixed->ResizeRect()));
-	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{317, 157, 321, 161}));
-	EXPECT_EQ(resizable->RegionAt({319, 159}), Region::RightBottomCorner);
+	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{312, 152, 326, 166}));
+	EXPECT_EQ(resizable->RegionAt({313, 153}), Region::RightBottomCorner);
+	EXPECT_EQ(resizable->RegionAt({325, 165}), Region::RightBottomCorner);
+	EXPECT_EQ(fixed->Footprint().size(), 4u);
 	for (const BWindowLook look : {BWindowLook::Bordered, BWindowLook::Modal}) {
 		const auto bordered = Frame(look);
 		EXPECT_EQ(bordered->Bounds(), (gfx::Rect{-32, -23, 352, 211}));
