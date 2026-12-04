@@ -2,17 +2,29 @@ macOS Version 26.7.3 (Build 25G342)
 language de-DE
 
 →	.SFNS-Regular	glyph 2739	/System/Library/Fonts/SFNS.ttf
+	NewGUI: .SFNS-Regular /System/Library/Fonts/SFNS.ttf
 日	.PingFangUITextSC-Regular	glyph 208	/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc
+	NewGUI: any: ArialUnicodeMS /System/Library/Fonts/Supplemental/Arial Unicode.ttf
 本	.PingFangUITextSC-Regular	glyph 411	/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc
+	NewGUI: any: ArialUnicodeMS /System/Library/Fonts/Supplemental/Arial Unicode.ttf
 語	.PingFangUITextSC-Regular	glyph 294	/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc
+	NewGUI: any: ArialUnicodeMS /System/Library/Fonts/Supplemental/Arial Unicode.ttf
 漢	.PingFangUITextSC-Regular	glyph 707	/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc
+	NewGUI: any: ArialUnicodeMS /System/Library/Fonts/Supplemental/Arial Unicode.ttf
 字	.PingFangUITextSC-Regular	glyph 954	/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc
+	NewGUI: any: ArialUnicodeMS /System/Library/Fonts/Supplemental/Arial Unicode.ttf
 한	.AppleSDGothicNeoI-Regular	glyph 3296	/System/Library/Fonts/AppleSDGothicNeo.ttc
+	NewGUI: .AppleSDGothicNeoI-Regular /System/Library/Fonts/AppleSDGothicNeo.ttc
 국	.AppleSDGothicNeoI-Regular	glyph 1204	/System/Library/Fonts/AppleSDGothicNeo.ttc
+	NewGUI: .AppleSDGothicNeoI-Regular /System/Library/Fonts/AppleSDGothicNeo.ttc
 ไ	.ThonburiUI-Regular	glyph 87	/System/Library/Fonts/ThonburiUI.ttc
+	NewGUI: .ThonburiUI-Regular /System/Library/Fonts/ThonburiUI.ttc
 Ε	.SFNS-Regular	glyph 347	/System/Library/Fonts/SFNS.ttf
+	NewGUI: .SFNS-Regular /System/Library/Fonts/SFNS.ttf
 ש	.SFHebrew-Regular	glyph 52	/System/Library/Fonts/SFHebrew.ttf
+	NewGUI: .SFHebrew-Regular /System/Library/Fonts/SFHebrew.ttf
 م	.SFArabic-Regular	glyph 635	/System/Library/Fonts/SFArabic.ttf
+	NewGUI: .SFArabic-Regular /System/Library/Fonts/SFArabic.ttf
 
 /System/Library/Fonts/SFNS.ttf - 1 face(s)
   faces 0: outlines
