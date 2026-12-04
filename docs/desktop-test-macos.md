@@ -4,6 +4,111 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Durchgang 2026-12-04, dritter Lauf (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-04 |
+| macOS | 26.7.3 |
+| Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
+| Stand | `8809202` (Repository), `28217a6` (Submodul `external/NewGUI`) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+
+Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
+enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
+aktionen und Screenshots machte der Benutzer, Bauen, Starten und Bericht der Agent. Farben wurden nicht aus den
+Screenshots gemessen. Die gleichnamigen Screenshots der früheren Durchgänge in `mac-reference/screenshots/` sind
+ersetzt. Für Punkt 2 gibt es keinen Screenshot (der Klick ist am Bildschirm zu beobachten).
+
+## Ergebnis
+
+| Punkt | Hell | Dunkel |
+| --- | --- | --- |
+| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
+| 2 Klick durch den Schatten | bestanden | bestanden |
+| 3 Menü | bestanden | bestanden |
+| 4 Overlay-Scrollbalken | bestanden | bestanden |
+| 5 Listen | bestanden | bestanden |
+| 6 Spaltenköpfe | bestanden | bestanden |
+| 7 Behobene Fehler | bestanden | bestanden (Auswahlfarbe siehe 9) |
+| 8 Verschieben und Vergrößern | bestanden (Zeiger siehe unten) | bestanden (Zeiger siehe unten) |
+| 9 Sonst Auffälliges | 2 Auffälligkeiten | 2 Auffälligkeiten |
+
+### 1 Fenster
+
+**Hell und dunkel: bestanden.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
+- Ecken oben und unten rund, außerhalb der Rundung durchsichtig, kein eckiges Rechteck.
+- Schatten rundum (oben, unten, links, rechts), ohne Abbruch an geraden Kanten, ohne schwarzen oder weißen Rand. Im
+  Screenshot mit dem Menü (`desktop-3`) reicht er unten am weitesten.
+- Inaktiv: Ampel und Titel grau, Schatten weiter vorhanden. Im dunklen Lauf zeigte die Menüleiste danach „Finder“; der
+  Klick ging also an den Finder statt ans Streifenfenster.
+
+### 2 Klick durch den Schatten
+
+**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben das Fenster ging an das Fenster dahinter, das
+NewGUI-Fenster wurde inaktiv. Die Gegenprobe (2 pt innerhalb des Rands) machte es aktiv (Angabe des Benutzers).
+
+### 3 Menü
+
+**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Ecken rund; hell weicher Schatten nur schwach erkennbar, dunkel nicht erkennbar (Randlinie sichtbar).
+- Zeilen im Screenshot 48 px = 24 pt hoch; Haken etwa 15 pt vom linken Rand, Text etwa 26 pt; der Text des gewählten
+  Eintrags („Unten“) steht auf der Höhe des Button-Textes. Laut Benutzer liegt der Haken jetzt weiter vom Rand, „das
+  passt jetzt so“.
+- Hervorhebung unter der Maus an oberer und unterer Kante richtig, Klick löst den Eintrag aus (Angabe des Benutzers).
+  Das Öffnen ganz rechts beim Doppelpfeil wurde nicht gesondert gemeldet; das Menü öffnete sich bei den Tests.
+
+### 4 Overlay-Scrollbalken
+
+**Hell und dunkel: bestanden.** Der Balken erscheint beim Scrollen, schmal, blendet nach etwa 1 s aus und wird mit
+Spur breiter, wenn die Maus darauf steht (Angabe des Benutzers, ohne Screenshot).
+
+### 5 Listen
+
+**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Links ohne Fokus grau, eingerückt, runde
+Ecken, 24 pt hoch; rechts blau über die ganze Breite, eckig; Chevrons grau. Bei inaktivem Fenster beide Auswahlen grau,
+beim Zurückklicken blau, Klick auf Chevrons klappt auf und zu (Angabe des Benutzers).
+
+### 6 Spaltenköpfe
+
+**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Leiste 56 px = 28 pt, Linien vor „Name“,
+„Größe“ und „Geändert“, keine nach der letzten Spalte, Linie darunter; „Name“ fett mit Winkel nach oben; Zeilen 24 pt
+ohne Linien. Sortierung, Wechsel des Winkels, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl laut Benutzer „wie
+beschrieben“. Zum gedrückten Kopf liegt keine genauere Beschreibung vor.
+
+### 7 Behobene Fehler
+
+**Hell und dunkel: bestanden.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`,
+dunkel zusätzlich `desktop-7-auswahl.dunkel.png`.
+- `textfeld`: Unterlängen ganz zu sehen (hell „gjpqy“, dunkel „gpqjy“ getippt).
+- `teiler`: dünne graue Linie, dunkel kein weißer Balken.
+- `fortschritt`: keine weiße Fläche hinter dem Balken.
+- `notizen`: 日本語, 한국어, ไทย, Ελληνικά, Arabisch und Hebräisch erscheinen als Schrift, keine Kästchen.
+- `dateien`: Zeilen reichen bis an den rechten Rand, „Geändert“ ganz lesbar.
+- `textfeld`/`teiler` hell sind dieselbe Datei.
+
+### 8 Verschieben und Vergrößern
+
+**Hell und dunkel: bestanden.** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
+- Verschieben an der Titelleiste: Rahmen, Ecken und Schatten folgen ohne Reste, Flackern oder schwarze Flächen.
+- Vergrößern an der rechten unteren Ecke funktioniert (die Breite ist nicht mehr begrenzt); die Screenshots zeigen
+  das vergrößerte Fenster mit richtigen Ecken und Schatten. Ränder und Ecken verhalten sich wie erwartet: links und oben
+  bewegt sich die Kante, die gegenüberliegende bleibt stehen (Angabe des Benutzers, hell). Dunkel: „alles fertig“, ohne
+  Einzelangaben.
+- Bekannt, wie im Prompt beschrieben: Der Mauszeiger ändert sich über den Rändern nicht.
+- Die Unterscheidung „knapp innerhalb“ und „knapp außerhalb“ der Rundung wurde nicht einzeln gemeldet.
+
+### 9 Sonst Auffälliges
+
+Keine Fehler beim Zeichnen, Flackern oder falsche Farben gemeldet. Zwei Auffälligkeiten, nicht repariert:
+- **Textauswahl im Feld „Name“:** Der markierte Text hat hell einen **schwarzen** Hintergrund mit weißem Text
+  (`desktop-7-fortschritt.hell.png`), dunkel einen **hellgrauen** mit dunklem Text (`desktop-7-auswahl.dunkel.png`).
+  Bei macOS wäre die Auswahl eines Felds mit Fokus blau. Wie der Text markiert wurde (Doppelklick, ⌘A), ist nicht
+  bekannt. Reproduzierbar auf diesem Mac.
+- **Label „Skalenstriche:“ blau hinterlegt**, solange das Menü offen ist (`desktop-3.hell.png`,
+  `desktop-3.dunkel.png`). Hell wie dunkel reproduzierbar. Nicht geklärt, ob es vor dem Öffnen schon so war (die
+  Rückfrage blieb unbeantwortet).
+
 # Durchgang 2026-12-04, zweiter Lauf (nach Korrekturen #35 und NewGUI #304)
 
 | | |
