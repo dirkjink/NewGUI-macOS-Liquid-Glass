@@ -28,6 +28,18 @@ python3 -m venv /tmp/pv && /tmp/pv/bin/pip install pillow numpy
 /tmp/pv/bin/python tools/mac-reference/analyze.py
 ```
 
+## Schriften des Systems für fehlende Zeichen
+
+`font-fallback.sh` zeigt, welche Schrift macOS für Zeichen nimmt, die NewGUIs mitgelieferte Schriften nicht haben
+(chinesisch, japanisch, koreanisch, thailändisch, griechisch, hebräisch, arabisch, Pfeil), so wie NewGUIs
+`CoreTextSource` fragt, und welche Tabellen jede Fläche ihrer Datei hat. Eine Fläche ohne `glyf`, `CFF ` oder `CFF2`
+hat keine Umrisse, die FreeType und damit Skia zeichnen kann. Das Ergebnis steht danach in
+`mac-reference/font-fallback.txt`; das Skript liest nur, es braucht keine Freigabe.
+
+```sh
+tools/mac-reference/font-fallback.sh
+```
+
 ## Fensterecke, Schatten und Menühintergrund
 
 Diese Teile lassen sich nicht aus der Anwendung heraus rendern
