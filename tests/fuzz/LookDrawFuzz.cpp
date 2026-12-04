@@ -292,6 +292,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
 					static_cast<ListKind>(input.Byte() % 3))));
 				(void)look->BoldSortedColumnTitle();
+				(void)look->ColumnRowDividers();
 				break;
 			case 35:
 			{

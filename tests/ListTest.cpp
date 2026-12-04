@@ -324,7 +324,8 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 	//   DrawColumnTitleBackground() plain and pressed.
 	// Success criteria: Rows are at least 24 high (24 for NaN), titles 28;
 	//   a list's text begins 19 in, an outline list's at the label spacing;
-	//   the sorted title is bold. The indicator is 7 x 4.5, its right 8 left
+	//   the sorted title is bold, a column list has no lines between its
+	//   rows. The indicator is 7 x 4.5, its right 8 left
 	//   of the title's, 0.75 below the middle of the bar above the line, and
 	//   missing in the narrow title. The line before the title is 1 x 16
 	//   left of it, 6 below its top, #E5E5E5 (macOS's before the first
@@ -365,6 +366,7 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 		look->DefaultLabelSpacing(TextSystem::Default()));
 	EXPECT_EQ(look->ColumnTitleHeight(19), 28.0f);
 	EXPECT_TRUE(look->BoldSortedColumnTitle());
+	EXPECT_FALSE(look->ColumnRowDividers());
 	EXPECT_EQ(look->SortIndicatorFrame(title), (gfx::Rect{132, 24, 139, 28.5f}));
 	EXPECT_TRUE(look->SortIndicatorFrame({0, 12, 30, 40}).IsEmpty());
 	EXPECT_NE(before.find("FillRect rect=[21 18 22 34] color=(0.898 0.898 0.898 1)"),

@@ -446,6 +446,9 @@ public:
 									const gfx::Color& base, bool ascending,
 									bool primary) const override;
 			bool				BoldSortedColumnTitle() const override;
+			bool				ColumnRowDividers() const override;
+									// No lines between the rows of a column list, as
+									// macOS's tables (interface version 17).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

@@ -1801,6 +1801,15 @@ MacControlLook::BoldSortedColumnTitle() const
 }
 
 
+bool
+MacControlLook::ColumnRowDividers() const
+{
+	// macOS's tables have no lines between their rows
+	// (table-columns.*.2x.png: the background throughout)
+	return false;
+}
+
+
 Insets
 MacControlLook::MenuItemMargins(const TextSystem& text) const
 {
