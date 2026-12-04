@@ -42,6 +42,7 @@ exclude_docs: |
 nav:
   - Start: index.md
   - Maßtabelle des macOS-Looks: mac-look-masse.md
+  - Desktop-Test des macOS-Looks: desktop-test-macos.md
   # The README files and the security policy stay where GitHub and the
   # sources expect them; .github/scripts/generate-doc-pages.py copies them to
   # docs/project/ with rewritten links in the Docs workflow. Not checked in -
