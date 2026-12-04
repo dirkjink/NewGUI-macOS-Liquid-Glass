@@ -25,6 +25,9 @@ genau (was, wo, wie reproduzierbar); repariere ihn nicht.
 
 - **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
 - **Repository:** auf `main`, mit Submodul (`git submodule update --init`), `VCPKG_ROOT` gesetzt (siehe `README.md`).
+- **Stand mit den Korrekturen:** Punkt 7 prüft Korrekturen des Looks (PR #30, #31) und von NewGUI (PR #297, #298,
+  #300). Prüf vor dem Bauen, dass `git log --oneline -30` die Merges von #30 und #31 zeigt und
+  `git -C external/NewGUI log --oneline -40` die von #297, #298 und #300. Fehlt einer: anhalten und melden.
 - **Ohne Freigaben:** Auf diesem Mac lassen sich „Bildschirmaufnahme“ und „Bedienungshilfen“ nicht einschalten.
   Benutze weder `screencapture` noch simulierte Klicks und frag nicht nach diesen Freigaben. Den Teil am Bildschirm macht
   der Benutzer, du führst ihn:
@@ -62,17 +65,29 @@ farbigen Streifen) und das NewGUI-Fenster davor schieben.
 
 Jeweils hell und dunkel. Zu jedem Punkt bittest du den Benutzer um einen Screenshot (⇧⌘4, Leertaste, Fenster
 anklicken; für Punkt 2 und 3 mit ⇧⌘4 einen Bereich aufziehen, der den Schatten mit erfasst), abgelegt unter
-`mac-reference/screenshots/desktop-<punkt>.<hell|dunkel>.png`. Prüf selbst, ob die Datei da ist und das Richtige
-zeigt (Pillow), bevor du weitermachst.
+`mac-reference/screenshots/desktop-<punkt>.<hell|dunkel>.png`, bei mehreren zu einem Punkt
+`desktop-<punkt>-<zusatz>.<hell|dunkel>.png`. Genau dieses Schema, mit Punkt vor `hell`/`dunkel`; nenn dem Benutzer
+jedes Mal den vollen Dateinamen. Prüf selbst, ob die Datei da ist und das Richtige zeigt (Pillow), bevor du
+weitermachst.
 
 1. **Fenster:** Sind die Ecken oben und unten rund? Ist rund um das Fenster ein Schatten zu sehen, unten stärker?
    Schneidet etwas den Schatten ab, oder ist dort ein schwarzer oder weißer Rand statt Transparenz?
+   Im letzten Durchgang fehlte der Schatten oder erschien nur stückweise. Um die Ursache einzugrenzen, je hell und
+   dunkel drei Screenshots, jeweils mit dem Streifenfenster dahinter:
+   - `desktop-1-start`: gleich nach dem Start, bevor der Benutzer etwas anklickt;
+   - `desktop-1-inaktiv`: nachdem er auf das Streifenfenster geklickt hat (NewGUI-Fenster inaktiv);
+   - `desktop-1-opengl`: das Programm beenden und mit `SDL_RENDER_DRIVER=opengl` vor den übrigen Variablen neu
+     starten, dann wie `desktop-1-start`.
+
+   Notier zu jedem, auf welchen Seiten ein Schatten zu sehen ist (oben, unten, links, rechts, keiner) und ob er an
+   geraden Kanten abbricht.
 2. **Klick durch den Schatten:** Der Benutzer klickt etwa 10 pt links neben das Fenster auf halber Höhe, in den
    Schatten. Erwartet:
    Das Fenster dahinter (die Streifen) wird aktiv, das NewGUI-Fenster inaktiv (seine Ampel wird grau). Gegenprobe: ein
    Klick 2 pt innerhalb des Fensterrands macht das NewGUI-Fenster aktiv.
-3. **Menü:** das Menü der Menüleiste im Fenster öffnen (nicht macOS' Menüleiste oben am Bildschirm, falls NewGUI dort
-   auch eines anbietet; beide im Bericht nennen).
+3. **Menü:** Unter macOS legt NewGUI die Menüleiste in macOS' Menüleiste oben am Bildschirm; NewGUIs eigene Menüs
+   sind die Popup-Menüs der Seite „Bedienelemente“: „Skalenstriche“ und „Schieber“. Eines davon öffnen (Screenshot
+   mit aufgezogenem Bereich, der den Schatten erfasst: `desktop-3.<hell|dunkel>.png`).
    - Sind seine Ecken rund und hat es einen Schatten?
    - Hebt sich ein Eintrag genau dann hervor, wenn die Maus auf ihm steht? Prüfe die obere und die untere Kante eines
      Eintrags: Eine Verschiebung um den Schatten (einige Punkte) wäre ein Fehler.
@@ -103,18 +118,30 @@ zeigt (Pillow), bevor du weitermachst.
    - Er zieht die Linie zwischen zwei Köpfen nach rechts: Wird die Spalte breiter, und folgen Linie und Winkel?
    - Er wählt eine Zeile. Erwartet: blau über die ganze Breite, eckig, Text weiß.
    - Screenshot je hell und dunkel vor dem ersten Klick (`desktop-6.<hell|dunkel>.png`).
-7. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die beim Verschieben oder Vergrößern des Fensters falsch
-   gezeichnet werden.
+7. **Behobene Fehler des letzten Durchgangs:** Ist jeder behoben? Je hell und dunkel ein Screenshot
+   (`desktop-7-<zusatz>.<hell|dunkel>.png`).
+   - `textfeld`: Im Feld „Name“ sind die Unterlängen ganz zu sehen; der Benutzer tippt „gjpqy“ dazu.
+   - `teiler`: Der Teiler zwischen den Spalten der Seiten „Bedienelemente“ und „Listen“ ist eine dünne graue Linie,
+     dunkel kein weißer Balken.
+   - `fortschritt`: Hinter dem Fortschrittsbalken liegt keine weiße Fläche, hell wie dunkel.
+   - `notizen`: Auf der Seite „Notizen“ erscheinen die arabischen, chinesischen, japanischen, koreanischen, thailändischen,
+     griechischen und hebräischen Zeichen als Schrift, keine Kästchen.
+   - `dateien`: Auf der Seite „Dateien“ reichen die Zeilen bis an den rechten Rand der Tabelle, ohne grauen Streifen
+     dort; „Geändert“ ist ganz zu lesen, wenn das Fenster breit genug ist.
+8. **Verschieben und Vergrößern:** Der Benutzer zieht das Fenster an der Titelleiste über den Bildschirm und
+   vergrößert es an der rechten unteren Ecke. Folgen Rahmen, Ecken und Schatten ohne Reste, Flackern oder schwarze
+   Flächen? Screenshot nach dem Vergrößern (`desktop-8.<hell|dunkel>.png`).
+9. **Sonst Auffälliges:** Flackern, falsche Farben, Rahmen, die falsch gezeichnet werden.
 
 ## Bericht
 
-- Eine Datei `docs/desktop-test-macos.md`: Datum, macOS-Version, Mac-Modell (Apple Silicon oder Intel), der geprüfte
-  Stand (`git rev-parse --short HEAD` und der des Submoduls), für jeden Punkt hell und dunkel „bestanden“,
+- In `docs/desktop-test-macos.md` ein neuer Abschnitt für diesen Durchgang, oben, mit Datum als Überschrift; die
+  früheren Durchgänge bleiben. Darin: macOS-Version, Mac-Modell (Apple Silicon oder Intel), der geprüfte Stand
+  (`git rev-parse --short HEAD` und der des Submoduls), für jeden Punkt hell und dunkel „bestanden“,
   „fehlgeschlagen“ oder „nicht prüfbar“, mit Beobachtung und Screenshot-Datei.
 - **Farben nicht aus Screenshots messen:** ⇧⌘4 speichert im Farbprofil des Displays (z. B. #2A62D9 statt macOS'
   #0064E1). Für Farben nur „passt“ oder „weicht sichtbar ab“ notieren; Maße in Punkten (Pixel des Screenshots / 2)
   sind dagegen brauchbar.
-- Die Datei in die Navigation von `mkdocs.yml` eintragen, neben `mac-look-masse.md`.
 - Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/desktop-test-macos`.
 
 ## Regeln
