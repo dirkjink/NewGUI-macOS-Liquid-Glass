@@ -27,6 +27,10 @@ struct Item {
 	var pressAt: NSPoint? = nil
 	// the table has the keyboard focus unless this is false
 	var focused = true
+	// the control itself gets the keyboard focus (its focus ring)
+	var focusControl = false
+	// a color well is active (its picker open)
+	var active = false
 	let make: () -> NSView
 }
 
@@ -331,6 +335,39 @@ let items: [Item] = [
 	Item(name: "colorwell-default") { colorWell(.default) },
 	Item(name: "colorwell-minimal") { colorWell(.minimal) },
 	Item(name: "colorwell-expanded") { colorWell(.expanded) },
+	// states the look draws by estimate (docs/mac-look-masse.md, "Farbfeld")
+	Item(name: "colorwell-default-disabled") {
+		let w = colorWell(.default)
+		w.isEnabled = false
+		return w
+	},
+	Item(name: "colorwell-minimal-disabled") {
+		let w = colorWell(.minimal)
+		w.isEnabled = false
+		return w
+	},
+	Item(name: "colorwell-expanded-disabled") {
+		let w = colorWell(.expanded)
+		w.isEnabled = false
+		return w
+	},
+	Item(name: "colorwell-default-active", active: true) { colorWell(.default) },
+	Item(name: "colorwell-minimal-active", active: true) { colorWell(.minimal) },
+	Item(name: "colorwell-expanded-active", active: true) { colorWell(.expanded) },
+	Item(name: "colorwell-default-focused", focusControl: true) { colorWell(.default) },
+	// the default button pressed and the focus ring (docs/mac-look-masse.md)
+	Item(name: "button-default-pressed") {
+		let b = button("Default")
+		b.keyEquivalent = "\r"
+		b.highlight(true)
+		return b
+	},
+	Item(name: "button-focused", focusControl: true) { button("Focused") },
+	Item(name: "textfield-focused", focusControl: true) {
+		let t = NSTextField(string: "Text")
+		t.frame.size = NSSize(width: 140, height: 22)
+		return t
+	},
 	Item(name: "separator") {
 		let b = NSBox(frame: NSRect(x: 0, y: 0, width: 120, height: 1))
 		b.boxType = .separator
@@ -377,6 +414,25 @@ for (appName, name) in appearances {
 		if let scroll = control as? NSScrollView, let t = scroll.documentView as? NSTableView {
 			window.makeFirstResponder(item.focused ? t : nil)
 			for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		}
+		// the focus ring: buttons take the focus only with full keyboard access,
+		// so the metrics say whether they had it
+		if item.focusControl {
+			let took = window.makeFirstResponder(control)
+			metrics.append(String(format: "%@ %@ focused=%@", appName, item.name,
+				took && window.firstResponder !== window ? "yes" : "no"))
+			for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		}
+		// an active color well (its picker, the shared color panel, closes again)
+		if item.active, let w = control as? NSColorWell {
+			w.activate(true)
+			for _ in 0..<5 { while let e = app.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.03), inMode: .default, dequeue: true) { app.sendEvent(e) } }
+		}
+		defer {
+			if item.active, let w = control as? NSColorWell {
+				w.deactivate()
+				NSColorPanel.shared.orderOut(nil)
+			}
 		}
 		// the mouse button stays down while the images are taken, then goes up again
 		func mouse(_ type: NSEvent.EventType, _ at: NSPoint, _ number: Int) {
