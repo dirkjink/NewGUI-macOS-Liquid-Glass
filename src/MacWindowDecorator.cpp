@@ -75,11 +75,15 @@ constexpr ButtonColors kMinimize{{Hex(0xFAC800), Hex(0xFAC800)}, {Hex(0xF8B300),
 constexpr ButtonColors kZoom{{Hex(0x34C759), Hex(0x34C759)}, {Hex(0x00B21C), Hex(0x00A30C)}};
 // An inactive window's buttons, and a button the window does without
 constexpr ButtonColors kGrey{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
-// Not measured: the symbols under the mouse (black at half opacity, 1.25 pt
-// with round ends) and a pressed button (its color darkened by 20 %)
-constexpr gfx::Color kSymbol = Hex(0x000000, 0.5f);
-constexpr float kSymbolWidth = 1.25f;
-constexpr float kSymbolHalf = 3;
+// The symbols under the mouse (mac-reference/screenshots/desktop-ampel-
+// nativ.*.png and desktop-ampel3.*.png, 2x): the button's color darkened by
+// half, evenly where the strokes cross (#763433 on #EC6765, light and dark);
+// the × 7 pt across, its strokes about 2 pt wide with round ends. The − and +
+// are hidden there; the look draws them as wide and as long. Not measured: a
+// pressed button (its color darkened by 20 %).
+constexpr float kSymbolDarken = 0.5f;
+constexpr float kSymbolWidth = 2;
+constexpr float kSymbolHalf = 2.5f;
 constexpr gfx::Color kPressedShade = Hex(0x000000, 0.2f);
 
 // The title: bold, starting at x = 84.5, its baseline 16 + 0.42 of the font
@@ -457,10 +461,13 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 		return;
 	const float x = (circle.x0 + circle.x1) / 2;
 	const float y = (circle.y0 + circle.y1) / 2;
-	const gfx::Paint symbol{.color = kSymbol, .strokeWidth = kSymbolWidth,
-		.cap = gfx::Paint::Cap::Round};
+	// opaque, so that the crossing strokes are no darker than the rest
+	const gfx::Color color = colors.fill.For(palette);
+	const float keep = 1 - kSymbolDarken;
+	const gfx::Paint symbol{.color = {color.r * keep, color.g * keep, color.b * keep, color.a},
+		.strokeWidth = kSymbolWidth, .cap = gfx::Paint::Cap::Round};
 	const float d = kSymbolHalf;
-	const float diagonal = d * 0.8f;
+	const float diagonal = d;
 	switch (button) {
 		case Region::CloseButton:
 		{
