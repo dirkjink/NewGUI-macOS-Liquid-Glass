@@ -68,18 +68,23 @@ UseMacLook(BWindow& window)
 
 TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 {
-	// What is tested: DrawTextControlBorder() of a field 140 x 24, normal
-	//   and focused; TextControlInsets(); a BTextControl in a window in the
-	//   macOS look, laid out 200 wide.
-	// Success criteria: The border is a ring rounded 6 and the document's
-	//   color inside it, and the rectangle shrinks by the ring's 1; focused
-	//   the ring is the focus color at half opacity. The text lies 4 in from
-	//   the sides and 3 from top and bottom; in the window the control is 22
-	//   high (macOS's 24 at 13 points, at NewGUI's 12) and its text view sits
-	//   at (4, 3) to (196, 19).
+	// What is tested: DrawTextControlBorder() of a rectangle 144 x 28,
+	//   normal and focused; TextControlInsets(); a BTextControl in a window
+	//   in the macOS look, laid out 200 wide.
+	// Success criteria: The field lies 2 in from the rectangle (the room for
+	//   the focus ring), 140 x 24: a ring rounded 6 and the document's color
+	//   inside it, and the rectangle shrinks to inside the ring (3). Focused,
+	//   the focus ring (the focus color at half opacity) also lies over it,
+	//   from the rectangle's edge to 3.5 in, rounded 8 outside and 4.5
+	//   inside (desktop-fokus-textfeld-nativ.*.png: 2 outside the field, 1.5
+	//   over it). The text lies 4 in from the field's sides and 3 from its top
+	//   and bottom; in the window the control is 26 high (the field macOS's
+	//   24 at 13 points, 22 at NewGUI's 12, and the room) and its text view
+	//   sits at (6, 5) to (194, 21).
 	// Why it matters: The text view fills its rectangle with the document's
 	//   color; the room around it keeps the rounded corners free, which a
-	//   margin of 2 (Haiku's) would cover.
+	//   margin of 2 (Haiku's) would cover. macOS's focus ring reaches beyond
+	//   the field, so the control holds the room for it.
 	const auto look = maclook::CreateMacLook();
 	const Palette palette = maclook::MacPalette(false);
 	const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
@@ -90,8 +95,8 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 		look->DrawTextControlBorder(context, rect, base, flags, kAllBorders);
 		return gfx::DumpText(*canvas.Finish());
 	};
-	gfx::Rect normalRect{0, 0, 140, 24};
-	gfx::Rect focusedRect{0, 0, 140, 24};
+	gfx::Rect normalRect{0, 0, 144, 28};
+	gfx::Rect focusedRect{0, 0, 144, 28};
 	const std::string normal = recorded({}, normalRect);
 	const std::string focused = recorded(ControlState::Focused, focusedRect);
 
@@ -102,14 +107,17 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 	field->ResizeTo(200, field->PreferredSize().h);
 	field->Layout(true);
 
-	EXPECT_EQ(Count(normal, "FillRing outer=[0 0 140 24] radii=(6 6 6 6)"), 1) << normal;
+	EXPECT_EQ(Count(normal, "FillRing outer=[2 2 142 26] radii=(6 6 6 6)"), 1) << normal;
 	EXPECT_EQ(Count(normal, "color=(1 1 1 1)"), 1) << normal;
-	EXPECT_EQ(normalRect, (gfx::Rect{1, 1, 139, 23}));
-	EXPECT_EQ(Count(focused, "FillRing"), 1) << focused;
+	EXPECT_EQ(Count(normal, "FillRing"), 1) << normal;
+	EXPECT_EQ(normalRect, (gfx::Rect{3, 3, 141, 25}));
+	EXPECT_EQ(Count(focused, "FillRing outer=[0 0 144 28] radii=(8 8 8 8) "
+		"inner=[3.5 3.5 140.5 24.5] radii=(4.5 4.5 4.5 4.5)"), 1) << focused;
 	EXPECT_EQ(Count(focused, " 0.5)"), 1) << focused;
-	EXPECT_EQ(look->TextControlInsets(TextSystem::Default()), (Insets{4, 3, 4, 3}));
-	EXPECT_EQ(field->PreferredSize().h, 22);
-	EXPECT_EQ(field->TextView()->Frame(), (gfx::Rect{4, 3, 196, 19}));
+	EXPECT_EQ(focusedRect, normalRect);
+	EXPECT_EQ(look->TextControlInsets(TextSystem::Default()), (Insets{6, 5, 6, 5}));
+	EXPECT_EQ(field->PreferredSize().h, 26);
+	EXPECT_EQ(field->TextView()->Frame(), (gfx::Rect{6, 5, 194, 21}));
 }
 
 
@@ -151,11 +159,12 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
 	//   field, and a BTextControl in a window in the macOS look, with the
 	//   vertical metrics of Noto Sans at 12 (NewGUI's bundled font: ascent
 	//   12.83, descent 3.52) and of a taller font (ascent 16, descent 5).
-	// Success criteria: With Noto Sans the field stays 22 high and its text
-	//   view moves to 1 from top and bottom (20 high), room for BTextView's
-	//   line of 18 and its 1 above and below; the taller font makes the
-	//   field 26 high (its line of 22, 1 above and below, the ring), the
-	//   text view again 1 from the edges.
+	// Success criteria: With Noto Sans the field stays 22 high (the control
+	//   26 with the room of 2 for the focus ring around it) and its text view
+	//   moves to 1 from the field's top and bottom (20 high), room for
+	//   BTextView's line of 18 and its 1 above and below; the taller font
+	//   makes the field 26 high (its line of 22, 1 above and below, the
+	//   ring; the control 30), the text view again 1 from the field's edges.
 	// Why it matters: On macOS the descenders of "Otto Gugenheim" were cut
 	//   off (docs/desktop-test-macos.md): the text view kept 3 from top and
 	//   bottom and was 16 high, too low for Noto Sans' line.
@@ -164,13 +173,13 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
 		float		field;
 		float		inset;
 	};
-	for (const Case& c : {Case{{12.83f, 3.52f, 0}, 22, 1}, Case{{16, 5, 0}, 26, 1}}) {
+	for (const Case& c : {Case{{12.83f, 3.52f, 0}, 26, 3}, Case{{16, 5, 0}, 30, 3}}) {
 		SCOPED_TRACE(c.field);
 		const TallTextSystem text(c.height);
 		TextSystem::SetDefault(&text);
 		const auto look = maclook::CreateMacLook();
 		EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), c.field);
-		EXPECT_EQ(look->TextControlInsets(text), (Insets{4, c.inset, 4, c.inset}));
+		EXPECT_EQ(look->TextControlInsets(text), (Insets{6, c.inset, 6, c.inset}));
 		{
 			BWindow window({0, 0, 300, 100}, "field");
 			UseMacLook(window);
@@ -180,7 +189,7 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
 			field->Layout(true);
 			const BTextView* view = field->TextView();
 			EXPECT_EQ(field->PreferredSize().h, c.field);
-			EXPECT_EQ(view->Frame(), (gfx::Rect{4, c.inset, 196, c.field - c.inset}));
+			EXPECT_EQ(view->Frame(), (gfx::Rect{6, c.inset, 194, c.field - c.inset}));
 			EXPECT_LE(view->LineHeight(0) + 2, view->Frame().Height());
 		}
 		TextSystem::SetDefault(nullptr);
@@ -252,7 +261,8 @@ TEST(TextFieldTest, MatchesTheReferenceImages)
 		gfx::Canvas canvas({0, 0, expected->Width() / 2.0f, expected->Height() / 2.0f});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-		gfx::Rect rect{11, 11, 153, 35};
+		// the field with the room for the focus ring around it
+		gfx::Rect rect{9, 9, 155, 37};
 		look->DrawTextControlBorder(context, rect, palette.Get(BColorWhich::PanelBackground),
 			{}, kAllBorders);
 		gfx::SkiaBackend backend;

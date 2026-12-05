@@ -61,9 +61,10 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 {
 	// What is tested: FrameInsets() of FrameType::Button with and without
 	//   the default-button state, and the rectangle DrawButtonFrame() leaves.
-	// Success criteria: The same 2 pixels on each side at the plain font's
-	//   size 12 in both states, and DrawButtonFrame() shrinks the rectangle
-	//   by exactly these insets.
+	// Success criteria: The same 3 on each side at the plain font's size 12
+	//   in both states (the focus ring's 3 outside the bezel at macOS's 13,
+	//   rounded up), and DrawButtonFrame() shrinks the rectangle by exactly
+	//   these insets.
 	// Why it matters: On a Mac the default button is as large as the others,
 	//   only its color marks it; Haiku's looks give it a wider frame, which
 	//   would make it smaller than its neighbours. A frame that shrinks the
@@ -77,7 +78,7 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 	const Insets defaultButton = look->FrameInsets(text, FrameType::Button,
 		ControlState::DefaultButton);
 
-	EXPECT_EQ(normal, (Insets{2, 2, 2, 2}));
+	EXPECT_EQ(normal, (Insets{3, 3, 3, 3}));
 	EXPECT_EQ(defaultButton, normal);
 	for (const ControlStateFlags flags : {ControlStateFlags{},
 			ControlStateFlags{ControlState::DefaultButton},
@@ -87,8 +88,36 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 		(void)Recorded([&](DrawContext& context) {
 			look->DrawButtonFrame(context, rect, kBase, kBase, flags);
 		});
-		EXPECT_EQ(rect, (gfx::Rect{2, 2, 78, 28}));
+		EXPECT_EQ(rect, (gfx::Rect{3, 3, 77, 27}));
 	}
+}
+
+
+TEST(ButtonTest, TheFocusRingReachesOverTheBezel)
+{
+	// What is tested: DrawButtonBackground() of a bezel 74 x 24, focused,
+	//   focused but disabled, and without the focus.
+	// Success criteria: Focused, after the surface a ring of 0.5 in the
+	//   focus color at half opacity over the bezel's edge, rounded 6 outside
+	//   and 5.5 inside; nothing of it disabled or without the focus.
+	// Why it matters: macOS's focus ring is 3.5 wide: 3 outside the bezel
+	//   (the frame, DrawButtonFrame()) and 0.5 over it
+	//   (desktop-fokus-button-nativ.hell.png).
+	const auto look = maclook::CreateMacLook();
+	const auto background = [&look](ControlStateFlags flags) {
+		return Recorded([&](DrawContext& context) {
+			gfx::Rect rect{3, 3, 77, 27};
+			look->DrawButtonBackground(context, rect, kBase, flags);
+		});
+	};
+	const std::string focused = background(ControlState::Focused);
+
+	EXPECT_NE(focused.find("FillRing outer=[3 3 77 27] radii=(6 6 6 6) "
+		"inner=[3.5 3.5 76.5 26.5] radii=(5.5 5.5 5.5 5.5)"), std::string::npos) << focused;
+	EXPECT_NE(focused.find(" 0.5)"), std::string::npos) << focused;
+	EXPECT_EQ(background(ControlState::Focused | ControlState::Disabled).find("FillRing"),
+		std::string::npos);
+	EXPECT_EQ(background({}).find("FillRing"), std::string::npos);
 }
 
 
@@ -153,17 +182,17 @@ TEST(ButtonTest, GivenRadiiRoundOnlyTheCornersOfDrawnSides)
 	});
 
 	EXPECT_NE(standard.find("radii=(6 6 6 6)"), std::string::npos) << standard;
-	EXPECT_NE(one.find("FillRing outer=[0 0 80 30] radii=(6 6 6 6) inner=[2 2 78 28] "
+	EXPECT_NE(one.find("FillRing outer=[0 0 80 30] radii=(7 7 7 7) inner=[3 3 77 27] "
 		"radii=(4 4 4 4)"), std::string::npos) << one;
-	EXPECT_NE(one.find("FillRRect rrect=[2 2 78 28] radii=(4 4 4 4)"), std::string::npos)
+	EXPECT_NE(one.find("FillRRect rrect=[3 3 77 27] radii=(4 4 4 4)"), std::string::npos)
 		<< one;
 	// The frame keeps the left top corner only; the background, without
 	// the bottom side, its two top corners.
-	EXPECT_NE(four.find("FillRing outer=[0 0 80 30] radii=(3 0 0 0) inner=[2 2 80 30] "
+	EXPECT_NE(four.find("FillRing outer=[0 0 80 30] radii=(4 0 0 0) inner=[3 3 80 30] "
 		"radii=(1 0 0 0)"), std::string::npos) << four;
-	EXPECT_NE(four.find("FillRRect rrect=[2 2 80 30] radii=(1 2 0 0)"), std::string::npos)
+	EXPECT_NE(four.find("FillRRect rrect=[3 3 80 30] radii=(1 2 0 0)"), std::string::npos)
 		<< four;
-	EXPECT_EQ(left, (gfx::Rect{3, 3, 79, 30}));
+	EXPECT_EQ(left, (gfx::Rect{4, 4, 79, 30}));
 }
 
 

@@ -56,7 +56,7 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 	//   popup marker, and the overload for a menu bar's fields (borders,
 	//   no marker).
 	// Success criteria: The frame draws nothing without the focus and a ring
-	//   with it, and shrinks the rectangle by 2 on each side as the push
+	//   with it, and shrinks the rectangle by 3 on each side as the push
 	//   button's; the background fills one rounded rectangle and, with the
 	//   marker, strokes the two chevrons of the double arrow, without it none.
 	// Why it matters: BMenuField draws the frame around its menu bar and the
@@ -96,7 +96,7 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 
 	EXPECT_EQ(Count(plainFrame, "Fill"), 0) << plainFrame;
 	EXPECT_EQ(Count(focusedFrame, "FillRing"), 1) << focusedFrame;
-	EXPECT_EQ(framed, (gfx::Rect{2, 2, 98, 26}));
+	EXPECT_EQ(framed, (gfx::Rect{3, 3, 97, 25}));
 	EXPECT_EQ(Count(marked, "FillRRect"), 1) << marked;
 	EXPECT_EQ(Count(marked, "StrokePolyline"), 2) << marked;
 	EXPECT_EQ(Count(unmarked, "StrokePolyline"), 0) << unmarked;
