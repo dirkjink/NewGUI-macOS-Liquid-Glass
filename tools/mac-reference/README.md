@@ -52,7 +52,9 @@ tools/mac-reference/demo.sh
 ```
 
 Im Fenster Hell oder Dunkel wählen, das Popup öffnen und einen Screenshot
-machen (⇧⌘4, dann Leertaste und Fenster anklicken). Die Bilder nach
+machen (⇧⌘4, dann Leertaste und Fenster anklicken). Ein Rechtsklick auf die
+Streifen des Fensters „Hintergrund“ öffnet ein natives Menü über ihnen, zum
+Vergleich mit dem Material der Menüs von NewGUI. Die Bilder nach
 `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
 wie oben ausgemessen werden.
 

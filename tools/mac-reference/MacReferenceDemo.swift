@@ -166,6 +166,14 @@ final class Delegate: NSObject, NSApplicationDelegate {
 			styleMask: [.titled], backing: .buffered, defer: false)
 		backdrop.title = "Hintergrund"
 		backdrop.contentView = Backdrop()
+		// a native menu over the stripes (right click), to compare the material
+		// of NewGUI's menus with
+		let context = NSMenu()
+		context.autoenablesItems = false
+		for title in ["Erster", "Zweiter", "Dritter"] {
+			context.addItem(withTitle: title, action: nil, keyEquivalent: "")
+		}
+		backdrop.contentView?.menu = context
 		backdrop.orderFront(nil)
 
 		window = NSWindow(contentRect: NSRect(x: 220, y: 200, width: 420, height: 260),
