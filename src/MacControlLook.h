@@ -28,6 +28,7 @@ using ngui::BackgroundType;
 using ngui::Border;
 using ngui::BorderFlags;
 using ngui::ControlLook;
+using ngui::ColorWellStyle;
 using ngui::ControlStateFlags;
 using ngui::DrawContext;
 using ngui::FrameType;
@@ -73,8 +74,9 @@ namespace gfx = ngui::gfx;
 	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
 	BoldSortedColumnTitle()), the source list (ListBackground(),
 	ListItemTextColor(), DrawListLatch() and the sidebar kinds of the list
-	hooks), the layout of an outline list's rows (OutlineRow()), the menu
-	items' margins and check mark
+	hooks), the layout of an outline list's rows (OutlineRow()), the color
+	well (ColorWellSize(), DrawColorWell()), the menu items' margins and
+	check mark
 	(MenuItemMargins(), DrawMenuItemMark()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
@@ -475,6 +477,13 @@ public:
 									// The chevron and the levels of an outline list
 									// where macOS has them (NewGUI specification
 									// 18.17, interface version 20).
+			gfx::Size			ColorWellSize(const TextSystem& text,
+									ColorWellStyle style) const override;
+			void				DrawColorWell(DrawContext& context, gfx::Rect rect,
+									const gfx::Color& base, const gfx::Color& color,
+									ColorWellStyle style, ControlStateFlags flags) const override;
+									// macOS's color well in its three styles (NewGUI
+									// specification 18.19, interface version 21).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

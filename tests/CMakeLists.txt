@@ -12,6 +12,7 @@ add_executable(maclook_tests
     BoxTest.cpp
     ButtonTest.cpp
     CheckBoxTest.cpp
+    ColorWellTest.cpp
     MacLookTest.cpp
     ListTest.cpp
     MenuTest.cpp
