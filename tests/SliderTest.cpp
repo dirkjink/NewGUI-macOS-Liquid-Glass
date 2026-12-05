@@ -258,6 +258,37 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages)
 }
 
 
+TEST(SliderTest, TheFocusRingLiesAroundTheThumb)
+{
+	// What is tested: DrawSliderThumb() of a thumb of 18 x 14, focused,
+	//   focused but disabled, and without the focus.
+	// Success criteria: Focused, after the thumb (a capsule, rounded 7) a
+	//   ring 3.5 wide around it in the focus color at half opacity, rounded
+	//   10.5 outside; nothing of it disabled or without the focus.
+	// Why it matters: macOS's focus ring lies 3.5 outside the slider's knob
+	//   (desktop-fokus3-slider.*.png); a ring over the knob's edge made it
+	//   look smaller.
+	const auto look = maclook::CreateMacLook();
+	const auto recorded = [&look](ControlStateFlags flags) {
+		gfx::Canvas canvas({0, 0, 60, 40});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, maclook::MacPalette(false), TextSystem::Default(), 1};
+		gfx::Rect thumb{20, 13, 38, 27};
+		look->DrawSliderThumb(context, thumb, {}, flags, BOrientation::Horizontal);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	const std::string focused = recorded(ControlState::Focused);
+
+	EXPECT_NE(focused.find("FillRing outer=[16.5 9.5 41.5 30.5] radii=(10.5 10.5 10.5 10.5) "
+		"inner=[20 13 38 27] radii=(7 7 7 7)"), std::string::npos) << focused;
+	EXPECT_NE(focused.find(" 0.5)"), std::string::npos) << focused;
+	const std::string ring = "FillRing outer=[16.5 9.5 41.5 30.5]";
+	EXPECT_EQ(recorded(ControlState::Focused | ControlState::Disabled).find(ring),
+		std::string::npos);
+	EXPECT_EQ(recorded({}).find(ring), std::string::npos);
+}
+
+
 TEST(SliderTest, MatchesItsSnapshot)
 {
 	// What is tested: Horizontal sliders at 0, 0.5 and 1, one focused, one

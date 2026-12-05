@@ -76,15 +76,19 @@ constexpr ButtonColors kZoom{{Hex(0x34C759), Hex(0x34C759)}, {Hex(0x00B21C), Hex
 // An inactive window's buttons, and a button the window does without
 constexpr ButtonColors kGrey{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
 // The symbols under the mouse (mac-reference/screenshots/desktop-ampel-
-// nativ.*.png and desktop-ampel3.*.png, 2x): the button's color darkened by
-// half, evenly where the strokes cross (#763433 on #EC6765, light and dark);
-// the × 7 pt across, its strokes about 2 pt wide with round ends. The − and +
-// are hidden there; the look draws them as wide and as long. Not measured: a
-// pressed button (its color darkened by 20 %).
+// nativ.*.png, desktop-ampel4.*.png, 2x): the button's color darkened by
+// half, evenly where the strokes cross (#763433 on #EC6765, #7A6522 on
+// #F2CA44, light and dark), strokes 2 pt wide with round ends; the × 7 pt
+// across, the − 8 pt long. macOS's green button shows its full screen symbol;
+// NewGUI's zooms, so the look draws a +, as long as the −. A pressed button
+// (desktop-ampel4-gedrueckt.*.png) is 17 % darker (#C45554), its symbol
+// half of that.
 constexpr float kSymbolDarken = 0.5f;
 constexpr float kSymbolWidth = 2;
-constexpr float kSymbolHalf = 2.5f;
-constexpr gfx::Color kPressedShade = Hex(0x000000, 0.2f);
+constexpr float kCrossHalf = 2.5f;
+constexpr float kBarHalf = 3;
+constexpr float kPressedDarken = 0.17f;
+constexpr gfx::Color kPressedShade = Hex(0x000000, kPressedDarken);
 
 // The title: bold, starting at x = 84.5, its baseline 16 + 0.42 of the font
 // size below the title bar's top (21.5 at 13 pt, as measured)
@@ -463,11 +467,11 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	const float y = (circle.y0 + circle.y1) / 2;
 	// opaque, so that the crossing strokes are no darker than the rest
 	const gfx::Color color = colors.fill.For(palette);
-	const float keep = 1 - kSymbolDarken;
+	const float keep = (1 - kSymbolDarken) * (IsPressed(button) ? 1 - kPressedDarken : 1);
 	const gfx::Paint symbol{.color = {color.r * keep, color.g * keep, color.b * keep, color.a},
 		.strokeWidth = kSymbolWidth, .cap = gfx::Paint::Cap::Round};
-	const float d = kSymbolHalf;
-	const float diagonal = d;
+	const float d = kBarHalf;
+	const float diagonal = kCrossHalf;
 	switch (button) {
 		case Region::CloseButton:
 		{

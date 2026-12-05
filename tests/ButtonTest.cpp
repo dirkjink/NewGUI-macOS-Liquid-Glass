@@ -198,10 +198,13 @@ TEST(ButtonTest, GivenRadiiRoundOnlyTheCornersOfDrawnSides)
 
 TEST(ButtonTest, AFlatButtonShowsItsSurfaceOnlyWhenTouched)
 {
-	// What is tested: DrawButtonBackground() of a flat button (a toolbar's):
-	//   idle, disabled under the mouse, under the mouse, pressed and on.
-	// Success criteria: Nothing idle and when disabled; a surface under the
-	//   mouse, pressed and on.
+	// What is tested: DrawButtonBackground() of a flat button (a toolbar's)
+	//   of 80 x 30: idle, disabled under the mouse, under the mouse, pressed
+	//   and on, light and dark.
+	// Success criteria: Nothing idle and when disabled; under the mouse a
+	//   capsule (rounded 15) in black at 5 % (dark white at 9 %), pressed and
+	//   on black at 10 % (white at 15 %), as macOS's toolbar
+	//   (desktop-toolbar*.png).
 	// Why it matters: Toolbar buttons on a Mac are bare symbols until the
 	//   mouse is on them; a surface on every one would turn a toolbar into a
 	//   row of push buttons.
@@ -213,11 +216,26 @@ TEST(ButtonTest, AFlatButtonShowsItsSurfaceOnlyWhenTouched)
 		});
 	};
 
+	const auto dark = [&look](ControlStateFlags flags) {
+		return Recorded([&](DrawContext& context) {
+			gfx::Rect rect{0, 0, 80, 30};
+			look->DrawButtonBackground(context, rect, kBase, flags | ControlState::Flat);
+		}, maclook::MacPalette(true));
+	};
+	const std::string capsule = "FillRRect rrect=[0 0 80 30] radii=(15 15 15 15) ";
+
 	EXPECT_EQ(background({}), kNothing);
 	EXPECT_EQ(background(ControlState::Hover | ControlState::Disabled), kNothing);
-	EXPECT_NE(background(ControlState::Hover), kNothing);
-	EXPECT_NE(background(ControlState::Clicked), kNothing);
-	EXPECT_NE(background(ControlState::Activated), kNothing);
+	EXPECT_NE(background(ControlState::Hover).find(capsule + "color=(0 0 0 0.05)"),
+		std::string::npos) << background(ControlState::Hover);
+	EXPECT_NE(background(ControlState::Clicked).find(capsule + "color=(0 0 0 0.1)"),
+		std::string::npos) << background(ControlState::Clicked);
+	EXPECT_NE(background(ControlState::Activated).find(capsule + "color=(0 0 0 0.1)"),
+		std::string::npos) << background(ControlState::Activated);
+	EXPECT_NE(dark(ControlState::Hover).find(capsule + "color=(1 1 1 0.09)"), std::string::npos)
+		<< dark(ControlState::Hover);
+	EXPECT_NE(dark(ControlState::Clicked).find(capsule + "color=(1 1 1 0.15)"),
+		std::string::npos) << dark(ControlState::Clicked);
 }
 
 

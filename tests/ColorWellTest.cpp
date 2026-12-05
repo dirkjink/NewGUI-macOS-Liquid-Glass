@@ -222,13 +222,15 @@ TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton)
 	//   style released, pressed (Clicked) and focused; in the expanded style
 	//   released and pressed; in the minimal style focused.
 	// Success criteria: The default style's ring is #E6E6E6 released, the
-	//   pressed button's #D4D4D4 pressed, the focus ring's color focused. The
-	//   expanded style's button is #EBEBEB, pressed #D4D4D4. The minimal style
-	//   focused differs from released.
+	//   pressed button's #D4D4D4 pressed, the check box's accent #0077F9
+	//   focused (as macOS's on the desktop, desktop-fokus3-farbfeld.*.png).
+	//   The expanded style's button is #EBEBEB, pressed #D4D4D4. The minimal
+	//   style focused differs from released.
 	// Why it matters: The well shows that it is pressed and that it has the
-	//   focus; macOS's images have neither (a press holds the mouse,
-	//   cacheDisplay draws no focus ring), so the look takes its button and
-	//   focus colors.
+	//   focus; macOS's reference images have neither (a press holds the
+	//   mouse, cacheDisplay draws no focus ring), so the look takes the
+	//   pressed button's color and, focused, the ring macOS shows on the
+	//   desktop.
 	const auto has = [](const std::string& dump, const char* color) {
 		return dump.find(color) != std::string::npos;
 	};
@@ -247,6 +249,7 @@ TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton)
 	EXPECT_TRUE(has(released, ring.c_str())) << released;
 	EXPECT_TRUE(has(pressed, pressedButton.c_str())) << pressed;
 	EXPECT_FALSE(has(focused, ring.c_str())) << focused;
+	EXPECT_TRUE(has(focused, DumpedColor(0x0077F9).c_str())) << focused;
 	EXPECT_NE(focused, released);
 	EXPECT_TRUE(has(expanded, DumpedColor(0xEBEBEB).c_str())) << expanded;
 	EXPECT_TRUE(has(expandedPressed, pressedButton.c_str())) << expandedPressed;
