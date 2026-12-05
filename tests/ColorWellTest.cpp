@@ -76,6 +76,20 @@ RecordedWell(ColorWellStyle style, ControlStateFlags flags)
 }
 
 
+// How a display list dump writes the opaque color \a rgb ("color=(...)").
+std::string
+DumpedColor(std::uint32_t rgb)
+{
+	const gfx::Color color = gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
+		static_cast<std::uint8_t>(rgb >> 8), static_cast<std::uint8_t>(rgb), 255);
+	gfx::Canvas canvas({0, 0, 1, 1});
+	canvas.FillRect({0, 0, 1, 1}, {.color = color});
+	const std::string dump = gfx::DumpText(*canvas.Finish());
+	const std::size_t at = dump.find("color=");
+	return dump.substr(at, dump.find(')', at) + 1 - at);
+}
+
+
 TEST(ColorWellTest, TheStylesMatchTheReferenceImages)
 {
 	// What is tested: A red color well in each style (Default, Minimal,
@@ -136,62 +150,107 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages)
 }
 
 
-TEST(ColorWellTest, TheStatesChangeTheRingAndTheButton)
+TEST(ColorWellTest, TheStatesMatchTheReferenceImages)
+{
+	// What is tested: A red color well in each style, disabled and with its
+	//   picker open (Activated), light and dark, at (12, 12) with the look's
+	//   size, rendered by Skia at scale 2, against
+	//   mac-reference/colorwell-<style>-<disabled|active>.<scheme>.2x.png
+	//   (NSColorWell disabled, and activated with activate(true)); the
+	//   expanded style's color wheel compared on its own.
+	// Success criteria: As the released wells: outside the wheel at least
+	//   97 % of the pixels within 8 of the reference, in the wheel's square at
+	//   least 85 % within 48. Measured, light / dark: disabled 99.4 / 99.6 %
+	//   (Default), 98.1 / 99.2 % (Minimal), 99.4 / 99.4 % (Expanded, the wheel
+	//   96.4 / 98.4 %); open 97.9 / 97.9 %, 97.6 / 97.7 %, 98.7 / 98.8 % (the
+	//   wheel 93.2 / 91.0 %). The open default ring is the check box's accent
+	//   #0077F9 (recorded, light), not the default button's #007AFF, which
+	//   is within the tolerance.
+	// Why it matters: macOS dims a disabled well to half opacity, rings an
+	//   open default well in the check box's accent, darkens (light) or
+	//   lightens (dark) an open expanded well's button and leaves an open
+	//   minimal well as it is; the look drew these by estimate before.
+	struct Case {
+		ColorWellStyle		style;
+		const char*			file;
+		float				width;
+		ControlStateFlags	flags;
+	};
+	for (const Case& example : {
+			Case{ColorWellStyle::Default, "colorwell-default-disabled", 72,
+				ControlState::Disabled},
+			Case{ColorWellStyle::Minimal, "colorwell-minimal-disabled", 72,
+				ControlState::Disabled},
+			Case{ColorWellStyle::Expanded, "colorwell-expanded-disabled", 96,
+				ControlState::Disabled},
+			Case{ColorWellStyle::Default, "colorwell-default-active", 72,
+				ControlState::Activated},
+			Case{ColorWellStyle::Minimal, "colorwell-minimal-active", 72,
+				ControlState::Activated},
+			Case{ColorWellStyle::Expanded, "colorwell-expanded-active", 96,
+				ControlState::Activated}}) {
+		for (const bool dark : {false, true}) {
+			const std::string file = std::string(example.file) + (dark ? ".dark" : ".light")
+				+ ".2x.png";
+			SCOPED_TRACE(file);
+			const auto expected = ReadReference(file);
+			ASSERT_TRUE(expected.has_value()) << expected.error().message;
+			const auto image = RenderedWell(example.style, dark, example.width,
+				BackgroundOf(*expected), example.flags);
+			ASSERT_TRUE(image.has_value()) << image.error().message;
+			const auto inWheel = [](std::int32_t x, std::int32_t y) {
+				return x >= 128 && x < 160 && y >= 32 && y < 64;
+			};
+			const bool expanded = example.style == ColorWellStyle::Expanded;
+			const Agreement outside = Compare(*image, *expected, 8,
+				[&](std::int32_t x, std::int32_t y) { return !expanded || !inWheel(x, y); });
+			EXPECT_TRUE(outside.AtLeast(97)) << outside.matching << " of " << outside.compared;
+			if (expanded) {
+				const Agreement wheel = Compare(*image, *expected, 48, inWheel);
+				EXPECT_TRUE(wheel.AtLeast(85)) << wheel.matching << " of " << wheel.compared;
+			}
+		}
+	}
+	const std::string open = RecordedWell(ColorWellStyle::Default, ControlState::Activated);
+	EXPECT_NE(open.find(DumpedColor(0x0077F9)), std::string::npos) << open;
+}
+
+
+TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton)
 {
 	// What is tested: DrawColorWell() of a red well, light, in the default
-	//   style released, pressed (Clicked), with its picker open (Activated),
-	//   focused and disabled; in the expanded style released, pressed and
-	//   open; in the minimal style open.
+	//   style released, pressed (Clicked) and focused; in the expanded style
+	//   released and pressed; in the minimal style focused.
 	// Success criteria: The default style's ring is #E6E6E6 released, the
-	//   pressed button's #D4D4D4 pressed, the accent #007AFF open, the focus
-	//   ring's color focused, the disabled button's #F5F5F5 disabled, where
-	//   the red is dimmed. The expanded style's button is #EBEBEB, pressed
-	//   and open #D4D4D4, and open its swatch has an edge in the accent; the
-	//   minimal style open too.
-	// Why it matters: The well shows that it is pressed, that its picker is
-	//   open and that it has the focus (not measured in macOS: the look's
-	//   button and accent colors).
+	//   pressed button's #D4D4D4 pressed, the focus ring's color focused. The
+	//   expanded style's button is #EBEBEB, pressed #D4D4D4. The minimal style
+	//   focused differs from released.
+	// Why it matters: The well shows that it is pressed and that it has the
+	//   focus; macOS's images have neither (a press holds the mouse,
+	//   cacheDisplay draws no focus ring), so the look takes its button and
+	//   focus colors.
 	const auto has = [](const std::string& dump, const char* color) {
 		return dump.find(color) != std::string::npos;
 	};
 	const std::string released = RecordedWell(ColorWellStyle::Default, {});
 	const std::string pressed = RecordedWell(ColorWellStyle::Default, ControlState::Clicked);
-	const std::string open = RecordedWell(ColorWellStyle::Default, ControlState::Activated);
 	const std::string focused = RecordedWell(ColorWellStyle::Default, ControlState::Focused);
-	const std::string disabled = RecordedWell(ColorWellStyle::Default, ControlState::Disabled);
 	const std::string expanded = RecordedWell(ColorWellStyle::Expanded, {});
 	const std::string expandedPressed = RecordedWell(ColorWellStyle::Expanded,
 		ControlState::Clicked);
-	const std::string expandedOpen = RecordedWell(ColorWellStyle::Expanded,
-		ControlState::Activated);
-	const std::string minimalOpen = RecordedWell(ColorWellStyle::Minimal,
-		ControlState::Activated);
+	const std::string minimal = RecordedWell(ColorWellStyle::Minimal, {});
+	const std::string minimalFocused = RecordedWell(ColorWellStyle::Minimal,
+		ControlState::Focused);
 
-	const auto hex = [](std::uint32_t rgb) {
-		const gfx::Color color = gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
-			static_cast<std::uint8_t>(rgb >> 8), static_cast<std::uint8_t>(rgb), 255);
-		gfx::Canvas canvas({0, 0, 1, 1});
-		canvas.FillRect({0, 0, 1, 1}, {.color = color});
-		const std::string dump = gfx::DumpText(*canvas.Finish());
-		const std::size_t at = dump.find("color=");
-		return dump.substr(at, dump.find(')', at) + 1 - at);
-	};
-	const std::string ring = hex(0xE6E6E6);
-	const std::string pressedButton = hex(0xD4D4D4);
-	const std::string accent = hex(0x007AFF);
-	const std::string button = hex(0xEBEBEB);
+	const std::string ring = DumpedColor(0xE6E6E6);
+	const std::string pressedButton = DumpedColor(0xD4D4D4);
 	EXPECT_TRUE(has(released, ring.c_str())) << released;
 	EXPECT_TRUE(has(pressed, pressedButton.c_str())) << pressed;
-	EXPECT_TRUE(has(open, accent.c_str())) << open;
 	EXPECT_FALSE(has(focused, ring.c_str())) << focused;
 	EXPECT_NE(focused, released);
-	EXPECT_TRUE(has(disabled, hex(0xF5F5F5).c_str())) << disabled;
-	EXPECT_FALSE(has(disabled, "color=(1 0 0 1)")) << disabled;
-	EXPECT_TRUE(has(expanded, button.c_str())) << expanded;
+	EXPECT_TRUE(has(expanded, DumpedColor(0xEBEBEB).c_str())) << expanded;
 	EXPECT_TRUE(has(expandedPressed, pressedButton.c_str())) << expandedPressed;
-	EXPECT_TRUE(has(expandedOpen, pressedButton.c_str())) << expandedOpen;
-	EXPECT_TRUE(has(expandedOpen, accent.c_str())) << expandedOpen;
-	EXPECT_TRUE(has(minimalOpen, accent.c_str())) << minimalOpen;
+	EXPECT_NE(minimalFocused, minimal);
 }
 
 
