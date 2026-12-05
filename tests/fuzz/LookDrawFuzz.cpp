@@ -352,6 +352,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				MACLOOK_FUZZ_CHECK(!tint.has_value() || tint->IsValid());
 				DrawContext glass{context.canvas, context.caps, context.palette, context.text,
 					context.scale, nullptr, true};
+				look->DrawMenuShadow(glass, rect);
 				look->DrawMenuBackground(glass, rect, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
 				break;
