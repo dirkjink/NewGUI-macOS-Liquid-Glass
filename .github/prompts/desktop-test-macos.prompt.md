@@ -29,19 +29,37 @@ wo, wie reproduzierbar); repariere ihn nicht.
 
 ## Mit dem Benutzer reden
 
-Der Benutzer sitzt am Mac und macht Klicks, Mausbewegungen und Screenshots; du baust, startest und schreibst den
-Bericht. Er kennt die Fachbegriffe dieses Prompts nicht unbedingt (Material, Hover, Trace, Lichtkante, Fokusring), und
-er sieht nur deine Nachrichten, nicht diesen Prompt. Im letzten Durchgang waren manche Fragen nicht zu verstehen.
-Deshalb:
+Der Benutzer sitzt am Mac und macht Klicks, Mausbewegungen und Screenshots; du baust, startest, legst die Screenshots
+ab und schreibst den Bericht. Er sieht nur deine Nachrichten, nicht diesen Prompt, und kennt seine Begriffe nicht
+unbedingt. In früheren Durchgängen war manchmal unklar, **welches Programm** gemeint war und **in welchem Zustand**
+der Screenshot entstehen sollte. Deshalb:
 
 - **Die Texte unten wörtlich nehmen.** Zu jedem Schritt steht unter „Sag:“ der Text für den Benutzer. Schick ihn so
   (Platzhalter in `<…>` ersetzen), formuliere ihn nicht um und fasse nicht mehrere Schritte zusammen.
 - **Ein Schritt je Nachricht**, dann auf die Antwort warten.
+- **Programme und Fenster** immer so nennen, wie der Benutzer sie sieht:
+
+  | Name in den Texten | Was der Benutzer sieht | Was es ist |
+  | --- | --- | --- |
+  | **NewGUI-Fenster** | Fenster mit dem Titel „NewGUI“, darin „Noch nicht geklickt“ und ein blauer Button „Klick mich“; ist es vorne, steht oben links in der Menüleiste „ngui_example_button“ | `ngui_example_button`, von dir gestartet |
+  | **Referenzfenster** | Fenster mit dem Titel „Referenzfenster“ (Buttons „Hell“ und „Dunkel“, „OK“, „Abbrechen“, „Textfeld“); dahinter ein Fenster „Hintergrund“ mit bunten Streifen; Menüleiste „mac-reference-demo“ | natives Demo, `tools/mac-reference/demo.sh` |
+  | **Systemeinstellungen** | die App „Systemeinstellungen“ | |
+
+  Läuft ein Programm gerade nicht, das ein Text nennt, starte es vorher. Wo ein Fenster vorne sein muss, beginnt der
+  Text mit einem Klick in seine Titelleiste.
+- **Screenshots:** Jeder Text mit Screenshot nennt unter „Auf dem Bild“, was zu sehen sein muss und was nicht. Er
+  bittet den Benutzer, das vor dem Auslösen zu prüfen. ⇧⌘4 speichert unter einem Namen von macOS; **den Namen vergibst
+  du**: Danach die neueste Bilddatei im Ablageort von macOS suchen (`defaults read com.apple.screencapture location`,
+  sonst `~/Desktop`; `ls -t <Ort>/*.png | head -1`), nach `mac-reference/screenshots/<Name>` verschieben und dem
+  Benutzer den Namen sagen. macOS legt die Datei erst ab, wenn das kleine Vorschaubild unten rechts verschwunden ist
+  (einige Sekunden); deshalb fragt jeder Text, ob es weg ist. Fehlt die Datei: einmal nachfragen, sonst „Screenshot
+  fehlt“.
 - **Unklare Antwort:** Antwortet er knapp („passt“, „ok“) auf eine Frage mit mehreren Teilen, frag genau einmal nach,
   Teil für Teil, mit den Antwortmöglichkeiten aus dem Text. Bleibt es unklar: „nicht prüfbar (Antwort unklar)“.
 - **Versteht er etwas nicht**, erkläre es mit dem, was er auf dem Bildschirm sieht (welches Fenster, wo darin, wie es
   aussieht), nicht mit Begriffen aus diesem Prompt.
-- **Eigene Fragen** (etwa bei einem Fehler) genauso: wo genau, was tun, worauf achten, und die möglichen Antworten.
+- **Eigene Fragen** (etwa bei einem Fehler) genauso: welches Programm, wo genau, was tun, worauf achten, und die
+  möglichen Antworten.
 
 ## Vorbereitung
 
@@ -54,9 +72,9 @@ Deshalb:
 - **Tastaturnavigation** (für Teil B): `defaults read -g AppleKeyboardUIMode` lesen und den Wert merken (fehlt der
   Schlüssel: „nicht gesetzt“). Ist er nicht 2 oder 3:
 
-  > Sag: „Bitte öffne Systemeinstellungen → Tastatur und schalte oben ‚Tastaturnavigation‘ ein. Damit kann man mit
-  > der Tabulatortaste auch Buttons ansteuern; ich brauche das für Screenshots. Am Ende schalten wir es wieder aus.
-  > Sag mir ‚erledigt‘, wenn der Schalter an ist.“
+  > Sag: „Bitte öffne die **Systemeinstellungen**, links ‚Tastatur‘, und schalte rechts oben ‚Tastaturnavigation‘ ein.
+  > Damit kann man mit der Tabulatortaste auch Buttons ansteuern; ich brauche das für Screenshots. Am Ende schalten wir
+  > es wieder aus. Sag mir ‚erledigt‘, wenn der Schalter an ist.“
 
   Danach erneut lesen; erst bei 2 oder 3 weiter.
 
@@ -66,118 +84,163 @@ Deshalb:
    in `build/ci/src/` (sonst `find build/ci -name 'ngui-look-mac*'`).
 2. NewGUIs Beispielprogramm: `cd external/NewGUI && cmake --preset skia && cmake --build --preset skia --target
    ngui_example_button` (Ort mit `find build -name ngui_example_button -type f`).
-3. Das native Demo-Fenster für Teil B: `tools/mac-reference/demo.sh` (baut mit `swiftc`, siehe
-   `tools/mac-reference/README.md`); erst starten, wenn die Tastaturnavigation an ist.
+3. Das native Demo für Teil B: `tools/mac-reference/demo.sh` baut es mit `swiftc` (siehe
+   `tools/mac-reference/README.md`). Erst in Teil B starten.
 
 Schlägt ein Build fehl: Fehlermeldung in den Bericht, anhalten und dem Benutzer sagen, was fehlt.
 
-## Starten
+## Ablauf
 
-**Ohne** `NGUI_MATERIAL`; hell:
+Erst Teil A, B, C **hell**, dann A, B2, C **dunkel**.
+
+**Erscheinungsbild** vor dem hellen Lauf (vor dem dunklen ebenso mit „Dunkel“):
+
+> Sag: „Bitte öffne die **Systemeinstellungen**, links ‚Erscheinungsbild‘, und wähle rechts ‚Hell‘. Sag ‚erledigt‘,
+> wenn es umgestellt ist.“
+
+**NewGUI-Fenster starten**, ohne `NGUI_MATERIAL`; hell:
 
 ```sh
 NGUI_TRACE_FRAME=1 NGUI_LOOK_PATH=<Verzeichnis des Plugins> NGUI_CONTROL_LOOK=mac \
 NGUI_WINDOW_FRAMES=look NGUI_COLOR_SCHEME=light <Pfad>/ngui_example_button 2> /tmp/ngui-hell.txt
 ```
 
-Dunkel mit `NGUI_COLOR_SCHEME=dark` und `/tmp/ngui-dunkel.txt`. Erst alle Teile hell, dann alle dunkel. Vor dem
-hellen Lauf:
+Dunkel mit `NGUI_COLOR_SCHEME=dark` und `/tmp/ngui-dunkel.txt`, nachdem du das helle beendet hast. Nach dem ersten
+Menü (Schritt A2) steht in der Datei eine Zeile „macOS: material …“; sie muss `NSGlassEffectView (glass)` nennen und
+gehört in den Bericht.
 
-> Sag: „Bitte stell in Systemeinstellungen → Erscheinungsbild auf ‚Hell‘. Sag ‚erledigt‘, wenn es umgestellt ist.“
+**Fenster hinschieben** (nach jedem Start):
 
-Vor dem dunklen ebenso mit „Dunkel“. Nach dem ersten Menü (Schritt A2) steht in der Datei eine Zeile „macOS: material
-…“; sie muss `NSGlassEffectView (glass)` nennen und gehört in den Bericht.
+> Sag: „Es ist das **NewGUI-Fenster** aufgegangen (Titel ‚NewGUI‘, mit dem blauen Button ‚Klick mich‘). Bitte zieh es
+> an seiner Titelleiste nach oben links, bis der blaue Button direkt unter dem Wort ‚ngui_example_button‘ oben links in
+> der Menüleiste liegt. Das Fenster darf dabei links über den Bildschirmrand hinausragen. Danach das Fenster bitte
+> nicht mehr verschieben. Sag ‚erledigt‘, wenn es liegt.“
 
-**Fenster hinschieben** (nach dem Start, je Farbschema einmal):
-
-> Sag: „Es ist ein Fenster ‚NewGUI‘ aufgegangen. Bitte zieh es an seiner Titelleiste nach oben links, bis der blaue
-> Button ‚Klick mich‘ direkt unter dem Wort ‚ngui_example_button‘ oben in der Menüleiste liegt (links neben ‚Datei‘).
-> Das Fenster darf dabei links über den Bildschirmrand hinausragen. Danach das Fenster nicht mehr verschieben. Sag
-> ‚erledigt‘, wenn es liegt.“
-
-## A Menüs aus Glas (hell, dann dunkel)
+## A Menüs aus Glas
 
 **A1 Natives Menü:**
 
-> Sag: „Bitte klick oben in der Menüleiste auf ‚ngui_example_button‘. Es klappt ein Menü auf, das über dem blauen
-> Button liegt. Mach davon einen Screenshot: ⇧⌘4 drücken, dann einen Rahmen um das ganze Menü ziehen, mit etwas Platz
-> rundherum. Speichere ihn als ‚desktop-glas3-nativ.<hell|dunkel>.png‘. Dann Esc drücken, damit das Menü zugeht. Sag
-> ‚erledigt‘.“
+> Sag: „Klick einmal in die Titelleiste des **NewGUI-Fensters**, damit es vorne ist. Dann klick oben links in der
+> Menüleiste auf **‚ngui_example_button‘**. Das Menü, das aufklappt, zeichnet macOS selbst; es liegt über dem blauen
+> Button. Lass es offen.
+>
+> Auf dem Bild: das ganze aufgeklappte Menü mit etwas Platz rundherum, darunter ein Stück vom blauen Button. Kein
+> anderes Menü offen.
+>
+> Wenn das so aussieht: ⇧⌘4 drücken und einen Rahmen um das Menü ziehen. Warte, bis das kleine Vorschaubild unten
+> rechts verschwunden ist, dann drück Esc (das Menü geht zu) und sag ‚erledigt‘.“
+
+Datei: `desktop-glas3-nativ.<hell|dunkel>.png`.
 
 **A2 NewGUI-Menü:**
 
-> Sag: „Jetzt das Menü von NewGUI: Bitte klick mit der rechten Maustaste (oder tipp mit zwei Fingern) auf den Text
-> ‚Noch nicht geklickt‘ im NewGUI-Fenster. Es geht ein kleines Menü mit ‚Zurücksetzen‘ und ‚Über‘ auf. Es soll
-> teilweise über dem blauen Button liegen; wenn nicht, Esc und etwas weiter links auf den Text klicken. Mach davon
-> genauso einen Screenshot: ‚desktop-glas3.<hell|dunkel>.png‘. Lass das Menü danach offen und sag ‚erledigt‘.“
+> Sag: „Jetzt das Menü, das NewGUI zeichnet: Klick im **NewGUI-Fenster** mit der rechten Maustaste (oder tipp mit zwei
+> Fingern) auf den Text **‚Noch nicht geklickt‘**. Es geht ein kleines Menü mit ‚Zurücksetzen‘ und ‚Über‘ auf. Lass es
+> offen.
+>
+> Auf dem Bild: dieses kleine Menü ganz, mit etwas Platz rundherum, und ein Stück vom blauen Button unter ihm. Liegt
+> es nicht über dem Button: Esc und etwas weiter links auf den Text klicken.
+>
+> Wenn das so aussieht: ⇧⌘4 und einen Rahmen um das Menü ziehen. Lass das Menü danach offen. Sag ‚erledigt‘, wenn das
+> Vorschaubild unten rechts weg ist.“
+
+Datei: `desktop-glas3.<hell|dunkel>.png`.
 
 **A3 Vergleich**, eine Frage je Nachricht, das NewGUI-Menü noch offen:
 
-> Sag: „Vergleich mit dem Menü von eben (das von ‚ngui_example_button‘): Ist das NewGUI-Menü **heller, dunkler oder
-> gleich hell**?“
+> Sag: „Vergleich das kleine Menü im NewGUI-Fenster mit dem Menü ‚ngui_example_button‘ von eben: Ist das kleine Menü
+> **heller, dunkler oder gleich hell**?“
 
-> Sag: „Unter beiden Menüs liegt der blaue Button. Scheint das Blau beim NewGUI-Menü **stärker, schwächer oder gleich
-> stark** durch?“
+> Sag: „Unter beiden Menüs lag der blaue Button. Scheint das Blau durch das kleine Menü **stärker, schwächer oder
+> gleich stark** durch?“
 
-> Sag: „Hat das NewGUI-Menü außen herum eine **dunkle, scharfe Linie** wie ein Bilderrahmen? (Das native Menü hat
-> keine.) **Ja oder nein**?“
+> Sag: „Hat das kleine Menü außen herum eine **dunkle, scharfe Linie** wie ein Bilderrahmen? (Das Menü der
+> Menüleiste hat keine.) **Ja oder nein**?“
 
-> Sag: „Der Schatten um das Menü: Ist er **weich und blass** wie beim nativen Menü, oder **dunkler bzw. schärfer**?“
+> Sag: „Der Schatten um das kleine Menü: Ist er **weich und blass** wie beim Menü der Menüleiste, oder **dunkler bzw.
+> schärfer**?“
 
-> Sag: „Siehst du an den runden Ecken des NewGUI-Menüs oder in seinem Schatten **eckige Stellen**, oder einen
+> Sag: „Siehst du an den runden Ecken des kleinen Menüs oder in seinem Schatten **eckige Stellen**, oder einen
 > **dunklen Streifen innen im Menü** am Rand entlang? **Ja (wo?) oder nein**?“
 
 Nur im dunklen Lauf zusätzlich:
 
-> Sag: „Beim nativen Menü sieht man innen am Rand eine **feine helle Linie**. Hat das NewGUI-Menü sie auch? **Ja,
-> nein oder schwächer**?“
+> Sag: „Beim Menü der Menüleiste sieht man innen am Rand eine **feine helle Linie**. Hat das kleine Menü sie auch?
+> **Ja, nein oder schwächer**?“
 
 **A4 Bedienen:**
 
-> Sag: „Bitte klick im NewGUI-Menü auf ‚Zurücksetzen‘. Geht das Menü zu? Dann öffne es noch einmal wie eben und klick
-> daneben ins Fenster. Geht es wieder zu? Bitte antworte mit ‚ja/ja‘, oder was anders war.“
+> Sag: „Bitte klick im kleinen Menü auf ‚Zurücksetzen‘. Geht das Menü zu? Dann öffne es noch einmal wie eben
+> (Rechtsklick auf den Text) und klick daneben ins NewGUI-Fenster. Geht es wieder zu? Bitte antworte mit ‚ja/ja‘, oder
+> was anders war.“
 
-## B Fokusring (es fehlen: nativ hell, NewGUI hell und dunkel)
+## B Fokusring
 
-Der Fokusring ist der blaue Rahmen um das Bedienelement, das gerade Tastatureingaben bekommt.
+Der Fokusring ist der blaue Rahmen um das Bedienelement, das gerade Tastatureingaben bekommt. Es fehlen: nativ hell
+(B1), NewGUI hell und dunkel (B2).
 
-**B1 Nativ, nur im hellen Lauf:** `tools/mac-reference/demo.sh` starten.
+**B1 Referenzfenster, nur im hellen Lauf.** `tools/mac-reference/demo.sh` im Hintergrund starten; das NewGUI-Fenster
+bleibt offen.
 
-> Sag: „Es sind zwei Fenster aufgegangen: ‚Hintergrund‘ mit bunten Streifen und davor ‚Referenzfenster‘. Klick im
-> Referenzfenster oben links auf ‚Hell‘. Rechts daneben steht ‚Abbrechen | Textfeld‘ und darunter eine kleine Zeile:
-> Steht dort **‚Tastaturnavigation an‘** oder in Rot **‚aus‘**?“
+> Sag: „Es sind zwei neue Fenster aufgegangen: **‚Hintergrund‘** mit bunten Streifen und davor das
+> **‚Referenzfenster‘**. Klick in die Titelleiste des Referenzfensters, dann darin oben links auf ‚Hell‘. Rechts daneben
+> steht ‚Abbrechen | Textfeld‘ und darunter eine kleine Zeile: Steht dort **‚Tastaturnavigation an‘** oder in Rot
+> **‚Tastaturnavigation aus‘**?“
 
-Bei „aus“ zurück zur Vorbereitung (Tastaturnavigation), dann das Demo-Fenster neu starten.
+Bei „aus“: zurück zur Vorbereitung (Tastaturnavigation), dann das Demo beenden und neu starten.
 
-> Sag: „Klick oben rechts im Referenzfenster auf **‚Abbrechen‘**. Dann sollte der Button ‚Abbrechen‘ (links in der Mitte,
-> neben ‚OK‘) einen **blauen Rahmen** bekommen. Ist er da? Wenn ja: Screenshot nur dieses Buttons mit etwas Platz
-> rundherum (⇧⌘4, Rahmen ziehen) als ‚desktop-fokus-button-nativ.hell.png‘.“
+> Sag: „Klick im **Referenzfenster** oben rechts auf **‚Abbrechen‘**. Daraufhin bekommt der Button ‚Abbrechen‘ links in
+> der Mitte (neben ‚OK‘) einen **blauen Rahmen**.
+>
+> Auf dem Bild: nur der Button ‚Abbrechen‘ mit etwas Platz rundherum, mit dem blauen Rahmen. Der Titel des
+> Referenzfensters ist dabei nicht grau (das Fenster ist vorne). Kein Menü offen.
+>
+> Hat der Button keinen blauen Rahmen: sag es mir, kein Screenshot. Sonst ⇧⌘4 und einen Rahmen um den Button ziehen;
+> sag ‚erledigt‘, wenn das Vorschaubild weg ist.“
 
-> Sag: „Jetzt oben rechts auf **‚Textfeld‘**. Das Feld ‚Textfeld‘ unten links bekommt einen blauen Rahmen. Screenshot
-> davon genauso als ‚desktop-fokus-textfeld-nativ.hell.png‘.“
+Datei: `desktop-fokus-button-nativ.hell.png`.
 
-Danach das Demo-Fenster beenden (⌘Q im Demo-Fenster oder den Prozess beenden).
+> Sag: „Jetzt im **Referenzfenster** oben rechts auf **‚Textfeld‘**. Das Feld ‚Textfeld‘ unten links bekommt einen
+> blauen Rahmen.
+>
+> Auf dem Bild: nur dieses Feld mit etwas Platz rundherum, mit dem blauen Rahmen.
+>
+> Dann ⇧⌘4 und Rahmen um das Feld; sag ‚erledigt‘, wenn das Vorschaubild weg ist.“
 
-**B2 NewGUI, hell und dunkel:**
+Datei: `desktop-fokus-textfeld-nativ.hell.png`. Danach das Demo beenden (Prozess beenden).
 
-> Sag: „Bitte klick ins NewGUI-Fenster auf eine leere Stelle, dann drück mehrmals die **Tabulatortaste** (⇥), bis der
-> Button **‚Klick mich‘** einen blauen Rahmen hat. Screenshot nur dieses Buttons mit etwas Platz als
-> ‚desktop-fokus-button.<hell|dunkel>.png‘. Kommt nach etwa 15-mal Tab kein Rahmen an ‚Klick mich‘: Sag mir, welches
-> Element zuletzt einen Rahmen hatte.“
+**B2 NewGUI-Fenster, hell und dunkel:**
 
-> Sag: „Jetzt bitte in das Eingabefeld rechts von **‚Name:‘** klicken. Hat es einen blauen Rahmen? Screenshot davon als
-> ‚desktop-fokus-textfeld.<hell|dunkel>.png‘.“
+> Sag: „Klick in die Titelleiste des **NewGUI-Fensters**, dann einmal auf eine leere Stelle im Fenster. Drück
+> danach mehrmals die **Tabulatortaste** (⇥), bis der blaue Button **‚Klick mich‘** einen Rahmen hat (er wandert bei
+> jedem Druck weiter).
+>
+> Auf dem Bild: nur der Button ‚Klick mich‘ mit etwas Platz rundherum, mit seinem Rahmen. Kein Menü offen.
+>
+> Dann ⇧⌘4 und Rahmen um den Button; sag ‚erledigt‘, wenn das Vorschaubild weg ist. Kommt nach etwa 15-mal Tab kein
+> Rahmen an ‚Klick mich‘: Sag mir, welches Element zuletzt einen Rahmen hatte.“
 
-## C Ampel unter der Maus (hell und dunkel)
+Datei: `desktop-fokus-button.<hell|dunkel>.png`.
 
-Die Ampel sind die drei runden Knöpfe oben links im Fenster (rot, gelb, grün). Bei macOS erscheinen darin × − +,
-sobald die Maus darüber ist.
+> Sag: „Jetzt im **NewGUI-Fenster** in das Eingabefeld rechts von **‚Name:‘** klicken (weiter unten im Fenster, unter
+> ‚Konto‘). Hat es einen blauen Rahmen? **Ja oder nein**?
+>
+> Auf dem Bild: nur dieses Feld mit etwas Platz rundherum.
+>
+> Dann ⇧⌘4 und Rahmen um das Feld; sag ‚erledigt‘, wenn das Vorschaubild weg ist.“
 
-**C1 Live:**
+Datei: `desktop-fokus-textfeld.<hell|dunkel>.png`.
 
-> Sag: „Bitte keine Menüs offen lassen. Fahr mit der Maus von unten in den **roten Knopf** oben links im
-> NewGUI-Fenster, beweg sie dort ein ganz kleines bisschen und lass sie dann still liegen. Erscheint im roten Knopf
-> ein **×** (und im gelben ein −, im grünen ein +)? **Ja, nein, oder nur kurz**?“
+## C Ampel unter der Maus
+
+Die Ampel sind die drei runden Knöpfe oben links in einem Fenster (rot, gelb, grün). Bei macOS erscheinen darin
+× − +, sobald die Maus darüber ist.
+
+**C1 Live, NewGUI-Fenster:**
+
+> Sag: „Bitte kein Menü offen lassen. Fahr im **NewGUI-Fenster** mit der Maus von unten in den **roten Knopf** oben
+> links, beweg sie dort ein ganz kleines bisschen und lass sie dann still liegen. Erscheint im roten Knopf ein **×**
+> (und im gelben ein −, im grünen ein +)? **Ja, nein, oder nur kurz**?“
 
 > Sag: „Und wenn du die Maus wieder aus den Knöpfen herausbewegst: Verschwinden die Zeichen? **Ja oder nein**?“
 
@@ -186,17 +249,23 @@ sobald die Maus darüber ist.
 
 **C3 Screenshot**, nur wenn die Zeichen in C1 erschienen:
 
-> Sag: „Bitte halt die Maus wieder über dem roten Knopf, bis × − + zu sehen sind. Dann, ohne die Maus zu bewegen:
-> ⇧⌘4, dann die **Leertaste** (der Zeiger wird zur Kamera), dann klicken (der Zeiger ist dabei noch über dem roten
-> Knopf, das nimmt das NewGUI-Fenster auf). Speichern als ‚desktop-ampel2.<hell|dunkel>.png‘. Sind auf dem Bild × − +
-> zu sehen? **Ja oder nein**?“
+> Sag: „Bitte halt die Maus wieder über den roten Knopf des **NewGUI-Fensters**, bis × − + zu sehen sind.
+>
+> Auf dem Bild: das ganze NewGUI-Fenster, in den drei Knöpfen × − +.
+>
+> Dann, ohne die Maus zu bewegen: ⇧⌘4, danach die **Leertaste** (der Zeiger wird zur Kamera), dann klicken; der
+> Zeiger ist dabei noch über dem roten Knopf, das nimmt das NewGUI-Fenster auf. Wenn das Vorschaubild weg ist: Sind
+> darauf × − + zu sehen? Du kannst es dir mit einem Doppelklick auf das Vorschaubild ansehen, bevor es verschwindet.
+> **Ja oder nein**?“
+
+Datei: `desktop-ampel2.<hell|dunkel>.png`.
 
 ## Zum Schluss
 
-Hatte `AppleKeyboardUIMode` vor dem Durchgang einen anderen Wert:
+Das NewGUI-Fenster beenden. Hatte `AppleKeyboardUIMode` vor dem Durchgang einen anderen Wert:
 
-> Sag: „Fertig. Bitte schalte in Systemeinstellungen → Tastatur die ‚Tastaturnavigation‘ wieder aus (so war es
-> vorher).“
+> Sag: „Fertig. Bitte schalte in den **Systemeinstellungen** unter ‚Tastatur‘ die ‚Tastaturnavigation‘ wieder aus (so
+> war es vorher).“
 
 ## Bericht
 
