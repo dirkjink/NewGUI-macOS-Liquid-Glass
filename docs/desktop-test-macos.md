@@ -4,6 +4,28 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (nach NewGUI #313: Vergrößern, Schatten, Verschieben)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `43a849f` (Repository), `e78dd0c` (Submodul `external/NewGUI`, Merge von #313) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell, `NGUI_TRACE_FRAME=1` |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
+
+| Punkt | Ergebnis | Beobachtung |
+| --- | --- | --- |
+| 1 Vergrößern, Ecke innen | **fehlgeschlagen (teilweise)** | Von innen wie von außen lässt sich das Fenster vergrößern, solange die Maus nur wenige Pixel innerhalb der Rundung steht (`desktop-fenster-vergrößern.png`). Ein paar Pixel weiter in der Rundung lässt es sich nicht mehr vergrößern (`desktop-fenster-nicht-vergrößern.png`). Der Fehler ist also kleiner geworden, aber nicht behoben. |
+| 2 Vergrößern, Ecke außen und Kante | bestanden | Ecke im Schatten und rechte Kante (bis 4 pt außerhalb) vergrößern; die Grenze zeigt `desktop-fenster-vergrößern-außen.png`. |
+| 3 Klick durch den Schatten | bestanden | Klick 10 pt neben das Fenster aktiviert das Fenster dahinter, Ampel grau; Klick 2 pt innerhalb des Rands macht NewGUI wieder aktiv. |
+| 4 Verschieben | bestanden | Fenster folgt der Maus an der Titelleiste, keine Reste, kein Flackern. |
+
+Zu Punkt 1: In der Spur steht für Drücke in diesem Bereich „macOS: ignores the mouse“, d. h. macOS gibt dem Fenster die
+Maus dort nicht; nur an der Stelle, wo es sie nimmt, erscheint „resize right bottom“. Die genaue Uhrzeit des
+Fehlschlags wurde nicht notiert; ein eigener Screenshot `desktop-kurz-1.png` wurde nicht aufgenommen.
+
 # Durchgang 2026-12-05 (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
 
 | | |
