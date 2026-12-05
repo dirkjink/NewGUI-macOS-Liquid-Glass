@@ -73,18 +73,21 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 	//   points (macOS's system font) scaled from it; a button, a popup button,
 	//   a text field and a tab view in a window in the macOS look.
 	// Success criteria: At 13 points the bezels are macOS's 24 (button and
-	//   popup button 24 plus the focus ring's frame of 2 and 2), the text
-	//   field 24 with its ring (22 inside), the tabs 24. At the plain font's
-	//   size they are scaled by size / 13, rounded; the controls in the window
-	//   are that high, the tabs too (TabHeight() one less, Haiku's measure).
+	//   popup button 24 plus the focus ring's frame of 3 and 3), the text
+	//   field 24 with its ring (22 inside) plus the focus ring's room of 2
+	//   and 2, the tabs 24. At the plain font's size they are scaled by
+	//   size / 13, rounded (the frames rounded up, the room not scaled); the
+	//   controls in the window are that high, the tabs too (TabHeight() one
+	//   less, Haiku's measure).
 	// Why it matters: Haiku's controls compute their heights from the font
 	//   (a button 1.8 times the text); macOS's are fixed per size, and a
 	//   layout of the macOS look should be as tall as macOS's.
 	const auto look = maclook::CreateMacLook();
 	const TextSystem& text = TextSystem::Default();
 	const float scale = text.FontSize(FontRole::Plain) / 13;
-	const float frame = 2 * std::ceil(2 * text.FontSize(FontRole::Plain) / 12);
+	const float frame = 2 * std::ceil(3 * text.FontSize(FontRole::Plain) / 13);
 	const float button = std::round(24 * scale) + frame;
+	const float field = std::round(24 * scale) + 2 * 2;
 
 	BWindow window({0, 0, 400, 300}, "metrics");
 	UseMacLook(window);
@@ -92,7 +95,7 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 		std::make_unique<BButton>("button", "OK", nullptr)));
 	auto* popUp = static_cast<BMenuField*>(window.AddChild(
 		std::make_unique<BMenuField>("popup", "", Menu())));
-	auto* field = static_cast<BTextControl*>(window.AddChild(
+	auto* textControl = static_cast<BTextControl*>(window.AddChild(
 		std::make_unique<BTextControl>("text", "", "Text", nullptr)));
 	auto* tabs = static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
 		gfx::Rect{0, 100, 300, 250}, "tabs")));
@@ -100,11 +103,11 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 
 	EXPECT_EQ(look->ControlHeight(ControlKind::Button, text), button);
 	EXPECT_EQ(look->ControlHeight(ControlKind::MenuField, text), button);
-	EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), std::round(24 * scale));
+	EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), field);
 	EXPECT_EQ(look->ControlHeight(ControlKind::TabBar, text), std::round(24 * scale));
 	EXPECT_EQ(pushButton->PreferredSize().h, button);
 	EXPECT_EQ(popUp->PreferredSize().h, button);
-	EXPECT_EQ(field->PreferredSize().h, std::round(24 * scale));
+	EXPECT_EQ(textControl->PreferredSize().h, field);
 	EXPECT_EQ(tabs->TabHeight(), std::round(24 * scale) - 1);
 }
 

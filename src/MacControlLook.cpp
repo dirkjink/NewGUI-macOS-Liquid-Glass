@@ -41,9 +41,13 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 // accent color): the default button BColorWhich::ControlHighlight (#007AFF),
 // check box and radio button on BColorWhich::ControlMark (#0077F9 /
 // #067DFF), the keyboard focus BColorWhich::KeyboardNavigation (#0067F4 /
-// #1AA9FF) at half opacity, in the frame around the control (its width is
-// not measured; the look takes the frame's).
+// #1AA9FF) at half opacity. The ring (desktop-fokus-*.png, 2x, docs/mac-look-
+// masse.md) is 3.5 pt wide: around a button 3 pt outside its bezel and 0.5 pt
+// over it, around a text field 2 pt outside and 1.5 pt over its edge.
 constexpr float kFocusRingOpacity = 0.5f;
+constexpr float kButtonFocusInside = 0.5f;
+constexpr float kTextFieldFocusOutside = 2;
+constexpr float kTextFieldFocusInside = 1.5f;
 // An accent pressed: light 10 % darker, dark 10 % of the way towards white,
 // as the push button gets darker or lighter (#EBEBEB to #D4D4D4, #303030 to
 // #444444). Measured on the default button (button-default-pressed.*.2x.png):
@@ -417,9 +421,9 @@ constexpr float kTextFieldHeight = 24;
 constexpr float kTabBarHeight = 24;
 
 
-// The frame around a button, for the focus ring, at the plain font's size
-// 12 (as Haiku's frame insets, scaled with the font)
-constexpr float kButtonFrameInset = 2;
+// The frame around a button, for the part of the focus ring outside its
+// bezel, at macOS's font of 13 pt (scaled with the plain font)
+constexpr float kButtonFrameInset = 3;
 
 
 // Whether \a kind is a list marked as a sidebar.
@@ -1323,22 +1327,26 @@ MacControlLook::DrawTextControlBorder(DrawContext& context, gfx::Rect& rect,
 {
 	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
 		return;
-	// the ring, or with the keyboard focus the focus ring 2 pt wide in its
-	// place, then the document's color inside
+	// the field 2 pt in from the rectangle, which holds the focus ring
+	// outside it: its ring, the document's color inside; with the keyboard
+	// focus the focus ring over its edge and the room around it
 	const Palette& palette = context.palette;
 	gfx::Canvas& canvas = context.canvas;
 	const bool focused = flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled);
-	const float ring = focused ? 2 * kLineWidth : kLineWidth;
-	const gfx::RRect outer{rect, gfx::Radii::Uniform(kTextFieldRadius)};
-	const gfx::Rect inside{rect.x0 + ring, rect.y0 + ring, rect.x1 - ring, rect.y1 - ring};
-	const gfx::RRect inner{inside, gfx::Radii::Uniform(std::max(0.0f, kTextFieldRadius - ring))};
-	if (inside.x0 < inside.x1 && inside.y0 < inside.y1) {
-		canvas.FillRing(outer, inner,
-			{.color = focused ? FocusRing(palette) : kTextFieldRing.For(palette)});
+	const auto shape = [&rect](float in) {
+		return gfx::RRect{{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in},
+			gfx::Radii::Uniform(std::max(0.0f, kTextFieldRadius + kTextFieldFocusOutside - in))};
+	};
+	const gfx::RRect field = shape(kTextFieldFocusOutside);
+	const gfx::RRect inner = shape(kTextFieldFocusOutside + kLineWidth);
+	const gfx::RRect focus = shape(kTextFieldFocusOutside + kTextFieldFocusInside);
+	if (focus.rect.x0 < focus.rect.x1 && focus.rect.y0 < focus.rect.y1) {
+		canvas.FillRing(field, inner, {.color = kTextFieldRing.For(palette)});
 		canvas.FillRRect(inner, {.color = palette.Get(BColorWhich::DocumentBackground)});
+		if (focused)
+			canvas.FillRing(shape(0), focus, {.color = FocusRing(palette)});
 	}
-	rect = {rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
-		rect.y1 - kLineWidth};
+	rect = inner.rect;
 }
 
 
@@ -1545,6 +1553,16 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 			color = kButtonPressed.For(palette);
 		context.canvas.FillRRect({rect, radii}, {.color = color});
 	}
+	// the focus ring's part over the bezel (the frame drew the rest)
+	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)) {
+		const float in = kButtonFocusInside;
+		const gfx::Rect inner{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in};
+		const auto less = [in](float radius) { return std::max(0.0f, radius - in); };
+		if (inner.x0 < inner.x1 && inner.y0 < inner.y1) {
+			context.canvas.FillRing({rect, radii}, {inner, {less(radii.tl), less(radii.tr),
+				less(radii.br), less(radii.bl)}}, {.color = FocusRing(context.palette)});
+		}
+	}
 
 	// The label's room, as in the flat look (BackgroundInsets())
 	const Insets insets = BackgroundInsets(context.text, BackgroundType::Button, flags);
@@ -1633,7 +1651,7 @@ MacControlLook::_DrawMenuFieldBackground(DrawContext& context, gfx::Rect& rect,
 float
 MacControlLook::_ButtonFrameInset(const TextSystem& text) const
 {
-	return std::ceil(kButtonFrameInset * text.FontSize(FontRole::Plain) / 12.0f);
+	return std::ceil(kButtonFrameInset * text.FontSize(FontRole::Plain) / kMacFontSize);
 }
 
 
@@ -1674,8 +1692,10 @@ MacControlLook::ControlHeight(ControlKind kind, const TextSystem& text) const
 			// the bezel, and the frame for the focus ring around it
 			return scaled(kBezelHeight) + 2 * _ButtonFrameInset(text);
 		case ControlKind::TextControl:
-			// at least its text view and the ring, so that no line is cut
-			return std::max(scaled(kTextFieldHeight), TextViewHeight(text) + 2 * kLineWidth);
+			// at least its text view and the ring, so that no line is cut,
+			// and the room for the focus ring around it
+			return std::max(scaled(kTextFieldHeight), TextViewHeight(text) + 2 * kLineWidth)
+				+ 2 * kTextFieldFocusOutside;
 		case ControlKind::TabBar:
 			return scaled(kTabBarHeight);
 		case ControlKind::CheckBox:
@@ -2281,11 +2301,14 @@ Insets
 MacControlLook::TextControlInsets(const TextSystem& text) const
 {
 	// the text view in the middle of the field: 3 pt from top and bottom,
-	// less for a taller line, never into the ring
-	const float field = ControlHeight(ControlKind::TextControl, text).value_or(0);
+	// less for a taller line, never into the ring; the field lies inside the
+	// room for the focus ring
+	const float field = ControlHeight(ControlKind::TextControl, text).value_or(0)
+		- 2 * kTextFieldFocusOutside;
 	const float room = std::floor((field - TextViewHeight(text)) / 2);
-	const float inset = std::clamp(room, kLineWidth, kTextFieldInset);
-	return {kTextFieldSideInset, inset, kTextFieldSideInset, inset};
+	const float inset = std::clamp(room, kLineWidth, kTextFieldInset) + kTextFieldFocusOutside;
+	const float side = kTextFieldSideInset + kTextFieldFocusOutside;
+	return {side, inset, side, inset};
 }
 
 
