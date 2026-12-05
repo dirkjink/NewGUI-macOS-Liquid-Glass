@@ -35,6 +35,7 @@ using ngui::Insets;
 using ngui::KnobStyle;
 using ngui::ListKind;
 using ngui::LookInfo;
+using ngui::OutlineRowLayout;
 using ngui::Palette;
 using ngui::TabBarLayout;
 using ngui::TextSystem;
@@ -70,7 +71,10 @@ namespace gfx = ngui::gfx;
 	(ListRowHeight(), ListRowTextInset()), the titles of column lists
 	(ColumnTitleHeight(), DrawColumnTitleBackground(),
 	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
-	BoldSortedColumnTitle()), the menu items' margins and check mark
+	BoldSortedColumnTitle()), the source list (ListBackground(),
+	ListItemTextColor(), DrawListLatch() and the sidebar kinds of the list
+	hooks), the layout of an outline list's rows (OutlineRow()), the menu
+	items' margins and check mark
 	(MenuItemMargins(), DrawMenuItemMark()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
 	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
@@ -456,6 +460,21 @@ public:
 									// popup button's label as it is while the menu is
 									// open (NewGUI specification 18.18, interface
 									// version 18).
+			std::optional<gfx::Color> ListBackground(const Palette& palette,
+									ListKind kind) const override;
+			gfx::Color			ListItemTextColor(const Palette& palette,
+									ControlStateFlags flags, ListKind kind) const override;
+			void				DrawListLatch(DrawContext& context, gfx::Rect rect,
+									const gfx::Color& base, bool expanded,
+									ControlStateFlags flags, ListKind kind) const override;
+									// A list marked as a sidebar as macOS's source
+									// list (NewGUI specification 18.17, interface
+									// version 19).
+			OutlineRowLayout	OutlineRow(const TextSystem& text, gfx::Rect row,
+									std::int32_t level, ListKind kind) const override;
+									// The chevron and the levels of an outline list
+									// where macOS has them (NewGUI specification
+									// 18.17, interface version 20).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

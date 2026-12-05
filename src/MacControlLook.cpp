@@ -302,6 +302,38 @@ constexpr float kDisclosureDepth = 3.5f;
 constexpr float kDisclosureStroke = 1.5f;
 constexpr Shade kDisclosure{Hex(0x7F7F7F), Hex(0x9A9A9A)};
 
+// The rows of an outline list (screenshots/listen-fokus-*.png, 2x, from the
+// list's left edge): the chevron's middle 18 pt in when open, 19 when
+// closed, 1.5 and 0.75 pt below the row's middle; the look puts both at
+// 18.5 and 1 pt and lets a click take 14 pt square around it. The text of
+// the top level begins its ink at 28 pt, each level 13 pt further, in a
+// source list 12 pt (the docs once had 11: a misreading); SF's capitals
+// begin about 1 pt right of the text's origin, so the item begins at 27.
+constexpr float kOutlineLatchX = 18.5f;
+constexpr float kOutlineLatchDrop = 1;
+constexpr float kOutlineLatchSize = 14;
+constexpr float kOutlineItemLeft = 27;
+constexpr float kOutlineLevelIndent = 13;
+constexpr float kSidebarLevelIndent = 12;
+
+// A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
+// section 6): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
+// sRGB; the screenshots show #E4E5E4 / #494B4A, tinted as their window's
+// background); the selected row inset and rounded as in a table, with the
+// focus #006FFB / #00A2FF (screenshots/listen-fokus-sourcelist.*.png,
+// converted from Display P3: #006DF2 / #259FFF), with another system accent
+// that one; without the focus #DADADA / #464646 (the screenshots'
+// #DADBDA / #545655 on their tinted background, the same step from the
+// list's background) with the text in the accent (#3478F6 in P3, #007AFF);
+// the latches darker than an outline view's, #656565 / #C6C6C6.
+constexpr Shade kSidebarBackground{Hex(0xE4E4E4), Hex(0x3A3A3A)};
+constexpr Shade kSidebarSelection{Hex(0x006FFB), Hex(0x00A2FF)};
+constexpr Shade kSidebarUnfocusedSelection{Hex(0xDADADA), Hex(0x464646)};
+constexpr Shade kSidebarDisclosure{Hex(0x656565), Hex(0xC6C6C6)};
+// macOS's blue accent (MacPalette()'s ControlHighlight); another one the
+// system's
+constexpr gfx::Color kBlueAccent = Hex(0x007AFF);
+
 // The check box and radio button are 16 pt and the slider's thumb 20 x 16
 // (upright 16 x 20) at macOS's font of 13 pt.
 constexpr float kMarkBoxSide = 16;
@@ -345,6 +377,34 @@ constexpr float kTabBarHeight = 24;
 // The frame around a button, for the focus ring, at the plain font's size
 // 12 (as Haiku's frame insets, scaled with the font)
 constexpr float kButtonFrameInset = 2;
+
+
+// Whether \a kind is a list marked as a sidebar.
+bool
+IsSidebar(ListKind kind)
+{
+	return kind == ListKind::SidebarList || kind == ListKind::SidebarOutline;
+}
+
+
+// The chevron of an outline list in the middle of \a rect, pointing down when
+// \a expanded, else right, in \a color.
+void
+DrawChevron(DrawContext& context, gfx::Rect rect, bool expanded, const gfx::Color& color)
+{
+	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+		return;
+	const float x = (rect.x0 + rect.x1) / 2;
+	const float y = (rect.y0 + rect.y1) / 2;
+	const float span = kDisclosureHalfSpan;
+	const float depth = kDisclosureDepth / 2;
+	const std::array<gfx::Point, 3> chevron = expanded
+		? std::array<gfx::Point, 3>{{{x - span, y - depth}, {x, y + depth}, {x + span, y - depth}}}
+		: std::array<gfx::Point, 3>{{{x - depth, y - span}, {x + depth, y}, {x - depth, y + span}}};
+	context.canvas.StrokePolyline(chevron, false, {.color = color,
+		.strokeWidth = kDisclosureStroke, .cap = gfx::Paint::Cap::Round,
+		.join = gfx::Paint::Join::Round});
+}
 
 
 // An accent color pressed: darker by kPressedAccent.
@@ -1648,9 +1708,16 @@ MacControlLook::DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Colo
 		|| row.y0 >= row.y1)
 		return;
 	const Palette& palette = context.palette;
-	const gfx::Color color = flags.Has(ControlState::Focused)
+	gfx::Color color = flags.Has(ControlState::Focused)
 		? palette.Get(BColorWhich::ListSelectedBackground) : kUnfocusedSelection.For(palette);
-	if (kind != ListKind::List) {
+	if (IsSidebar(kind)) {
+		const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
+		if (!flags.Has(ControlState::Focused))
+			color = kSidebarUnfocusedSelection.For(palette);
+		else
+			color = accent == kBlueAccent ? kSidebarSelection.For(palette) : accent;
+	}
+	if (kind != ListKind::List && !IsSidebar(kind)) {
 		context.canvas.FillRect(row, {.color = color});
 		return;
 	}
@@ -1688,18 +1755,7 @@ MacControlLook::DrawDisclosure(DrawContext& context, gfx::Rect rect, const gfx::
 {
 	// the chevron in the middle of the latch's rectangle; pressed it stays
 	// as it is (not measured)
-	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
-		return;
-	const float x = (rect.x0 + rect.x1) / 2;
-	const float y = (rect.y0 + rect.y1) / 2;
-	const float span = kDisclosureHalfSpan;
-	const float depth = kDisclosureDepth / 2;
-	const std::array<gfx::Point, 3> chevron = expanded
-		? std::array<gfx::Point, 3>{{{x - span, y - depth}, {x, y + depth}, {x + span, y - depth}}}
-		: std::array<gfx::Point, 3>{{{x - depth, y - span}, {x + depth, y}, {x - depth, y + span}}};
-	context.canvas.StrokePolyline(chevron, false, {.color = kDisclosure.For(context.palette),
-		.strokeWidth = kDisclosureStroke, .cap = gfx::Paint::Cap::Round,
-		.join = gfx::Paint::Join::Round});
+	DrawChevron(context, rect, expanded, kDisclosure.For(context.palette));
 }
 
 
@@ -1713,8 +1769,13 @@ MacControlLook::ListRowHeight(float height) const
 float
 MacControlLook::ListRowTextInset(const TextSystem& text, ListKind kind) const
 {
-	// in an outline list the text follows the latch, as in Haiku
-	return kind == ListKind::List ? kListTextInset : DefaultLabelSpacing(text);
+	// in an outline list the item begins where its text does (OutlineRow());
+	// a column list's fields have their own margins
+	if (kind == ListKind::List || kind == ListKind::SidebarList)
+		return kListTextInset;
+	if (kind == ListKind::Outline || kind == ListKind::SidebarOutline)
+		return 0;
+	return DefaultLabelSpacing(text);
 }
 
 
@@ -1818,6 +1879,55 @@ MacControlLook::HighlightsMenuFieldLabel() const
 {
 	// macOS leaves a popup button's label as it is while its menu is open
 	return false;
+}
+
+
+std::optional<gfx::Color>
+MacControlLook::ListBackground(const Palette& palette, ListKind kind) const
+{
+	// a source list is tinted, the other lists lie on the window's color
+	if (IsSidebar(kind))
+		return kSidebarBackground.For(palette);
+	return std::nullopt;
+}
+
+
+gfx::Color
+MacControlLook::ListItemTextColor(const Palette& palette, ControlStateFlags flags,
+	ListKind kind) const
+{
+	// in a source list a selected row without the focus has its text in the
+	// accent
+	if (IsSidebar(kind) && flags.Has(ControlState::Activated)
+		&& !flags.Has(ControlState::Focused))
+		return palette.Get(BColorWhich::ControlHighlight);
+	return ListRowTextColor(palette, flags);
+}
+
+
+OutlineRowLayout
+MacControlLook::OutlineRow(const TextSystem& /*text*/, gfx::Rect row, std::int32_t level,
+	ListKind kind) const
+{
+	const float indent = (kind == ListKind::SidebarOutline ? kSidebarLevelIndent
+		: kOutlineLevelIndent) * static_cast<float>(std::max(level, std::int32_t{0}));
+	const float x = row.x0 + indent + kOutlineLatchX;
+	// halves first, so that a huge row does not overflow
+	const float y = row.y0 / 2 + row.y1 / 2 + kOutlineLatchDrop;
+	const float half = kOutlineLatchSize / 2;
+	return {{x - half, y - half, x + half, y + half}, row.x0 + indent + kOutlineItemLeft};
+}
+
+
+void
+MacControlLook::DrawListLatch(DrawContext& context, gfx::Rect rect, const gfx::Color& base,
+	bool expanded, ControlStateFlags flags, ListKind kind) const
+{
+	if (!IsSidebar(kind)) {
+		DrawDisclosure(context, rect, base, expanded, flags);
+		return;
+	}
+	DrawChevron(context, rect, expanded, kSidebarDisclosure.For(context.palette));
 }
 
 
