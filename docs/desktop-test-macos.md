@@ -4,6 +4,34 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05: Farbfelder `BColorWell` (nach NewGUI #317)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `93a152b` (Repository), `6a3ad10` (Submodul `external/NewGUI`, Merge von #317) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Geprüft wurde die Seite „Colors“ mit den
+drei Farbfeldern (Default, Minimal, Expanded).
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 1 Aussehen | bestanden | bestanden | Wie beschrieben (`desktop-farbfeld.hell.png`, `desktop-farbfeld.dunkel.png`). |
+| 2 Öffnen | bestanden | bestanden | Picker direkt unter dem oberen Feld, Ring blau (`desktop-farbfeld-picker.hell.png`, `desktop-farbfeld-picker.dunkel.png`). |
+| 3 Wählen | bestanden | bestanden | Feld, Farbwähler oben und „Color: #…“ folgen sofort. |
+| 4 Tippen | **fehlgeschlagen** | **fehlgeschlagen** | Zahl im Grün-Feld ersetzt und Enter: Die Farbe wird nicht bei Enter übernommen, erst wenn das Feld den Fokus verliert. In beiden Schemata gleich. |
+| 5 Schließen | bestanden | bestanden | Klick daneben, Klick aufs Feld (öffnet nicht erneut), Escape und Programmwechsel schließen den Picker. |
+| 6 Andere Stile | bestanden | bestanden | Mittleres und unteres Feld (auch Knopf mit Farbkreis) öffnen und wählen wie das obere. |
+| 7 Tastatur | bestanden | bestanden | Tab zeigt Fokus, Leertaste öffnet, Escape schließt, an allen drei Feldern. |
+
+Fehler Punkt 4 (nicht repariert): Im Zahlenfeld des Pickers übernimmt Enter den getippten Wert nicht; erst der
+Fokusverlust übernimmt ihn. Reproduzierbar, hell und dunkel; ob nur Grün oder auch Rot/Blau betroffen sind, wurde nicht
+geprüft. Ein Screenshot `desktop-farbfeld-4.<hell|dunkel>.png` liegt nicht vor.
+
+Nicht geprüft: Vergleich mit einem echten macOS-Farbfeld (nicht zur Hand).
+
 # Kurzdurchgang 2026-12-05: Source List und Zeilen der Gliederung (nach NewGUI #315/#316)
 
 | | |
