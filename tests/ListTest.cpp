@@ -513,7 +513,7 @@ TEST(ListTest, TheSourceListTakesTheAccentAndLeavesTheOtherListsAlone)
 	//   are red. The other kinds have no background of their own, the text
 	//   color of ListRowTextColor() and the latch of DrawDisclosure(). A flat
 	//   sidebar's text begins 19 points in, as a table's; a sidebar outline's
-	//   follows the latch.
+	//   where OutlineRow() begins its item, without an inset.
 	// Why it matters: macOS's source list follows the system accent; a list
 	//   not marked as a sidebar must look as before.
 	const auto look = maclook::CreateMacLook();
@@ -563,8 +563,7 @@ TEST(ListTest, TheSourceListTakesTheAccentAndLeavesTheOtherListsAlone)
 	EXPECT_EQ(unfocusedText, red);
 	EXPECT_TRUE(differences.empty()) << differences.front();
 	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::SidebarList), 19);
-	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::SidebarOutline),
-		look->DefaultLabelSpacing(TextSystem::Default()));
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::SidebarOutline), 0);
 }
 
 
@@ -578,7 +577,8 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 	//   column not sorted by first;
 	//   DrawColumnTitleBackground() plain and pressed.
 	// Success criteria: Rows are at least 24 high (24 for NaN), titles 28;
-	//   a list's text begins 19 in, an outline list's at the label spacing;
+	//   a list's text begins 19 in, an outline list's where its item does
+	//   (0, OutlineRow() places the item);
 	//   the sorted title is bold, a column list has no lines between its
 	//   rows. The indicator is 7 x 4.5, its right 8 left
 	//   of the title's, 0.75 below the middle of the bar above the line, and
@@ -617,8 +617,7 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 	EXPECT_EQ(look->ListRowHeight(30), 30.0f);
 	EXPECT_EQ(look->ListRowHeight(std::numeric_limits<float>::quiet_NaN()), 24.0f);
 	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::List), 19.0f);
-	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::Outline),
-		look->DefaultLabelSpacing(TextSystem::Default()));
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::Outline), 0);
 	EXPECT_EQ(look->ColumnTitleHeight(19), 28.0f);
 	EXPECT_TRUE(look->BoldSortedColumnTitle());
 	EXPECT_FALSE(look->ColumnRowDividers());
@@ -692,6 +691,22 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 }
 
 
+// A string item that records the left edge of the frame it is drawn in.
+class EdgeItem : public BStringItem {
+public:
+	using BStringItem::BStringItem;
+
+	void DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
+		const gfx::Color& textColor, bool complete) override
+	{
+		left = frame.x0;
+		BStringItem::DrawItem(owner, context, frame, textColor, complete);
+	}
+
+	float left = -1;
+};
+
+
 // \a window in the macOS look.
 void
 UseMacLook(BWindow& window)
@@ -699,6 +714,117 @@ UseMacLook(BWindow& window)
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+}
+
+
+TEST(ListTest, AnOutlineListHasTheScreenshotsLayout)
+{
+	// What is tested: A BOutlineListView of 180 x 120 in the macOS look with
+	//   "Eins" (expanded, its children "Eins A" and "Eins B"), "Zwei"
+	//   (collapsed, with a child) and "Drei", light, rendered by Skia at
+	//   scale 2; once as it is, once marked as a sidebar (a source list).
+	//   Compared with the outline view and the source list of
+	//   mac-reference/screenshots/listen-fokus-tabelle.light.png (2x, the
+	//   rows from y = 520, the lists from x = 152 and 552): the chevrons of
+	//   "Eins" and "Zwei" as ink (60 darker than the background) in the
+	//   first 24 points of their rows; where each item begins, against
+	//   where the ink of its text begins in the screenshot (the tests have
+	//   no real fonts).
+	// Success criteria: Of the pixels where either image has ink, at least
+	//   50 % have it in both. Each item begins 1 point left of the
+	//   screenshot's ink (SF's capitals begin about 1 point right of their
+	//   origin), within 0.5: the screenshot's ink at 28 points for the top
+	//   level, 41 for a child, 40 in the source list. Measured: chevrons
+	//   59.4 % (outline) and 60.2 % (source list); 1 point further left or
+	//   right 35 to 45 %, at Haiku's place 0 % (macOS draws the chevron as an
+	//   image, its strokes differ at the edges).
+	// Why it matters: macOS puts the chevron 18 to 19 points in and indents
+	//   each level by 13 (12 in a source list); NewGUI's outline list asks
+	//   the look where (OutlineRow(), interface version 20).
+	struct Case {
+		bool			sidebar;
+		std::int32_t	x;
+	};
+	for (const Case& example : {Case{false, 152}, Case{true, 552}}) {
+		SCOPED_TRACE(example.sidebar ? "source list" : "outline");
+		const auto screenshot = ReadReference("screenshots/listen-fokus-tabelle.light.png");
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		const test::Image expected = Cropped(*screenshot, example.x, 520, 360, 240);
+
+		BWindow window({0, 0, 300, 200}, "outline");
+		UseMacLook(window);
+		auto* outline = static_cast<BOutlineListView*>(window.AddChild(
+			std::make_unique<BOutlineListView>(gfx::Rect{0, 0, 180, 120}, "outline")));
+		outline->SetSidebar(example.sidebar);
+		std::vector<EdgeItem*> items;
+		const auto item = [&items](const char* text, std::uint32_t level) {
+			auto made = std::make_unique<EdgeItem>(text, level);
+			items.push_back(made.get());
+			return made;
+		};
+		auto one = item("Eins", 0);
+		BListItem* oneItem = one.get();
+		(void)outline->AddItem(std::move(one));
+		(void)outline->AddUnder(item("Eins A", 1), oneItem);
+		(void)outline->AddUnder(item("Eins B", 1), oneItem);
+		auto two = item("Zwei", 0);
+		BListItem* twoItem = two.get();
+		(void)outline->AddItem(std::move(two));
+		(void)outline->AddUnder(item("Zwei A", 1), twoItem);
+		outline->Collapse(twoItem);
+		(void)outline->AddItem(item("Drei", 0));
+		const Palette palette = maclook::MacPalette(false);
+		const gfx::Caps caps;
+		const DrawEnvironment environment{caps, palette, TextSystem::Default(), 2};
+		gfx::Canvas canvas({0, 0, 180, 120});
+		canvas.DrawList(outline->RecordTree(environment), {0, 0});
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+			BackgroundOf(expected));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		// the chevrons of "Eins" and "Zwei", up to 12 points from the list's
+		// left edge, in their rows: of the pixels where either image has
+		// ink (60 darker than the background), those where both have
+		const test::Rgba8 background = expected.At(80, 4);
+		const auto ink = [&background](const test::Rgba8& pixel) {
+			return background.r + background.g + background.b
+				- (pixel.r + pixel.g + pixel.b) > 60;
+		};
+		int either = 0;
+		int both = 0;
+		for (const std::int32_t top : {0, 144}) {
+			for (std::int32_t y = top; y < top + 48; y++) {
+				for (std::int32_t x = 0; x < 48; x++) {
+					const bool drawn = ink(image->At(x, y));
+					const bool shot = ink(expected.At(x, y));
+					either += drawn || shot ? 1 : 0;
+					both += drawn && shot ? 1 : 0;
+				}
+			}
+		}
+		EXPECT_GE(both * 100, either * 50) << both << " of " << either;
+
+		// where the ink of the text begins in rows 0 ("Eins"), 2 ("Eins B"),
+		// 3 ("Zwei") and 4 ("Drei"), right of the chevrons
+		const EdgeItem* const shown[] = {items[0], items[1], items[2], items[3], items[5]};
+		const auto inkFrom = [](const test::Image& picture, std::int32_t row) {
+			const test::Rgba8 background = picture.At(350, row * 48 + 4);
+			for (std::int32_t x = 46; x < 300; x++) {
+				for (std::int32_t y = row * 48 + 8; y < row * 48 + 40; y++) {
+					const test::Rgba8 pixel = picture.At(x, y);
+					if (std::abs(pixel.r - background.r) + std::abs(pixel.g - background.g)
+						+ std::abs(pixel.b - background.b) > 200)
+						return x / 2.0f;
+				}
+			}
+			return -1.0f;
+		};
+		for (const std::int32_t row : {0, 2, 3, 4}) {
+			SCOPED_TRACE(row);
+			EXPECT_NEAR(shown[row]->left, inkFrom(expected, row) - 1, 0.5f);
+		}
+	}
 }
 
 

@@ -112,14 +112,16 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
 	//   the content, sliders, tabs and their content, switches, steppers,
 	//   menus with their rows, check marks and shadow, the rows of lists and
-	//   the latches of outline lists, of every kind of list including the
-	//   sidebars with their background, the group's and menu bar's
+	//   the latches of outline lists and the layout of their rows, of every
+	//   kind of list including the sidebars with their background, the
+	//   group's and menu bar's
 	//   backgrounds, labels) and its metrics and sizes, in any order, light
 	//   and dark, with arbitrary rectangles, states, border sides, colors,
 	//   orientations, opacities and labels.
 	// Success criteria: No call crashes or runs into undefined behaviour
 	//   (ASan, UBSan); every rectangle a frame or background method leaves is
-	//   finite, the menu's shadow insets and item margins are finite and not
+	//   finite, as is an outline row's layout of a finite row, the menu's
+	//   shadow insets and item margins are finite and not
 	//   negative, and the canvas finishes into a display list.
 	// Why it matters: Views hand the look their bounds and state as they are,
 	//   also empty, inverted or huge ones, and labels in any bytes; the look
@@ -294,6 +296,13 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 					static_cast<ListKind>(input.Byte() % 5))));
 				(void)look->BoldSortedColumnTitle();
 				(void)look->ColumnRowDividers();
+				{
+					const OutlineRowLayout row = look->OutlineRow(context.text, rect,
+						static_cast<std::int32_t>(input.Byte()) - 8,
+						static_cast<ListKind>(input.Byte() % 5));
+					MACLOOK_FUZZ_CHECK(!IsFinite(rect)
+						|| (IsFinite(row.latch) && std::isfinite(row.contentLeft)));
+				}
 				break;
 			case 35:
 			{
