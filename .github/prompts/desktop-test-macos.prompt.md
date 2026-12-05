@@ -1,5 +1,5 @@
 ---
-description: Den macOS-Look auf einem echten macOS-26-Desktop prüfen, kurz - Fenster bis an die Menüleiste, Spur beim Vergrößern, Referenzbilder ungemessener Zustände (nach NewGUI #320 und #321)
+description: Den macOS-Look auf einem echten macOS-26-Desktop prüfen, kurz - Menüs aus macOS' Glasmaterial (nach NewGUI #323)
 mode: agent
 ---
 
@@ -7,16 +7,10 @@ mode: agent
 
 ## Ziel
 
-Der Durchgang vom 2026-12-05 (Enter im Picker, Spur der Maus, Menüleiste; `docs/desktop-test-macos.md`) zeigte:
-
-- **Menüleiste:** Das Fenster ließ sich nur bis 24 pt unter die Menüleiste ziehen, weil macOS den Rahmen mit dem
-  Schatten über der Titelleiste unter ihr hält. NewGUI #321 hebt diese Grenze um die Höhe des Schattens an (über
-  `constrainFrameRect:toScreen:`). Ob macOS' Ziehen diese Methode fragt, ist offen; das klärt dieser Durchgang.
-- **Spur:** Beim Vergrößern standen noch Folgen von „takes the mouse“; NewGUI #320 behebt das.
-- **Enter im Picker:** Dunkel sowie Rot und Blau wurden nicht ausdrücklich bestätigt.
-- **Referenzbilder:** Einige Zustände zeichnet der Look nach Schätzung (`docs/mac-look-masse.md`): das Farbfeld
-  deaktiviert, offen und mit Fokus, den gedrückten Default-Button und die Breite des Fokusrings. Das Werkzeug
-  `tools/mac-reference/` rendert sie jetzt mit; es braucht keine Freigaben.
+Geöffnete Menüs des Looks sind jetzt aus macOS' eigenem Material (NewGUI #323, `NSVisualEffectView` mit dem
+Menü-Material hinter dem Popup): Was hinter dem Menü liegt, scheint verwischt durch, und den Schatten wirft macOS
+statt des Looks. Bisher war das Menü deckend in der gemessenen Farbe. Der Look legt noch keine Tönung über das
+Material; ob das Menü so wie ein natives aussieht, soll dieser Durchgang zeigen. Geprüft werden nur die Menüs.
 
 Das Ergebnis ist ein kurzer Bericht, **keine Änderung am Code**. Findest du einen Fehler, beschreibe ihn genau (was,
 wo, wie reproduzierbar); repariere ihn nicht.
@@ -25,8 +19,8 @@ wo, wie reproduzierbar); repariere ihn nicht.
 
 - **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
 - **Repository:** auf `main`, mit Submodul (`git submodule update --init`), `VCPKG_ROOT` gesetzt (siehe `README.md`).
-- **Stand:** `git -C external/NewGUI log --oneline -20` muss die Merges von NewGUI #320 und #321 zeigen; sonst
-  anhalten und melden.
+- **Stand:** `git -C external/NewGUI log --oneline -20` muss den Merge von NewGUI #323 zeigen, `git log --oneline -20`
+  den des Look-PRs „Menüs aus macOS' Glasmaterial“; sonst anhalten und melden.
 - **Ohne Freigaben:** „Bildschirmaufnahme“ und „Bedienungshilfen“ lassen sich auf diesem Mac nicht einschalten. Benutze
   weder `screencapture` noch simulierte Klicks und frag nicht danach. Klicks und Mausbewegungen macht der Benutzer: Sag
   ihm Schritt für Schritt, was er tun soll und wohin, und frag nach jedem Schritt, was er sieht. Screenshots macht er
@@ -43,68 +37,45 @@ Schlägt ein Build fehl: Fehlermeldung in den Bericht, anhalten und dem Benutzer
 
 ## Starten
 
-Einmal hell, einmal dunkel (`NGUI_COLOR_SCHEME=light` bzw. `dark`). Den hellen Lauf mit Spur:
+Einmal hell, einmal dunkel (`NGUI_COLOR_SCHEME=light` bzw. `dark`; das Erscheinungsbild des Systems in den
+Systemeinstellungen jeweils gleich einstellen, damit das native Menü zum Vergleich passt):
 
 ```sh
 NGUI_LOOK_PATH=<Verzeichnis des Plugins> NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look NGUI_COLOR_SCHEME=light \
-NGUI_TRACE_FRAME=1 <Pfad>/ngui_example_button 2> mac-reference/frame-trace.txt
+<Pfad>/ngui_example_button
 ```
 
-Den dunklen ohne `NGUI_TRACE_FRAME` und ohne Umleitung.
-
-Für C die Seite „Farben“ (englisch „Colors“) öffnen: oben Haikus Farbwähler (`BColorControl`), rechts unten die drei
-Farbfelder.
+Das Fenster so legen, dass ein buntes Schreibtischbild oder ein buntes Fenster (etwa ein Foto in Vorschau) unter dem
+Bereich liegt, in dem sich das Menü öffnet.
 
 ## Prüfen
 
-### A Menüleiste (hell, mit Spur)
+Je Farbschema:
 
-1. **Nach oben ziehen:** Der Benutzer zieht das NewGUI-Fenster an der Titelleiste so weit nach oben, wie es geht, und
-   lässt los. Erwartet: Die Oberkante der Titelleiste liegt direkt unter der Menüleiste wie bei einem Terminal-Fenster;
-   der Schatten über ihr verschwindet unter der Menüleiste. Screenshot des oberen Bildschirmrands
-   (`mac-reference/screenshots/desktop-menueleiste.hell.png`). Miss den Abstand zwischen Menüleiste und Oberkante der
-   Titelleiste in pt (Pixel im Screenshot durch 2).
-2. **Spur dazu:** In `frame-trace.txt` stehen Zeilen „macOS: frame top … limited to …, allowed …“? Wie viele, und die
-   letzte wörtlich. Keine solche Zeile heißt: macOS' Ziehen fragt die Methode nicht (dann ist Punkt 1 fehlgeschlagen,
-   und das ist das wichtigste Ergebnis).
-3. **Weiter oben loslassen:** Den Zeiger beim Ziehen bis in die Menüleiste führen. Erwartet: Das Fenster bleibt mit der
-   Titelleiste unter der Menüleiste, verschwindet nicht darunter.
-4. **Zurück:** Das Fenster wieder nach unten ziehen; es folgt der Maus ohne Sprung.
-
-### B Spur beim Vergrößern (hell, mit Spur)
-
-5. **Vergrößern:** An der rechten unteren Ecke das Fenster ein paar Mal größer und kleiner ziehen, dann die Maus
-   hinaus- und wieder hineinbewegen. Erwartet: in `frame-trace.txt` keine Folge von „takes the mouse“ beim Ziehen, je
-   Übertritt über den Rand eine Zeile. Zähle (`grep -c "ignores the mouse"`, `grep -c "takes the mouse"`, `wc -l`).
-
-### C Enter im Picker (dunkel)
-
-6. **Grün, Rot, Blau:** Seite „Farben“, Klick auf das obere Farbfeld, im Picker nacheinander in die Felder für Grün,
-   Rot und Blau je eine neue Zahl tippen und Enter. Erwartet: Die Farbe ändert sich jedes Mal sofort, der Picker bleibt
-   offen, die Beschriftung zeigt nicht „… geklickt“.
-
-### D Referenzbilder (ohne Klicks)
-
-7. **Tastaturnavigation:** Buttons nehmen den Fokus unter macOS nur mit „Tastaturnavigation“ (Systemeinstellungen →
-   Tastatur). Der Benutzer schaltet sie für diesen Punkt ein und danach wieder in den alten Zustand.
-8. **Rendern:** `tools/mac-reference/run.sh` (siehe `tools/mac-reference/README.md`). Während des Laufs erscheinen kurz
-   Fenster und das Farbpanel; nicht bedienen. Baut das Werkzeug nicht: Fehlermeldung in den Bericht, Teil D
-   überspringen, nichts am Werkzeug ändern.
-9. **Übernehmen:** Aus `build/mac-reference` nach `mac-reference/` kopieren, je `light`/`dark` und `1x`/`2x`:
-   `colorwell-<default|minimal|expanded>-disabled`, `colorwell-<default|minimal|expanded>-active`,
-   `colorwell-default-focused`, `button-default-pressed`, `button-focused`, `textfield-focused`. Andere Bilder dort
-   nicht ersetzen. Aus `metrics.txt` die Zeilen mit `focused=` wörtlich in den Bericht.
+1. **Durchscheinend:** Auf der Seite „Bedienelemente“ das Menü eines Popup-Buttons öffnen (etwa „Skalenstriche:“),
+   so dass es über den bunten Hintergrund reicht. Erwartet: Das Bunte scheint verwischt durch das Menü; die Einträge
+   sind gut lesbar. Screenshot (`mac-reference/screenshots/desktop-glas.<hell|dunkel>.png`).
+2. **Form:** Das Material hat dieselben runden Ecken wie das Menü (kein eckiger Rest an den Ecken), der feine Rand
+   liegt darauf, die gewählte Zeile ist ein blaues, gerundetes Feld wie bisher.
+3. **Schatten:** Um das Menü liegt ein weicher Schatten (jetzt der von macOS), auch über dem NewGUI-Fenster. Kein
+   dunkler Streifen im Menü selbst.
+4. **Vergleich:** Ein natives Menü über demselben Hintergrund öffnen, etwa das Menü „Text“ (oder ein anderes) in der
+   Menüleiste oben, oder ein Kontextmenü im Finder, so dass es über demselben bunten Bereich liegt. Screenshot
+   (`desktop-glas-nativ.<hell|dunkel>.png`). Beschreibe: Ist das native Menü heller, dunkler oder gleich? Mehr oder
+   weniger durchscheinend? Gleich stark verwischt? Rand und Schatten gleich?
+5. **Bedienen:** Ein Eintrag lässt sich wählen, das Menü schließt, die Auswahl des Popup-Buttons ändert sich; Klick
+   daneben schließt es. Wie bisher.
 
 Zu jedem Punkt: bestanden oder nicht, und was der Benutzer sieht. Bei einem Fehler zusätzlich
-`desktop-kurz-<punkt>.<hell|dunkel>.png`.
+`desktop-glas-<punkt>.<hell|dunkel>.png`.
 
 ## Bericht
 
 - In `docs/desktop-test-macos.md` oben ein neuer Abschnitt mit Datum: macOS-Version, Stand (`git rev-parse --short
-  HEAD` und der des Submoduls), die Punkte mit „bestanden“ oder „fehlgeschlagen“ und Beobachtung, bei 1 der Abstand,
-  bei 2 und 5 die Zählung.
-- `mac-reference/frame-trace.txt`, die Screenshots und die neuen Referenzbilder aus D mit in den PR.
-- Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/desktop-test-macos-kurz-5`.
+  HEAD` und der des Submoduls), die Punkte je Farbschema mit „bestanden“ oder „fehlgeschlagen“ und Beobachtung, bei 4
+  der Vergleich mit dem nativen Menü.
+- Die Screenshots mit in den PR.
+- Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/desktop-test-macos-glas`.
 
 ## Regeln
 
