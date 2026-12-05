@@ -4,6 +4,25 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (nach Look #48 und NewGUI #314: Ecke innen, Größen-Cursor)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | Look `ddca62e`, NewGUI `fd5aafe` |
+| Start | hell, `NGUI_WINDOW_FRAMES=look`, `NGUI_TRACE_FRAME=1` (`mac-reference/frame-trace.txt`) |
+
+| Nr. | Punkt | Ergebnis | Beobachtung |
+| --- | --- | --- | --- |
+| 1 | Vergrößern an der Ecke innen (rechts und links unten) | bestanden | Fenster wird größer und kleiner wie erwartet, Größen-Cursor bleibt beim Ziehen |
+| 2 | Vergrößern an der Ecke außen und an der rechten Kante | bestanden | wie erwartet |
+| 3 | Klick durch den Schatten und Gegenprobe innen | bestanden | Fenster dahinter aktiv, Ampel grau; Klick innen aktiviert wieder |
+| 4 | Verschieben an der Titelleiste | bestanden | folgt der Maus, keine Reste, kein Flackern |
+| 5 | Größen-Cursor an Rändern und Ecken | bestanden | wie erwartet |
+
+Es gab keine Fehler und keine Screenshots. Am Code wurde nichts geändert.
+
 # Kurzdurchgang 2026-12-05 (nach NewGUI #313: Vergrößern, Schatten, Verschieben)
 
 | | |
