@@ -4,6 +4,55 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Durchgang 2026-12-06: offene Messbilder (Referenzbilder, Fokusring, Ampel, Werkzeugleiste)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-06 |
+| macOS | 26.7.3 |
+| Stand | `a4dbb49` |
+| Programm | natives Demo (`tools/mac-reference/run.sh`, `demo.sh`, `demo.sh toolbar`) |
+
+`AppleKeyboardUIMode` war vorher 2 (Tastaturnavigation an) und blieb unverändert; es war nichts zurückzustellen. Das
+Referenzfenster zeigte „Tastaturnavigation an“. Am Code wurde nichts geändert.
+
+**Teil R, Referenzbilder** (`run.sh` ohne Fehler): nach `mac-reference/` kopiert, je `.light`/`.dark`, `1x`/`2x`:
+`checkbox-on-pressed`, `checkbox-off-pressed`, `radio-on-pressed`, `popup-disabled`, `table-inset-multi`.
+
+- `cmp` gegen die ungedrückten `.light.2x`-Bilder: `checkbox-on`, `checkbox-off` und `radio-on` sind **verschieden**
+  vom gedrückten Bild; der Druck ist angekommen.
+- `table-inset-multi.light.2x.png`: zwei Zeilen („Zwei“, „Drei“) sind blau hinterlegt.
+
+| Schritt | hell | dunkel |
+| --- | --- | --- |
+| A Fokusring Checkbox | gemacht | gemacht |
+| A Fokusring Radio | gemacht | gemacht |
+| A Fokusring Slider | gemacht | gemacht |
+| A Fokusring Farbfeld | gemacht (zweiter Versuch) | gemacht |
+| B1 Ampel mit × − + | gemacht (zweiter Versuch) | gemacht |
+| B2 Ampel gedrückt (ganzer Bildschirm) | gemacht | gemacht |
+| C Werkzeugleiste, Papierkorb unter der Maus | gemacht | gemacht |
+| C Werkzeugleiste, Papierkorb gedrückt (ganzer Bildschirm) | gemacht | gemacht |
+
+Antworten des Benutzers: Tastaturnavigation „es steht an“; Papierkorb unter der Maus hinterlegt: hell „ja“, dunkel „ja“.
+Bei B2 (Ampel gedrückt) ging das Fenster nach dem Loslassen in beiden Durchgängen zu; das Demo wurde neu gestartet.
+
+Screenshots (`mac-reference/screenshots/`), geprüft beim Ablegen:
+
+- `desktop-fokus3-checkbox.{hell,dunkel}.png`, `-radio`, `-slider`: jeweils nur das Control mit blauem Fokusring, kein
+  Menü.
+- `desktop-fokus3-farbfeld.{hell,dunkel}.png`: Farbfeld mit blauem Rahmen. Der erste helle Versuch zeigte nur einen
+  hellgrauen Rand (Fokus lag nicht auf dem Farbfeld) und wurde wiederholt.
+- `desktop-ampel4.{hell,dunkel}.png`: ganzes Referenzfenster, × − + in den drei Knöpfen sichtbar. Der erste helle Versuch
+  zeigte keine Zeichen und wurde wiederholt.
+- `desktop-ampel4-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der rote Knopf ist gedrückt (Zeiger darauf). Im
+  Hintergrund sind Terminal und Demo-Fenster „Hintergrund“ zu sehen.
+- `desktop-toolbar.{hell,dunkel}.png`: ganzes Fenster „Werkzeugleiste“, Papierkorb hinterlegt.
+- `desktop-toolbar-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der Papierkorb ist gedrückt (Zeiger darauf). Im
+  Hintergrund ist ein Browserfenster mit Anmelde-URL sichtbar; auf Wunsch des Benutzers trotzdem aufgenommen.
+
+Ausgemessen und in den Look übernommen ist noch nichts; das folgt später.
+
 # Kurzdurchgang 2026-12-05 (7): Menü ohne dunklen Außenrand (nach NewGUI #326), Fokusring, Ampel
 
 | | |
