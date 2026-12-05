@@ -4,6 +4,42 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (3): Menüleiste, Spur beim Vergrößern, Enter im Picker, Referenzbilder (nach NewGUI #320 und #321)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `64b7221` (Repository), `527085b` (Submodul `external/NewGUI`, Merge von #321; #320 liegt davor) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+
+| Punkt | Ergebnis | Beobachtung |
+| --- | --- | --- |
+| 1 Nach oben ziehen | fehlgeschlagen | Die Titelleiste bleibt 24 pt unter der Menüleiste (Screenshot: Menüleiste endet bei 66 px, Titelleiste beginnt bei 114 px, Differenz 48 px = 24 pt; `desktop-menueleiste.hell.png`). Die Grenze von NewGUI #321 greift nicht. |
+| 2 Spur dazu | fehlgeschlagen | 0 Zeilen „macOS: frame top … limited to …, allowed …“ in `frame-trace.txt` (226 Zeilen). macOS' Ziehen fragt `constrainFrameRect:toScreen:` im Fenster also nicht. |
+| 3 Weiter oben loslassen | fehlgeschlagen | Mit dem Zeiger in der Menüleiste bleibt das Fenster mit Abstand unter der Titelleiste stehen und lässt sich nicht weiter schieben. Es verschwindet nicht unter der Menüleiste. |
+| 4 Zurück | bestanden | Das Fenster folgt der Maus ohne Sprung. |
+| 5 Spur beim Vergrößern | bestanden | Benutzer: funktioniert wie erwartet. `grep -c "ignores the mouse"` = 16, `grep -c "takes the mouse"` = 15, `wc -l` = 226; die Zeilen wechseln sich ab, keine Folge von „takes the mouse“. |
+| 6 Enter im Picker (dunkel) | bestanden | Grün, Rot und Blau: Die Farbe ändert sich jedes Mal sofort, die Beschriftung zeigt den Farbcode, nicht „… geklickt“. |
+| 7 Tastaturnavigation | bestanden | War vorher aus; der Benutzer schaltete sie für Punkt 8 ein und danach wieder aus. |
+| 8 Rendern | bestanden | `tools/mac-reference/run.sh`: 212 Bilder, `metrics.txt`, `colors.txt`. |
+| 9 Übernehmen | bestanden | 48 Bilder nach `mac-reference/` kopiert (`colorwell-{default,minimal,expanded}-{disabled,active}`, `colorwell-default-focused`, `button-default-pressed`, `button-focused`, `textfield-focused`, je hell/dunkel, 1x/2x). |
+
+Zeilen mit `focused=` aus `metrics.txt`:
+
+```
+light colorwell-default-focused focused=yes
+light button-focused focused=yes
+light textfield-focused focused=yes
+dark colorwell-default-focused focused=yes
+dark button-focused focused=yes
+dark textfield-focused focused=yes
+```
+
+Wichtigstes Ergebnis: Punkt 1 bis 3 schlagen fehl. Die 24 pt bleiben, und die Methode wird beim Ziehen nicht gefragt.
+
 # Kurzdurchgang 2026-12-05 (2): Enter im Picker, Spur der Maus, Menüleiste (nach NewGUI #318 und #319)
 
 | | |
