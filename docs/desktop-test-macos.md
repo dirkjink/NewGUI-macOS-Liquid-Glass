@@ -4,6 +4,39 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (7): Menü ohne dunklen Außenrand (nach NewGUI #326), Fokusring, Ampel
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `f8c2164` (Repository), `d41fbfc` (Submodul `external/NewGUI`, Merge von #326) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`; natives Demo `tools/mac-reference/demo.sh` |
+
+Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 2 (Tastaturnavigation an) und blieb unverändert; es
+war nichts zurückzustellen. Am Code wurde nichts geändert.
+
+| Schritt | hell | dunkel |
+| --- | --- | --- |
+| A Menü: dunkle, scharfe Außenlinie? | bestanden: „nein“ | bestanden: „nein“ |
+| B1 Fokusring Button „Klick mich“ | bestanden (Rahmen am richtigen Button) | bestanden (Rahmen am richtigen Button) |
+| B2 Fokusring Textfeld „Name:“ | Screenshot gemacht | Screenshot gemacht |
+| B3 Button-Rahmen NewGUI vs. nativ | bestanden: „gleich breit“ | bestanden: „gleich breit“ |
+| B3 Textfeld-Rahmen NewGUI vs. nativ | bestanden: „gleich breit“ | bestanden: „gleich breit“ |
+| C1 Ampel mit × − + | bestanden (Zeichen sichtbar) | bestanden (Zeichen sichtbar) |
+
+Screenshots (`mac-reference/screenshots/`), geprüft beim Ablegen:
+
+- `desktop-glas4.hell.png`, `desktop-glas4.dunkel.png`: ganzes Menü „Zurücksetzen/Über“ mit Teil des Buttons; keine
+  dunkle Außenlinie erkennbar, nur ein feiner heller Rand (dunkel).
+- `desktop-fokus2-button.hell.png`, `desktop-fokus2-button.dunkel.png`: „Klick mich“ mit breitem blauen Fokusring;
+  kein anderes Element hat den Ring (anders als im letzten Durchgang, wo hell „Option 12“ ihn hatte).
+- `desktop-fokus2-textfeld.hell.png`, `desktop-fokus2-textfeld.dunkel.png`: Feld „Name:“ mit blauem Fokusring.
+- `desktop-fokus2-button-nativ.dunkel.png`: natives „Abbrechen“ mit blauem Fokusring.
+- `desktop-ampel3.hell.png`, `desktop-ampel3.dunkel.png`: die drei Knöpfe mit sichtbaren Zeichen × − +.
+
+Der Vergleich der Ringbreiten beruht auf dem Augenmaß des Benutzers, nicht auf einer Pixelmessung.
+
 # Kurzdurchgang 2026-12-05 (6): Glas-Menüs mit Tönung (nach NewGUI #325), Fokusring, Ampel
 
 | | |
