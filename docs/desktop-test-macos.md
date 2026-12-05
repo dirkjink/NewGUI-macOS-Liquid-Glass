@@ -4,6 +4,33 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05: Source List und Zeilen der Gliederung (nach NewGUI #315/#316)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `edcfa21` (Repository), `522d080` (Submodul `external/NewGUI`, Merge von #316) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Die Seite heißt im Programm „Listen“.
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 1 Hintergrund | bestanden | bestanden | Rechte Liste über die ganze Fläche grau (hell heller/dunkel dunkler abgesetzt), auch unter der letzten Zeile; linke Liste ohne. |
+| 2 Auswahl mit Fokus | bestanden | bestanden | Zeile blau, gerundet, seitlich eingerückt, Text weiß (hell „BCheckBox“, dunkel „Controls“). |
+| 3 Auswahl ohne Fokus | bestanden | bestanden | Auswahl rechts grau, Text blau (`desktop-2-start.hell.png`, `desktop-sourcelist-3.dunkel.png`). |
+| 4 Winkel | bestanden | bestanden | Winkel zeigen nach unten/rechts, Klick klappt auf und zu. |
+| 5 Zeilen | bestanden | bestanden | Am Screenshot (2×) gemessen, hell: Chevron ≈ 19 pt, Text oberste Ebene ≈ 27,5 pt, je Ebene +12 pt. Klick auf Chevron klappt, Klick auf Text wählt. |
+| 6 Vergleich Finder | bestanden | bestanden | Nach Angabe des Benutzers keine sichtbare Abweichung. |
+
+Beobachtung ohne Wertung: In `desktop-sourcelist.dunkel.png` ist an der linken (einfachen) Liste keine graue Auswahl
+für „Storage Kit“ sichtbar, obwohl das Programm „Gewählt: Storage Kit“ zeigt; hell ist sie sichtbar. Nicht Teil der
+Source List und nicht weiter untersucht.
+
+Screenshots: `desktop-sourcelist.hell.png`, `desktop-sourcelist.dunkel.png`, `desktop-sourcelist-3.dunkel.png`,
+`desktop-2-start.hell.png` (alle in `mac-reference/screenshots/`).
+
 # Kurzdurchgang 2026-12-05, zweiter Durchlauf (nach Look #48 und NewGUI #314: Ecke innen, Größen-Cursor)
 
 | | |
