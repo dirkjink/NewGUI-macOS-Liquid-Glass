@@ -4,6 +4,29 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (4): Menüs aus macOS' Glasmaterial (nach NewGUI #323)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `b74d6d3` (Repository), `6d47d84` (Submodul `external/NewGUI`, Merge von #323) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 1 Durchscheinend | fehlgeschlagen | fehlgeschlagen | Hell: Das Menü ist nicht (halb) transparent, nichts scheint verwischt durch. Dunkel: nicht durchscheinend, hellgrau mit weißer Schrift. Das Material wirkt nicht (`desktop-glas.hell.png`, `desktop-glas.dunkel.png`). |
+| 2 Form | nicht prüfbar (Material nicht sichtbar) | nicht prüfbar (Material nicht sichtbar) | Benutzer: Hell „wie vorher“, dunkel „ok“; ein Unterschied zum bisherigen deckenden Menü ist nicht erkennbar. |
+| 3 Schatten | nicht prüfbar (Material nicht sichtbar) | nicht prüfbar (Material nicht sichtbar) | Wie Punkt 2: hell „wie vorher“, dunkel „ok“. Ob der Schatten von macOS stammt, ließ sich nicht beobachten. |
+| 4 Vergleich | bestanden (Vergleich) | bestanden (Vergleich) | Das native Menü ist über demselben Hintergrund durchscheinend, das des Looks nicht (`desktop-glas-nativ.hell.png`, `desktop-glas-nativ.dunkel.png`). Helligkeit, Unschärfe, Rand und Schatten ließen sich daher nicht vergleichen. |
+| 5 Bedienen | bestanden | bestanden | Eintrag wählen, Menü schließt, Auswahl ändert sich; Klick daneben schließt. |
+
+Fazit: Das Glasmaterial erscheint auf dem Desktop weder hell noch dunkel; das Menü bleibt deckend. Ursache nicht
+untersucht (Code bewusst nicht angefasst). Zu prüfen wäre, ob die `NSVisualEffectView` (`CocoaMaterials.mm`,
+`NSVisualEffectBlendingModeBehindWindow`) hinter dem Menüfenster liegt und ob der Look das Menü noch deckend zeichnet.
+
 # Kurzdurchgang 2026-12-05 (3): Menüleiste, Spur beim Vergrößern, Enter im Picker, Referenzbilder (nach NewGUI #320 und #321)
 
 | | |
