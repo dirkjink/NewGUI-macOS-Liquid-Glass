@@ -13,6 +13,7 @@
 
 #include <maclook/MacLook.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -44,10 +45,11 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	//   135 x 117, light and dark; DrawMenuItemBackground() of a row of 24
 	//   activated (the selected item) and not.
 	// Success criteria: The menu's corners are rounded 13; its background is
-	//   the menu color in a rounded rectangle of 13 with an edge of 1 around
-	//   it, and the rectangle shrinks by the edge. The edge is one ring dark;
-	//   light, a ring of 0.5 (black at 20 %) and a white one of 0.5 inside it
-	//   (mac-reference/screenshots/menu.light.png). The selected row is a
+	//   the menu color in a rounded rectangle inside a line of 0.5, and the
+	//   rectangle shrinks by 1. The edge is that line (black at 20 % light,
+	//   #060706 dark) and a highlight inside it, light white 0.5 wide, dark
+	//   white at 28 % 1 wide (mac-reference/screenshots/menu.light.png,
+	//   menu-dark.png): two rings each. The selected row is a
 	//   rounded rectangle of 7, 5 in from the menu's sides, in the selection
 	//   color; a row that is not selected draws nothing.
 	// Why it matters: macOS rounds its menus and their selected row; NewGUI
@@ -87,12 +89,14 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	}, palette);
 
 	EXPECT_EQ(look->MenuCornerRadius(), 13);
-	EXPECT_NE(background.find("FillRRect rrect=[0 0 135 117] radii=(13 13 13 13)"),
+	EXPECT_NE(background.find("FillRRect rrect=[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5)"),
 		std::string::npos) << background;
 	EXPECT_EQ(count(background, "FillRing"), 2) << background;
-	EXPECT_NE(background.find("[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5)"),
-		std::string::npos) << background;
-	EXPECT_EQ(count(darkBackground, "FillRing"), 1) << darkBackground;
+	EXPECT_NE(background.find("[1 1 134 116] radii=(12 12 12 12)"), std::string::npos)
+		<< background;
+	EXPECT_EQ(count(darkBackground, "FillRing"), 2) << darkBackground;
+	EXPECT_NE(darkBackground.find("[1.5 1.5 133.5 115.5] radii=(11.5 11.5 11.5 11.5)"),
+		std::string::npos) << darkBackground;
 	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
 	EXPECT_EQ(darkMenu, menu);
 	EXPECT_NE(selected.find("FillRRect rrect=[5 29 130 53] radii=(7 7 7 7)"),
@@ -101,18 +105,21 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 }
 
 
-TEST(MenuTest, OverAMaterialOnlyTheEdgeIsDrawn)
+TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn)
 {
-	// What is tested: MaterialTint() for a menu (the only material);
-	//   DrawMenuBackground() of a menu of 135 x 117, light and dark, with
-	//   DrawContext::materials (the window system draws macOS's material
-	//   behind the menu, NewGUI specification 18.20).
-	// Success criteria: A menu wants a material, with a tint that draws
-	//   nothing (alpha 0). Over it the background fills nothing: no rounded
-	//   rectangle of 13, only the edge, two rings light and one dark, and the
-	//   rectangle still shrinks by the edge.
+	// What is tested: MaterialTint() for a menu (the only material), light
+	//   and dark; DrawMenuBackground() of a menu of 135 x 117, light and
+	//   dark, with DrawContext::materials (the window system draws macOS's
+	//   material behind the menu, NewGUI specification 18.20).
+	// Success criteria: A menu wants a material, tinted black at 3 % light
+	//   and white at 4 % dark (desktop-glas2-nativ.*.png against
+	//   desktop-glas2-glass.*.png). Over it the background is that tint
+	//   inside the line, not the menu color, and the edge as without a
+	//   material (two rings); the rectangle still shrinks by 1.
 	// Why it matters: macOS's menus are its material, which blurs what lies
-	//   behind them; an opaque fill of the look would hide it.
+	//   behind them; an opaque fill of the look would hide it, and without
+	//   the tint the glass is lighter (light) or darker (dark) than macOS's
+	//   menus.
 	const auto look = maclook::CreateMacLook();
 	const auto recorded = [&](gfx::Rect& menu, bool dark) {
 		const Palette palette = maclook::MacPalette(dark);
@@ -136,14 +143,87 @@ TEST(MenuTest, OverAMaterialOnlyTheEdgeIsDrawn)
 
 	const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
 		maclook::MacPalette(false));
+	const std::optional<gfx::Color> darkTint = look->MaterialTint(Material::Menu,
+		maclook::MacPalette(true));
 	ASSERT_TRUE(tint.has_value());
-	EXPECT_EQ(tint->a, 0);
-	EXPECT_EQ(light.find("FillRRect"), std::string::npos) << light;
+	ASSERT_TRUE(darkTint.has_value());
+	EXPECT_EQ(*tint, (gfx::Color{0, 0, 0, 0.03f}));
+	EXPECT_EQ(*darkTint, (gfx::Color{1, 1, 1, 0.04f}));
+	EXPECT_NE(light.find("FillRRect rrect=[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5) "
+		"color=(0 0 0 0.03)"), std::string::npos) << light;
 	EXPECT_EQ(count(light, "FillRing"), 2) << light;
-	EXPECT_EQ(dark.find("FillRRect"), std::string::npos) << dark;
-	EXPECT_EQ(count(dark, "FillRing"), 1) << dark;
+	EXPECT_NE(dark.find("FillRRect rrect=[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5) "
+		"color=(1 1 1 0.04)"), std::string::npos) << dark;
+	EXPECT_EQ(count(dark, "FillRing"), 2) << dark;
+	EXPECT_EQ(count(light, "FillRRect"), 1) << light;
+	EXPECT_EQ(count(dark, "FillRRect"), 1) << dark;
 	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
 	EXPECT_EQ(darkMenu, menu);
+}
+
+
+TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt)
+{
+	// What is tested: DrawMenuShadow() of a menu of 140 x 94 at (20, 16),
+	//   light and dark, with and without DrawContext::materials, rendered by
+	//   Skia at scale 2 on transparent.
+	// Success criteria: With materials nothing is drawn on the menu (every
+	//   pixel inside its rounded rectangle, 1 in from its edge, stays
+	//   transparent); beside it, 2 and 8 out from the middle of each side,
+	//   the shadow is as without materials (alpha within 2 of 255).
+	// Why it matters: The menu is macOS's glass then (NewGUI specification
+	//   18.20); the shadow under it would show through, but beside it, it
+	//   is macOS's menu shadow as measured.
+	const auto look = maclook::CreateMacLook();
+	const gfx::Rect menu{20, 16, 160, 110};
+	for (const bool dark : {false, true}) {
+		SCOPED_TRACE(dark ? "dark" : "light");
+		const Palette palette = maclook::MacPalette(dark);
+		const auto rendered = [&](bool materials) {
+			gfx::Canvas canvas({0, 0, 180, 140});
+			const gfx::Caps caps;
+			DrawContext context{canvas, caps, palette, TextSystem::Default(), 2, nullptr,
+				materials};
+			look->DrawMenuShadow(context, menu);
+			gfx::SkiaBackend backend;
+			return test::RenderToImage(backend, *canvas.Finish(), 2, gfx::Color{0, 0, 0, 0});
+		};
+		const auto beside = rendered(true);
+		const auto under = rendered(false);
+		ASSERT_TRUE(beside.has_value()) << beside.error().message;
+		ASSERT_TRUE(under.has_value()) << under.error().message;
+
+		// inside the menu's rounded rectangle of 13, 1 in
+		int drawnOn = 0;
+		for (std::int32_t y = 0; y < beside->Height(); y++) {
+			for (std::int32_t x = 0; x < beside->Width(); x++) {
+				const float px = (static_cast<float>(x) + 0.5f) / 2;
+				const float py = (static_cast<float>(y) + 0.5f) / 2;
+				const float r = 12;
+				const float cx = std::clamp(px, menu.x0 + 1 + r, menu.x1 - 1 - r);
+				const float cy = std::clamp(py, menu.y0 + 1 + r, menu.y1 - 1 - r);
+				const float dx = px - cx;
+				const float dy = py - cy;
+				const bool inside = px > menu.x0 + 1 && px < menu.x1 - 1 && py > menu.y0 + 1
+					&& py < menu.y1 - 1 && dx * dx + dy * dy <= r * r;
+				if (inside && beside->At(x, y).a != 0)
+					drawnOn++;
+			}
+		}
+		EXPECT_EQ(drawnOn, 0);
+		const float midX = (menu.x0 + menu.x1) / 2;
+		const float midY = (menu.y0 + menu.y1) / 2;
+		for (const float out : {2.0f, 8.0f}) {
+			const gfx::Point points[] = {{midX, menu.y0 - out}, {midX, menu.y1 + out},
+				{menu.x0 - out, midY}, {menu.x1 + out, midY}};
+			for (const gfx::Point& point : points) {
+				const auto x = static_cast<std::int32_t>(point.x * 2);
+				const auto y = static_cast<std::int32_t>(point.y * 2);
+				EXPECT_NEAR(beside->At(x, y).a, under->At(x, y).a, 2)
+					<< "at (" << point.x << ", " << point.y << ")";
+			}
+		}
+	}
 }
 
 
@@ -248,6 +328,58 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots)
 				return below || right;
 			});
 		EXPECT_TRUE(agreement.AtLeast(93))
+			<< agreement.matching << " of " << agreement.compared;
+	}
+}
+
+
+TEST(MenuTest, ItsEdgeMatchesTheScreenshots)
+{
+	// What is tested: DrawMenuShadow() and DrawMenuBackground() of the menu
+	//   of mac-reference/screenshots/menu.light.png and menu-dark.png as in
+	//   ItsShadowMatchesTheScreenshots (2x, the menu from (311, 483) to
+	//   (593, 671)), light and dark; compared on the menu's left and right
+	//   edge, the three pixels inside it (x 311 to 313 and 590 to 592), from
+	//   y 545 to 595, where nothing lies on it.
+	// Success criteria: At least 75 % of the compared pixels are within 8 of
+	//   the screenshot in every component. Measured: 82.4 % light and 78.1 %
+	//   dark; the rest is mostly the left highlight, where macOS's glass
+	//   refracts the green behind it (#F1FFF1 light, #658166 dark).
+	// Why it matters: macOS 26 edges its menus with a line of 0.5 pt over
+	//   what lies behind them and a highlight inside it, 1 pt wide in dark
+	//   mode; a dark menu without it looks flat.
+	const auto look = maclook::CreateMacLook();
+	for (const bool dark : {false, true}) {
+		const std::string file = dark ? "menu-dark.png" : "menu.light.png";
+		SCOPED_TRACE(file);
+		const auto screenshot = ReadReference("screenshots/" + file);
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		// the part from (300, 470), 350 x 230 pixels
+		test::Image expected(350, 230);
+		for (std::int32_t y = 0; y < 230; y++) {
+			for (std::int32_t x = 0; x < 350; x++)
+				expected.Set(x, y, screenshot->At(300 + x, 470 + y));
+		}
+		const Palette palette = maclook::MacPalette(dark);
+		gfx::Canvas canvas({0, 0, 175, 115});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+		gfx::Rect menu{5.5f, 6.5f, 146.5f, 100.5f};
+		look->DrawMenuShadow(context, menu);
+		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
+		gfx::SkiaBackend backend;
+		// on the window's color, taken right of the menu
+		const test::Rgba8 window = expected.At(340, 90);
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+			gfx::Color::FromRgba8(window.r, window.g, window.b, 255));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		const Agreement agreement = Compare(*image, expected, 8,
+			[](std::int32_t x, std::int32_t y) {
+				const bool edge = (x >= 11 && x < 14) || (x >= 290 && x < 293);
+				return edge && y >= 75 && y < 126;
+			});
+		EXPECT_TRUE(agreement.AtLeast(75))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }

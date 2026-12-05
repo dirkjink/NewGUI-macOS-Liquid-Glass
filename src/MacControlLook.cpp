@@ -221,16 +221,24 @@ constexpr float kStepperDisabledChevronOpacity = 0.3f;
 
 // The menu (measured by hand, docs/mac-look-masse.md section 4): its corners
 // rounded 13, its material where the platform has materials (NewGUI
-// specification 18.20: macOS's own, blurring what is behind) with nothing
-// over it yet (kMenuMaterialTint, not measured), else opaque in the measured
-// color; an edge of 1 pt; the selected row rounded 7, 5 pt in from the
-// sides. The edge: dark #060706; light (mac-reference/screenshots/
-// menu.light.png, 2x) a line of 0.5 pt, black at 20 %, and inside it a
-// highlight of 0.5 pt, white.
+// specification 18.20: macOS's own, blurring what is behind) with a tint
+// over it, else opaque in the measured color; an edge; the selected row
+// rounded 7, 5 pt in from the sides. The edge (mac-reference/screenshots/
+// menu.light.png, menu-dark.png, desktop-glas2-nativ.*.png, 2x): a line of
+// 0.5 pt, light black at 20 %, dark #060706, and inside it a highlight, light
+// 0.5 pt white, dark 1 pt white at 28 % (#5D615F and #666C6A over #242726);
+// what lies inside starts 1 pt in. The tint (desktop-glas2-nativ.*.png over
+// NewGUI's window, against desktop-glas2-glass.*.png, macOS's glass without
+// it): light black at 3 % (#FAFAFA becomes #F2F2F2; macOS's menu #F0F6FA to
+// #F3F9FD over white), dark white at 4 % (#1D1D1D becomes #262626; macOS's
+// #222629 to #262A2D over #1E1E1E).
 constexpr float kMenuRadius = 13;
 constexpr Shade kMenuEdge{Hex(0x000000, 0.2f), Hex(0x060706)};
-constexpr gfx::Color kLightMenuHighlight = Hex(0xFFFFFF);
-constexpr gfx::Color kMenuMaterialTint{0, 0, 0, 0};
+constexpr float kMenuEdgeLine = 0.5f;
+constexpr Shade kMenuHighlight{Hex(0xFFFFFF), Hex(0xFFFFFF, 0.28f)};
+constexpr float kMenuHighlightWidth = 0.5f;
+constexpr float kDarkMenuHighlightWidth = 1;
+constexpr Shade kMenuMaterialTint{Hex(0x000000, 0.03f), Hex(0xFFFFFF, 0.04f)};
 // The menu's shadow (mac-reference/screenshots/menu.light.png, menu-dark.png,
 // 2x, measured on the window below it): black, at the menu's edge 9 % above,
 // 13.5 % beside and 18 % below it (dark 10, 15 and 23 %), fading out over
@@ -877,41 +885,45 @@ void
 MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 	const gfx::Color& /*base*/, ControlStateFlags /*flags*/, BorderFlags /*borders*/) const
 {
-	// the material, rounded, inside an edge of 1 pt; its corners are the
-	// popup's (MenuCornerRadius())
+	// the material, rounded, inside its edge; its corners are the popup's
+	// (MenuCornerRadius()), what lies inside starts 1 pt in
 	if (rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
 		return;
 	const Palette& palette = context.palette;
 	const gfx::RRect outer{rect, gfx::Radii::Uniform(kMenuRadius)};
 	const gfx::Rect inside{rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
 		rect.y1 - kLineWidth};
-	const gfx::RRect inner{inside, gfx::Radii::Uniform(kMenuRadius - kLineWidth)};
-	// over a material (18.20) only its tint
-	const gfx::Color fill = context.materials ? kMenuMaterialTint
+	const auto ring = [&rect](float in) {
+		return gfx::RRect{{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in},
+			gfx::Radii::Uniform(kMenuRadius - in)};
+	};
+	const gfx::RRect middle = ring(kMenuEdgeLine);
+	const float highlight = kMenuEdgeLine
+		+ (palette.IsDark() ? kDarkMenuHighlightWidth : kMenuHighlightWidth);
+	const gfx::RRect edge = ring(highlight);
+	// over a material (18.20) only its tint; a menu too small for its edge
+	// without it
+	const bool edged = edge.rect.x0 < edge.rect.x1 && edge.rect.y0 < edge.rect.y1;
+	const gfx::Color fill = context.materials ? kMenuMaterialTint.For(palette)
 		: palette.Get(BColorWhich::MenuBackground);
 	if (fill.a > 0)
-		context.canvas.FillRRect(outer, {.color = fill});
-	if (inside.x0 < inside.x1 && inside.y0 < inside.y1) {
-		if (palette.IsDark())
-			context.canvas.FillRing(outer, inner, {.color = kMenuEdge.For(palette)});
-		else {
-			const float half = kLineWidth / 2;
-			const gfx::RRect middle{{rect.x0 + half, rect.y0 + half, rect.x1 - half,
-				rect.y1 - half}, gfx::Radii::Uniform(kMenuRadius - half)};
-			context.canvas.FillRing(outer, middle, {.color = kMenuEdge.For(palette)});
-			context.canvas.FillRing(middle, inner, {.color = kLightMenuHighlight});
-		}
+		context.canvas.FillRRect(edged ? middle : outer, {.color = fill});
+	// inside the line, which lies over what is behind the menu, as macOS's
+	// (over the window below: #B2B2B2 over #DDDDDD); the highlight inside it
+	if (edged) {
+		context.canvas.FillRing(outer, middle, {.color = kMenuEdge.For(palette)});
+		context.canvas.FillRing(middle, edge, {.color = kMenuHighlight.For(palette)});
 	}
 	rect = inside;
 }
 
 
 std::optional<gfx::Color>
-MacControlLook::MaterialTint(Material material, const Palette& /*palette*/) const
+MacControlLook::MaterialTint(Material material, const Palette& palette) const
 {
 	// macOS's menus are its material (NewGUI specification 18.20)
 	if (material == Material::Menu)
-		return kMenuMaterialTint;
+		return kMenuMaterialTint.For(palette);
 	return std::nullopt;
 }
 
@@ -2221,7 +2233,10 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 {
 	// rings from the smaller, lower rectangle outwards, each wider by a
 	// sixteenth of the reach and a little less opaque; the menu covers the
-	// inner ones
+	// inner ones. Over a material (DrawContext::materials, NewGUI
+	// specification 18.20) they would show through it: each ring is then
+	// the smallest rounded rectangle around it and the menu, so that they
+	// lie beside the menu as before and never on it.
 	if (!menu.IsFinite() || menu.x0 >= menu.x1 || menu.y0 >= menu.y1)
 		return;
 	const bool dark = context.palette.IsDark();
@@ -2234,10 +2249,24 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 		return gfx::RRect{{base.x0 - grow, base.y0 - grow, base.x1 + grow, base.y1 + grow},
 			gfx::Radii::Uniform(std::max(0.0f, kMenuRadius - kMenuShadowShrink + grow))};
 	};
+	// around the menu too: rounded by the menu's radius and by as much more
+	// as it reaches least beyond the menu, so that each lies inside the next
+	const auto around = [&menu, &level](float u) {
+		const gfx::Rect ring = level(u).rect;
+		const gfx::Rect rect{std::min(ring.x0, menu.x0), std::min(ring.y0, menu.y0),
+			std::max(ring.x1, menu.x1), std::max(ring.y1, menu.y1)};
+		const float least = std::min({menu.x0 - rect.x0, menu.y0 - rect.y0, rect.x1 - menu.x1,
+			rect.y1 - menu.y1});
+		return gfx::RRect{rect, gfx::Radii::Uniform(kMenuRadius + least)};
+	};
 	for (int ring = 0; ring < kMenuShadowRings; ring++) {
 		const float inner = static_cast<float>(ring) / kMenuShadowRings;
 		const float outer = static_cast<float>(ring + 1) / kMenuShadowRings;
 		const float alpha = opacity * std::pow(1 - (inner + outer) / 2, falloff);
+		if (context.materials) {
+			context.canvas.FillRing(around(outer), around(inner), {.color = {0, 0, 0, alpha}});
+			continue;
+		}
 		// a menu narrower than the shrinking has no inner ring
 		const gfx::RRect in = level(inner);
 		if (in.rect.x0 < in.rect.x1 && in.rect.y0 < in.rect.y1)
