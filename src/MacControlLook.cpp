@@ -302,6 +302,20 @@ constexpr float kDisclosureDepth = 3.5f;
 constexpr float kDisclosureStroke = 1.5f;
 constexpr Shade kDisclosure{Hex(0x7F7F7F), Hex(0x9A9A9A)};
 
+// The rows of an outline list (screenshots/listen-fokus-*.png, 2x, from the
+// list's left edge): the chevron's middle 18 pt in when open, 19 when
+// closed, 1.5 and 0.75 pt below the row's middle; the look puts both at
+// 18.5 and 1 pt and lets a click take 14 pt square around it. The text of
+// the top level begins its ink at 28 pt, each level 13 pt further, in a
+// source list 12 pt (the docs once had 11: a misreading); SF's capitals
+// begin about 1 pt right of the text's origin, so the item begins at 27.
+constexpr float kOutlineLatchX = 18.5f;
+constexpr float kOutlineLatchDrop = 1;
+constexpr float kOutlineLatchSize = 14;
+constexpr float kOutlineItemLeft = 27;
+constexpr float kOutlineLevelIndent = 13;
+constexpr float kSidebarLevelIndent = 12;
+
 // A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
 // section 6): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
 // sRGB; the screenshots show #E4E5E4 / #494B4A, tinted as their window's
@@ -1755,9 +1769,13 @@ MacControlLook::ListRowHeight(float height) const
 float
 MacControlLook::ListRowTextInset(const TextSystem& text, ListKind kind) const
 {
-	// in an outline list the text follows the latch, as in Haiku
-	return kind == ListKind::List || kind == ListKind::SidebarList ? kListTextInset
-		: DefaultLabelSpacing(text);
+	// in an outline list the item begins where its text does (OutlineRow());
+	// a column list's fields have their own margins
+	if (kind == ListKind::List || kind == ListKind::SidebarList)
+		return kListTextInset;
+	if (kind == ListKind::Outline || kind == ListKind::SidebarOutline)
+		return 0;
+	return DefaultLabelSpacing(text);
 }
 
 
@@ -1884,6 +1902,20 @@ MacControlLook::ListItemTextColor(const Palette& palette, ControlStateFlags flag
 		&& !flags.Has(ControlState::Focused))
 		return palette.Get(BColorWhich::ControlHighlight);
 	return ListRowTextColor(palette, flags);
+}
+
+
+OutlineRowLayout
+MacControlLook::OutlineRow(const TextSystem& /*text*/, gfx::Rect row, std::int32_t level,
+	ListKind kind) const
+{
+	const float indent = (kind == ListKind::SidebarOutline ? kSidebarLevelIndent
+		: kOutlineLevelIndent) * static_cast<float>(std::max(level, std::int32_t{0}));
+	const float x = row.x0 + indent + kOutlineLatchX;
+	// halves first, so that a huge row does not overflow
+	const float y = row.y0 / 2 + row.y1 / 2 + kOutlineLatchDrop;
+	const float half = kOutlineLatchSize / 2;
+	return {{x - half, y - half, x + half, y + half}, row.x0 + indent + kOutlineItemLeft};
 }
 
 
