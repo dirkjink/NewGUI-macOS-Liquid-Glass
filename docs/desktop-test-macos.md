@@ -4,6 +4,27 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (nach Look #48 und NewGUI #314: Ecke innen, Größen-Cursor)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `ddca62e` (Repository), `fd5aafe` (Submodul `external/NewGUI`, Merge von #314) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell, `NGUI_TRACE_FRAME=1` |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
+
+| Punkt | Ergebnis | Beobachtung |
+| --- | --- | --- |
+| 1 Vergrößern, Ecke innen | bestanden | Rechte und linke untere Ecke lassen sich auf der ganzen sichtbaren Rundung vergrößern. Der Benutzer hat zur Dokumentation einen Screenshot aufgenommen (`desktop-kurz-1.png`). |
+| 2 Vergrößern, Ecke außen und Kante | bestanden | Ecke im Schatten und rechte Kante vergrößern wie erwartet. |
+| 3 Klick durch den Schatten | bestanden | Das Fenster dahinter wird aktiv, Ampel grau; Klick 2 pt innerhalb macht NewGUI wieder aktiv. |
+| 4 Verschieben | bestanden | Fenster folgt der Maus, keine Reste, kein Flackern. |
+| 5 Größen-Cursor | bestanden | Cursor wie erwartet über Kanten und Ecken, Pfeil im Fenster und im Schatten. |
+
+Die beiden früheren Fehler (Ecke innen, fehlender Größen-Cursor) sind behoben.
+
 # Kurzdurchgang 2026-12-05 (nach NewGUI #313: Vergrößern, Schatten, Verschieben)
 
 | | |
