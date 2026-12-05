@@ -4,6 +4,59 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (5): Glas der Menüs, Ansichten verglichen (nach NewGUI #324), Fokusring, Ampel
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `75b7bc5` (Repository), `d32fa06` (Submodul `external/NewGUI`, Merge von #324) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_MATERIAL` je Ansicht; natives Demo-Fenster `tools/mac-reference/demo.sh` |
+
+Alle drei Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Abweichungen vom Ablauf: Das
+Kontextmenü öffnete sich nur mit dem Zwei-Finger-Tipp (Rechtsklick mit der Maus öffnete es nicht). Das native Menü war
+nicht „Text“, sondern ein anderes Menü der Menüleiste (der blaue Button war von „Text“ nicht verdeckt). Hell lief nur
+das Menü mit `menu`, dunkel nur `menu` und `glass`, wie vorgesehen.
+
+Zeilen „macOS: material …“ (`/tmp/ngui-<ansicht>.txt`):
+
+| Ansicht | Zeile |
+| --- | --- |
+| `menu` hell | `NSVisualEffectView (menu)` (Menü 234 × 98 und 125 × 50) |
+| `popover` hell | `NSVisualEffectView (popover) at 0 0 125 50, radius 13` |
+| `hud` hell | `NSVisualEffectView (hud) at 0 0 125 50, radius 13` |
+| `glass` hell | `NSGlassEffectView (glass) at 0 0 125 50, radius 13` |
+| `glass-clear` hell | `NSGlassEffectView (glass-clear) at 0 0 125 50, radius 13` |
+| `menu` dunkel | `NSVisualEffectView (menu) at 0 0 125 50, radius 13, dark` |
+| `glass` dunkel | `NSGlassEffectView (glass) at 0 0 125 50, radius 13, dark` |
+
+## A Glas der Menüs
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 1 Nativ | bestanden | bestanden | Screenshots `desktop-glas2-nativ.hell.png`, `desktop-glas2-nativ.dunkel.png`. |
+| 2 `menu` | bestanden | fehlgeschlagen (Screenshot fehlt) | Hell: Der Button scheint durch (`desktop-glas2-menu.hell.png`). Dunkel: Benutzer „passt“, der Screenshot `desktop-glas2-menu.dunkel.png` liegt nicht vor. |
+| 2 `popover` | bestanden | nicht geprüft | Hell: kein Unterschied zu `menu` erkennbar (`desktop-glas2-popover.hell.png`). |
+| 2 `hud` | bestanden | nicht geprüft | Live durchscheinend, im Screenshot dagegen deckend (`desktop-glas2-hud.hell.png`); die Ansicht scheint beim Aufnehmen nicht mitzukommen. |
+| 2 `glass` | bestanden | bestanden | Hell und dunkel durchscheinend, auch im Screenshot (`desktop-glas2-glass.hell.png`, `desktop-glas2-glass.dunkel.png`). |
+| 2 `glass-clear` | bestanden | nicht geprüft | Durchscheinend, Screenshot wie live (`desktop-glas2-glass-clear.hell.png`). |
+| 3 Am nächsten | `glass-clear` | `glass` (zu dunkel) | Hell kommt `glass-clear` dem nativen Menü am nächsten. Dunkel ist das Menü dunkler als das native. Zu Verwischung, Ecken, Text und Schatten je Ansicht machte der Benutzer keine Angaben: nicht prüfbar. |
+| 4 Bedienen | bestanden | nicht geprüft | Mit `menu` hell: Eintrag „Reset“ wählbar, Menü schließt; Klick daneben schließt. |
+
+## B Fokusring
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 5 Nativ | fehlgeschlagen (Screenshots fehlen) | Button und Textfeld vorhanden | `desktop-fokus-button-nativ.dunkel.png`, `desktop-fokus-textfeld-nativ.dunkel.png`; hell liegen die Screenshots nicht vor. |
+| 6 NewGUI | fehlgeschlagen (Screenshots fehlen) | fehlgeschlagen (Screenshots fehlen) | `desktop-fokus-button.<hell\|dunkel>.png` und `desktop-fokus-textfeld.<hell\|dunkel>.png` liegen nicht vor. Beobachtungen zum Ring machte der Benutzer nicht. |
+
+## C Ampel unter der Maus
+
+| Punkt | hell | dunkel | Beobachtung |
+| --- | --- | --- | --- |
+| 7 Nativ | bestanden | bestanden | Symbole sichtbar (`desktop-ampel-nativ.hell.png`, `desktop-ampel-nativ.dunkel.png`). |
+| 8 NewGUI | fehlgeschlagen | fehlgeschlagen | Unter der Maus erscheinen keine Symbole × − + (`desktop-ampel.hell.png`, `desktop-ampel.dunkel.png`). Reproduzierbar hell und dunkel: Maus über den roten Knopf des NewGUI-Fensters. |
+
 # Kurzdurchgang 2026-12-05 (4): Menüs aus macOS' Glasmaterial (nach NewGUI #323)
 
 | | |
