@@ -368,6 +368,31 @@ let items: [Item] = [
 		t.frame.size = NSSize(width: 140, height: 22)
 		return t
 	},
+	// states not measured yet (docs/mac-look-masse.md, "Weiter offen"): check
+	// box and radio button pressed (the mouse held down on them), the popup
+	// button disabled, an inset table with two adjacent rows selected
+	Item(name: "checkbox-on-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) { checkbox(.on) },
+	Item(name: "checkbox-off-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) { checkbox(.off) },
+	Item(name: "radio-on-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) {
+		let b = NSButton(radioButtonWithTitle: "Radio", target: nil, action: nil)
+		b.state = .on
+		return b
+	},
+	Item(name: "popup-disabled") {
+		let p = NSPopUpButton(frame: .zero, pullsDown: false)
+		p.addItems(withTitles: ["First", "Second", "Third"])
+		p.sizeToFit()
+		p.isEnabled = false
+		return p
+	},
+	Item(name: "table-inset-multi") {
+		let v = table(style: .inset)
+		if let t = v.documentView as? NSTableView {
+			t.allowsMultipleSelection = true
+			t.selectRowIndexes(IndexSet(integersIn: 1...2), byExtendingSelection: false)
+		}
+		return v
+	},
 	Item(name: "separator") {
 		let b = NSBox(frame: NSRect(x: 0, y: 0, width: 120, height: 1))
 		b.boxType = .separator
