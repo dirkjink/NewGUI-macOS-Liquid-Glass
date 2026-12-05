@@ -91,10 +91,14 @@ zwischen hell und dunkel nicht verschieben.
 ### B Fokusring (es fehlen: nativ hell, NewGUI hell und dunkel)
 
 Tastaturnavigation einschalten (Systemeinstellungen → Tastatur → Tastaturnavigation) und danach wieder in den alten
-Zustand. Im Demo-Fenster oben „Hell“ wählen.
+Zustand. Ohne sie nimmt ein Button unter macOS keinen Fokus; im letzten Durchgang bekam „Abbrechen“ deshalb keinen.
+Prüfen mit `defaults read -g AppleKeyboardUIMode` (2 oder 3: an). Das Demo-Fenster **danach** starten (oder neu
+starten). Im „Referenzfenster“ oben „Hell“ wählen; darunter rechts steht „Tastaturnavigation an“, sonst in Rot „aus“.
 
-5. **Nativ hell:** Im „Referenzfenster“ mit Tab auf „Abbrechen“; Screenshot nur des Buttons mit etwas Rand (⇧⌘4,
-   Rahmen): `desktop-fokus-button-nativ.hell.png`. Dann mit Tab ins Textfeld: `desktop-fokus-textfeld-nativ.hell.png`.
+5. **Nativ hell:** Im „Referenzfenster“ oben rechts „Abbrechen“ klicken (das setzt den Fokus auf den Button, ohne
+   Tab); Screenshot nur des Buttons mit etwas Rand (⇧⌘4, Rahmen): `desktop-fokus-button-nativ.hell.png`. Dann oben
+   rechts „Textfeld“: `desktop-fokus-textfeld-nativ.hell.png`. Hat der Button trotz „Tastaturnavigation an“ keinen
+   Ring: so vermerken.
 6. **NewGUI hell und dunkel:** Im NewGUI-Fenster mit Tab auf einen Button der Seite „Bedienelemente“ und ins
    Textfeld „Name:“, ebenso: `desktop-fokus-button.<hell|dunkel>.png`, `desktop-fokus-textfeld.<hell|dunkel>.png`.
    Ist kein Fokusring zu sehen: „kein Ring“ in den Bericht.
