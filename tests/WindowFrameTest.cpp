@@ -85,7 +85,7 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
 	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
 	//   footprint the title bar, the three sides of the outline, the
-	//   corner that resizes ({312, 152, 326, 166}) and the other edges and
+	//   corner that resizes ({302, 142, 326, 166}) and the other edges and
 	//   corners that resize (ResizeAreas()); the
 	//   title bar, the outline's sides and corners and the content where
 	//   they are.
@@ -101,9 +101,9 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	EXPECT_EQ(frame->ButtonRect(Region::MinimizeButton), (gfx::Rect{32, -23, 46, -9}));
 	EXPECT_EQ(frame->ButtonRect(Region::ZoomButton), (gfx::Rect{55, -23, 69, -9}));
 	EXPECT_EQ(frame->Footprint(), (std::vector<gfx::Rect>{{-1, -33, 321, 0},
-		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}, {312, 152, 326, 166},
-		{-5, -25, 0, 153}, {320, -25, 325, 153}, {7, -37, 313, -32}, {7, 160, 313, 165},
-		{-5, -37, 7, -25}, {313, -37, 325, -25}, {-5, 153, 7, 165}}));
+		{-1, 0, 0, 160}, {320, 0, 321, 160}, {-1, 160, 321, 161}, {302, 142, 326, 166},
+		{-5, -25, 0, 143}, {320, -25, 325, 143}, {7, -37, 313, -32}, {17, 160, 303, 165},
+		{-5, -37, 7, -25}, {313, -37, 325, -25}, {-5, 143, 17, 165}}));
 	const std::vector<Region> regions = {frame->RegionAt({16, -16}),
 		frame->RegionAt({39, -16}), frame->RegionAt({62, -16}), frame->RegionAt({200, -16}),
 		frame->RegionAt({-0.5f, 80}), frame->RegionAt({320.5f, 80}),
@@ -122,7 +122,8 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	//   for one without border.
 	// Success criteria: Without zoom the zoom button takes no click (empty,
 	//   the title bar there); resizable, the right bottom corner resizes,
-	//   8 into the content and 5 out into the shadow ({312, 152, 326, 166}),
+	//   over the rounding (18) into the content and 5 out into the shadow
+	//   ({302, 142, 326, 166}),
 	//   not resizable it does not. Bordered and modal
 	//   windows have only the outline ({-1, -1, 321, 161}), no title bar and
 	//   no buttons; without border there is no frame at all.
@@ -138,7 +139,8 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	EXPECT_TRUE(IsEmpty(fixed->ButtonRect(Region::ZoomButton)));
 	EXPECT_EQ(fixed->RegionAt({62, -16}), Region::TitleBar);
 	EXPECT_TRUE(IsEmpty(fixed->ResizeRect()));
-	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{312, 152, 326, 166}));
+	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{302, 142, 326, 166}));
+	EXPECT_EQ(resizable->RegionAt({304, 150}), Region::RightBottomCorner);
 	EXPECT_EQ(resizable->RegionAt({313, 153}), Region::RightBottomCorner);
 	EXPECT_EQ(resizable->RegionAt({325, 165}), Region::RightBottomCorner);
 	EXPECT_EQ(fixed->Footprint().size(), 4u);
@@ -440,8 +442,9 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
 	//   left from 3 outside the outline, in one step.
 	// Success criteria: Strips along the outline from 4 out in the shadow to
 	//   the outline's inside, at the left, right, top and bottom, and squares
-	//   at three corners reaching 8 along the edges (the right bottom one is
-	//   ResizeRect()); none when not resizable. The drag makes the content 20
+	//   at three corners, the left bottom one over the rounding (18 along the
+	//   edges), the top ones 8, which keeps the close button free (the right
+	//   bottom one is ResizeRect()); none when not resizable. The drag makes the content 20
 	//   wider, its left edge 20 further left.
 	// Why it matters: macOS's windows resize at every edge, also slightly
 	//   outside them; NewGUI does it with the primary button where the frame
@@ -455,10 +458,10 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
 			[](const Area& x, const Area& y) { return x.rect == y.rect && x.region == y.region; });
 	};
 	EXPECT_TRUE(same(frame->ResizeAreas(), {
-		{{-5, -25, 0, 153}, Region::LeftBorder}, {{320, -25, 325, 153}, Region::RightBorder},
-		{{7, -37, 313, -32}, Region::TopBorder}, {{7, 160, 313, 165}, Region::BottomBorder},
+		{{-5, -25, 0, 143}, Region::LeftBorder}, {{320, -25, 325, 143}, Region::RightBorder},
+		{{7, -37, 313, -32}, Region::TopBorder}, {{17, 160, 303, 165}, Region::BottomBorder},
 		{{-5, -37, 7, -25}, Region::LeftTopCorner}, {{313, -37, 325, -25}, Region::RightTopCorner},
-		{{-5, 153, 7, 165}, Region::LeftBottomCorner}}));
+		{{-5, 143, 17, 165}, Region::LeftBottomCorner}}));
 	EXPECT_TRUE(fixed->ResizeAreas().empty());
 
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());

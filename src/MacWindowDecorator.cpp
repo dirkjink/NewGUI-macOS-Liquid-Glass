@@ -90,18 +90,19 @@ constexpr float kTitleBaseline = 0.42f;
 constexpr Shade kTitle{Hex(0x1F1F1F), Hex(0x9A9A9A)};
 constexpr Shade kTitleInactive{Hex(0x858585), Hex(0x5F5F5F)};
 
-// Where the window resizes: its right bottom corner, 8 pt into the content
-// (beyond the corner's curve, so that the visible edge takes the mouse) and
-// 5 pt out into the shadow, where macOS also lets one take a window (not
-// measured; macOS resizes at every edge, which SDL's moving by the frame's
-// areas under macOS does not offer yet)
-constexpr float kResizeInside = 8;
+// Where the window resizes: its right bottom corner over the whole rounding
+// (the corner's radius into the content: one takes the visible curve
+// anywhere, as on macOS 26; with 8 pt the curve's inner part did nothing,
+// docs/desktop-test-macos.md) and 5 pt out into the shadow, where macOS
+// also lets one take a window (not measured)
+constexpr float kResizeInside = kCornerRadius;
 constexpr float kResizeOutside = 5;
 // The other edges and corners resize too (ResizeAreas()), as macOS's
-// windows do: the outline and 4 pt out into the shadow, the corners 8 pt
-// along the edges inward (not measured)
+// windows do: the outline and 4 pt out into the shadow; the left bottom
+// corner over its rounding as the right one, the top corners 8 pt along
+// the edges, which keeps the close button (from 9 pt) free (not measured)
 constexpr float kEdgeOutside = 4;
-constexpr float kEdgeCorner = 8;
+constexpr float kTopCorner = 8;
 
 
 bool
@@ -160,18 +161,21 @@ MacWindowDecorator::ResizeAreas() const
 	if (!_HasBorder() || !IsResizable())
 		return {};
 	// strips along the outline, out into the shadow, and squares at the
-	// corners; the right bottom one is ResizeRect()
+	// corners, at the bottom over the rounding (b), at the top smaller (t);
+	// the right bottom one is ResizeRect(); a small window keeps its middle
 	const gfx::Rect f = _Frame();
 	const float o = kEdgeOutside;
-	const float c = std::min({kEdgeCorner, f.Width() / 3, f.Height() / 3});
+	const float third = std::min(f.Width(), f.Height()) / 3;
+	const float t = std::min(kTopCorner, third);
+	const float b = std::min(kCornerRadius, third);
 	return {
-		{{f.x0 - o, f.y0 + c, f.x0 + kBorder, f.y1 - c}, Region::LeftBorder},
-		{{f.x1 - kBorder, f.y0 + c, f.x1 + o, f.y1 - c}, Region::RightBorder},
-		{{f.x0 + c, f.y0 - o, f.x1 - c, f.y0 + kBorder}, Region::TopBorder},
-		{{f.x0 + c, f.y1 - kBorder, f.x1 - c, f.y1 + o}, Region::BottomBorder},
-		{{f.x0 - o, f.y0 - o, f.x0 + c, f.y0 + c}, Region::LeftTopCorner},
-		{{f.x1 - c, f.y0 - o, f.x1 + o, f.y0 + c}, Region::RightTopCorner},
-		{{f.x0 - o, f.y1 - c, f.x0 + c, f.y1 + o}, Region::LeftBottomCorner}};
+		{{f.x0 - o, f.y0 + t, f.x0 + kBorder, f.y1 - b}, Region::LeftBorder},
+		{{f.x1 - kBorder, f.y0 + t, f.x1 + o, f.y1 - b}, Region::RightBorder},
+		{{f.x0 + t, f.y0 - o, f.x1 - t, f.y0 + kBorder}, Region::TopBorder},
+		{{f.x0 + b, f.y1 - kBorder, f.x1 - b, f.y1 + o}, Region::BottomBorder},
+		{{f.x0 - o, f.y0 - o, f.x0 + t, f.y0 + t}, Region::LeftTopCorner},
+		{{f.x1 - t, f.y0 - o, f.x1 + o, f.y0 + t}, Region::RightTopCorner},
+		{{f.x0 - o, f.y1 - b, f.x0 + b, f.y1 + o}, Region::LeftBottomCorner}};
 }
 
 
