@@ -54,10 +54,13 @@ Meldung auf.
 
 ```sh
 NGUI_LOOK_PATH=<Verzeichnis des Plugins> NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look \
-NGUI_COLOR_SCHEME=light <Pfad>/ngui_example_button
+NGUI_TRACE_FRAME=1 NGUI_COLOR_SCHEME=light <Pfad>/ngui_example_button 2> mac-reference/frame-trace.light.txt
 ```
 
-Danach dasselbe mit `NGUI_COLOR_SCHEME=dark`. Gibt das Programm `ngui: look plugin: …` oder eine Warnung zum Look
+Danach dasselbe mit `NGUI_COLOR_SCHEME=dark` (nach `frame-trace.dark.txt`). `NGUI_TRACE_FRAME=1` schreibt jeden Druck
+auf den Fensterrahmen nach stderr: was SDL an der Stelle sieht, was das Fenster daraus macht, die Größe beim Loslassen
+und wann macOS dem Fenster die Maus gibt oder nimmt. Schlägt in Punkt 8 ein Vergrößern oder Verschieben fehl, notier
+die Uhrzeit und die Stelle; die beiden Dateien kommen mit in den PR des Berichts. Gibt das Programm `ngui: look plugin: …` oder eine Warnung zum Look
 aus, steht sie im Bericht; ohne den Look ist die Prüfung wertlos (anhalten).
 
 Als bunter Hintergrund, auf dem man Schatten und Ecken sieht: `tools/mac-reference/demo.sh` starten (ein Fenster mit
