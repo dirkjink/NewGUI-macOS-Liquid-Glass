@@ -239,6 +239,7 @@ const ReferenceButton kReferenceButtons[] = {
 	{"button-default", ControlState::DefaultButton},
 	{"button-pressed", ControlState::Clicked},
 	{"button-disabled", ControlState::Disabled},
+	{"button-default-pressed", ControlState::DefaultButton | ControlState::Clicked},
 };
 
 
@@ -264,8 +265,8 @@ RenderedBezel(const ControlLook& look, const Palette& palette, ControlStateFlags
 
 TEST(ButtonTest, MatchesTheReferenceImages)
 {
-	// What is tested: The bezel of the macOS look - normal, default, pressed
-	//   and disabled, light and dark - rendered by Skia at scale 2 in the size
+	// What is tested: The bezel of the macOS look - normal, default, pressed,
+	//   disabled and default pressed, light and dark - rendered by Skia at scale 2 in the size
 	//   and place of the bezel in the reference image of macOS 26
 	//   (mac-reference/button*.{light,dark}.2x.png), compared pixel by pixel
 	//   outside the label (the middle of the bezel, 10 points from each end).
@@ -273,7 +274,9 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 	//   least 98 % of the compared pixels are within 6 of the reference in
 	//   every component (measured: 99.9 % or more for normal, pressed and disabled,
 	//   99.2 % for the default button, whose blue edge shows that macOS draws
-	//   the corners as continuous curves and the look as circular arcs).
+	//   the corners as continuous curves and the look as circular arcs, and
+	//   99.3 % for the default button pressed, #006EE6 light but lighter
+	//   dark, #1987FF).
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the colors, the radius and the absence of an outline to them
 	//   rather than to numbers copied from them.

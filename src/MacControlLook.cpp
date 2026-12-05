@@ -44,9 +44,12 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 // #1AA9FF) at half opacity, in the frame around the control (its width is
 // not measured; the look takes the frame's).
 constexpr float kFocusRingOpacity = 0.5f;
-// Not measured: an accent pressed, darkened by what the push button darkens
-// (#EBEBEB to #D4D4D4, about 10 %; #007AFF gives #006EE6).
+// An accent pressed: light 10 % darker, dark 10 % of the way towards white,
+// as the push button gets darker or lighter (#EBEBEB to #D4D4D4, #303030 to
+// #444444). Measured on the default button (button-default-pressed.*.2x.png):
+// #007AFF gives #006EE6 light and #1987FF dark.
 constexpr float kPressedAccent = 0.9f;
+constexpr float kDarkPressedAccentLighten = 0.1f;
 // An accent disabled: at 44 % over the window's background. Fitted to the
 // check box on and disabled (checkbox-disabled.*.2x.png: #8FC2FB light,
 // #154981 dark; the rule gives #8FC3FC and #134881).
@@ -325,10 +328,13 @@ constexpr float kSidebarLevelIndent = 12;
 // the color 47 wide, rounded 5, 1 pt of air, a button of 24 x 24, rounded 5,
 // in the button's color, with a color wheel of 16 pt in its middle (the
 // hue clockwise from red at the right, white in the middle). The color has
-// an edge 1 pt wide 10 % darker. Pressed, open (Activated) and focused are
-// not measured: pressed the ring and the button take the pressed button's
-// color, open the ring (or an edge of 2 pt) the accent, focused the focus
-// ring's color.
+// an edge 1 pt wide 10 % darker. Measured (colorwell-*-{disabled,active}):
+// disabled, everything at half opacity; open (Activated, the picker) the
+// ring in the check box's accent (BColorWhich::ControlMark, #0077F9 /
+// #067DFF), the expanded style's button #DFDFDF / #3A3A3A, the minimal style
+// unchanged. Not measured (pressed holds the mouse, cacheDisplay draws no
+// focus ring): pressed the ring and the button take the pressed button's
+// color, focused an edge of 2 pt (the ring) in the focus ring's color.
 constexpr gfx::Size kColorWellSize{48, 24};
 constexpr gfx::Size kExpandedColorWellSize{72, 24};
 constexpr float kColorWellRingWidth = 3;
@@ -338,7 +344,9 @@ constexpr float kExpandedRadius = 5;
 constexpr float kColorWheelDiameter = 16;
 constexpr float kColorEdge = 1;
 constexpr float kColorEdgeDarken = 0.1f;
-constexpr float kColorWellActiveEdge = 2;
+constexpr float kColorWellFocusEdge = 2;
+constexpr float kColorWellDisabledOpacity = 0.5f;
+constexpr Shade kColorWellButtonOpen{Hex(0xDFDFDF), Hex(0x3A3A3A)};
 
 // A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
 // section 6): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
@@ -465,9 +473,11 @@ WheelHue(float angle)
 // macOS's color wheel in \a circle: the hue clockwise from red at the
 // right (WheelHue()), in 72 wedges, white towards the middle (concentric
 // disks of white whose layers make the white fall off linearly to the
-// edge).
+// edge). With \a fade, the hues are covered by it before the white (a
+// disabled wheel: macOS fades its colors, not its white middle).
 void
-DrawColorWheel(DrawContext& context, const gfx::Rect& circle)
+DrawColorWheel(DrawContext& context, const gfx::Rect& circle,
+	const std::optional<gfx::Color>& fade = std::nullopt)
 {
 	constexpr int kWedges = 72;
 	constexpr int kRings = 16;
@@ -490,6 +500,8 @@ DrawColorWheel(DrawContext& context, const gfx::Rect& circle)
 		context.canvas.FillConvexPolygon(points,
 			{.color = Hue(WheelHue(static_cast<float>(wedge) * 360.0f / kWedges))});
 	}
+	if (fade.has_value())
+		context.canvas.FillEllipse(circle, {.color = *fade});
 	// band j (from the outside) is white by (j - 0.5) / kRings towards the
 	// middle: each disk adds what the band inside it lacks
 	float white = 0;
@@ -505,10 +517,17 @@ DrawColorWheel(DrawContext& context, const gfx::Rect& circle)
 }
 
 
-// An accent color pressed: darker by kPressedAccent.
+// An accent color pressed: light darker by kPressedAccent, dark
+// kDarkPressedAccentLighten of the way towards white.
 gfx::Color
-Pressed(const gfx::Color& accent)
+Pressed(const gfx::Color& accent, const Palette& palette)
 {
+	if (palette.IsDark()) {
+		const auto towards = [](float color) {
+			return color + (1 - color) * kDarkPressedAccentLighten;
+		};
+		return {towards(accent.r), towards(accent.g), towards(accent.b), accent.a};
+	}
 	return {accent.r * kPressedAccent, accent.g * kPressedAccent, accent.b * kPressedAccent,
 		accent.a};
 }
@@ -1492,7 +1511,7 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 		if (flags.Has(ControlState::Disabled))
 			color = kButtonDisabled.For(palette);
 		else if (flags.Has(ControlState::DefaultButton))
-			color = pressed ? Pressed(accent) : accent;
+			color = pressed ? Pressed(accent, palette) : accent;
 		else if (pressed)
 			color = kButtonPressed.For(palette);
 		context.canvas.FillRRect({rect, radii}, {.color = color});
@@ -1532,7 +1551,7 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 	if (disabled)
 		color = on ? Disabled(accent, palette) : kMarkBoxOffDisabled.For(palette);
 	else if (pressed)
-		color = on ? Pressed(accent) : kMarkBoxOffPressed.For(palette);
+		color = on ? Pressed(accent, palette) : kMarkBoxOffPressed.For(palette);
 
 	gfx::Rect fill = box;
 	float radius = radiusPer16 * unit;
@@ -1678,7 +1697,7 @@ MacControlLook::DrawSwitch(DrawContext& context, gfx::Rect& rect, const gfx::Col
 		else if (pressed && palette.IsDark())
 			track = Lightened(accent);
 		else if (pressed)
-			track = Pressed(accent);
+			track = Pressed(accent, palette);
 	} else if (disabled)
 		track = kMarkBoxOffDisabled.For(palette);
 	context.canvas.FillRRect(Capsule(rect), {.color = track});
@@ -2036,9 +2055,9 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	const bool pressed = flags.Has(ControlState::Clicked) && !disabled;
 	const bool open = flags.Has(ControlState::Activated) && !disabled;
 	const bool focused = flags.Has(ControlState::Focused) && !disabled;
-	const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
-	const gfx::Color shown = disabled ? Disabled(color.WithAlpha(1), palette)
-		: color.WithAlpha(1);
+	// disabled, the whole well at half opacity
+	const float opacity = disabled ? kColorWellDisabledOpacity : 1;
+	const gfx::Color shown = color.WithAlpha(opacity);
 
 	// the color in \a shape with its darker edge
 	const auto fill = [&](const gfx::RRect& shape) {
@@ -2046,19 +2065,19 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 		// StrokeRRect() strokes inside the shape
 		const gfx::Rect r = shape.rect;
 		if (r.x1 - r.x0 > kColorEdge && r.y1 - r.y0 > kColorEdge) {
-			canvas.StrokeRRect(shape,
-				{.color = {0, 0, 0, kColorEdgeDarken}, .strokeWidth = kColorEdge});
+			canvas.StrokeRRect(shape, {.color = {0, 0, 0, kColorEdgeDarken * opacity},
+				.strokeWidth = kColorEdge});
 		}
 	};
-	// an edge of 2 pt inside \a shape: open in the accent, else focused
+	// focused, an edge of 2 pt inside \a shape
 	const auto edge = [&](const gfx::RRect& shape) {
-		if (!open && !focused)
+		if (!focused)
 			return;
 		const gfx::Rect r = shape.rect;
-		if (r.x1 - r.x0 <= kColorWellActiveEdge || r.y1 - r.y0 <= kColorWellActiveEdge)
+		if (r.x1 - r.x0 <= kColorWellFocusEdge || r.y1 - r.y0 <= kColorWellFocusEdge)
 			return;
 		canvas.StrokeRRect(shape,
-			{.color = open ? accent : FocusRing(palette), .strokeWidth = kColorWellActiveEdge});
+			{.color = FocusRing(palette), .strokeWidth = kColorWellFocusEdge});
 	};
 
 	if (style == ColorWellStyle::Expanded) {
@@ -2074,19 +2093,23 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 		}
 		const gfx::RRect knob{{rect.x1 - button, rect.y0, rect.x1, rect.y1},
 			gfx::Radii::Uniform(std::min(radius, button / 2))};
-		const gfx::Color face = disabled ? kButtonDisabled.For(palette)
-			: pressed || open ? kButtonPressed.For(palette) : kButton.For(palette);
-		canvas.FillRRect(knob, {.color = face});
+		gfx::Color face = kButton.For(palette);
+		if (pressed)
+			face = kButtonPressed.For(palette);
+		else if (open)
+			face = kColorWellButtonOpen.For(palette);
+		canvas.FillRRect(knob, {.color = face.WithAlpha(face.a * opacity)});
 		const float diameter = std::min(kColorWheelDiameter, button - 2);
 		if (diameter > 0) {
 			const float cx = (knob.rect.x0 + knob.rect.x1) / 2;
 			const float cy = (knob.rect.y0 + knob.rect.y1) / 2;
-			DrawColorWheel(context, {cx - diameter / 2, cy - diameter / 2, cx + diameter / 2,
-				cy + diameter / 2});
-			if (disabled) {
-				canvas.FillEllipse({cx - diameter / 2, cy - diameter / 2, cx + diameter / 2,
-					cy + diameter / 2}, {.color = face.WithAlpha(1 - kDisabledAccentOpacity)});
-			}
+			const gfx::Rect wheel{cx - diameter / 2, cy - diameter / 2, cx + diameter / 2,
+				cy + diameter / 2};
+			// disabled, the hues faded into the disabled button (on the
+			// window's background as opaque as the button at half opacity)
+			DrawColorWheel(context, wheel, disabled
+				? std::optional(kButtonDisabled.For(palette).WithAlpha(1 - kColorWellDisabledOpacity))
+				: std::nullopt);
 		}
 		return;
 	}
@@ -2102,15 +2125,13 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 
 	// Default: the ring, the color inside it
 	gfx::Color ring = kColorWellRing.For(palette);
-	if (disabled)
-		ring = kButtonDisabled.For(palette);
-	else if (open)
-		ring = accent;
+	if (open)
+		ring = palette.Get(BColorWhich::ControlMark);
 	else if (pressed)
 		ring = kButtonPressed.For(palette);
 	else if (focused)
 		ring = FocusRing(palette);
-	canvas.FillRRect(capsule, {.color = ring});
+	canvas.FillRRect(capsule, {.color = ring.WithAlpha(ring.a * opacity)});
 	const gfx::Rect inner{rect.x0 + kColorWellRingWidth, rect.y0 + kColorWellRingWidth,
 		rect.x1 - kColorWellRingWidth, rect.y1 - kColorWellRingWidth};
 	if (inner.x1 > inner.x0 && inner.y1 > inner.y0)
