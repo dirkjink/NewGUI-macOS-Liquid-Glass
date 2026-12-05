@@ -4,6 +4,91 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (6): Glas-Menüs mit Tönung (nach NewGUI #325), Fokusring, Ampel
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `7f669ba` (Repository), `3c83232` (Submodul `external/NewGUI`, Merge von #325) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, ohne `NGUI_MATERIAL`; natives Demo `tools/mac-reference/demo.sh` (nur hell) |
+
+Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 0 (aus); der Benutzer schaltete die
+Tastaturnavigation für Teil B an und am Ende wieder aus. Am Code wurde nichts geändert.
+
+Zeilen „macOS: material …“:
+
+- hell: `NSGlassEffectView (glass) at 17 14 142 64, radius 13`
+- dunkel: `NSGlassEffectView (glass) at 17 14 142 64, radius 13, dark`
+
+## A Menüs aus Glas
+
+| Schritt | hell | dunkel |
+| --- | --- | --- |
+| A1 natives Menü | Screenshot gemacht | Screenshot gemacht |
+| A2 NewGUI-Menü | Screenshot gemacht | Screenshot gemacht |
+| Helligkeit | bestanden: „etwa gleich hell, aber das native hat eine etwas leichte Färbung, ist blau“ | bestanden: „gleich“ |
+| Durchscheinen des Blaus | bestanden: „etwa gleich stark, nur das Blau war etwas anders“ | bestanden: „gleich“ |
+| Dunkle scharfe Außenlinie | **fehlgeschlagen**: „ja“ (soll nein sein) | **fehlgeschlagen**: „ja“ (soll nein sein) |
+| Schatten | bestanden: „weich und blass“ | bestanden: „weich und blass“ |
+| Eckige Stellen / dunkler Innenstreifen | bestanden: „nein“ | bestanden: „nein“ |
+| Helle Lichtkante innen | – | bestanden: „ja“ |
+| A4 Bedienen | bestanden: „ja/ja“ | bestanden: „ja/ja“ |
+
+Befund: In beiden Schemata sieht der Benutzer um das NewGUI-Menü eine dunkle, scharfe Außenlinie, die das native Menü
+nicht hat. Nicht weiter eingegrenzt (Ursache offen; Screenshots `desktop-glas3*.png` vergleichen).
+Hell hat das native Menü eine leicht bläuliche Färbung, die beim NewGUI-Menü anders ausfällt.
+
+## B Fokusring
+
+| Schritt | Ergebnis |
+| --- | --- |
+| B1 nativ hell: Button „Abbrechen“ | bestanden (Ring sichtbar). Der Benutzer nahm das ganze Referenzfenster statt nur den Button auf. |
+| B1 nativ hell: Textfeld | bestanden (Screenshot gemacht) |
+| B2 hell: Button „Klick mich“ | bestanden: Rahmen ja (Tab-Reihenfolge lief zuvor über den Listeneintrag „Option 12“) |
+| B2 hell: Feld „Name:“ | bestanden: Rahmen ja |
+| B2 dunkel: Button „Klick mich“ | bestanden: Rahmen ja |
+| B2 dunkel: Feld „Name:“ | bestanden: Rahmen ja |
+
+Der Vergleich nativ gegen NewGUI ist anhand der Screenshots noch auszuwerten.
+
+## C Ampel unter der Maus
+
+| Schritt | hell | dunkel |
+| --- | --- | --- |
+| C1 × − + erscheinen | bestanden: „ja“ | bestanden: „ja“ |
+| C1 verschwinden beim Verlassen | bestanden: „ja“ | bestanden: „ja“ |
+| C3 × − + auf dem Screenshot | „ja“ | „ja“ |
+
+Damit fehlen die Symbole live nicht; auch der Fensterscreenshot (Leertaste/Kamera) zeigt sie.
+
+C2 Spur (`grep -E 'hover|window system' | tail -30`): Zeilen „hover …“ sind vorhanden (hell 27, dunkel mehr). Beispiele hell:
+
+```
+ngui frame: hover (41.390625, -11.464844): minimize button
+ngui frame: hover (66.39453, -11.214844): zoom button
+ngui frame: hover (18.386719, -22.90625): close button
+```
+
+Dunkel (letzte Zeilen):
+
+```
+ngui frame: hover (44.777344, -11.238281): minimize button
+ngui frame: hover (55.515625, -18.683594): zoom button
+ngui frame: hover (44.898438, -18.683594): minimize button
+ngui frame: hover (59.703125, 2.3203125): none
+```
+
+Dunkel meldet die Spur `minimize button` und `zoom button`, aber keine Zeile `close button`, obwohl der Benutzer das
+× im roten Knopf sah. Die Hover-Koordinaten liegen mit y ≈ −11 bis −23 über der Fensterkante, also im Rahmenbereich.
+
+## Screenshots
+
+Alle in `mac-reference/screenshots/`: `desktop-glas3-nativ.{hell,dunkel}.png`, `desktop-glas3.{hell,dunkel}.png`,
+`desktop-fokus-button-nativ.hell.png`, `desktop-fokus-textfeld-nativ.hell.png`,
+`desktop-fokus-button.{hell,dunkel}.png`, `desktop-fokus-textfeld.{hell,dunkel}.png`,
+`desktop-ampel2.{hell,dunkel}.png`.
+
 # Kurzdurchgang 2026-12-05 (5): Glas der Menüs, Ansichten verglichen (nach NewGUI #324), Fokusring, Ampel
 
 | | |
