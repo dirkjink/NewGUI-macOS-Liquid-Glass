@@ -1,6 +1,7 @@
 // A window for taking screenshots by hand (window corner, shadow, menu
-// background): a colored backdrop behind a window with controls, a pop-up
-// button and a menu; the segmented control at the top switches light/dark.
+// background, focus ring): a colored backdrop behind a window with controls,
+// a pop-up button and a menu; the segmented controls at the top switch
+// light/dark and put the focus on "Abbrechen" or the text field.
 //
 // Build and run: tools/mac-reference/demo.sh
 
@@ -75,6 +76,27 @@ final class Delegate: NSObject, NSApplicationDelegate {
 	var window: NSWindow!
 	var backdrop: NSWindow!
 	var flashTimer: Timer?
+	// what the focus switch of the window puts the focus on, and whether
+	// macOS lets buttons have it
+	var focusTargets: [NSView] = []
+	var keyboardLabel: NSTextField!
+
+	@objc func focusControl(_ sender: NSSegmentedControl) {
+		let target = focusTargets[sender.selectedSegment]
+		// after the click on the switch, which may take the focus itself
+		DispatchQueue.main.async {
+			self.window.makeFirstResponder(target)
+			self.showKeyboardNavigation()
+		}
+	}
+
+	// A button takes the focus only with the keyboard navigation of the
+	// system on (System Settings, Keyboard); the label says whether it is.
+	func showKeyboardNavigation() {
+		let on = NSApp.isFullKeyboardAccessEnabled
+		keyboardLabel.stringValue = on ? "Tastaturnavigation an" : "Tastaturnavigation aus"
+		keyboardLabel.textColor = on ? .secondaryLabelColor : .systemRed
+	}
 
 	@objc func toggle(_ sender: NSSegmentedControl) {
 		let name: NSAppearance.Name = sender.selectedSegment == 0 ? .aqua : .darkAqua
@@ -217,6 +239,19 @@ final class Delegate: NSObject, NSApplicationDelegate {
 		field.frame = NSRect(x: 20, y: 24, width: 140, height: 22)
 		content.addSubview(field)
 
+		// the focus ring: on "Abbrechen" or the text field without tabbing
+		// through the window
+		focusTargets = [cancel, field]
+		let focus = NSSegmentedControl(labels: ["Abbrechen", "Textfeld"], trackingMode: .momentary,
+			target: self, action: #selector(focusControl(_:)))
+		focus.frame.origin = NSPoint(x: 200, y: 210)
+		content.addSubview(focus)
+		keyboardLabel = NSTextField(labelWithString: "")
+		keyboardLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		keyboardLabel.frame = NSRect(x: 200, y: 190, width: 200, height: 16)
+		content.addSubview(keyboardLabel)
+		showKeyboardNavigation()
+
 		let scroll = NSScrollView(frame: NSRect(x: 300, y: 20, width: 100, height: 100))
 		scroll.scrollerStyle = .overlay
 		scroll.hasVerticalScroller = true
@@ -231,6 +266,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
 			scroll.contentView.scroll(to: NSPoint(x: 0, y: offset))
 			scroll.reflectScrolledClipView(scroll.contentView)
 			scroll.flashScrollers()
+			self.showKeyboardNavigation()
 		}
 
 		let main = NSMenu()
