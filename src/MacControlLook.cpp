@@ -10,7 +10,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <numbers>
 
 #include <ngui/FlatLook.h>
 
@@ -316,6 +318,28 @@ constexpr float kOutlineItemLeft = 27;
 constexpr float kOutlineLevelIndent = 13;
 constexpr float kSidebarLevelIndent = 12;
 
+// The color well (docs/mac-look-masse.md section 6, colorwell-*.*.2x.png,
+// sRGB): Default and Minimal 48 x 24, a capsule; Default with a ring of
+// 3 pt, #E6E6E6 / #343434 (the screenshots' #3E403E is tinted), the color
+// inside it a capsule of 42 x 18; Minimal only the color. Expanded 72 x 24:
+// the color 47 wide, rounded 5, 1 pt of air, a button of 24 x 24, rounded 5,
+// in the button's color, with a color wheel of 16 pt in its middle (the
+// hue clockwise from red at the right, white in the middle). The color has
+// an edge 1 pt wide 10 % darker. Pressed, open (Activated) and focused are
+// not measured: pressed the ring and the button take the pressed button's
+// color, open the ring (or an edge of 2 pt) the accent, focused the focus
+// ring's color.
+constexpr gfx::Size kColorWellSize{48, 24};
+constexpr gfx::Size kExpandedColorWellSize{72, 24};
+constexpr float kColorWellRingWidth = 3;
+constexpr Shade kColorWellRing{Hex(0xE6E6E6), Hex(0x343434)};
+constexpr float kExpandedGap = 1;
+constexpr float kExpandedRadius = 5;
+constexpr float kColorWheelDiameter = 16;
+constexpr float kColorEdge = 1;
+constexpr float kColorEdgeDarken = 0.1f;
+constexpr float kColorWellActiveEdge = 2;
+
 // A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
 // section 6): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
 // sRGB; the screenshots show #E4E5E4 / #494B4A, tinted as their window's
@@ -404,6 +428,80 @@ DrawChevron(DrawContext& context, gfx::Rect rect, bool expanded, const gfx::Colo
 	context.canvas.StrokePolyline(chevron, false, {.color = color,
 		.strokeWidth = kDisclosureStroke, .cap = gfx::Paint::Cap::Round,
 		.join = gfx::Paint::Join::Round});
+}
+
+
+// The color of \a hue (degrees) at full saturation and value.
+gfx::Color
+Hue(float hue)
+{
+	const float h = std::fmod(std::fmod(hue, 360.0f) + 360.0f, 360.0f) / 60.0f;
+	const float x = 1 - std::fabs(std::fmod(h, 2.0f) - 1);
+	switch (static_cast<int>(h)) {
+		case 0: return {1, x, 0, 1};
+		case 1: return {x, 1, 0, 1};
+		case 2: return {0, 1, x, 1};
+		case 3: return {0, x, 1, 1};
+		case 4: return {x, 0, 1, 1};
+		default: return {1, 0, x, 1};
+	}
+}
+
+
+// The hue macOS's color wheel shows at \a angle (degrees clockwise from the
+// right; colorwell-expanded.light.2x.png, every 45 degrees, linear between):
+// not spread evenly, yellow and green take less of the circle, blue more.
+float
+WheelHue(float angle)
+{
+	constexpr std::array<float, 9> kHues{9, 42, 66, 93, 168, 213, 288, 324, 369};
+	const float a = std::fmod(std::fmod(angle, 360.0f) + 360.0f, 360.0f) / 45.0f;
+	const auto index = std::min(static_cast<std::size_t>(a), std::size_t{7});
+	const float t = a - static_cast<float>(index);
+	return kHues[index] + (kHues[index + 1] - kHues[index]) * t;
+}
+
+
+// macOS's color wheel in \a circle: the hue clockwise from red at the
+// right (WheelHue()), in 72 wedges, white towards the middle (concentric
+// disks of white whose layers make the white fall off linearly to the
+// edge).
+void
+DrawColorWheel(DrawContext& context, const gfx::Rect& circle)
+{
+	constexpr int kWedges = 72;
+	constexpr int kRings = 16;
+	const float cx = (circle.x0 + circle.x1) / 2;
+	const float cy = (circle.y0 + circle.y1) / 2;
+	const float radius = (circle.x1 - circle.x0) / 2;
+	context.canvas.Save();
+	context.canvas.ClipRRect({circle, gfx::Radii::Uniform(radius)});
+	for (int wedge = 0; wedge < kWedges; wedge++) {
+		// a little wider than its share, so that no seam shows
+		const float from = (static_cast<float>(wedge) - 0.6f) * 360.0f / kWedges;
+		const float to = (static_cast<float>(wedge) + 0.6f) * 360.0f / kWedges;
+		const auto at = [&](float degrees) {
+			const float radians = degrees * std::numbers::pi_v<float> / 180.0f;
+			// y grows downwards: clockwise on the screen
+			return gfx::Point{cx + 1.5f * radius * std::cos(radians),
+				cy + 1.5f * radius * std::sin(radians)};
+		};
+		const std::array<gfx::Point, 3> points{{{cx, cy}, at(from), at(to)}};
+		context.canvas.FillConvexPolygon(points,
+			{.color = Hue(WheelHue(static_cast<float>(wedge) * 360.0f / kWedges))});
+	}
+	// band j (from the outside) is white by (j - 0.5) / kRings towards the
+	// middle: each disk adds what the band inside it lacks
+	float white = 0;
+	for (int ring = kRings; ring >= 1; ring--) {
+		const float wanted = 1 - (static_cast<float>(ring) - 0.5f) / kRings;
+		const float alpha = white >= 1 ? 0 : 1 - (1 - wanted) / (1 - white);
+		white = wanted;
+		const float r = radius * static_cast<float>(ring) / kRings;
+		context.canvas.FillEllipse({cx - r, cy - r, cx + r, cy + r},
+			{.color = {1, 1, 1, alpha}});
+	}
+	context.canvas.Restore();
 }
 
 
@@ -1916,6 +2014,107 @@ MacControlLook::OutlineRow(const TextSystem& /*text*/, gfx::Rect row, std::int32
 	const float y = row.y0 / 2 + row.y1 / 2 + kOutlineLatchDrop;
 	const float half = kOutlineLatchSize / 2;
 	return {{x - half, y - half, x + half, y + half}, row.x0 + indent + kOutlineItemLeft};
+}
+
+
+gfx::Size
+MacControlLook::ColorWellSize(const TextSystem& /*text*/, ColorWellStyle style) const
+{
+	return style == ColorWellStyle::Expanded ? kExpandedColorWellSize : kColorWellSize;
+}
+
+
+void
+MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::Color& /*base*/,
+	const gfx::Color& color, ColorWellStyle style, ControlStateFlags flags) const
+{
+	if (!rect.IsFinite() || !(rect.x1 > rect.x0) || !(rect.y1 > rect.y0))
+		return;
+	const Palette& palette = context.palette;
+	gfx::Canvas& canvas = context.canvas;
+	const bool disabled = flags.Has(ControlState::Disabled);
+	const bool pressed = flags.Has(ControlState::Clicked) && !disabled;
+	const bool open = flags.Has(ControlState::Activated) && !disabled;
+	const bool focused = flags.Has(ControlState::Focused) && !disabled;
+	const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
+	const gfx::Color shown = disabled ? Disabled(color.WithAlpha(1), palette)
+		: color.WithAlpha(1);
+
+	// the color in \a shape with its darker edge
+	const auto fill = [&](const gfx::RRect& shape) {
+		canvas.FillRRect(shape, {.color = shown});
+		// StrokeRRect() strokes inside the shape
+		const gfx::Rect r = shape.rect;
+		if (r.x1 - r.x0 > kColorEdge && r.y1 - r.y0 > kColorEdge) {
+			canvas.StrokeRRect(shape,
+				{.color = {0, 0, 0, kColorEdgeDarken}, .strokeWidth = kColorEdge});
+		}
+	};
+	// an edge of 2 pt inside \a shape: open in the accent, else focused
+	const auto edge = [&](const gfx::RRect& shape) {
+		if (!open && !focused)
+			return;
+		const gfx::Rect r = shape.rect;
+		if (r.x1 - r.x0 <= kColorWellActiveEdge || r.y1 - r.y0 <= kColorWellActiveEdge)
+			return;
+		canvas.StrokeRRect(shape,
+			{.color = open ? accent : FocusRing(palette), .strokeWidth = kColorWellActiveEdge});
+	};
+
+	if (style == ColorWellStyle::Expanded) {
+		const float height = rect.y1 - rect.y0;
+		const float button = std::min(height, rect.x1 - rect.x0);
+		const float swatchRight = std::max(rect.x0, rect.x1 - button - kExpandedGap);
+		const float radius = std::min(kExpandedRadius, height / 2);
+		const gfx::RRect swatch{{rect.x0, rect.y0, swatchRight, rect.y1},
+			gfx::Radii::Uniform(std::min(radius, (swatchRight - rect.x0) / 2))};
+		if (swatchRight > rect.x0) {
+			fill(swatch);
+			edge(swatch);
+		}
+		const gfx::RRect knob{{rect.x1 - button, rect.y0, rect.x1, rect.y1},
+			gfx::Radii::Uniform(std::min(radius, button / 2))};
+		const gfx::Color face = disabled ? kButtonDisabled.For(palette)
+			: pressed || open ? kButtonPressed.For(palette) : kButton.For(palette);
+		canvas.FillRRect(knob, {.color = face});
+		const float diameter = std::min(kColorWheelDiameter, button - 2);
+		if (diameter > 0) {
+			const float cx = (knob.rect.x0 + knob.rect.x1) / 2;
+			const float cy = (knob.rect.y0 + knob.rect.y1) / 2;
+			DrawColorWheel(context, {cx - diameter / 2, cy - diameter / 2, cx + diameter / 2,
+				cy + diameter / 2});
+			if (disabled) {
+				canvas.FillEllipse({cx - diameter / 2, cy - diameter / 2, cx + diameter / 2,
+					cy + diameter / 2}, {.color = face.WithAlpha(1 - kDisabledAccentOpacity)});
+			}
+		}
+		return;
+	}
+
+	const gfx::RRect capsule = Capsule(rect);
+	if (style == ColorWellStyle::Minimal) {
+		fill(capsule);
+		if (pressed)
+			canvas.FillRRect(capsule, {.color = {0, 0, 0, kColorEdgeDarken}});
+		edge(capsule);
+		return;
+	}
+
+	// Default: the ring, the color inside it
+	gfx::Color ring = kColorWellRing.For(palette);
+	if (disabled)
+		ring = kButtonDisabled.For(palette);
+	else if (open)
+		ring = accent;
+	else if (pressed)
+		ring = kButtonPressed.For(palette);
+	else if (focused)
+		ring = FocusRing(palette);
+	canvas.FillRRect(capsule, {.color = ring});
+	const gfx::Rect inner{rect.x0 + kColorWellRingWidth, rect.y0 + kColorWellRingWidth,
+		rect.x1 - kColorWellRingWidth, rect.y1 - kColorWellRingWidth};
+	if (inner.x1 > inner.x0 && inner.y1 > inner.y0)
+		fill(Capsule(inner));
 }
 
 
