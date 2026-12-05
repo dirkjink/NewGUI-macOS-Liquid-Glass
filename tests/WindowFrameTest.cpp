@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -287,6 +288,95 @@ TEST(WindowFrameTest, TheButtonsShowTheirSymbolsUnderTheMouse)
 	EXPECT_EQ(idle, 0);
 	EXPECT_EQ(hovered, 5);
 	EXPECT_EQ(strokes(*noZoom), 3);
+}
+
+
+// Where the red of a close button lies in \a image (its bounding box) and
+// its green component there: the button's color without the symbol.
+struct RedButton {
+	float	x = 0;
+	float	y = 0;
+	int		green = 0;
+};
+
+RedButton
+FindRedButton(const test::Image& image, std::int32_t width, std::int32_t height)
+{
+	std::int32_t x0 = width, y0 = height, x1 = -1, y1 = -1;
+	std::vector<int> greens;
+	for (std::int32_t y = 0; y < height; y++) {
+		for (std::int32_t x = 0; x < width; x++) {
+			const test::Rgba8 p = image.At(x, y);
+			if (p.r > 180 && p.g < 140 && p.b < 140) {
+				x0 = std::min(x0, x);
+				y0 = std::min(y0, y);
+				x1 = std::max(x1, x);
+				y1 = std::max(y1, y);
+				greens.push_back(p.g);
+			}
+		}
+	}
+	if (greens.empty())
+		return {};
+	std::sort(greens.begin(), greens.end());
+	return {(x0 + x1 + 1) / 2.0f, (y0 + y1 + 1) / 2.0f, greens[greens.size() / 2]};
+}
+
+
+TEST(WindowFrameTest, TheCloseSymbolMatchesTheScreenshots)
+{
+	// What is tested: The close button of an active frame with the mouse
+	//   over it, light and dark, rendered by Skia at scale 2, against macOS's
+	//   in mac-reference/screenshots/desktop-ampel-nativ.{hell,dunkel}.png
+	//   (2x): how much each pixel within 6 points of the button's middle
+	//   darkens the button's color (its green component), the native colors
+	//   being the display's.
+	// Success criteria: At least 90 % of the pixels darken it within 0.1 of
+	//   macOS's. Measured: 99.1 % light and dark; with the earlier symbol
+	//   (6 pt across, strokes of 1.25 in black at half opacity) 79.7 %.
+	// Why it matters: macOS's × is bolder than the look's was: 7 pt across,
+	//   strokes of about 2, the button's color darkened by half and no
+	//   darker where they cross.
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("screenshots/desktop-ampel-nativ.")
+			+ (dark ? "dunkel" : "hell") + ".png";
+		SCOPED_TRACE(file);
+		const auto native = ReadReference(file);
+		ASSERT_TRUE(native.has_value()) << native.error().message;
+		const auto frame = Frame();
+		frame->SetFocus(true);
+		frame->SetHover(Region::CloseButton);
+		const Palette palette = maclook::MacPalette(dark);
+		const auto image = Rendered(*frame, palette);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		// the close buttons lie in the windows' corners, left of the others
+		const RedButton theirs = FindRedButton(*native, 60, 160);
+		const RedButton ours = FindRedButton(*image, 60, 64);
+		ASSERT_GT(theirs.green, 0);
+		ASSERT_GT(ours.green, 0);
+		int compared = 0;
+		int matching = 0;
+		for (std::int32_t dy = -12; dy < 12; dy++) {
+			for (std::int32_t dx = -12; dx < 12; dx++) {
+				const float fx = static_cast<float>(dx) + 0.5f;
+				const float fy = static_cast<float>(dy) + 0.5f;
+				if (fx * fx + fy * fy > 12.0f * 12.0f)
+					continue;
+				const auto darkening = [](const test::Image& in, const RedButton& button,
+						std::int32_t dx, std::int32_t dy) {
+					const test::Rgba8 p = in.At(static_cast<std::int32_t>(button.x) + dx,
+						static_cast<std::int32_t>(button.y) + dy);
+					return 1.0f - static_cast<float>(p.g) / static_cast<float>(button.green);
+				};
+				compared++;
+				if (std::abs(darkening(*image, ours, dx, dy) - darkening(*native, theirs, dx, dy))
+						<= 0.1f)
+					matching++;
+			}
+		}
+		EXPECT_GE(matching * 100, compared * 90) << matching << " of " << compared;
+	}
 }
 
 
