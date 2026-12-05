@@ -54,11 +54,14 @@ tools/mac-reference/demo.sh
 Im Fenster Hell oder Dunkel wählen, das Popup öffnen und einen Screenshot
 machen (⇧⌘4, dann Leertaste und Fenster anklicken). Ein Rechtsklick auf die
 Streifen des Fensters „Hintergrund“ öffnet ein natives Menü über ihnen, zum
-Vergleich mit dem Material der Menüs von NewGUI. Oben rechts setzt „Abbrechen /
-Textfeld“ den Fokus für Screenshots des Fokusrings, ohne durch das Fenster zu
-tabben. Einen Button nimmt macOS nur mit eingeschalteter Tastaturnavigation
-(Systemeinstellungen → Tastatur); die Zeile darunter zeigt, ob sie an ist. Die
-Bilder nach `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
+Vergleich mit dem Material der Menüs von NewGUI. Oben rechts setzt das
+Aufklappmenü „Fokus: …“ den Fokus auf „Abbrechen“, das Textfeld, die Checkbox
+„Option“, den Radio-Button, den Slider oder das Farbfeld, für Screenshots des
+Fokusrings, ohne durch das Fenster zu tabben. Buttons und die übrigen Controls
+nimmt macOS nur mit eingeschalteter Tastaturnavigation (Systemeinstellungen →
+Tastatur); die Zeile darunter zeigt, ob sie an ist. `demo.sh toolbar` zeigt
+statt dessen ein Fenster „Werkzeugleiste“ mit drei Einträgen, für ihr Aussehen
+unter der Maus. Die Bilder nach `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
 wie oben ausgemessen werden.
 
 ### Listen, Gliederungen, Spaltenköpfe, Farbfelder

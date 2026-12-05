@@ -1,7 +1,9 @@
 // A window for taking screenshots by hand (window corner, shadow, menu
 // background, focus ring): a colored backdrop behind a window with controls,
-// a pop-up button and a menu; the segmented controls at the top switch
-// light/dark and put the focus on "Abbrechen" or the text field.
+// a pop-up button and a menu; at the top a segmented control switches
+// light/dark and a pop-up button ("Fokus: ...") puts the focus on a control.
+// "demo.sh toolbar" shows a window with a toolbar instead (its items under the
+// mouse).
 //
 // Build and run: tools/mac-reference/demo.sh
 
@@ -72,7 +74,7 @@ final class Rows: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlin
 	}
 }
 
-final class Delegate: NSObject, NSApplicationDelegate {
+final class Delegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
 	var window: NSWindow!
 	var backdrop: NSWindow!
 	var flashTimer: Timer?
@@ -81,9 +83,11 @@ final class Delegate: NSObject, NSApplicationDelegate {
 	var focusTargets: [NSView] = []
 	var keyboardLabel: NSTextField!
 
-	@objc func focusControl(_ sender: NSSegmentedControl) {
-		let target = focusTargets[sender.selectedSegment]
-		// after the click on the switch, which may take the focus itself
+	@objc func focusControl(_ sender: NSPopUpButton) {
+		let index = sender.indexOfSelectedItem
+		guard index >= 0 && index < focusTargets.count else { return }
+		let target = focusTargets[index]
+		// after the choice in the pop-up button, which takes the focus itself
 		DispatchQueue.main.async {
 			self.window.makeFirstResponder(target)
 			self.showKeyboardNavigation()
@@ -179,9 +183,62 @@ final class Delegate: NSObject, NSApplicationDelegate {
 		NSApp.activate(ignoringOtherApps: true)
 	}
 
+	// A window with a toolbar of three items (symbols only), for its items
+	// under the mouse and pressed.
+	let toolbarItems: [(id: String, symbol: String, label: String)] = [
+		("share", "square.and.arrow.up", "Teilen"),
+		("trash", "trash", "Löschen"),
+		("gear", "gearshape", "Einstellungen"),
+	]
+	var toolbarWindow: NSWindow!
+
+	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+		toolbarItems.map { NSToolbarItem.Identifier($0.id) }
+	}
+
+	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+		toolbarItems.map { NSToolbarItem.Identifier($0.id) }
+	}
+
+	func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
+		willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+		guard let entry = toolbarItems.first(where: { $0.id == id.rawValue }) else { return nil }
+		let item = NSToolbarItem(itemIdentifier: id)
+		item.image = NSImage(systemSymbolName: entry.symbol, accessibilityDescription: entry.label)
+		item.label = entry.label
+		item.isBordered = true
+		item.target = self
+		item.action = #selector(toolbarAction(_:))
+		return item
+	}
+
+	@objc func toolbarAction(_ sender: NSToolbarItem) {}
+
+	func showToolbar() {
+		toolbarWindow = NSWindow(contentRect: NSRect(x: 220, y: 300, width: 420, height: 160),
+			styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered,
+			defer: false)
+		toolbarWindow.title = "Werkzeugleiste"
+		let toolbar = NSToolbar(identifier: "demo")
+		toolbar.delegate = self
+		toolbar.displayMode = .iconOnly
+		toolbarWindow.toolbar = toolbar
+		let mode = NSSegmentedControl(labels: ["Hell", "Dunkel"], trackingMode: .selectOne,
+			target: self, action: #selector(toggle(_:)))
+		mode.selectedSegment = 0
+		mode.frame.origin = NSPoint(x: 20, y: 20)
+		toolbarWindow.contentView?.addSubview(mode)
+		toolbarWindow.makeKeyAndOrderFront(nil)
+		NSApp.activate(ignoringOtherApps: true)
+	}
+
 	func applicationDidFinishLaunching(_ note: Notification) {
 		if CommandLine.arguments.contains("lists") {
 			showLists()
+			return
+		}
+		if CommandLine.arguments.contains("toolbar") {
+			showToolbar()
 			return
 		}
 		backdrop = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 720, height: 520),
@@ -239,12 +296,24 @@ final class Delegate: NSObject, NSApplicationDelegate {
 		field.frame = NSRect(x: 20, y: 24, width: 140, height: 22)
 		content.addSubview(field)
 
-		// the focus ring: on "Abbrechen" or the text field without tabbing
-		// through the window
-		focusTargets = [cancel, field]
-		let focus = NSSegmentedControl(labels: ["Abbrechen", "Textfeld"], trackingMode: .momentary,
-			target: self, action: #selector(focusControl(_:)))
-		focus.frame.origin = NSPoint(x: 200, y: 210)
+		// a radio button and a color well, for their focus rings
+		let radio = NSButton(radioButtonWithTitle: "Radio", target: nil, action: nil)
+		radio.state = .on
+		radio.frame.origin = NSPoint(x: 180, y: 26)
+		content.addSubview(radio)
+		let well = NSColorWell(frame: NSRect(x: 214, y: 112, width: 44, height: 24))
+		well.color = .systemRed
+		content.addSubview(well)
+
+		// the focus ring on one of the controls without tabbing through the
+		// window
+		let focusNames = ["Abbrechen", "Textfeld", "Option", "Radio", "Slider", "Farbe"]
+		focusTargets = [cancel, field, check, radio, slider, well]
+		let focus = NSPopUpButton(frame: NSRect(x: 200, y: 208, width: 190, height: 24),
+			pullsDown: false)
+		focus.addItems(withTitles: focusNames.map { "Fokus: " + $0 })
+		focus.target = self
+		focus.action = #selector(focusControl(_:))
 		content.addSubview(focus)
 		keyboardLabel = NSTextField(labelWithString: "")
 		keyboardLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
