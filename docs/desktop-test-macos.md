@@ -4,6 +4,35 @@ Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop
 `.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
 und Bericht der Agent. Am Code wurde nichts geändert.
 
+# Kurzdurchgang 2026-12-05 (2): Enter im Picker, Spur der Maus, Menüleiste (nach NewGUI #318 und #319)
+
+| | |
+| --- | --- |
+| Datum | 2026-12-05 |
+| macOS | 26.7.3 |
+| Stand | `286e4ac` (Repository), `c1f64d4` (Submodul `external/NewGUI`, Merge von #318; #319 liegt davor) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+
+Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+
+| Punkt | Ergebnis | Beobachtung |
+| --- | --- | --- |
+| 1 Enter im Picker | hell bestanden; dunkel: Screenshot vorhanden, Ergebnis nicht ausdrücklich bestätigt | Grün = 200 und Enter: Farbe wird sofort übernommen (`desktop-farbfeld-enter.hell.png`, `desktop-farbfeld-enter.dunkel.png`). |
+| 2 Rot und Blau | nicht ausdrücklich bestätigt | Der Benutzer meldete nur das Grün-Feld; im Screenshot stehen Rot 200, Grün 200, Blau 30. |
+| 3 Default-Button | bestanden (hell) | Enter im Farbwähler oben löst „Klick mich“ aus, nicht eine Wertübernahme. Dunkel nicht ausdrücklich bestätigt. |
+| 4 Spur der Maus | bestanden mit Anmerkung | `frame-trace.txt`: 124 Zeilen, 23 „ignores the mouse“, 45 „takes the mouse“ (vorher 814 von 939). Draußen keine Folge von „ignores“-Zeilen. Anmerkung: „takes the mouse“ steht auch mehrfach hintereinander, solange die Maus im Fenster ist (Zeilen 6–41, teils mit gleicher Position). |
+| 5 Klick durch den Schatten | bestanden | 10 pt neben dem Rand wird das Terminal aktiv, 2 pt innerhalb wieder NewGUI. |
+| 6 Nach oben schieben | Fenster lässt sich nicht ganz an die Menüleiste schieben | `desktop-menueleiste.hell.png`, `desktop-menueleiste-terminal.hell.png`. |
+| 7 Messen | siehe unten | |
+
+Messwerte zu 7: Bildschirm `frame` 1512 × 982 pt, `visible` 1512 × 948 pt (Ursprung 0, 0), `scale` 2. Menüleiste also
+982 − 948 = 34 pt (im Screenshot ca. 66 px = 33 pt). Abstand Menüleiste bis sichtbare Oberkante der Titelleiste: NewGUI
+ca. 24 pt (Menüleiste endet bei ca. 66 px, Fensteroberkante bei ca. 114 px, geteilt durch 2); Terminal ca. 0 pt
+(Titelleiste beginnt unmittelbar darunter). Die Werte stammen aus den Screenshots und sind auf wenige Pixel genau. Die
+Zeilen „release: content …“ kamen in der Spur nicht vor; die letzten Zeilen sind „window system at (776, 333): normal“
+(nach Größenänderung). Die Vermutung (Rahmen mit Schatten reicht über die Titelleiste hinaus und wird von macOS unter
+der Menüleiste gehalten) passt zu den ca. 24 pt, ist aber nicht bewiesen.
+
 # Kurzdurchgang 2026-12-05: Farbfelder `BColorWell` (nach NewGUI #317)
 
 | | |
