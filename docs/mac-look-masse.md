@@ -128,8 +128,8 @@ Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansic
   NewGUI-Spezifikation 18.16). Der Schatten ist ein Kranz aus 16 Ringen mit linear fallender
   Deckkraft, 22 pt über, 31 pt neben und 50 pt unter dem Rahmen, am Rahmen 19 % hell und 33 %
   dunkel; macOS zeichnet ihn weich und unten stärker als seitlich. Klicks auf den Schatten gehen an
-  das Fenster darunter, wo das Fenstersystem eine Eingabeform kennt. Nicht gemessen: die Symbole × − + unter der Maus (Schwarz 50 %,
-  1,25 pt), der gedrückte Button (20 % dunkler), die Leiste eines schwebenden Fensters (wie die
+  das Fenster darunter, wo das Fenstersystem eine Eingabeform kennt. Die Symbole × − + unter der Maus siehe
+  die Tabelle oben (gemessen am ×). Nicht gemessen: der gedrückte Button (20 % dunkler), die Leiste eines schwebenden Fensters (wie die
   normale) und wo das Fenster seine Größe ändert (der Look: unten rechts über die ganze Rundung der Ecke, 18 pt in den Inhalt hinein (in einem kleinen Fenster
   höchstens ein Drittel des Inhalts), und 5 pt hinaus in den Schatten; mit 3 pt im Inhalt lag die Fläche ganz in der
   durchsichtigen Rundung und war nicht zu treffen, mit 8 pt tat der innere Teil der Rundung nichts, beides
