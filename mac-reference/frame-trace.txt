@@ -1,163 +1,226 @@
-ngui frame: macOS: ignores the mouse at screen (806.6015625, 214.55078125)
-ngui frame: macOS: ignores the mouse at screen (806.6015625, 214.55078125)
-ngui frame: macOS: ignores the mouse at screen (806.6015625, 214.55078125)
-ngui frame: macOS: ignores the mouse at screen (913.01953125, 21.046875)
-ngui frame: window system at (556, 565): resize right
-ngui frame: macOS: takes the mouse at screen (624.6015625, 373.7890625)
-ngui frame: window system at (554, 568): resize right bottom
-ngui frame: macOS: takes the mouse at screen (620.8359375, 369.4296875)
-ngui frame: macOS: takes the mouse at screen (620.3125, 368.9140625)
-ngui frame: macOS: takes the mouse at screen (619.33203125, 369.27734375)
-ngui frame: window system at (551, 567): normal
-ngui frame: window system at (549, 568): resize right bottom
-ngui frame: macOS: takes the mouse at screen (617.0234375, 368.8203125)
-ngui frame: macOS: takes the mouse at screen (618.50390625, 369.08984375)
-ngui frame: window system at (550, 567): normal
-ngui frame: window system at (552, 557): resize right
-ngui frame: macOS: takes the mouse at screen (620.015625, 381.05078125)
-ngui frame: macOS: takes the mouse at screen (621.046875, 382.09765625)
-ngui frame: press (522.0625, 499.1172) buttons 1: none, resize at a border (resize area: right border)
-ngui frame: macOS: takes the mouse at screen (622.17578125, 382.8828125)
-ngui frame: macOS: takes the mouse at screen (625.7109375, 382.8828125)
-ngui frame: window system at (565, 555): normal
-ngui frame: window system at (758, 544): resize right
-ngui frame: macOS: takes the mouse at screen (828.203125, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.5390625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (828.84765625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (829.12109375, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (829.625, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (829.89453125, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (830.15234375, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (830.15234375, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (830.15234375, 394.83203125)
-ngui frame: macOS: takes the mouse at screen (830.28125, 394.72265625)
-ngui frame: macOS: takes the mouse at screen (830.28125, 394.5078125)
-ngui frame: macOS: takes the mouse at screen (830.16796875, 394.27734375)
-ngui frame: release: content 728.10547 x 531 at (100, 100)
-ngui frame: window system at (760, 507): normal
-ngui frame: macOS: takes the mouse at screen (828.53125, 431.8046875)
-ngui frame: macOS: takes the mouse at screen (823.1171875, 453.44921875)
-ngui frame: press (632.91406, 137.3789) buttons 1: no part of the frame
-ngui frame: press (369.91406, 277.1914) buttons 1: no part of the frame
-ngui frame: window system at (743, 585): resize right bottom
-ngui frame: macOS: takes the mouse at screen (811.04296875, 353.29296875)
-ngui frame: window system at (743, 594): normal
-ngui frame: macOS: ignores the mouse at screen (811.66015625, 344.609375)
-ngui frame: macOS: ignores the mouse at screen (811.66015625, 344.609375)
-ngui frame: macOS: ignores the mouse at screen (650.31640625, 130.33203125)
-ngui frame: macOS: takes the mouse at screen (831.4921875, 427.16796875)
-ngui frame: macOS: ignores the mouse at screen (747.7734375, 298)
-ngui frame: macOS: takes the mouse at screen (816.0234375, 593.234375)
-ngui frame: macOS: ignores the mouse at screen (89.78125, 821.90234375)
-ngui frame: macOS: takes the mouse at screen (97.46484375, 861.50390625)
-ngui frame: macOS: ignores the mouse at screen (491.609375, 345.359375)
-ngui frame: macOS: ignores the mouse at screen (912.13671875, 35.28515625)
-ngui frame: macOS: takes the mouse at screen (699.26953125, 359.59375)
-ngui frame: press (361.4961, 269.90625) buttons 1: no part of the frame
-ngui frame: press (385.05078, 279.85547) buttons 1: no part of the frame
-ngui frame: press (359.3828, 188.35547) buttons 1: no part of the frame
-ngui frame: press (359.3828, 188.35547) buttons 1: no part of the frame
-ngui frame: press (105.796875, 125.75391) buttons 1: no part of the frame
-ngui frame: press (606.9375, 129.8125) buttons 1: no part of the frame
-ngui frame: macOS: ignores the mouse at screen (558.00390625, 299.6171875)
-ngui frame: macOS: ignores the mouse at screen (437.14453125, 41.54296875)
-ngui frame: macOS: takes the mouse at screen (833.0078125, 360.484375)
-ngui frame: window system at (765, 578): resize right bottom
-ngui frame: macOS: takes the mouse at screen (833.0078125, 360.484375)
-ngui frame: macOS: ignores the mouse at screen (816.140625, 343.62109375)
-ngui frame: window system at (748, 595): normal
-ngui frame: macOS: ignores the mouse at screen (816.140625, 343.62109375)
-ngui frame: macOS: ignores the mouse at screen (922.49609375, 42.375)
-ngui frame: macOS: takes the mouse at screen (745.03125, 400.9296875)
-ngui frame: press (365.98047, 213.95703) buttons 1: no part of the frame
-ngui frame: press (365.98047, 213.95703) buttons 1: no part of the frame
-ngui frame: press (365.98047, 213.95703) buttons 1: no part of the frame
-ngui frame: press (365.98047, 213.95703) buttons 1: no part of the frame
-ngui frame: press (360.77734, 213.95703) buttons 1: no part of the frame
-ngui frame: press (360.77734, 213.95703) buttons 1: no part of the frame
-ngui frame: press (360.77734, 213.95703) buttons 1: no part of the frame
-ngui frame: press (364.36328, 172.0586) buttons 1: no part of the frame
-ngui frame: press (364.36328, 172.0586) buttons 1: no part of the frame
-ngui frame: press (362.71094, 193.52344) buttons 1: no part of the frame
-ngui frame: macOS: ignores the mouse at screen (377.1171875, 340.55078125)
-ngui frame: macOS: ignores the mouse at screen (393.5546875, 292.18359375)
-ngui frame: macOS: takes the mouse at screen (467.26953125, 359.26953125)
-ngui frame: macOS: ignores the mouse at screen (94.76953125, 489.67578125)
-ngui frame: macOS: takes the mouse at screen (95.76953125, 483.78515625)
-ngui frame: macOS: ignores the mouse at screen (833.37890625, 427.73046875)
-ngui frame: macOS: ignores the mouse at screen (915.9921875, 45.28125)
-ngui frame: window system at (764, 585): resize right bottom
-ngui frame: macOS: takes the mouse at screen (832.19921875, 353.8359375)
-ngui frame: macOS: takes the mouse at screen (832.19921875, 353.8359375)
-ngui frame: window system at (749, 565): normal
-ngui frame: macOS: takes the mouse at screen (817.72265625, 373.10546875)
-ngui frame: press (531.5, 295.23047) buttons 1: no part of the frame
-ngui frame: window system at (548, 51): move
-ngui frame: window system at (547, 22): resize top
-ngui frame: window system at (547, 24): move
-ngui frame: window system at (547, 21): resize top
-ngui frame: window system at (546, 17): normal
-ngui frame: window system at (546, 19): resize top
-ngui frame: window system at (546, 23): move
-ngui frame: window system at (546, 22): resize top
-ngui frame: window system at (546, 23): move
-ngui frame: window system at (546, 55): normal
-ngui frame: window system at (546, 51): move
-ngui frame: window system at (545, 56): normal
-ngui frame: macOS: takes the mouse at screen (613.7109375, 855.8671875)
-ngui frame: window system at (546, 54): move
-ngui frame: window system at (546, 55): normal
-ngui frame: macOS: takes the mouse at screen (612.0703125, 833.44921875)
-ngui frame: window system at (547, 52): move
-ngui frame: window system at (547, 55): normal
-ngui frame: window system at (546, 52): move
-ngui frame: window system at (545, 57): normal
-ngui frame: window system at (499, 586): resize bottom
-ngui frame: window system at (498, 596): normal
-ngui frame: macOS: ignores the mouse at screen (589.54296875, 346.4765625)
-ngui frame: macOS: ignores the mouse at screen (585.859375, 285.515625)
-ngui frame: macOS: ignores the mouse at screen (919.48046875, 39.63671875)
-ngui frame: macOS: ignores the mouse at screen (866.921875, 499.27734375)
-ngui frame: macOS: ignores the mouse at screen (916.62890625, 47.60546875)
-ngui frame: window system at (683, 587): resize bottom
-ngui frame: macOS: takes the mouse at screen (774.00390625, 355.40234375)
-ngui frame: window system at (671, 561): normal
-ngui frame: macOS: takes the mouse at screen (599.859375, 887.70703125)
-ngui frame: window system at (507, 50): move
-ngui frame: window system at (501, 22): resize top
-ngui frame: macOS: takes the mouse at screen (592.91796875, 929.2890625)
-ngui frame: window system at (501, 17): normal
-ngui frame: macOS: ignores the mouse at screen (591.7890625, 946.4140625)
-ngui frame: macOS: takes the mouse at screen (841.40234375, 417.296875)
-ngui frame: window system at (181, 38): move
-ngui frame: window system at (152, 16): normal
-ngui frame: macOS: ignores the mouse at screen (241.5078125, 933.609375)
-ngui frame: macOS: takes the mouse at screen (130.453125, 850.76171875)
-ngui frame: macOS: ignores the mouse at screen (861.13671875, 522.515625)
-ngui frame: macOS: ignores the mouse at screen (1135.0703125, 576.8125)
-ngui frame: window system at (107, 50): move
-ngui frame: macOS: takes the mouse at screen (196.984375, 899.4609375)
-ngui frame: window system at (196, 109): normal
-ngui frame: macOS: takes the mouse at screen (849.3671875, 533.5625)
-ngui frame: macOS: ignores the mouse at screen (872.6171875, 539.14453125)
-ngui frame: macOS: ignores the mouse at screen (927.671875, 552.171875)
-ngui frame: macOS: takes the mouse at screen (840.40234375, 720.4609375)
-ngui frame: macOS: ignores the mouse at screen (112.51953125, 910.27734375)
-ngui frame: macOS: takes the mouse at screen (116.1875, 895.16796875)
-ngui frame: window system at (764, 332): resize right
-ngui frame: macOS: ignores the mouse at screen (865.01171875, 616.58203125)
-ngui frame: window system at (776, 333): normal
-ngui frame: macOS: takes the mouse at screen (746.66796875, 401.77734375)
-ngui frame: macOS: ignores the mouse at screen (784.27734375, 944.9296875)
-ngui frame: macOS: takes the mouse at screen (783.30859375, 927.39453125)
-ngui frame: macOS: ignores the mouse at screen (17.71484375, 982)
-ngui frame: macOS: takes the mouse at screen (134.03125, 897.875)
-ngui frame: macOS: ignores the mouse at screen (455.0859375, 334.65234375)
-ngui frame: macOS: ignores the mouse at screen (883.9140625, 37.015625)
-ngui frame: macOS: takes the mouse at screen (744.20703125, 368.484375)
+ngui frame: macOS: ignores the mouse at screen (778.3828125, 205.05859375)
+ngui frame: window system at (557, 591): resize right bottom
+ngui frame: macOS: takes the mouse at screen (625.875, 347.58203125)
+ngui frame: window system at (554, 566): resize right
+ngui frame: window system at (551, 550): normal
+ngui frame: window system at (552, 542): resize right
+ngui frame: press (521.9258, 485.72656) buttons 1: none, resize at a border (resize area: right border)
+ngui frame: window system at (559, 542): normal
+ngui frame: window system at (640, 538): resize right
+ngui frame: window system at (643, 538): normal
+ngui frame: window system at (644, 538): resize right
+ngui frame: window system at (645, 538): normal
+ngui frame: window system at (646, 538): resize right
+ngui frame: window system at (662, 538): normal
+ngui frame: window system at (664, 538): resize right
+ngui frame: window system at (666, 538): normal
+ngui frame: window system at (669, 538): resize right
+ngui frame: window system at (671, 538): normal
+ngui frame: window system at (676, 538): resize right
+ngui frame: window system at (681, 538): normal
+ngui frame: window system at (687, 538): resize right
+ngui frame: window system at (712, 539): normal
+ngui frame: window system at (715, 539): resize right
+ngui frame: window system at (716, 539): normal
+ngui frame: window system at (717, 539): resize right
+ngui frame: window system at (721, 539): normal
+ngui frame: window system at (722, 539): resize right
+ngui frame: window system at (743, 540): normal
+ngui frame: window system at (744, 540): resize right
+ngui frame: release: content 714.89844 x 531 at (100, 100)
+ngui frame: window system at (744, 513): normal
+ngui frame: press (614.35156, 134.04688) buttons 1: no part of the frame
+ngui frame: window system at (527, 54): move
+ngui frame: window system at (516, 22): resize top
+ngui frame: window system at (515, 17): normal
+ngui frame: window system at (515, 18): resize top
+ngui frame: window system at (515, 23): move
+ngui frame: window system at (514, 22): resize top
+ngui frame: window system at (514, 23): move
+ngui frame: window system at (515, 19): resize top
+ngui frame: window system at (515, 12): normal
+ngui frame: window system at (514, 21): resize top
+ngui frame: window system at (514, 26): move
+ngui frame: window system at (516, 21): resize top
+ngui frame: window system at (515, 17): normal
+ngui frame: macOS: ignores the mouse at screen (806.62109375, 948.62890625)
+ngui frame: window system at (805, 19): resize top
+ngui frame: macOS: takes the mouse at screen (805.53515625, 928.66796875)
+ngui frame: window system at (805, 23): move
+ngui frame: window system at (769, 56): normal
+ngui frame: window system at (488, 54): move
+ngui frame: window system at (495, 20): resize top
+ngui frame: window system at (495, 17): normal
+ngui frame: window system at (259, 21): resize top
+ngui frame: window system at (259, 25): move
+ngui frame: window system at (327, 57): normal
+ngui frame: press (302.71484, 65.19141) buttons 1: no part of the frame
+ngui frame: window system at (386, 54): move
+ngui frame: window system at (420, 58): normal
+ngui frame: window system at (471, 53): move
+ngui frame: window system at (470, 22): resize top
+ngui frame: window system at (470, 23): move
+ngui frame: window system at (469, 22): resize top
+ngui frame: window system at (470, 25): move
+ngui frame: window system at (485, 63): normal
+ngui frame: window system at (490, 54): move
+ngui frame: window system at (482, 22): resize top
+ngui frame: window system at (485, 17): normal
+ngui frame: macOS: ignores the mouse at screen (574.98046875, 957.49609375)
+ngui frame: window system at (37, 38): move
+ngui frame: macOS: takes the mouse at screen (123.1015625, 911.56640625)
+ngui frame: window system at (118, 67): normal
+ngui frame: window system at (733, 591): resize right bottom
+ngui frame: macOS: ignores the mouse at screen (819.23828125, 309.4296875)
+ngui frame: window system at (15, 52): normal
+ngui frame: macOS: takes the mouse at screen (129.55859375, 864.3125)
+ngui frame: macOS: ignores the mouse at screen (517.5703125, 355.69921875)
+ngui frame: macOS: takes the mouse at screen (793.10546875, 388.71875)
+ngui frame: window system at (481, 54): move
+ngui frame: window system at (492, 22): resize top
+ngui frame: window system at (490, 17): normal
+ngui frame: macOS: ignores the mouse at screen (742.53125, 974.81640625)
+ngui frame: window system at (601, 22): resize top
+ngui frame: macOS: takes the mouse at screen (601.76953125, 927.1640625)
+ngui frame: window system at (598, 25): move
+ngui frame: window system at (98, 32): normal
+ngui frame: press (63.20703, -18.714844) buttons 1: zoom button, button
+ngui frame: release: content 1448 x 842 at (32, 89)
+ngui frame: press (64.296875, -17.460938) buttons 1: zoom button, button
+ngui frame: release: content 1448 x 842 at (32, 89)
+ngui frame: window system at (86, 45): move
+ngui frame: window system at (71, 45): normal
+ngui frame: press (39.691406, -15.160156) buttons 1: minimize button, button
+ngui frame: release: content 1448 x 842 at (32, 89)
+ngui frame: macOS: ignores the mouse at screen (749.0703125, 4.7265625)
+ngui frame: macOS: takes the mouse at screen (861.76171875, 393)
+ngui frame: window system at (508, 54): move
+ngui frame: window system at (503, 57): normal
+ngui frame: macOS: ignores the mouse at screen (726.07421875, 337.60546875)
+ngui frame: macOS: takes the mouse at screen (795.26171875, 377.390625)
+ngui frame: window system at (463, 54): move
+ngui frame: window system at (454, 68): normal
+ngui frame: window system at (454, 51): move
+ngui frame: window system at (454, 57): normal
+ngui frame: window system at (454, 52): move
+ngui frame: window system at (454, 22): resize top
+ngui frame: window system at (454, 24): move
+ngui frame: window system at (455, 22): resize top
+ngui frame: window system at (455, 24): move
+ngui frame: window system at (454, 58): normal
+ngui frame: window system at (454, 54): move
+ngui frame: window system at (454, -1): normal
+ngui frame: window system at (455, 24): move
+ngui frame: window system at (456, 18): resize top
+ngui frame: window system at (456, 28): move
+ngui frame: window system at (454, 56): normal
+ngui frame: window system at (454, 48): move
+ngui frame: window system at (455, 15): normal
+ngui frame: window system at (455, 19): resize top
+ngui frame: window system at (455, 15): normal
+ngui frame: window system at (456, 33): move
+ngui frame: window system at (452, 58): normal
+ngui frame: window system at (454, 54): move
+ngui frame: window system at (454, 57): normal
+ngui frame: window system at (454, 52): move
+ngui frame: window system at (455, 16): normal
+ngui frame: window system at (455, 20): resize top
+ngui frame: window system at (458, 9): normal
+ngui frame: window system at (457, 23): move
+ngui frame: window system at (458, 20): resize top
+ngui frame: window system at (458, 23): move
+ngui frame: window system at (452, 55): normal
+ngui frame: window system at (453, 54): move
+ngui frame: window system at (453, 55): normal
+ngui frame: window system at (454, 44): move
+ngui frame: window system at (456, 17): normal
+ngui frame: window system at (457, 20): resize top
+ngui frame: window system at (456, 28): move
+ngui frame: window system at (452, 60): normal
+ngui frame: window system at (455, 49): move
+ngui frame: window system at (455, 59): normal
+ngui frame: window system at (455, 50): move
+ngui frame: window system at (455, 21): resize top
+ngui frame: window system at (456, 3): normal
+ngui frame: window system at (458, 20): resize top
+ngui frame: window system at (458, 23): move
+ngui frame: window system at (452, 55): normal
+ngui frame: window system at (452, 51): move
+ngui frame: window system at (456, 20): resize top
+ngui frame: window system at (457, 15): normal
+ngui frame: window system at (455, 25): move
+ngui frame: window system at (457, 4): normal
+ngui frame: macOS: ignores the mouse at screen (739.625, 982)
+ngui frame: window system at (733, 18): resize top
+ngui frame: macOS: takes the mouse at screen (733.640625, 929.1484375)
+ngui frame: window system at (733, 23): move
+ngui frame: window system at (294, 57): normal
+ngui frame: window system at (50, 54): move
+ngui frame: window system at (66, 45): normal
+ngui frame: window system at (63, 45): move
+ngui frame: window system at (54, 45): normal
+ngui frame: window system at (55, 43): move
+ngui frame: window system at (64, 40): normal
+ngui frame: press (39.691406, -15.671875) buttons 1: minimize button, button
+ngui frame: release: content 1448 x 842 at (32, 89)
+ngui frame: macOS: ignores the mouse at screen (742.84375, 32.12890625)
+ngui frame: window system at (552, 589): resize bottom
+ngui frame: macOS: takes the mouse at screen (837.92578125, 360.65625)
+ngui frame: window system at (548, 551): normal
+ngui frame: macOS: ignores the mouse at screen (1042.08203125, 580.83984375)
+ngui frame: macOS: takes the mouse at screen (1031.49609375, 587.20703125)
+ngui frame: macOS: ignores the mouse at screen (1042.75390625, 582.9609375)
+ngui frame: macOS: takes the mouse at screen (1032.1171875, 590.14453125)
+ngui frame: macOS: ignores the mouse at screen (1038.05859375, 593.40625)
+ngui frame: macOS: takes the mouse at screen (1030.1484375, 600.6640625)
+ngui frame: window system at (748, 344): resize right
+ngui frame: window system at (754, 344): normal
+ngui frame: macOS: ignores the mouse at screen (1039.26953125, 605.21875)
+ngui frame: macOS: takes the mouse at screen (1032.68359375, 588.88671875)
+ngui frame: window system at (748, 364): resize right
+ngui frame: window system at (753, 364): normal
+ngui frame: macOS: ignores the mouse at screen (1038.06640625, 585.6953125)
+ngui frame: window system at (752, 364): resize right
+ngui frame: macOS: takes the mouse at screen (1037.80859375, 585.6953125)
+ngui frame: press (716.33203, 307.3047) buttons 1: right border, resize at a border (resize area: right border)
+ngui frame: window system at (756, 364): normal
+ngui frame: window system at (973, 356): resize right
+ngui frame: window system at (977, 355): normal
+ngui frame: window system at (759, 346): resize right
+ngui frame: window system at (767, 346): normal
+ngui frame: window system at (870, 342): resize right
+ngui frame: window system at (879, 342): normal
+ngui frame: window system at (884, 342): resize right
+ngui frame: window system at (880, 340): normal
+ngui frame: window system at (745, 342): resize right
+ngui frame: window system at (752, 343): normal
+ngui frame: window system at (900, 343): resize right
+ngui frame: window system at (894, 340): normal
+ngui frame: window system at (721, 334): resize right
+ngui frame: window system at (725, 334): normal
+ngui frame: window system at (923, 338): resize right
+ngui frame: window system at (923, 337): normal
+ngui frame: window system at (700, 325): resize right
+ngui frame: window system at (708, 325): normal
+ngui frame: window system at (898, 325): resize right
+ngui frame: window system at (899, 325): normal
+ngui frame: window system at (755, 319): resize right
+ngui frame: window system at (766, 319): normal
+ngui frame: window system at (795, 319): resize right
+ngui frame: window system at (804, 319): normal
+ngui frame: window system at (808, 318): resize right
+ngui frame: window system at (808, 318): normal
+ngui frame: window system at (705, 322): resize right
+ngui frame: window system at (705, 322): normal
+ngui frame: window system at (705, 322): resize right
+ngui frame: window system at (704, 322): normal
+ngui frame: window system at (704, 322): resize right
+ngui frame: window system at (703, 322): normal
+ngui frame: window system at (703, 322): resize right
+ngui frame: window system at (703, 322): normal
+ngui frame: window system at (704, 322): resize right
+ngui frame: window system at (709, 322): normal
+ngui frame: window system at (710, 322): resize right
+ngui frame: release: content 677.9336 x 532 at (317, 89)
+ngui frame: window system at (708, 326): normal
+ngui frame: macOS: ignores the mouse at screen (825.125, 345.39453125)
