@@ -35,6 +35,7 @@ using ngui::FrameType;
 using ngui::Insets;
 using ngui::KnobStyle;
 using ngui::ListKind;
+using ngui::Material;
 using ngui::LookInfo;
 using ngui::OutlineRowLayout;
 using ngui::Palette;
@@ -66,7 +67,7 @@ namespace gfx = ngui::gfx;
 	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
 	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
 	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
-	DrawMenuBackground(), DrawMenuItemBackground()), the rows of lists and the
+	DrawMenuBackground(), DrawMenuItemBackground(), MaterialTint()), the rows of lists and the
 	latches of outline lists (ListRowsByLook(), DrawListRow(),
 	ListRowTextColor(), DrawDisclosure()), the rows' height and text inset
 	(ListRowHeight(), ListRowTextInset()), the titles of column lists
@@ -484,6 +485,11 @@ public:
 									ColorWellStyle style, ControlStateFlags flags) const override;
 									// macOS's color well in its three styles (NewGUI
 									// specification 18.19, interface version 21).
+			std::optional<gfx::Color> MaterialTint(Material material,
+									const Palette& palette) const override;
+									// macOS's material behind menus, nothing over
+									// it (NewGUI specification 18.20, interface
+									// version 22).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

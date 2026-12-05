@@ -15,6 +15,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -97,6 +98,52 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	EXPECT_NE(selected.find("FillRRect rrect=[5 29 130 53] radii=(7 7 7 7)"),
 		std::string::npos) << selected;
 	EXPECT_EQ(plain.find("Fill"), std::string::npos) << plain;
+}
+
+
+TEST(MenuTest, OverAMaterialOnlyTheEdgeIsDrawn)
+{
+	// What is tested: MaterialTint() for a menu (the only material);
+	//   DrawMenuBackground() of a menu of 135 x 117, light and dark, with
+	//   DrawContext::materials (the window system draws macOS's material
+	//   behind the menu, NewGUI specification 18.20).
+	// Success criteria: A menu wants a material, with a tint that draws
+	//   nothing (alpha 0). Over it the background fills nothing: no rounded
+	//   rectangle of 13, only the edge, two rings light and one dark, and the
+	//   rectangle still shrinks by the edge.
+	// Why it matters: macOS's menus are its material, which blurs what lies
+	//   behind them; an opaque fill of the look would hide it.
+	const auto look = maclook::CreateMacLook();
+	const auto recorded = [&](gfx::Rect& menu, bool dark) {
+		const Palette palette = maclook::MacPalette(dark);
+		gfx::Canvas canvas({0, 0, 140, 120});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1, nullptr, true};
+		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	const auto count = [](const std::string& dump, const std::string& what) {
+		int found = 0;
+		for (std::size_t at = dump.find(what); at != std::string::npos;
+				at = dump.find(what, at + 1))
+			found++;
+		return found;
+	};
+	gfx::Rect menu{0, 0, 135, 117};
+	const std::string light = recorded(menu, false);
+	gfx::Rect darkMenu{0, 0, 135, 117};
+	const std::string dark = recorded(darkMenu, true);
+
+	const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
+		maclook::MacPalette(false));
+	ASSERT_TRUE(tint.has_value());
+	EXPECT_EQ(tint->a, 0);
+	EXPECT_EQ(light.find("FillRRect"), std::string::npos) << light;
+	EXPECT_EQ(count(light, "FillRing"), 2) << light;
+	EXPECT_EQ(dark.find("FillRRect"), std::string::npos) << dark;
+	EXPECT_EQ(count(dark, "FillRing"), 1) << dark;
+	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
+	EXPECT_EQ(darkMenu, menu);
 }
 
 

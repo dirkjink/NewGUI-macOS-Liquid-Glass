@@ -220,14 +220,17 @@ constexpr Shade kStepperLineDisabled{Hex(0xE3E3E3), Hex(0x363636)};
 constexpr float kStepperDisabledChevronOpacity = 0.3f;
 
 // The menu (measured by hand, docs/mac-look-masse.md section 4): its corners
-// rounded 13, its material opaque in the measured color (macOS blurs what is
-// behind), an edge of 1 pt; the selected row rounded 7, 5 pt in from the
+// rounded 13, its material where the platform has materials (NewGUI
+// specification 18.20: macOS's own, blurring what is behind) with nothing
+// over it yet (kMenuMaterialTint, not measured), else opaque in the measured
+// color; an edge of 1 pt; the selected row rounded 7, 5 pt in from the
 // sides. The edge: dark #060706; light (mac-reference/screenshots/
 // menu.light.png, 2x) a line of 0.5 pt, black at 20 %, and inside it a
 // highlight of 0.5 pt, white.
 constexpr float kMenuRadius = 13;
 constexpr Shade kMenuEdge{Hex(0x000000, 0.2f), Hex(0x060706)};
 constexpr gfx::Color kLightMenuHighlight = Hex(0xFFFFFF);
+constexpr gfx::Color kMenuMaterialTint{0, 0, 0, 0};
 // The menu's shadow (mac-reference/screenshots/menu.light.png, menu-dark.png,
 // 2x, measured on the window below it): black, at the menu's edge 9 % above,
 // 13.5 % beside and 18 % below it (dark 10, 15 and 23 %), fading out over
@@ -883,7 +886,11 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 	const gfx::Rect inside{rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
 		rect.y1 - kLineWidth};
 	const gfx::RRect inner{inside, gfx::Radii::Uniform(kMenuRadius - kLineWidth)};
-	context.canvas.FillRRect(outer, {.color = palette.Get(BColorWhich::MenuBackground)});
+	// over a material (18.20) only its tint
+	const gfx::Color fill = context.materials ? kMenuMaterialTint
+		: palette.Get(BColorWhich::MenuBackground);
+	if (fill.a > 0)
+		context.canvas.FillRRect(outer, {.color = fill});
 	if (inside.x0 < inside.x1 && inside.y0 < inside.y1) {
 		if (palette.IsDark())
 			context.canvas.FillRing(outer, inner, {.color = kMenuEdge.For(palette)});
@@ -896,6 +903,16 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 		}
 	}
 	rect = inside;
+}
+
+
+std::optional<gfx::Color>
+MacControlLook::MaterialTint(Material material, const Palette& /*palette*/) const
+{
+	// macOS's menus are its material (NewGUI specification 18.20)
+	if (material == Material::Menu)
+		return kMenuMaterialTint;
+	return std::nullopt;
 }
 
 

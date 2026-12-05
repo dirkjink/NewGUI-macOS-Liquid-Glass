@@ -145,7 +145,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 38) {
+		switch ((method & 0x7f) % 39) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -342,6 +342,18 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				MACLOOK_FUZZ_CHECK(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
 					&& size.h > 0);
 				look->DrawColorWell(context, rect, base, input.Color(), style, flags);
+				break;
+			}
+			case 38:
+			{
+				// a menu over a material (NewGUI specification 18.20)
+				const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
+					context.palette);
+				MACLOOK_FUZZ_CHECK(!tint.has_value() || tint->IsValid());
+				DrawContext glass{context.canvas, context.caps, context.palette, context.text,
+					context.scale, nullptr, true};
+				look->DrawMenuBackground(glass, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
 				break;
 			}
 			default:
