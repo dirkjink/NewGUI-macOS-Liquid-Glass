@@ -112,8 +112,8 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
 	//   the content, sliders, tabs and their content, switches, steppers,
 	//   menus with their rows, check marks and shadow, the rows of lists and
-	//   the latches
-	//   of outline lists, the group's and menu bar's
+	//   the latches of outline lists, of every kind of list including the
+	//   sidebars with their background, the group's and menu bar's
 	//   backgrounds, labels) and its metrics and sizes, in any order, light
 	//   and dark, with arbitrary rectangles, states, border sides, colors,
 	//   orientations, opacities and labels.
@@ -143,7 +143,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 36) {
+		switch ((method & 0x7f) % 37) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -262,7 +262,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 			}
 			case 27:
 				look->DrawListRow(context, rect, base, flags,
-					static_cast<ListKind>(input.Byte() % 3));
+					static_cast<ListKind>(input.Byte() % 5));
 				break;
 			case 28:
 				look->DrawDisclosure(context, rect, base, input.Byte() % 2 == 0, flags);
@@ -291,7 +291,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 			case 33:
 				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowHeight(input.Coordinate())));
 				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
-					static_cast<ListKind>(input.Byte() % 3))));
+					static_cast<ListKind>(input.Byte() % 5))));
 				(void)look->BoldSortedColumnTitle();
 				(void)look->ColumnRowDividers();
 				break;
@@ -309,6 +309,21 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 						&& std::isfinite(selection->b) && std::isfinite(selection->a));
 				}
 				(void)look->HighlightsMenuFieldLabel();
+				break;
+			}
+			case 36:
+			{
+				const auto kind = static_cast<ListKind>(input.Byte() % 5);
+				if (const std::optional<gfx::Color> background = look->ListBackground(
+						context.palette, kind)) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(background->r)
+						&& std::isfinite(background->g) && std::isfinite(background->b)
+						&& std::isfinite(background->a));
+				}
+				const gfx::Color text = look->ListItemTextColor(context.palette, flags, kind);
+				MACLOOK_FUZZ_CHECK(std::isfinite(text.r) && std::isfinite(text.g)
+					&& std::isfinite(text.b) && std::isfinite(text.a));
+				look->DrawListLatch(context, rect, base, input.Byte() % 2 == 0, flags, kind);
 				break;
 			}
 			default:

@@ -15,10 +15,13 @@
 
 #include <maclook/MacLook.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -93,6 +96,54 @@ Cropped(const test::Image& image, std::int32_t x, std::int32_t y, std::int32_t w
 			part.Set(column, row, image.At(x + column, y + row));
 	}
 	return part;
+}
+
+
+// \a pixel of a screenshot, in Display P3, in sRGB (the screenshots' raw
+// values are in the Mac's display profile: macOS's red #FF0000 shows as
+// #EA3323 there).
+test::Rgba8
+P3ToSrgb(const test::Rgba8& pixel)
+{
+	const auto linear = [](std::uint8_t value) {
+		const double c = value / 255.0;
+		return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
+	};
+	const auto encoded = [](double c) {
+		c = std::clamp(c, 0.0, 1.0);
+		c = c <= 0.0031308 ? c * 12.92 : 1.055 * std::pow(c, 1 / 2.4) - 0.055;
+		return static_cast<std::uint8_t>(std::lround(c * 255));
+	};
+	const double r = linear(pixel.r);
+	const double g = linear(pixel.g);
+	const double b = linear(pixel.b);
+	// Display P3 to XYZ (D65), XYZ to linear sRGB
+	const double x = 0.4865709 * r + 0.2656677 * g + 0.1982173 * b;
+	const double y = 0.2289746 * r + 0.6917385 * g + 0.0792869 * b;
+	const double z = 0.0451134 * g + 1.0439444 * b;
+	return {encoded(3.2404542 * x - 1.5371385 * y - 0.4985314 * z),
+		encoded(-0.9692660 * x + 1.8760108 * y + 0.0415560 * z),
+		encoded(0.0556434 * x - 0.2040259 * y + 1.0572252 * z), pixel.a};
+}
+
+
+// Whether \a a and \b b are within \a tolerance in every color component.
+bool
+Near(const test::Rgba8& a, const test::Rgba8& b, int tolerance)
+{
+	return std::abs(a.r - b.r) <= tolerance && std::abs(a.g - b.g) <= tolerance
+		&& std::abs(a.b - b.b) <= tolerance;
+}
+
+
+// \a color as 8-bit components.
+test::Rgba8
+Bytes(const gfx::Color& color)
+{
+	const auto byte = [](float value) {
+		return static_cast<std::uint8_t>(std::lround(std::clamp(value, 0.0f, 1.0f) * 255));
+	};
+	return {byte(color.r), byte(color.g), byte(color.b), byte(color.a)};
 }
 
 
@@ -310,6 +361,210 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron)
 		EXPECT_TRUE(agreement.AtLeast(94))
 			<< agreement.matching << " of " << agreement.compared;
 	}
+}
+
+
+TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches)
+{
+	// What is tested: A source list (an outline list marked as a sidebar,
+	//   ListKind::SidebarOutline) as mac-reference/outline-sourcelist.*.2x.png
+	//   shows it: its background (ListBackground()) over the list's area
+	//   (12, 12, 192, 142) and its latches (DrawListLatch()) expanded at
+	//   (30.5, 35.25) and collapsed at (31, 106.75), light and dark, rendered
+	//   by Skia at scale 2; compared in the background right of the text,
+	//   above and below the selected row (which cacheDisplay draws black), and
+	//   9 points around each latch.
+	// Success criteria: At least 99 % of the background within 2 of the
+	//   reference in every component, at least 94 % around the latches within
+	//   16. Measured: background 100 % light and dark; latches 96.7 % light,
+	//   96.5 % dark.
+	// Why it matters: macOS tints a source list's background (#E4E4E4 /
+	//   #3A3A3A) and draws its latches darker than an outline view's
+	//   (#656565 / #C6C6C6) at the same place (docs/mac-look-masse.md
+	//   section 6).
+	struct Chevron {
+		bool	expanded;
+		float	x;
+		float	y;
+	};
+	const Chevron chevrons[] = {{true, 30.5f, 35.25f}, {false, 31, 106.75f}};
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("outline-sourcelist") + (dark ? ".dark" : ".light")
+			+ ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+			BackgroundOf(*expected), [&chevrons](const ControlLook& look, DrawContext& context) {
+				const auto background = look.ListBackground(context.palette,
+					ListKind::SidebarOutline);
+				ASSERT_TRUE(background.has_value());
+				context.canvas.FillRect({12, 12, 192, 142}, {.color = *background});
+				for (const Chevron& chevron : chevrons) {
+					look.DrawListLatch(context,
+						{chevron.x - 6, chevron.y - 6, chevron.x + 6, chevron.y + 6},
+						*background, chevron.expanded, {}, ListKind::SidebarOutline);
+				}
+			});
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		const Agreement background = Compare(*image, *expected, 2,
+			[](std::int32_t x, std::int32_t y) {
+				return x >= 290 && x < 380 && y >= 28 && y < 280 && (y < 86 || y >= 146);
+			});
+		const Agreement latches = Compare(*image, *expected, 16,
+			[&chevrons](std::int32_t x, std::int32_t y) {
+				for (const Chevron& chevron : chevrons) {
+					if (x >= (chevron.x - 9) * 2 && x < (chevron.x + 9) * 2
+						&& y >= (chevron.y - 9) * 2 && y < (chevron.y + 9) * 2)
+						return true;
+				}
+				return false;
+			});
+		EXPECT_TRUE(background.AtLeast(99))
+			<< background.matching << " of " << background.compared;
+		EXPECT_TRUE(latches.AtLeast(94)) << latches.matching << " of " << latches.compared;
+	}
+}
+
+
+TEST(ListTest, TheSourceListsSelectionMatchesTheScreenshots)
+{
+	// What is tested: The selected row (0, 4, 180, 28) of a source list 180
+	//   points wide, on its background, as macOS 26 showed it in a window
+	//   (mac-reference/screenshots/listen-fokus-sourcelist.*.png, 2x: the
+	//   source list from x = 552, the row from y = 568 to 616), light and
+	//   dark, with the focus, rendered by Skia at scale 2; the same without
+	//   the focus, light (listen-fokus-tabelle.light.png, where the table
+	//   has the focus); the text color of such a row.
+	// Success criteria: With the focus, as a mask (the selection's blue or
+	//   not) at least 98 % of the row and 4 pixels around it agree, without
+	//   the text; the selection's color is the screenshot's, converted from
+	//   Display P3 to sRGB, within 2 in every component. Without the focus
+	//   the selection and the background beside it are the screenshot's
+	//   within 2, the text is in the accent, which is the screenshot's
+	//   #3478F6 in sRGB within 2. Measured: mask 99.8 % light and dark.
+	// Why it matters: The screenshots are the only source of the source
+	//   list's selection (cacheDisplay draws it black): inset 10 points,
+	//   rounded, in another blue than a table's; without the focus grey with
+	//   blue text. Their dark background is tinted as the window's and is
+	//   not compared.
+	const auto look = maclook::CreateMacLook();
+	const auto row = [](ControlStateFlags flags) {
+		return [flags](const ControlLook& look, DrawContext& context) {
+			const auto background = look.ListBackground(context.palette,
+				ListKind::SidebarList);
+			ASSERT_TRUE(background.has_value());
+			context.canvas.FillRect({0, 0, 180, 32}, {.color = *background});
+			look.DrawListRow(context, {0, 4, 180, 28}, *background, flags,
+				ListKind::SidebarList);
+		};
+	};
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("screenshots/listen-fokus-sourcelist")
+			+ (dark ? ".dark" : ".light") + ".png";
+		SCOPED_TRACE(file);
+		const auto screenshot = ReadReference(file);
+		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+		const test::Image expected = Cropped(*screenshot, 552, 560, 360, 64);
+		const auto image = Rendered(180, 32, dark, {1, 1, 1, 1},
+			row(ControlState::Activated | ControlState::Focused));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		int compared = 0;
+		int matching = 0;
+		for (std::int32_t y = 0; y < 64; y++) {
+			for (std::int32_t x = 0; x < 360; x++) {
+				// the text "Eins A" from 39 points on
+				if (x >= 70 && x < 160 && y >= 16 && y < 48)
+					continue;
+				compared++;
+				if (IsBlue(image->At(x, y)) == IsBlue(expected.At(x, y)))
+					matching++;
+			}
+		}
+		EXPECT_GE(matching * 100, compared * 98) << matching << " of " << compared;
+		EXPECT_TRUE(Near(image->At(300, 32), P3ToSrgb(expected.At(300, 32)), 2));
+	}
+
+	const auto screenshot = ReadReference("screenshots/listen-fokus-tabelle.light.png");
+	ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
+	const test::Image expected = Cropped(*screenshot, 552, 560, 360, 64);
+	const auto unfocused = Rendered(180, 32, false, {1, 1, 1, 1},
+		row(ControlState::Activated));
+	ASSERT_TRUE(unfocused.has_value()) << unfocused.error().message;
+	EXPECT_TRUE(Near(unfocused->At(300, 32), P3ToSrgb(expected.At(300, 32)), 2));
+	EXPECT_TRUE(Near(unfocused->At(6, 32), P3ToSrgb(expected.At(6, 32)), 2));
+	const Palette light = maclook::MacPalette(false);
+	const gfx::Color text = look->ListItemTextColor(light, ControlState::Activated,
+		ListKind::SidebarOutline);
+	EXPECT_EQ(text, light.Get(BColorWhich::ControlHighlight));
+	EXPECT_TRUE(Near(Bytes(text), P3ToSrgb({0x34, 0x78, 0xF6, 255}), 2));
+}
+
+
+TEST(ListTest, TheSourceListTakesTheAccentAndLeavesTheOtherListsAlone)
+{
+	// What is tested: The sidebar hooks with the system accent red
+	//   (MacPalette(false, red)): DrawListRow() of a selected row with the
+	//   focus and ListItemTextColor() without it, of a SidebarList; for a
+	//   list, an outline list and a column list ListBackground(),
+	//   ListItemTextColor() and DrawListLatch(); ListRowTextInset() of both
+	//   sidebar kinds.
+	// Success criteria: The source list's selection and its unfocused text
+	//   are red. The other kinds have no background of their own, the text
+	//   color of ListRowTextColor() and the latch of DrawDisclosure(). A flat
+	//   sidebar's text begins 19 points in, as a table's; a sidebar outline's
+	//   follows the latch.
+	// Why it matters: macOS's source list follows the system accent; a list
+	//   not marked as a sidebar must look as before.
+	const auto look = maclook::CreateMacLook();
+	const gfx::Color red{1, 0, 0, 1};
+	const Palette palette = maclook::MacPalette(false, red);
+	const gfx::Caps caps;
+	const auto dump = [&](auto draw) {
+		gfx::Canvas canvas({0, 0, 200, 40});
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		draw(context);
+		return gfx::DumpText(*canvas.Finish());
+	};
+
+	// When
+	const std::string selection = dump([&](DrawContext& context) {
+		look->DrawListRow(context, {0, 0, 200, 24}, {},
+			ControlState::Activated | ControlState::Focused, ListKind::SidebarList);
+	});
+	const gfx::Color unfocusedText = look->ListItemTextColor(palette, ControlState::Activated,
+		ListKind::SidebarList);
+	std::vector<std::string> differences;
+	for (const ListKind kind : {ListKind::List, ListKind::Outline, ListKind::Columns}) {
+		for (const ControlStateFlags flags : {ControlStateFlags{},
+				ControlStateFlags(ControlState::Activated),
+				ControlState::Activated | ControlState::Focused}) {
+			if (look->ListItemTextColor(palette, flags, kind)
+				!= look->ListRowTextColor(palette, flags))
+				differences.push_back("text");
+		}
+		if (look->ListBackground(palette, kind).has_value())
+			differences.push_back("background");
+		const auto latch = [&](bool sidebar) {
+			return dump([&](DrawContext& context) {
+				if (sidebar)
+					look->DrawListLatch(context, {10, 10, 22, 22}, {}, true, {}, kind);
+				else
+					look->DrawDisclosure(context, {10, 10, 22, 22}, {}, true, {});
+			});
+		};
+		if (latch(true) != latch(false))
+			differences.push_back("latch");
+	}
+
+	// Then
+	EXPECT_NE(selection.find("FillRRect"), std::string::npos) << selection;
+	EXPECT_NE(selection.find("color=(1 0 0 1)"), std::string::npos) << selection;
+	EXPECT_EQ(unfocusedText, red);
+	EXPECT_TRUE(differences.empty()) << differences.front();
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::SidebarList), 19);
+	EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::SidebarOutline),
+		look->DefaultLabelSpacing(TextSystem::Default()));
 }
 
 
