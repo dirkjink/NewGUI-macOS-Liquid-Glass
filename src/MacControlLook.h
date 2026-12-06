@@ -94,9 +94,9 @@ class MacControlLook final : public ControlLook {
 public:
 								MacControlLook();
 
-			LookInfo		Info() const override;
+			LookInfo			Info() const override;
 
-			BAlignment	DefaultLabelAlignment() const override;
+			BAlignment			DefaultLabelAlignment() const override;
 			float				DefaultLabelSpacing(const TextSystem& text)
 									const override;
 			float				DefaultItemSpacing(const TextSystem& text)
@@ -228,7 +228,7 @@ public:
 									ControlStateFlags flags, float tint)
 									const override;
 
-			gfx::Color	SliderBarColor(const Palette& palette,
+			gfx::Color			SliderBarColor(const Palette& palette,
 									const gfx::Color& base) const override;
 
 			void				DrawSliderBar(DrawContext& context,
@@ -328,10 +328,10 @@ public:
 									const BAlignment& alignment,
 									const gfx::Color* textColor) const override;
 
-			Insets		FrameInsets(const TextSystem& text,
+			Insets				FrameInsets(const TextSystem& text,
 									FrameType frameType,
 									ControlStateFlags flags) const override;
-			Insets		BackgroundInsets(const TextSystem& text,
+			Insets				BackgroundInsets(const TextSystem& text,
 									BackgroundType backgroundType,
 									ControlStateFlags flags) const override;
 
