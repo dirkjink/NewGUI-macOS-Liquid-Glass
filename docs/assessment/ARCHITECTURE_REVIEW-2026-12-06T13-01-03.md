@@ -253,4 +253,8 @@ Added after the analysis, at the user's request; the sections above are left as 
   - `./README.md` ("Benutzen" and "Release") now says so and why: NewGUI's loader checks the version and the compiler, not the commit, while the plugin runs its own copy of NewGUI's code on the application's objects.
   - `./.github/scripts/release-assets.sh` puts a `README.txt` naming that NewGUI commit into the plugin archive.
   - A finer build key (NewGUI's commit or an ABI hash) would be a change to NewGUI's plugin mechanism. It is not made here.
+- **Finding 2, fixed:**
+  - NewGUI #341 moved the list into the test kit as `<ngui/test/LookCalls.h>`, added `EveryAddedLookCall()` (NewGUI's 25 additions) and a `static_assert` on `ControlLook::kInterfaceVersion` that makes a new interface version add its methods there.
+  - In the look, after the submodule bump: `MacLookTest` and `CrossBackendTest` use the header, the backend comparison drops its own list, and the include path into `./external/NewGUI/tests` is gone. `LookDrawFuzz` has case 47, which draws every method of both lists with fuzzed rectangles and states, so a method NewGUI adds is fuzzed without a case of its own.
+  - Remaining hand-kept: the method-specific fuzz cases, which fuzz the arguments beyond rectangle and state, on purpose.
 
