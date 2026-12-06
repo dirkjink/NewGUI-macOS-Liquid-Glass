@@ -46,7 +46,9 @@ using BoxDraw = std::function<void(const ControlLook&, DrawContext&, gfx::Rect&,
 const BoxDraw kCheckBox = [](const ControlLook& look, DrawContext& context, gfx::Rect& rect,
 	ControlStateFlags flags) { look.DrawCheckBox(context, rect, kBase, flags); };
 const BoxDraw kRadioButton = [](const ControlLook& look, DrawContext& context,
-	gfx::Rect& rect, ControlStateFlags flags) { look.DrawRadioButton(context, rect, kBase, flags); };
+	gfx::Rect& rect, ControlStateFlags flags) {
+		look.DrawRadioButton(context, rect, kBase, flags);
+	};
 
 
 // The drawing commands \a draw records for \a flags in \a rect, as text, and

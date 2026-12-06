@@ -117,10 +117,11 @@ TEST(MetricsTest, MatchesItsSnapshot)
 	// What is tested: A window in the macOS look with a button, a pull-down
 	//   button, a popup button, a text field, a check box, a slider with
 	//   eleven tick marks below and a scroll bar (over the content, shown as
-	//   it scrolls), each at its preferred height, light and dark side by side (each in a window made while the
-	//   application's colors are the macOS palette of that scheme, as the
-	//   text view takes its colors from them), rendered by Skia at scale 1
-	//   and 2 against MetricsTest_Controls.mac.skia.{1,2}x.png.
+	//   it scrolls), each at its preferred height, light and dark side by
+	//   side (each in a window made while the application's colors are the
+	//   macOS palette of that scheme, as the text view takes its colors from
+	//   them), rendered by Skia at scale 1 and 2 against
+	//   MetricsTest_Controls.mac.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The other tests draw each control alone; this pins
 	//   them as the controls lay them out in the macOS look, at its sizes.
