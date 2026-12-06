@@ -134,8 +134,8 @@ TEST(ScrollBarTest, MatchesTheReferenceImages)
 	//   to 69 along the bar), as BScrollBar asks for them: the slot beside the thumb and the
 	//   thumb, inside the bar's border of 1.
 	// Success criteria: At least 95 % of the pixels are within 6 of the
-	//   reference in every component. Measured: light 99.0 % horizontal and
-	//   99.2 % vertical, dark 95.9 % and 96.5 %; the rest are the thumb's
+	//   reference in every component. Measured: light 99.04 % horizontal and
+	//   99.18 % vertical, dark 98.65 % and 99.18 %; the rest are the thumb's
 	//   ends, the darker rim macOS draws around the thumb in dark mode and
 	//   the shading of its dark slot, which the look leaves out.
 	// Why it matters: The reference images are what the look imitates; this
