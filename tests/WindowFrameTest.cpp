@@ -185,6 +185,56 @@ TEST(WindowFrameTest, ANarrowWindowKeepsRoomForItsButtons)
 }
 
 
+TEST(WindowFrameTest, ANarrowWindowsOutlineFollowsItsContent)
+{
+	// What is tested: The frame of a titled, active window whose content is
+	//   40 x 20, drawn from (40, 60) on a transparent canvas of 200 x 150 and
+	//   rendered by Skia at scale 2; its ResizeAreas().
+	// Success criteria: 10 below the title bar the outline is drawn at the
+	//   content's right edge (x = 40.5); beside it lies only the content's
+	//   shadow (x = 60, alpha under 30, the outline's is over 40), and where
+	//   the title bar's right side is (x = 78.5) nothing; the title bar keeps
+	//   its outline at the top. The right border's area lies at the
+	//   content's right edge ({40, 0, 45, 7}), the bottom border's within the
+	//   content's width.
+	// Why it matters: The title bar reaches beyond a content narrower than
+	//   the buttons (ANarrowWindowKeepsRoomForItsButtons); the outline, the
+	//   shadow and the resize areas followed the title bar, leaving a strip
+	//   beside the content inside the outline that RegionAt() does not count
+	//   as the window's (docs/assessment, finding 3).
+	auto frame = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	frame->SetContentSize({40, 20});
+	frame->SetFocus(true);
+	gfx::Canvas canvas({0, 0, 200, 150});
+	const gfx::Caps caps;
+	const Palette light = maclook::MacPalette(false);
+	DrawContext context{canvas, caps, light, TextSystem::Default(), 2};
+	canvas.Save();
+	canvas.Translate(40, 60);
+	frame->Draw(context);
+	canvas.Restore();
+	gfx::SkiaBackend backend;
+	const auto image = test::RenderToImage(backend, *canvas.Finish(), 2, gfx::Color{0, 0, 0, 0});
+	ASSERT_TRUE(image.has_value());
+	const auto alpha = [&](float x, float y) {
+		return image->At(static_cast<int>((40 + x) * 2), static_cast<int>((60 + y) * 2)).a;
+	};
+
+	EXPECT_GT(alpha(40.5f, 10), 40);
+	EXPECT_LT(alpha(60, 10), 30);
+	EXPECT_EQ(alpha(78.5f, 10), 0);
+	EXPECT_GT(alpha(60, -32.5f), 40);
+	for (const auto& area : frame->ResizeAreas()) {
+		if (area.region == Region::RightBorder) {
+			EXPECT_EQ(area.rect, (gfx::Rect{40, 0, 45, 7}));
+		}
+		if (area.region == Region::BottomBorder) {
+			EXPECT_LE(area.rect.x1, 40);
+		}
+	}
+}
+
+
 // The frame rendered by Skia at scale 2 on a window of the reference's size:
 // the title bar (32) over a content of 320 x 160 in the window's background.
 std::expected<test::Image, Error>

@@ -56,6 +56,10 @@ protected:
 private:
 			ngui::gfx::Rect		_Frame() const;
 									// The visible frame, without the shadow.
+			ngui::gfx::Rect		_BodyFrame() const;
+									// The frame below the title bar: on the right no
+									// wider than the content and its outline, where a
+									// narrow window's title bar reaches beyond it.
 			void				_DrawShadow(ngui::DrawContext& context) const;
 			bool				_HasTitleBar() const;
 			bool				_HasBorder() const;
