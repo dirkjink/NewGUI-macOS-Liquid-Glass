@@ -67,7 +67,7 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 	//   these insets.
 	// Why it matters: On a Mac the default button is as large as the others,
 	//   only its color marks it; Haiku's looks give it a wider frame, which
-	//   would make it smaller than its neighbours. A frame that shrinks the
+	//   would make it smaller than its neighbors. A frame that shrinks the
 	//   rectangle by other amounts than its insets would put the label off
 	//   the place BButton measured for it (rule L6).
 	const auto look = maclook::CreateMacLook();
@@ -249,7 +249,7 @@ TEST(ButtonTest, TheDefaultButtonsLabelIsWhite)
 	//   flat look draws it in white, the disabled one's as in black.
 	// Why it matters: The default button is filled with the accent color
 	//   (#007AFF); a black label on it would be hard to read, and macOS draws
-	//   it white. A disabled default button is grey like any other and keeps
+	//   it white. A disabled default button is gray like any other and keeps
 	//   the dark label.
 	const auto mac = maclook::CreateMacLook();
 	const auto flat = CreateFlatLook();

@@ -60,7 +60,7 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb)
 	//   DrawSliderBar() at 0.5, rendered by Skia, when BSlider asks for no
 	//   fill (left and right color the same, its default) and when it asks
 	//   for a red one (UseFillColor()).
-	// Success criteria: The bar's color is macOS's track grey (#E6E6E6 /
+	// Success criteria: The bar's color is macOS's track gray (#E6E6E6 /
 	//   #343434). Without a fill of its own the part before the thumb is the
 	//   palette's accent (ControlMark, #0077F9); with one, red.
 	// Why it matters: BSlider fills the bar only on request, macOS always

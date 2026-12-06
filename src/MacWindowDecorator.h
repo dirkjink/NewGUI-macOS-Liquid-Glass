@@ -24,8 +24,8 @@ namespace maclook {
 
 	Windows without a title bar (bordered, modal) get only the outline,
 	windows without border nothing. The buttons show their symbols while the
-	mouse is over one of them; in an inactive window they are grey until
-	then. A button the window's flags take away stays grey and takes no
+	mouse is over one of them; in an inactive window they are gray until
+	then. A button the window's flags take away stays gray and takes no
 	click. The window resizes at every edge and corner (ResizeAreas()), at its
 	right bottom corner over the whole rounding (ResizeRect()). A window
 	narrower than its buttons keeps a title bar wide enough for them, beyond

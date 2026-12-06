@@ -10,8 +10,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <functional>
+#include <limits>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -202,6 +204,45 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 		for (int type = 0; type <= static_cast<int>(BackgroundType::VerticalScrollBar); type++) {
 			EXPECT_EQ(mac->BackgroundInsets(text, static_cast<BackgroundType>(type), flags),
 				flat->BackgroundInsets(text, static_cast<BackgroundType>(type), flags)) << type;
+		}
+	}
+}
+
+
+TEST(MacLookTest, ANonFiniteRectangleDrawsNothing)
+{
+	// What is tested: Every drawing method of NewGUI's test kit
+	//   (test::EveryLookCall(), test::EveryAddedLookCall()) that the look
+	//   draws itself, in every state, on a rectangle whose left edge is NaN,
+	//   light and dark; not DrawArrowShape() and DrawRaisedBorder(), which it
+	//   hands to the flat look.
+	// Success criteria: No call hands the canvas an operation it has to
+	//   discard (gfx::Canvas::DiscardedOperations() stays 0): the look's
+	//   methods return early, as gfx::Rect::IsEmpty() is true for NaN.
+	// Why it matters: The look checks emptiness with IsEmpty() (decided
+	//   2026-12-06, code-style analysis, open question 13); a NaN edge
+	//   would otherwise pass a comparison like x0 >= x1 and the method would
+	//   go on drawing operations the canvas drops one by one.
+	const auto look = maclook::CreateMacLook();
+	const gfx::Caps caps;
+	std::vector<test::LookCall> calls = test::EveryLookCall(*look);
+	for (test::LookCall& call : test::EveryAddedLookCall(*look))
+		calls.push_back(std::move(call));
+	for (const bool dark : {false, true}) {
+		const Palette palette = maclook::MacPalette(dark);
+		for (const test::LookCall& call : calls) {
+			if (std::string_view(call.name) == "DrawArrowShape"
+					|| std::string_view(call.name) == "DrawRaisedBorder") {
+				continue;
+			}
+			for (const ControlStateFlags state : test::LookStates()) {
+				gfx::Canvas canvas({0, 0, 100, 40});
+				DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+				gfx::Rect rect{std::numeric_limits<float>::quiet_NaN(), 0, 100, 40};
+				call.draw(context, rect, state);
+				EXPECT_EQ(canvas.DiscardedOperations(), 0u) << call.name << " flags "
+					<< state.Raw() << (dark ? " dark" : " light");
+			}
 		}
 	}
 }

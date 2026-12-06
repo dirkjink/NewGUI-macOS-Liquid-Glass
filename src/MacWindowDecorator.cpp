@@ -37,7 +37,7 @@ constexpr gfx::Color kDarkTopEdge = Hex(0x4B4B4B);
 constexpr gfx::Color kDarkTopEdgeInner = Hex(0x353535);
 
 // The outline around the window (screenshots/window-*.png): 1 pt, in light
-// mode black at 20 %, in dark mode a grey line
+// mode black at 20 %, in dark mode a gray line
 constexpr float kBorder = 1;
 constexpr Shade kOutline{Hex(0x000000, 0.2f), Hex(0x525554)};
 
@@ -57,7 +57,7 @@ constexpr float kShadowOpacity = 0.19f;
 constexpr float kDarkShadowOpacity = 0.33f;
 constexpr int kShadowRings = 16;
 
-// The buttons: 14 pt across, centred at x = 16, 39 and 62, y = 16 of the
+// The buttons: 14 pt across, centered at x = 16, 39 and 62, y = 16 of the
 // title bar; a ring of 0.5 pt in a darker shade around the color
 constexpr float kButtonSize = 14;
 // The title bar keeps room for the three buttons in a window narrower than
@@ -65,10 +65,10 @@ constexpr float kButtonSize = 14;
 // close button (9)
 constexpr float kMinTitleBarWidth = 78;
 constexpr float kButtonRing = 0.5f;
-constexpr float kCloseCentreX = 16;
-constexpr float kMinimizeCentreX = 39;
-constexpr float kZoomCentreX = 62;
-constexpr float kButtonCentreY = 16;
+constexpr float kCloseCenterX = 16;
+constexpr float kMinimizeCenterX = 39;
+constexpr float kZoomCenterX = 62;
+constexpr float kButtonCenterY = 16;
 struct ButtonColors {
 	Shade	fill;
 	Shade	ring;
@@ -77,7 +77,7 @@ constexpr ButtonColors kClose{{Hex(0xFF5C5F), Hex(0xFF5C5F)}, {Hex(0xFF2025), He
 constexpr ButtonColors kMinimize{{Hex(0xFAC800), Hex(0xFAC800)}, {Hex(0xF8B300), Hex(0xE8A400)}};
 constexpr ButtonColors kZoom{{Hex(0x34C759), Hex(0x34C759)}, {Hex(0x00B21C), Hex(0x00A30C)}};
 // An inactive window's buttons, and a button the window does without
-constexpr ButtonColors kGrey{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
+constexpr ButtonColors kGray{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
 // The symbols under the mouse (mac-reference/screenshots/desktop-ampel-
 // nativ.*.png, desktop-ampel4.*.png, 2x): the button's color darkened by
 // half, evenly where the strokes cross (light and dark alike), strokes 2 pt
@@ -451,23 +451,23 @@ MacWindowDecorator::_IsEnabled(Region button) const
 gfx::Rect
 MacWindowDecorator::_ButtonCircle(Region button) const
 {
-	float centreX = 0;
+	float centerX = 0;
 	switch (button) {
 		case Region::CloseButton:
-			centreX = kCloseCentreX;
+			centerX = kCloseCenterX;
 			break;
 		case Region::MinimizeButton:
-			centreX = kMinimizeCentreX;
+			centerX = kMinimizeCenterX;
 			break;
 		case Region::ZoomButton:
-			centreX = kZoomCentreX;
+			centerX = kZoomCenterX;
 			break;
 		default:
 			return {0, 0, 0, 0};
 	}
-	const float centreY = -kTitleBarHeight + kButtonCentreY;
+	const float centerY = -kTitleBarHeight + kButtonCenterY;
 	const float half = kButtonSize / 2;
-	return {centreX - half, centreY - half, centreX + half, centreY + half};
+	return {centerX - half, centerY - half, centerX + half, centerY + half};
 }
 
 
@@ -478,10 +478,10 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	if (circle.IsEmpty())
 		return;
 	// colored in the active window, or in any while the mouse is over the
-	// buttons; grey otherwise, and where the window does without the button
+	// buttons; gray otherwise, and where the window does without the button
 	const bool hover = IsButton(Hover());
 	const bool enabled = _IsEnabled(button);
-	ButtonColors colors = kGrey;
+	ButtonColors colors = kGray;
 	if (enabled && (IsFocus() || hover)) {
 		colors = button == Region::CloseButton ? kClose
 			: button == Region::MinimizeButton ? kMinimize : kZoom;
@@ -547,7 +547,7 @@ MacWindowDecorator::_DrawTitle(DrawContext& context) const
 		return;
 	const std::string title = text.StringWidth(Title(), FontRole::Bold) <= width
 		? Title() : text.Truncate(Title(), width, TruncationMode::End, FontRole::Bold);
-	const float baseline = -kTitleBarHeight + kButtonCentreY
+	const float baseline = -kTitleBarHeight + kButtonCenterY
 		+ kTitleBaseline * text.FontSize(FontRole::Bold);
 	const Shade& color = IsFocus() ? kTitle : kTitleInactive;
 	text.Shape(title, FontRole::Bold).Draw(context.canvas, {kTitleX, baseline},

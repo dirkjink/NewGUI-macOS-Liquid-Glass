@@ -255,7 +255,7 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface)
 	// Why it matters: The controls fill their background in the panel color;
 	//   NewGUI gives the views in a group of the look the surface as that
 	//   color (specification 18.11). Without it every control would be a
-	//   white rectangle on the grey box.
+	//   white rectangle on the gray box.
 	BWindow window({0, 0, 240, 160}, "box");
 	UseMacLook(window);
 	const Panel panel(window, 0);
