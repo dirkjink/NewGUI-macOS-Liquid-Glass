@@ -24,8 +24,9 @@
 
 
 using namespace ngui;
-using maclook::Hex;
-using maclook::Shade;
+
+
+namespace maclook {
 
 
 namespace {
@@ -723,9 +724,6 @@ TextViewHeight(const TextSystem& text)
 
 
 } // namespace
-
-
-namespace maclook {
 
 
 MacControlLook::MacControlLook()
