@@ -122,13 +122,6 @@ IsButton(WindowDecorator::Region region)
 }
 
 
-bool
-IsEmpty(const gfx::Rect& rect)
-{
-	return !(rect.x0 < rect.x1 && rect.y0 < rect.y1);
-}
-
-
 } // namespace
 
 
@@ -345,7 +338,7 @@ MacWindowDecorator::Draw(DrawContext& context)
 		const gfx::Rect inside{body.x0 + kBorder, kBorder, body.x1 - kBorder,
 			body.y1 - kBorder};
 		const gfx::RRect outer{{body.x0, kBorder, body.x1, body.y1}, {0, 0, radius, radius}};
-		if (inside.x0 < inside.x1 && inside.y0 < inside.y1)
+		if (!inside.IsEmpty())
 			canvas.FillRing(outer, {inside, {0, 0, inner, inner}}, outline);
 		else if (kBorder < body.y1)
 			canvas.FillRRect(outer, outline);
@@ -474,7 +467,7 @@ void
 MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 {
 	const gfx::Rect circle = _ButtonCircle(button);
-	if (IsEmpty(circle))
+	if (circle.IsEmpty())
 		return;
 	// colored in the active window, or in any while the mouse is over the
 	// buttons; grey otherwise, and where the window does without the button
