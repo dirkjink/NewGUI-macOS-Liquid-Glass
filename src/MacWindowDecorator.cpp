@@ -80,12 +80,12 @@ constexpr ButtonColors kZoom{{Hex(0x34C759), Hex(0x34C759)}, {Hex(0x00B21C), Hex
 constexpr ButtonColors kGrey{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
 // The symbols under the mouse (mac-reference/screenshots/desktop-ampel-
 // nativ.*.png, desktop-ampel4.*.png, 2x): the button's color darkened by
-// half, evenly where the strokes cross (#763433 on #EC6765, #7A6522 on
-// #F2CA44, light and dark), strokes 2 pt wide with round ends; the × 7 pt
-// across, the − 8 pt long. macOS's green button shows its full screen symbol;
-// NewGUI's zooms, so the look draws a +, as long as the −. A pressed button
-// (desktop-ampel4-gedrueckt.*.png) is 17 % darker (#C45554), its symbol
-// half of that.
+// half, evenly where the strokes cross (light and dark alike), strokes 2 pt
+// wide with round ends; the × 7 pt across, the − 8 pt long. macOS's green
+// button shows its full screen symbol; NewGUI's zooms, so the look draws a +,
+// as long as the −. A pressed button (desktop-ampel4-gedrueckt.*.png) is
+// 17 % darker, its symbol half of that. The measured colors:
+// docs/mac-look-masse.md section 4.
 constexpr float kSymbolDarken = 0.5f;
 constexpr float kSymbolWidth = 2;
 constexpr float kCrossHalf = 2.5f;

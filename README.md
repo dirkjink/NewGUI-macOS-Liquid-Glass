@@ -251,7 +251,9 @@ er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in
 Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Preset `ci`), dazu
 mit den Sanitizern, und prüft, dass zwei Builds an verschiedenen Pfaden byte-gleich sind und
 der C++-Code die Regeln aus `.editorconfig` einhält (höchstens 100 Zeichen je Zeile;
-`python3 .github/scripts/check-editorconfig.py` prüft das lokal). Der Job „Embedding“ bindet den
+`python3 .github/scripts/check-editorconfig.py` prüft das lokal) und die Referenzbilder,
+Dokumente und Spezifikationsabschnitte, die Kommentare nennen, existieren
+(`check-comment-references.py`). Der Job „Embedding“ bindet den
 Look wie eine Anwendung neben ihr eigenes NewGUI ein (`tests/embedding`) und prüft, dass er dessen
 Einstellungen unverändert lässt. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in

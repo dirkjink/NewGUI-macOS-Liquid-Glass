@@ -332,10 +332,17 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # NewGUI's specification, which the comments cite
+          submodules: true
           persist-credentials: false
 
       - name: Check the C++ sources
         run: python3 .github/scripts/check-editorconfig.py
+
+      # The reference images, documents and specification sections the
+      # comments name must exist (.github/scripts/check-comment-references.py)
+      - name: Check the references in comments
+        run: python3 .github/scripts/check-comment-references.py
 
   # The look as an application adds it next to its own NewGUI (README,
   # "Benutzen"): the look must leave the application's NewGUI settings as

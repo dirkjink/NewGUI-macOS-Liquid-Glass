@@ -26,9 +26,10 @@ namespace maclook {
 	windows without border nothing. The buttons show their symbols while the
 	mouse is over one of them; in an inactive window they are grey until
 	then. A button the window's flags take away stays grey and takes no
-	click. The window resizes at its right bottom corner. A window narrower
-	than its buttons keeps a title bar wide enough for them, beyond its
-	right edge, as Haiku's tab does.
+	click. The window resizes at every edge and corner (ResizeAreas()), at its
+	right bottom corner over the whole rounding (ResizeRect()). A window
+	narrower than its buttons keeps a title bar wide enough for them, beyond
+	its right edge, as Haiku's tab does.
 */
 class MacWindowDecorator final : public ngui::WindowDecorator {
 public:
