@@ -1,0 +1,59 @@
+// Copyright 2026, The NewGUI Authors. All rights reserved.
+// Distributed under the terms of the MIT License.
+// SPDX-License-Identifier: MIT
+//
+// The system's accent color and the colors macOS derives from it, light and
+// dark, as NewGUI reads them: NSColor in sRGB, each component rounded to a
+// byte (external/NewGUI/src/platform/sdl3/CocoaAccent.mm). Prints a Markdown
+// table for docs/mac-look-masse.md, section 3.
+//
+// Usage: swift tools/mac-reference/AccentColors.swift
+
+import AppKit
+
+func byte(_ component: CGFloat) -> Int {
+	Int((min(max(Double(component), 0), 1) * 255).rounded())
+}
+
+func describe(_ color: NSColor) -> String {
+	guard let rgb = color.usingColorSpace(.sRGB) else {
+		return "–"
+	}
+	var text = String(format: "#%02X%02X%02X", byte(rgb.redComponent), byte(rgb.greenComponent),
+		byte(rgb.blueComponent))
+	if rgb.alphaComponent < 1 {
+		text += String(format: " %.0f %%", rgb.alphaComponent * 100)
+	}
+	return text
+}
+
+let colors: [(String, NSColor)] = [
+	("controlAccentColor (was NewGUI liest)", .controlAccentColor),
+	("selectedContentBackgroundColor (Listenauswahl)", .selectedContentBackgroundColor),
+	("unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus)",
+		.unemphasizedSelectedContentBackgroundColor),
+	("keyboardFocusIndicatorColor (Fokusring)", .keyboardFocusIndicatorColor),
+	("selectedTextBackgroundColor (Textauswahl)", .selectedTextBackgroundColor),
+	("linkColor (Link)", .linkColor),
+]
+
+func resolved(_ name: NSAppearance.Name) -> [String] {
+	var values: [String] = []
+	NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
+		values = colors.map { describe($0.1) }
+	}
+	return values
+}
+
+let setting = UserDefaults.standard.object(forKey: "AppleAccentColor")
+	.map { "\($0)" } ?? "nicht gesetzt (Mehrfarbig)"
+print("AppleAccentColor: \(setting)")
+print("macOS: \(ProcessInfo.processInfo.operatingSystemVersionString)")
+print("")
+let light = resolved(.aqua)
+let dark = resolved(.darkAqua)
+print("| Farbe | Hell | Dunkel |")
+print("|---|---|---|")
+for (index, entry) in colors.enumerated() {
+	print("| \(entry.0) | \(light[index]) | \(dark[index]) |")
+}
