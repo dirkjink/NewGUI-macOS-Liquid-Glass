@@ -35,6 +35,13 @@ constexpr float kButtonRadius = 6;
 constexpr Shade kButton{Hex(0xEBEBEB), Hex(0x303030)};
 constexpr Shade kButtonPressed{Hex(0xD4D4D4), Hex(0x444444)};
 constexpr Shade kButtonDisabled{Hex(0xF5F5F5), Hex(0x262626)};
+// A toolbar's buttons (ControlState::Flat; mac-reference/screenshots/
+// desktop-toolbar.*.png and desktop-toolbar-gedrueckt.*.png, 2x): nothing
+// without the mouse; under it a circle of 27 pt around the icon, black at
+// 5 % (#F2F2F2 on white) or white at 9 % (#3A403F on #262C2B), pressed black
+// at 10 % (#E6E6E6) or white at 15 % (#494F4E).
+constexpr Shade kFlatButtonHover{Hex(0x000000, 0.05f), Hex(0xFFFFFF, 0.09f)};
+constexpr Shade kFlatButtonPressed{Hex(0x000000, 0.1f), Hex(0xFFFFFF, 0.15f)};
 constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 
 // The accent colors come from the palette (MacPalette(), with the system's
@@ -46,6 +53,7 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 // over it, around a text field 2 pt outside and 1.5 pt over its edge.
 constexpr float kFocusRingOpacity = 0.5f;
 constexpr float kButtonFocusInside = 0.5f;
+constexpr float kSliderFocusOutside = 3.5f;
 constexpr float kTextFieldFocusOutside = 2;
 constexpr float kTextFieldFocusInside = 1.5f;
 // An accent pressed: light 10 % darker, dark 10 % of the way towards white,
@@ -68,10 +76,13 @@ constexpr float kDisabledAccentOpacity = 0.44f;
 constexpr float kMarkBoxSize = 16;
 constexpr float kCheckBoxRadius = 5.5f;
 constexpr Shade kMarkBoxOff{Hex(0xE6E6E6), Hex(0x343434)};
-// Not measured: off and disabled (the off color at half opacity), and off
-// pressed (as the pressed push button). On, the accent (above).
+// Not measured: off and disabled (the off color at half opacity). Off and
+// pressed (checkbox-off-pressed.*.2x.png): the grey 10 % darker, dark 10 %
+// towards white. On, the accent, pressed as any accent (above; measured on
+// checkbox-on-pressed.*.2x.png and radio-on-pressed.*.2x.png: #006BE1 /
+// #1E8AFF).
 constexpr Shade kMarkBoxOffDisabled{Hex(0xE6E6E6, 0.5f), Hex(0x343434, 0.5f)};
-constexpr Shade kMarkBoxOffPressed{Hex(0xD4D4D4), Hex(0x444444)};
+constexpr Shade kMarkBoxOffPressed{Hex(0xCFCFCF), Hex(0x484848)};
 // The mark: white, at half opacity when disabled (measured on
 // checkbox-disabled.*.2x.png)
 constexpr gfx::Color kMark = Hex(0xFFFFFF);
@@ -120,8 +131,9 @@ constexpr float kChevronHalfWidth = 3;
 constexpr float kChevronNear = 1.6f;
 constexpr float kChevronFar = 4.6f;
 constexpr float kChevronWidth = 1.4f;
-// Disabled (not measured): the arrow at a quarter, as disabled text
-constexpr float kDisabledArrowOpacity = 0.25f;
+// Disabled (popup-disabled.*.2x.png): the surface the disabled button's, the
+// arrow the control text at 30 % (#B6B6B6 on #F5F5F5, #5C5C5C on #262626)
+constexpr float kDisabledArrowOpacity = 0.3f;
 
 
 // The group box and the content of a tab view (mac-reference/box.*.2x.png):
@@ -349,7 +361,9 @@ constexpr float kSidebarLevelIndent = 12;
 // #067DFF), the expanded style's button #DFDFDF / #3A3A3A, the minimal style
 // unchanged. Not measured (pressed holds the mouse, cacheDisplay draws no
 // focus ring): pressed the ring and the button take the pressed button's
-// color, focused an edge of 2 pt (the ring) in the focus ring's color.
+// color, focused an edge of 2 pt in the focus ring's color (not measured);
+// the default style focused its ring in the accent, as when open
+// (desktop-fokus3-farbfeld.*.png).
 constexpr gfx::Size kColorWellSize{48, 24};
 constexpr gfx::Size kExpandedColorWellSize{72, 24};
 constexpr float kColorWellRingWidth = 3;
@@ -1158,8 +1172,14 @@ MacControlLook::DrawSliderThumb(DrawContext& context, gfx::Rect& rect,
 			(color.b + background.b) / 2, 1};
 	}
 	canvas.FillRRect(thumb, {.color = color});
-	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled))
-		canvas.StrokeRRect(thumb, {.color = FocusRing(palette), .strokeWidth = 2});
+	// focused, the focus ring around it, 3.5 pt outside it
+	// (desktop-fokus3-slider.*.png)
+	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)) {
+		const gfx::Rect r = thumb.rect;
+		const float out = kSliderFocusOutside;
+		canvas.FillRing({{r.x0 - out, r.y0 - out, r.x1 + out, r.y1 + out}, Grown(thumb.radii, out)},
+			thumb, {.color = FocusRing(palette)});
+	}
 }
 
 
@@ -1537,11 +1557,16 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 {
 	const bool pressed = flags.HasAny(ControlState::Clicked | ControlState::Activated
 		| ControlState::PartiallyActivated);
-	// A flat button (a toolbar's) shows its surface only under the mouse or
-	// while it is pressed or on.
-	const bool visible = !flags.Has(ControlState::Flat) || pressed
-		|| (flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled));
-	if (visible) {
+	// A flat button (a toolbar's) shows only under the mouse or while it is
+	// pressed or on: a capsule (around an icon a circle) darkening or
+	// lightening what lies below (desktop-toolbar*.png)
+	if (flags.Has(ControlState::Flat)) {
+		const bool hover = flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled);
+		if ((pressed || hover) && rect.x0 < rect.x1 && rect.y0 < rect.y1) {
+			const Shade& tint = pressed ? kFlatButtonPressed : kFlatButtonHover;
+			context.canvas.FillRRect(Capsule(rect), {.color = tint.For(context.palette)});
+		}
+	} else {
 		const Palette& palette = context.palette;
 		const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
 		gfx::Color color = kButton.For(palette);
@@ -2179,7 +2204,7 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	else if (pressed)
 		ring = kButtonPressed.For(palette);
 	else if (focused)
-		ring = FocusRing(palette);
+		ring = palette.Get(BColorWhich::ControlMark);
 	canvas.FillRRect(capsule, {.color = ring.WithAlpha(ring.a * opacity)});
 	const gfx::Rect inner{rect.x0 + kColorWellRingWidth, rect.y0 + kColorWellRingWidth,
 		rect.x1 - kColorWellRingWidth, rect.y1 - kColorWellRingWidth};

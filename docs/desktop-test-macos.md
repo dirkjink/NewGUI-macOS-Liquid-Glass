@@ -46,10 +46,12 @@ Screenshots (`mac-reference/screenshots/`), geprüft beim Ablegen:
 - `desktop-ampel4.{hell,dunkel}.png`: ganzes Referenzfenster, × − + in den drei Knöpfen sichtbar. Der erste helle Versuch
   zeigte keine Zeichen und wurde wiederholt.
 - `desktop-ampel4-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der rote Knopf ist gedrückt (Zeiger darauf). Im
-  Hintergrund sind Terminal und Demo-Fenster „Hintergrund“ zu sehen.
+  Hintergrund sind Terminal und Demo-Fenster „Hintergrund“ zu sehen. (Nach der Auswertung auf die Ecke des Fensters
+  zugeschnitten.)
 - `desktop-toolbar.{hell,dunkel}.png`: ganzes Fenster „Werkzeugleiste“, Papierkorb hinterlegt.
 - `desktop-toolbar-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der Papierkorb ist gedrückt (Zeiger darauf). Im
-  Hintergrund ist ein Browserfenster mit Anmelde-URL sichtbar; auf Wunsch des Benutzers trotzdem aufgenommen.
+  Hintergrund ist ein Browserfenster mit Anmelde-URL sichtbar; auf Wunsch des Benutzers trotzdem aufgenommen. (Nach
+  der Auswertung auf die Titelleiste des Fensters zugeschnitten; das Browserfenster ist nicht mehr darauf.)
 
 Ausgemessen und in den Look übernommen ist noch nichts; das folgt später.
 

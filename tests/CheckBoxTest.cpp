@@ -148,13 +148,17 @@ const ReferenceBox kReferenceBoxes[] = {
 	{"checkbox-disabled", &kCheckBox, ControlState::Activated | ControlState::Disabled},
 	{"radio-off", &kRadioButton, {}},
 	{"radio-on", &kRadioButton, ControlState::Activated},
+	{"checkbox-off-pressed", &kCheckBox, ControlState::Clicked},
+	{"checkbox-on-pressed", &kCheckBox, ControlState::Activated | ControlState::Clicked},
+	{"radio-on-pressed", &kRadioButton, ControlState::Activated | ControlState::Clicked},
 };
 
 
 TEST(CheckBoxTest, MatchesTheReferenceImages)
 {
-	// What is tested: The check box - off, on, mixed, on and disabled - and
-	//   the radio button - off and on -, light and dark, rendered by Skia at
+	// What is tested: The check box - off, on, mixed, on and disabled, off
+	//   and on pressed - and the radio button - off, on, on pressed -, light
+	//   and dark, rendered by Skia at
 	//   scale 2 in the size and place of the box in the reference image of
 	//   macOS 26 (mac-reference/{checkbox,radio}-*.{light,dark}.2x.png),
 	//   compared pixel by pixel in the box and 2 points around it.

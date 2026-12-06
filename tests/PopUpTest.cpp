@@ -111,8 +111,8 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 	//   the overload with a radius per corner with two of them 0.
 	// Success criteria: Each fills the push button's bezel (one rounded
 	//   rectangle, 6 at the corners) and strokes one chevron pointing down,
-	//   in the control text's color, white on the default button and at a
-	//   quarter disabled; corners the caller makes square stay square.
+	//   in the control text's color, white on the default button and at 30 %
+	//   disabled (popup-disabled.*.2x.png); corners the caller makes square stay square.
 	// Why it matters: macOS's pull-down button is a push button with one
 	//   chevron; the double arrow belongs to the popup button, which shows
 	//   its choice.
@@ -151,7 +151,7 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 	EXPECT_EQ(Count(normal, "StrokePolyline"), 1) << normal;
 	EXPECT_EQ(Count(defaultButton, "closed=0 color=(1 1 1 1)"), 1)
 		<< defaultButton;
-	EXPECT_EQ(Count(disabled, " 0.25)"), 1) << disabled;
+	EXPECT_EQ(Count(disabled, " 0.3)"), 1) << disabled;
 	EXPECT_EQ(Count(radius, "radii=(6 6 6 6)"), 1) << radius;
 	EXPECT_EQ(Count(corners, "radii=(6 0 0 6)"), 1) << corners;
 }
@@ -159,21 +159,25 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 
 TEST(PopUpTest, MatchesTheReferenceImages)
 {
-	// What is tested: The popup button's bezel with the double arrow, light
-	//   and dark, rendered by Skia at scale 2 in the size and place of the
-	//   reference images of macOS 26 (mac-reference/popup.{light,dark}.2x.png:
-	//   94 x 24 at (12, 12)), compared pixel by pixel around the bezel except
-	//   the label ("First", drawn by the menu field's item, not the look).
+	// What is tested: The popup button's bezel with the double arrow,
+	//   enabled and disabled, light and dark, rendered by Skia at scale 2 in
+	//   the size and place of the reference images of macOS 26
+	//   (mac-reference/popup{,-disabled}.{light,dark}.2x.png: 94 x 24 at
+	//   (12, 12)), compared pixel by pixel around the bezel except the label
+	//   ("First", drawn by the menu field's item, not the look).
 	// Success criteria: At least 97 % of the compared pixels are within 6 of
-	//   the reference in every component. Measured: 98.4 % light and dark;
+	//   the reference in every component. Measured: 98.4 % light and dark,
+	//   disabled 98.7 %;
 	//   the rest are the anti-aliased edges of the chevrons, which macOS draws
 	//   as a glyph, and of the corners.
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the bezel's color and radius and the arrow's place, size and
 	//   color to them.
 	const auto look = maclook::CreateMacLook();
+	for (const bool disabled : {false, true})
 	for (const bool dark : {false, true}) {
-		const std::string file = std::string("popup") + (dark ? ".dark" : ".light") + ".2x.png";
+		const std::string file = std::string(disabled ? "popup-disabled" : "popup")
+			+ (dark ? ".dark" : ".light") + ".2x.png";
 		SCOPED_TRACE(file);
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
@@ -183,7 +187,8 @@ TEST(PopUpTest, MatchesTheReferenceImages)
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		gfx::Rect rect{12, 12, 106, 36};
 		look->DrawMenuFieldBackground(context, rect,
-			palette.Get(BColorWhich::ControlBackground), true, {});
+			palette.Get(BColorWhich::ControlBackground), true,
+			disabled ? ControlStateFlags{ControlState::Disabled} : ControlStateFlags{});
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
 			BackgroundOf(*expected));
