@@ -21,10 +21,7 @@
 #include <ngui/LookRegistry.h>
 #include <ngui/gfx/Canvas.h>
 #include <ngui/gfx/Dump.h>
-
-// NewGUI's list of every drawing method (external/NewGUI/tests), so that a
-// method NewGUI adds is drawn here as well
-#include "look/LookCalls.h"
+#include <ngui/test/LookCalls.h>
 
 
 namespace {

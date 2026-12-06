@@ -30,10 +30,7 @@ add_executable(maclook_tests
     fuzz/FuzzRegressionTest.cpp
     fuzz/FuzzTarget.h
     ${fuzzTargetSources})
-# NewGUI's list of every drawing method (look/LookCalls.h)
-target_include_directories(maclook_tests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/fuzz"
-    "${PROJECT_SOURCE_DIR}/external/NewGUI/tests")
+target_include_directories(maclook_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/fuzz")
 target_link_libraries(maclook_tests PRIVATE
     maclook::look
     ngui::skia
