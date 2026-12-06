@@ -203,7 +203,9 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	//   HighlightsMenuFieldLabel(); a text view with "Hello" selected,
 	//   focused in an active window in the macOS look, recorded with the
 	//   light palette.
-	// Success criteria: The selection is #B3D7FF light and #3F638B dark; a
+	// Success criteria: The selection is #B3D7FF light and #3F638B dark,
+	//   also with another system's accent (52, 199, 89), and with macOS's
+	//   green accent (#62BA46) macOS's tone of it, #D0EAC8 / #5C7654; a
 	//   menu field's label is not highlighted. The text view fills its
 	//   selection light blue, not inverted (black).
 	// Why it matters: macOS marks selected text light blue under the text;
@@ -216,6 +218,13 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	ASSERT_TRUE(selection(true).has_value());
 	EXPECT_EQ(*selection(false), gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
 	EXPECT_EQ(*selection(true), gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
+	const auto accented = [&look](bool dark, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
+		return look->TextSelectionBackground(
+			maclook::MacPalette(dark, gfx::Color::FromRgba8(r, g, b, 255)), ControlState::Focused);
+	};
+	EXPECT_EQ(accented(false, 52, 199, 89), gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
+	EXPECT_EQ(accented(false, 0x62, 0xBA, 0x46), gfx::Color::FromRgba8(0xD0, 0xEA, 0xC8, 255));
+	EXPECT_EQ(accented(true, 0x62, 0xBA, 0x46), gfx::Color::FromRgba8(0x5C, 0x76, 0x54, 255));
 	EXPECT_FALSE(look->HighlightsMenuFieldLabel());
 
 	BWindow window({0, 0, 300, 100}, "selection");
