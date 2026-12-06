@@ -38,8 +38,9 @@ target_link_libraries(app PRIVATE maclook::look)
 ```
 
 Bringt die Anwendung NewGUI selbst mit, benutzt der Look dieses und lässt dessen Einstellungen unverändert.
-Nur wenn er NewGUI selbst einbindet, wählt er NewGUIs Teile: den Core, für die Tests Skia, Blend2D und das
-Test-Kit. `tests/embedding` und der CI-Job „Embedding“ prüfen das.
+Sonst bindet er NewGUI selbst ein und schaltet nur ein, was seine eigenen Tests brauchen (Test-Kit, Skia,
+Blend2D); die übrigen Optionen wählt die Anwendung, etwa `-DNGUI_WITH_SKIA=ON`. `tests/embedding`,
+`tests/embedding/look-only` und der CI-Job „Embedding“ prüfen beide Fälle.
 
 | Datei | Inhalt |
 |---|---|

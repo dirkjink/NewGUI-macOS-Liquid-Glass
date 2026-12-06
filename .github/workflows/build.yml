@@ -344,10 +344,12 @@ jobs:
       - name: Check the references in comments
         run: python3 .github/scripts/check-comment-references.py
 
-  # The look as an application adds it next to its own NewGUI (README,
-  # "Benutzen"): the look must leave the application's NewGUI settings as
-  # they are, also when CMake configures a second time (tests/embedding).
-  # Configure only, NewGUI's core needs no packages.
+  # The look as an application adds it: next to its own NewGUI (README,
+  # "Benutzen"), where the look must leave the application's NewGUI settings
+  # as they are (tests/embedding), and alone, where the look brings NewGUI
+  # and the application's choices of its options must hold
+  # (tests/embedding/look-only); each configured twice. Configure only,
+  # NewGUI's core needs no packages.
   embedding:
     name: Embedding
     runs-on: ubuntu-24.04
@@ -359,10 +361,15 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Configure twice
+      - name: Next to the application's NewGUI, configured twice
         run: |
           cmake -S tests/embedding -B build/embedding
           cmake build/embedding
+
+      - name: The look alone, bringing NewGUI, configured twice
+        run: |
+          cmake -S tests/embedding/look-only -B build/look-only
+          cmake build/look-only
 
   build:
     name: Build
