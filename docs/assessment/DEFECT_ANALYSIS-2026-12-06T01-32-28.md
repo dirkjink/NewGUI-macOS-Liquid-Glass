@@ -160,3 +160,20 @@ None.
   Counting basis: `grep` over `./src/MacControlLook.cpp` for `IsFinite()` and for `x0 >= …x1` / `!(… x1 > … x0)`. The pattern documents a distribution of risk, not a defect at each occurrence; whether it matters depends on open question 5. A shared helper for "usable rectangle" would make the behavior uniform.
 
 **Total systemic patterns:** 1.
+
+---
+
+## 7. Fixes
+
+Added after the analysis, on the same branch, at the user's request; the sections above are left as they were found. Fixes 1 to 3 each come with a test that fails without them, and the full suite (92 tests, including the fuzz corpus replay) passes with all of them.
+
+| Finding | Commit | Fix | Test |
+|---|---|---|---|
+| 1 (Medium, runtime defect) | `be333bf` | `DrawSliderHashMarks()` draws at most as many dots as fit a dot's width apart along the bar (71 on a 140 pt bar), at least the two ends; usual counts are unchanged. A non-finite length draws nothing. | `SliderTest.TheTickMarksAreDotsAndTheTriangleIsTheThumb`: 71 and 72 marks give 71 dots, `INT32_MAX` on both sides 142. |
+| 2 (Medium, coverage gap) | `daf2eaf` | `LookDrawFuzz` calls the eight missing methods, `DrawSliderHashMarks()` with a count from the full `int32` range and a bound on the recorded operations; a seed per method and palette in `./tests/fuzz/corpus/LookDraw/`. The method byte now selects `% 48`; with `% 39` the `default` branch (insets) had been unreachable. | Seed `method-39` against the look before fix 1 ends in `std::bad_alloc`. |
+| 3 (Low, runtime defect) | `18e541a` | For a window narrower than its buttons the outline goes around the title bar and the content, the shadow around the content, and the right and bottom resize areas lie at the content (`_BodyFrame()`); wider windows draw as before (snapshots unchanged). | `WindowFrameTest.ANarrowWindowsOutlineFollowsItsContent`: outline at x = 40.5, nothing at 78.5, right border area `{40, 0, 45, 7}`. |
+| 4 (Low, convention deviation) | `ae494c0` | The three lines rewrapped; no change in behavior. No line in `./src/`, `./include/` is over 100 columns. | — |
+
+Open question 5 needs no fix: the follow-up report `./docs/assessment/DEFECT_ANALYSIS-2026-12-06T10-05-19.md` resolves it (the Canvas drops non-finite operations).
+
+Not changed: the systemic pattern of section 6 (comparison-only emptiness checks). It is no defect, since the Canvas drops non-finite operations; a shared helper would be a cleanup without a change in behavior.
