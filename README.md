@@ -260,7 +260,8 @@ der C++-Code die Regeln aus `.editorconfig` einhält (höchstens 100 Zeichen je 
 Dokumente und Spezifikationsabschnitte, die Kommentare nennen, existieren
 (`check-comment-references.py`). Der Job „Embedding“ bindet den
 Look wie eine Anwendung neben ihr eigenes NewGUI ein (`tests/embedding`) und prüft, dass er dessen
-Einstellungen unverändert lässt. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
+Einstellungen unverändert lässt, und ohne eigenes NewGUI (`tests/embedding/look-only`), wo der Look
+NewGUI mitbringt und die Anwendung dessen Optionen wählt, etwa `-DNGUI_WITH_SKIA=ON`. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
 [SECURITY.md](SECURITY.md).
 

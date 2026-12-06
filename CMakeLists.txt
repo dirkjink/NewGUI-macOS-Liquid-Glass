@@ -36,22 +36,24 @@ include(MacLookCompilerOptions)
 
 # NewGUI's core: a look draws only through the DrawContext (Canvas, Palette,
 # TextSystem), so it needs no drawing backend, platform or text subsystem.
-# Its tests and tools are its own; its test kit is for ours, and Skia renders
-# the look in our tests (vcpkg feature tests), Blend2D for the comparison of
-# the backends (tests/CrossBackendTest.cpp). The look's fuzzer follows its
-# drawing into NewGUI's looks, with the sanitizers.
-#
-# Only when the look brings NewGUI itself, and as normal variables, which
-# NewGUI's option()s take (CMP0077): an application that adds the look with
-# add_subdirectory() and has NewGUI already keeps its own, and its settings
-# stay as it made them (tests/embedding, the CI job "Embedding").
+# An application that adds the look with add_subdirectory() and has NewGUI
+# already keeps its own (tests/embedding). Otherwise the look brings NewGUI
+# and switches on only what its own tests need: the test kit, Skia to render
+# the look, Blend2D for the comparison of the backends
+# (tests/CrossBackendTest.cpp), and for its fuzzer NewGUI's instrumentation,
+# since the look's drawing goes on into NewGUI's looks. Normal variables,
+# which NewGUI's option()s take (CMP0077), and only to switch on: NewGUI's
+# own tests and tools stay off as for any subproject, and an application's
+# choices (e.g. -DNGUI_WITH_SKIA=ON) hold (tests/embedding/look-only).
 if(NOT TARGET ngui::ngui)
-    set(NGUI_BUILD_TESTS OFF)
-    set(NGUI_BUILD_TOOLS OFF)
-    set(NGUI_BUILD_TESTKIT ${MACLOOK_BUILD_TESTS})
-    set(NGUI_WITH_SKIA ${MACLOOK_BUILD_TESTS})
-    set(NGUI_WITH_BLEND2D ${MACLOOK_BUILD_TESTS})
-    set(NGUI_FUZZING ${MACLOOK_FUZZING})
+    if(MACLOOK_BUILD_TESTS)
+        set(NGUI_BUILD_TESTKIT ON)
+        set(NGUI_WITH_SKIA ON)
+        set(NGUI_WITH_BLEND2D ON)
+    endif()
+    if(MACLOOK_FUZZING)
+        set(NGUI_FUZZING ON)
+    endif()
     add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL)
 endif()
 
