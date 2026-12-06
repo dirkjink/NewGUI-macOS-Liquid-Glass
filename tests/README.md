@@ -24,6 +24,7 @@ Blend2D (vcpkg-Feature `tests`).
 | `MetricsTest.cpp` | die Höhen von Button, Popup-Button, Textfeld und Tabs (`ControlHeight()`) und die Controls zusammen in einem Fenster im macOS-Look als Snapshot |
 | `Reference.h` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
 | `fuzz/` | die Fuzz-Ziele und ihr Korpus (unten) |
+| `embedding/` | kein Test des Testprogramms, sondern ein CMake-Projekt: eine Anwendung, die NewGUI selbst einbindet und den Look dazu; es prüft beim Konfigurieren, dass der Look NewGUIs Einstellungen der Anwendung unverändert lässt (CI-Job „Embedding“) |
 
 Ein Control in macOS-Gestalt bekommt eine eigene Testdatei, und seine Methoden kommen in
 `kMacStyle` in `MacLookTest.cpp`: Von da an vergleicht der Test sie nicht mehr mit dem flachen
