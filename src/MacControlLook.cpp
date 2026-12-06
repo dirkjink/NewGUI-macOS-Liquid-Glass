@@ -2211,9 +2211,9 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 				cy + diameter / 2};
 			// disabled, the hues faded into the disabled button (on the
 			// window's background as opaque as the button at half opacity)
-			DrawColorWheel(context, wheel, disabled
-				? std::optional(kButtonDisabled.For(palette).WithAlpha(1 - kColorWellDisabledOpacity))
-				: std::nullopt);
+			const gfx::Color faded = kButtonDisabled.For(palette)
+				.WithAlpha(1 - kColorWellDisabledOpacity);
+			DrawColorWheel(context, wheel, disabled ? std::optional(faded) : std::nullopt);
 		}
 		return;
 	}

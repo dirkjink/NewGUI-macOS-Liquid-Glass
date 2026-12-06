@@ -475,8 +475,10 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	switch (button) {
 		case Region::CloseButton:
 		{
-			const gfx::Point first[] = {{x - diagonal, y - diagonal}, {x + diagonal, y + diagonal}};
-			const gfx::Point second[] = {{x - diagonal, y + diagonal}, {x + diagonal, y - diagonal}};
+			const gfx::Point first[] = {{x - diagonal, y - diagonal},
+				{x + diagonal, y + diagonal}};
+			const gfx::Point second[] = {{x - diagonal, y + diagonal},
+				{x + diagonal, y - diagonal}};
 			canvas.StrokePolyline(first, false, symbol);
 			canvas.StrokePolyline(second, false, symbol);
 			break;
