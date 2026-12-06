@@ -1,11 +1,12 @@
 # Die Tests des macOS-Looks
 
-GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia (vcpkg-Feature
-`tests`).
+GoogleTest mit NewGUIs Test-Kit (`ngui::testkit_main`), gerendert mit Skia, zum Vergleich auch mit
+Blend2D (vcpkg-Feature `tests`).
 
 | Datei | Inhalt |
 |---|---|
 | `MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
+| `CrossBackendTest.cpp` | der Look auf NewGUIs beiden Backends: jede Zeichenmethode in jedem Zustand, auch NewGUIs Erweiterungen (Switch, Stepper, Farbfeld, Listenzeilen, Menüschatten …), und der Fensterrahmen, hell und dunkel, mit Skalierung 1 und 2, mit Skia und Blend2D gerendert; beide müssen gleich aussehen (`CompareRasterizers()`) |
 | `AccentTest.cpp` | die Controls in der Akzentfarbe des Systems: Default-Button, Checkbox und Radio-Button an, gedrückt und deaktiviert, Fokusring, mit Skia gerendert |
 | `ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
 | `WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie mit Schatten und runden Ecken des Inhalts, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |

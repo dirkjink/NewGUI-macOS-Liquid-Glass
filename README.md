@@ -220,6 +220,11 @@ Als Plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glas
 `.dll`). Das Plugin muss mit demselben Compiler und derselben NewGUI-Version gebaut sein wie die
 Anwendung, sonst lehnt NewGUI es ab (`ngui::LookPluginBuildKey()`).
 
+Der Look braucht nur NewGUIs Core-Profil (Konformitätsstufe C2) und läuft damit auf jedem Backend
+von NewGUI: auf Skia, dem Standard, gegen das er gemessen ist, und auf Blend2D
+(`NGUI_BACKEND=blend2d`). Ein Test vergleicht jede Zeichenmethode und den Fensterrahmen auf beiden
+(`tests/CrossBackendTest.cpp`); sie unterscheiden sich nur in der Kantenglättung.
+
 ## Bauen
 
 CMake 3.27+, Ninja, GCC 13+, Clang 19+ oder MSVC 2022,
