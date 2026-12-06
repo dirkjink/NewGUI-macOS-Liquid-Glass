@@ -9,7 +9,10 @@ nach dem Vorbild von Haikus Interface Kit: Er zeichnet die Controls wie macOS 26
 Die Maße und Farben, denen er folgt, stehen in [docs/mac-look-masse.md](docs/mac-look-masse.md),
 gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
-Der Look hat die Id `mac`. In macOS-Gestalt zeichnet er bisher:
+Der Look hat die Id `mac-liquid-glass`. Sie nennt Apples Designgeneration, nicht eine macOS-Version: Kleine
+Änderungen späterer macOS-Versionen werden in diesem Look nachgemessen (`LookInfo::version` steigt). Ein neues
+Design von Apple wird ein eigener Look in einem eigenen Repository; dann wird auch geprüft, was alter und neuer Look
+teilen können. In macOS-Gestalt zeichnet er bisher:
 
 - **Push-Button:** Fläche je Zustand, keine Randlinie, Fokusring; der Default-Button in der
   Akzentfarbe mit weißer Beschriftung.
@@ -48,7 +51,7 @@ bekommen nacheinander ihre macOS-Gestalt.
 | Teil | Inhalt |
 |---|---|
 | `include/maclook/MacLook.h` | `maclook::CreateMacLook()`, `maclook::RegisterMacLook()` und `maclook::MacPalette()` |
-| `src/` | der Look (`MacControlLook`) als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac` |
+| `src/` | der Look (`MacControlLook`) als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac-liquid-glass` |
 | `tests/` | GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft, die Fuzz-Ziele ([tests/README.md](tests/README.md)) |
 | `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |
 | `mac-reference/` | die Referenzbilder und Messwerte der nativen Controls, aus denen die Maßtabelle stammt |
@@ -213,7 +216,7 @@ maclook::RegisterMacLook(ngui::LookRegistry::Default());
 ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
 ```
 
-Als Plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac.so")` (unter Windows
+Als Plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (unter Windows
 `.dll`). Das Plugin muss mit demselben Compiler und derselben NewGUI-Version gebaut sein wie die
 Anwendung, sonst lehnt NewGUI es ab (`ngui::LookPluginBuildKey()`).
 
@@ -234,7 +237,7 @@ Preset `asan` baut mit AddressSanitizer und UBSan (`cmake --preset asan`,
 `cmake --build --preset asan`, `ctest --preset asan`), das Preset `fuzz` die Fuzz-Ziele mit
 libFuzzer (Clang, [tests/README.md](tests/README.md)). Das Preset `package` baut den Look, wie
 er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in
-`build/package/src/ngui-look-mac.so`.
+`build/package/src/ngui-look-mac-liquid-glass.so`.
 
 **CI:** Der Workflow `Build` baut und testet jede Änderung unter Linux mit GCC 13 und 14 und
 Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Preset `ci`), dazu
@@ -280,7 +283,7 @@ privat GitHub Pro.
 2. **Release** auf GitHub mit dem Tag `vX.Y.Z` auf dem gemergten Commit in `main`
    veröffentlichen. Der Workflow `release.yml` baut aus dem Tag und hängt an das Release:
    - `newgui-macos-liquid-glass-X.Y.Z.tar.gz`: die Quellen mit NewGUI,
-   - `newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz`: das Plugin `ngui-look-mac.so`
+   - `newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz`: das Plugin `ngui-look-mac-liquid-glass.so`
      (Preset `package`, GCC 13) mit den Lizenzen von allem, was darin steckt,
    - `newgui-macos-liquid-glass-X.Y.Z.spdx.json`: die SBOM,
    - `newgui-macos-liquid-glass-X.Y.Z.intoto.jsonl`: die mit Sigstore signierte SLSA-Provenance

@@ -303,7 +303,7 @@ TEST(SliderTest, MatchesItsSnapshot)
 	// What is tested: Horizontal sliders at 0, 0.5 and 1, one focused, one
 	//   disabled, a vertical one, and progress bars at 0, a sliver, half and
 	//   full, light and dark, rendered by Skia at scale 1 and 2 against
-	//   SliderTest_Sliders.mac.skia.{1,2}x.png.
+	//   SliderTest_Sliders.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show one slider and one progress
 	//   bar; the snapshot pins the ends, the focus, the disabled and vertical
@@ -352,7 +352,7 @@ TEST(SliderTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Sliders", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Sliders", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

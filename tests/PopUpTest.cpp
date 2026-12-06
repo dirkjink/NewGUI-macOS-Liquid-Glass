@@ -211,7 +211,7 @@ TEST(PopUpTest, MatchesItsSnapshot)
 	// What is tested: Popup buttons - normal, focused, disabled, and a menu
 	//   field without marker - light and dark, frame and background as
 	//   BMenuField draws them, rendered by Skia at scale 1 and 2 against
-	//   PopUpTest_PopUps.mac.skia.{1,2}x.png.
+	//   PopUpTest_PopUps.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show one popup button; the
 	//   snapshot pins the focus ring, the disabled arrow and the field
@@ -244,7 +244,7 @@ TEST(PopUpTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "PopUps", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "PopUps", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

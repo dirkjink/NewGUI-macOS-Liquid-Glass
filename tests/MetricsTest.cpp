@@ -121,7 +121,7 @@ TEST(MetricsTest, MatchesItsSnapshot)
 	//   side (each in a window made while the application's colors are the
 	//   macOS palette of that scheme, as the text view takes its colors from
 	//   them), rendered by Skia at scale 1 and 2 against
-	//   MetricsTest_Controls.mac.skia.{1,2}x.png.
+	//   MetricsTest_Controls.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The other tests draw each control alone; this pins
 	//   them as the controls lay them out in the macOS look, at its sizes.
@@ -178,7 +178,7 @@ TEST(MetricsTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Controls", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Controls", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

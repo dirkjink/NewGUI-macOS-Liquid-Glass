@@ -225,7 +225,7 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 	//   with nothing to scroll, in a window in the macOS look, light and dark
 	//   side by side, in the legacy style the application chose
 	//   (BScrollBarInfo::style), rendered by Skia at scale 1 and 2 against
-	//   ScrollBarTest_ScrollBars.mac.skia.{1,2}x.png.
+	//   ScrollBarTest_ScrollBars.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the parts as macOS draws
 	//   them by hand; the snapshot pins BScrollBar in the macOS look: no
@@ -260,7 +260,7 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "ScrollBars", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "ScrollBars", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }
@@ -367,7 +367,7 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot)
 	//   in a window, light and dark side by side: one that scrolled (shown),
 	//   one under the mouse (shown with its track) and one that did neither
 	//   (not shown), rendered by Skia at scale 1 and 2 against
-	//   ScrollBarTest_OverlayScrollBars.mac.skia.{1,2}x.png.
+	//   ScrollBarTest_OverlayScrollBars.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The snapshot pins the overlay scroll bars as
 	//   BScrollBar shows them in the macOS look.
@@ -403,8 +403,8 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "OverlayScrollBars", {.look = "mac", .backend = "skia",
-			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+		EXPECT_IMAGE_SNAPSHOT(*image, "OverlayScrollBars", {.look = "mac-liquid-glass",
+			.backend = "skia", .scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }
 

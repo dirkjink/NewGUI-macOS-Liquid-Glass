@@ -445,7 +445,7 @@ TEST(MenuTest, MatchesItsSnapshot)
 {
 	// What is tested: A menu of 135 x 117 with its shadow and its second
 	//   row selected, light and dark, rendered by Skia at scale 1 and 2
-	//   against MenuTest_Menus.mac.skia.{1,2}x.png.
+	//   against MenuTest_Menus.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the selection without the
 	//   menu's material, edge and shadow; the snapshot pins them together.
@@ -470,7 +470,7 @@ TEST(MenuTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Menus", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Menus", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

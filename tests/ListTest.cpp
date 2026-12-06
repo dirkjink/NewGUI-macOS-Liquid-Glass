@@ -881,7 +881,7 @@ TEST(ListTest, MatchesItsSnapshot)
 	//   selected) and "Zwei" (collapsed); a column list with the columns
 	//   "Name" (sorted by, ascending) and "Size" and the rows "a" (with a
 	//   child, collapsed) and "b", "b" selected; rendered by Skia at scale 1
-	//   and 2 against ListTest_Lists.mac.skia.{1,2}x.png.
+	//   and 2 against ListTest_Lists.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The snapshot pins the lists as the macOS look draws
 	//   them through NewGUI's views.
@@ -961,7 +961,7 @@ TEST(ListTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Lists", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Lists", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

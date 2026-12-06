@@ -227,7 +227,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 	// What is tested: Check boxes - off, on, mixed - and radio buttons - off,
 	//   on -, each normal, pressed, focused and disabled, light and dark,
 	//   rendered by Skia at scale 1 and 2 against
-	//   CheckBoxTest_Boxes.mac.skia.{1,2}x.png.
+	//   CheckBoxTest_Boxes.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images cover six states; the snapshot pins
 	//   all twenty, the focus ring and the states not measured (pressed,
@@ -267,7 +267,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Boxes", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Boxes", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

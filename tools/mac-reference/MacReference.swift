@@ -1,5 +1,5 @@
 // Renders native AppKit controls to PNG files and prints their metrics, as
-// reference for the "mac" look. Internal comparison only: the images are
+// reference for the "mac-liquid-glass" look. Internal comparison only: the images are
 // not part of the toolkit and not to be shipped.
 //
 // Build and run: tools/mac-reference/run.sh [output directory]

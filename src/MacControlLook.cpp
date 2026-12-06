@@ -738,7 +738,7 @@ MacControlLook::Info() const
 {
 	// C2 for the flat look's linear gradients, as long as it draws parts
 	// of this look
-	return {kMacLookId, "macOS", 1, ConformanceLevel::C2, {}};
+	return {kMacLookId, "macOS Liquid Glass", 1, ConformanceLevel::C2, {}};
 }
 
 

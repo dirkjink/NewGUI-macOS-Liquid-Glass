@@ -20,10 +20,14 @@ namespace maclook {
 
 
 /*!	The id of the macOS look in a LookRegistry. */
-inline constexpr std::string_view kMacLookId = "mac";
+inline constexpr std::string_view kMacLookId = "mac-liquid-glass";
 
 
-/*!	The macOS look (Liquid Glass, macOS 26), id "mac".
+/*!	The macOS look (Liquid Glass, macOS 26), id "mac-liquid-glass".
+
+	The id names Apple's design generation, not a macOS version: later macOS
+	versions with small changes are measured into this look (LookInfo's
+	version rises), a new design of Apple's becomes a look of its own.
 
 	The measurements it follows are in docs/mac-look-masse.md. Until a part
 	of it is drawn in the macOS style, it draws that part as NewGUI's flat

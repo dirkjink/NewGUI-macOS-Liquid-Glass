@@ -245,7 +245,7 @@ jobs:
             git ls-files -z --recurse-submodules | tar --null -T - -cf - | tar -x -C "$dir"
             (cd "$dir" && cmake --preset package && cmake --build --preset package)
           done
-          for file in src/ngui-look-mac.so src/libmaclook_look.a; do
+          for file in src/ngui-look-mac-liquid-glass.so src/libmaclook_look.a; do
             sha256sum "$RUNNER_TEMP/a/maclook/build/package/$file" \
               "$RUNNER_TEMP/b/other/place/maclook/build/package/$file" | tee hashes.txt
             test "$(cut -d' ' -f1 hashes.txt | sort -u | wc -l)" -eq 1

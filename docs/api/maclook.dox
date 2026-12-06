@@ -10,7 +10,7 @@
 	  maclook::RegisterMacLook(), für Anwendungen, die die statische
 	  Bibliothek <code>maclook::look</code> linken;
 	- <b>src</b>: der Look (maclook::MacControlLook) und das Look-Plugin
-	  <code>ngui-look-mac</code>.
+	  <code>ngui-look-mac-liquid-glass</code>.
 
 	Was noch nicht in macOS-Gestalt gezeichnet wird, zeichnet NewGUIs flacher
 	Look; seine Dokumentation steht in NewGUIs Code-Referenz.

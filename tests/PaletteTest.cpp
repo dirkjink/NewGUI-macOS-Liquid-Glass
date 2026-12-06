@@ -111,7 +111,7 @@ TEST(PaletteTest, TheLookBringsItsColorsToTheApplication)
 	// Success criteria: Colors() gives MacPalette(); while the macOS look is
 	//   current, the application's palette (Palette::Current()) is
 	//   MacPalette(false); with the previous look, Haiku's light colors again.
-	// Why it matters: Choosing the look "mac" brings macOS's colors
+	// Why it matters: Choosing the look "mac-liquid-glass" brings macOS's colors
 	//   (specification 18.10); leaving it must not leave them behind.
 	const auto look = maclook::CreateMacLook();
 	const gfx::Color green = Rgb(52, 199, 89);
