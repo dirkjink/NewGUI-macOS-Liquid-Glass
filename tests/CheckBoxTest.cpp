@@ -119,15 +119,23 @@ TEST(CheckBoxTest, OnlyAnEnabledBoxShowsTheFocus)
 {
 	// What is tested: DrawCheckBox() and DrawRadioButton() focused, and
 	//   focused but disabled.
-	// Success criteria: A ring when focused, none when also disabled.
+	// Success criteria: Focused, the box filled whole and a ring from 3
+	//   outside it to 0.5 inside it (desktop-fokus3-checkbox.*.png, -radio),
+	//   none when also disabled. MarkFocusInsets() keeps 3 around the box
+	//   at NewGUI's 12 points (macOS's 3 at 13, rounded up).
 	// Why it matters: The ring tells which control the keyboard acts on; a
-	//   disabled control cannot take the keyboard.
+	//   disabled control cannot take the keyboard. macOS's ring lies outside
+	//   the box; NewGUI keeps room for it there.
+	const auto look = maclook::CreateMacLook();
+	EXPECT_EQ(look->MarkFocusInsets(TextSystem::Default()), (Insets{3, 3, 3, 3}));
 	for (const BoxDraw* draw : {&kCheckBox, &kRadioButton}) {
-		gfx::Rect rect{0, 0, 16, 16};
+		gfx::Rect rect{4, 4, 20, 20};
 		const std::string focused = Recorded(*draw, ControlState::Focused, rect);
 		const std::string disabled = Recorded(*draw,
 			ControlState::Focused | ControlState::Disabled, rect);
-		EXPECT_NE(focused.find("FillRing"), std::string::npos) << focused;
+		EXPECT_NE(focused.find("FillRing outer=[1 1 23 23]"), std::string::npos) << focused;
+		EXPECT_NE(focused.find("inner=[4.5 4.5 19.5 19.5]"), std::string::npos) << focused;
+		EXPECT_NE(focused.find("FillRRect rrect=[4 4 20 20]"), std::string::npos) << focused;
 		EXPECT_EQ(disabled.find("FillRing"), std::string::npos) << disabled;
 	}
 }

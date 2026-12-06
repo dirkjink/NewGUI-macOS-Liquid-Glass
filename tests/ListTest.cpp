@@ -272,6 +272,51 @@ TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages)
 }
 
 
+TEST(ListTest, TwoSelectedRowsMatchTheReferenceImages)
+{
+	// What is tested: Two selected rows one below the other in a table with
+	//   the focus (mac-reference/table-inset-multi.*.2x.png: "Zwei" and
+	//   "Drei", y = 92 to 188), the upper with ControlState::SelectedBelow,
+	//   light and dark, rendered by Skia at scale 2, compared from 4 pixels
+	//   above to 4 below them without their text; and the joint alone: the
+	//   two lines of pixels at y = 138 and 139 between the rounded corners.
+	// Success criteria: At least 97 % of the compared pixels, and 99 % of the
+	//   joint's, are within 2 of the reference in every component. Measured:
+	//   98.8 % light and dark, the rest at the rounded corners; the joint
+	//   327 of 328 pixels light, all dark (without SelectedBelow none: the
+	//   selection's color is 26 off the lighter joint).
+	// Why it matters: macOS rounds each selected row on its own and lightens
+	//   the upper one's last point where they meet; without SelectedBelow the
+	//   look could not tell (NewGUI specification 18.17).
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string("table-inset-multi") + (dark ? ".dark" : ".light")
+			+ ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const ControlStateFlags selected = ControlState::Activated | ControlState::Focused;
+		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+			BackgroundOf(*expected), [&selected](const ControlLook& look, DrawContext& context) {
+				look.DrawListRow(context, {12, 46, 172, 70}, {},
+					selected | ControlState::SelectedBelow, ListKind::List);
+				look.DrawListRow(context, {12, 70, 172, 94}, {}, selected, ListKind::List);
+			});
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		const Agreement agreement = Compare(*image, *expected, 2,
+			[](std::int32_t x, std::int32_t y) {
+				const bool text = x >= 56 && x < 140 && y >= 96 && y < 184;
+				return x >= 20 && x < 348 && y >= 88 && y < 192 && !text;
+			});
+		const Agreement joint = Compare(*image, *expected, 2,
+			[](std::int32_t x, std::int32_t y) {
+				return x >= 64 && x < 304 && (y == 138 || y == 139) && !(x >= 56 && x < 140);
+			});
+		EXPECT_TRUE(agreement.AtLeast(97)) << agreement.matching << " of " << agreement.compared;
+		EXPECT_TRUE(joint.AtLeast(99)) << joint.matching << " of " << joint.compared;
+	}
+}
+
+
 TEST(ListTest, ATablesSelectionHasTheScreenshotsShape)
 {
 	// What is tested: The selected row of a list (a table, 160 points wide)
