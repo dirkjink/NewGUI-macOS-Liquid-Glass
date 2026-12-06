@@ -176,3 +176,16 @@ Added after the analysis, at the user's request: the configuration is supported,
     - all 95 tests pass.
   - The CI job "Embedding" now configures both projects twice.
 
+## 8. Fix of finding 1
+
+Added at the user's request after Copilot's measurement (PR #93, `./mac-reference/accent-colors.txt`, macOS 26.7.3). `controlAccentColor` is #007AFF in light and dark mode for blue and for "multicolor", and macOS's derived tones for blue are exactly the look's measured ones.
+
+- **Shared table:** `./src/MacColors.h` holds the measured table `kSystemAccents`, eight accents with the accent, the selected row, the focus ring and the text selection, light and dark, and `FindSystemAccent()`.
+- **`MacPalette()`:**
+  - macOS's blue keeps the measured palette, as the contract says;
+  - another of macOS's accents is taken by check mark, progress, highlight and the menu's selection as it is, while the selected row and the keyboard focus take macOS's derived tones;
+  - any other color is taken by all seven roles as before.
+- **The look:** `TextSelectionBackground()` follows the accent the same way, and `DrawListRow()` finds macOS's blue through the table.
+- **Contract and docs:** the public contract in `./include/maclook/MacLook.h`, `./docs/mac-look-masse.md` section 5 and the README describe the three cases.
+- **Tests:** `PaletteTest.MacOSsBlueKeepsTheMeasuredColors`, `PaletteTest.AnotherMacOSAccentTakesMacOSsTones` and the extended `TextFieldTest.SelectedTextLiesOnMacOSsBlue`. All three fail without the fix; all 97 tests pass with it.
+
