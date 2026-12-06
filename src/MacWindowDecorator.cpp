@@ -323,8 +323,7 @@ MacWindowDecorator::Draw(DrawContext& context)
 	const gfx::Rect body = _BodyFrame();
 	if (body.x1 >= bounds.x1) {
 		canvas.FillRing({bounds, gfx::Radii::Uniform(radius)},
-			{{bounds.x0 + kBorder, bounds.y0 + kBorder, bounds.x1 - kBorder,
-				bounds.y1 - kBorder}, gfx::Radii::Uniform(radius - kBorder)}, outline);
+			{bounds.InsetByCopy(kBorder, kBorder), gfx::Radii::Uniform(radius - kBorder)}, outline);
 	} else {
 		// A window narrower than its buttons: the title bar reaches beyond
 		// the content, the outline goes around both. The title bar's, its
@@ -481,8 +480,7 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	const Palette& palette = context.palette;
 	gfx::Canvas& canvas = context.canvas;
 	const float half = kButtonSize / 2;
-	const gfx::Rect fill{circle.x0 + kButtonRing, circle.y0 + kButtonRing,
-		circle.x1 - kButtonRing, circle.y1 - kButtonRing};
+	const gfx::Rect fill = circle.InsetByCopy(kButtonRing, kButtonRing);
 	canvas.FillRing({circle, gfx::Radii::Uniform(half)},
 		{fill, gfx::Radii::Uniform(half - kButtonRing)}, {.color = colors.ring.For(palette)});
 	canvas.FillEllipse(fill, {.color = colors.fill.For(palette)});
