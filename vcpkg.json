@@ -9,8 +9,9 @@
   "dependencies": [],
   "features": {
     "tests": {
-      "description": "Unit tests: GoogleTest, libpng for NewGUI's test kit (image snapshots, the reference images) and Skia to render the look (NewGUI's feature skia)",
+      "description": "Unit tests: GoogleTest, libpng for NewGUI's test kit (image snapshots, the reference images), Skia to render the look (NewGUI's feature skia) and Blend2D to compare it with NewGUI's second backend (NewGUI's feature blend2d)",
       "dependencies": [
+        "blend2d",
         "gtest",
         "libpng",
         {

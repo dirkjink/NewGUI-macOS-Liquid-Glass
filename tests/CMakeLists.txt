@@ -13,6 +13,7 @@ add_executable(maclook_tests
     ButtonTest.cpp
     CheckBoxTest.cpp
     ColorWellTest.cpp
+    CrossBackendTest.cpp
     MacLookTest.cpp
     ListTest.cpp
     MenuTest.cpp
@@ -36,6 +37,7 @@ target_include_directories(maclook_tests PRIVATE
 target_link_libraries(maclook_tests PRIVATE
     maclook::look
     ngui::skia
+    ngui::blend2d
     ngui::testkit_main)
 # The plugin the test LoadsAsLookPlugin loads, built before the tests
 add_dependencies(maclook_tests maclook_plugin)
