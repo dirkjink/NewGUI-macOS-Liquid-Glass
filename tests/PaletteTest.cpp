@@ -102,6 +102,57 @@ TEST(PaletteTest, AnAccentColorTakesTheAccentRoles)
 }
 
 
+TEST(PaletteTest, MacOSsBlueKeepsTheMeasuredColors)
+{
+	// What is tested: MacPalette() light and dark with #007AFF, the accent
+	//   macOS reports for its blue and for "multicolor", the default
+	//   (mac-reference/accent-colors.txt), against MacPalette() without accent.
+	// Success criteria: Both palettes are the same, light and dark: the
+	//   check mark #0077F9, the focus #0067F4, the selected row #0064E1 and
+	//   the menu's selection #1881EF stay (dark #067DFF, #1AA9FF, #0059D1,
+	//   #246CD9).
+	// Why it matters: NewGUI hands the look the system's accent on every Mac
+	//   that follows the system; with the default blue the look must show
+	//   macOS's measured tones, not the bare accent (public contract of
+	//   MacPalette(); defect analysis 2026-12-06T14-06-43, finding 1).
+	for (const bool dark : {false, true}) {
+		EXPECT_EQ(maclook::MacPalette(dark, Rgb(0x00, 0x7A, 0xFF)), maclook::MacPalette(dark))
+			<< dark;
+	}
+}
+
+
+TEST(PaletteTest, AnotherMacOSAccentTakesMacOSsTones)
+{
+	// What is tested: MacPalette() light and dark with macOS's green as
+	//   macOS reports it (#62BA46) and with its purple, whose dark value
+	//   differs (#953D96 light, #A550A7 dark).
+	// Success criteria: Check mark, progress, highlight and the menu's
+	//   selection take the accent as it is; the selected row and the keyboard
+	//   focus take macOS's derived tones: green #4DA033 / #4EAB30 light,
+	//   #43932A / #8DF56C dark; purple dark #803482 / #DC78DE.
+	// Why it matters: macOS does not draw selection and focus in the bare
+	//   accent but in tones it derives from it, measured for every accent
+	//   on macOS 26 (mac-reference/accent-colors.txt).
+	const gfx::Color green = Rgb(0x62, 0xBA, 0x46);
+	const Palette light = maclook::MacPalette(false, green);
+	const Palette dark = maclook::MacPalette(true, green);
+	const Palette purple = maclook::MacPalette(true, Rgb(0xA5, 0x50, 0xA7));
+
+	for (const BColorWhich which : {BColorWhich::ControlMark, BColorWhich::StatusBar,
+			BColorWhich::ControlHighlight, BColorWhich::MenuSelectedBackground}) {
+		EXPECT_EQ(light.Get(which), green) << static_cast<int>(which);
+		EXPECT_EQ(dark.Get(which), green) << static_cast<int>(which);
+	}
+	EXPECT_EQ(light.Get(BColorWhich::ListSelectedBackground), Rgb(0x4D, 0xA0, 0x33));
+	EXPECT_EQ(light.Get(BColorWhich::KeyboardNavigation), Rgb(0x4E, 0xAB, 0x30));
+	EXPECT_EQ(dark.Get(BColorWhich::ListSelectedBackground), Rgb(0x43, 0x93, 0x2A));
+	EXPECT_EQ(dark.Get(BColorWhich::KeyboardNavigation), Rgb(0x8D, 0xF5, 0x6C));
+	EXPECT_EQ(purple.Get(BColorWhich::ListSelectedBackground), Rgb(0x80, 0x34, 0x82));
+	EXPECT_EQ(purple.Get(BColorWhich::KeyboardNavigation), Rgb(0xDC, 0x78, 0xDE));
+}
+
+
 TEST(PaletteTest, TheLookBringsItsColorsToTheApplication)
 {
 	// What is tested: Colors() of the macOS look, light and dark, with and

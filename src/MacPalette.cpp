@@ -71,8 +71,10 @@ constexpr Role kRoles[] = {
 };
 
 
-// The roles a system accent color other than macOS's blue takes as it is
-// (not measured: how macOS derives the selection colors from another accent)
+// The roles another accent color takes as it is. Of macOS's own accents
+// (FindSystemAccent()) the selected row and the keyboard focus take the
+// tones macOS derives instead; not measured: how macOS colors check boxes,
+// progress and the menu's selection with another accent
 constexpr BColorWhich kAccentRoles[] = {
 	BColorWhich::ControlMark,
 	BColorWhich::StatusBar,
@@ -95,9 +97,19 @@ MacPalette(bool dark, const std::optional<gfx::Color>& accent)
 	Palette palette = dark ? Palette::Dark() : Palette::Default();
 	for (const Role& role : kRoles)
 		palette.Set(role.which, dark ? role.color.dark : role.color.light);
-	if (accent.has_value()) {
-		for (const BColorWhich which : kAccentRoles)
-			palette.Set(which, *accent);
+	if (!accent.has_value())
+		return palette;
+	// macOS's blue: the measured colors, which are macOS's tones of it
+	const SystemAccent* system = FindSystemAccent(*accent);
+	if (system == &kBlueSystemAccent)
+		return palette;
+	for (const BColorWhich which : kAccentRoles)
+		palette.Set(which, *accent);
+	if (system != nullptr) {
+		palette.Set(BColorWhich::ListSelectedBackground,
+			dark ? system->selection.dark : system->selection.light);
+		palette.Set(BColorWhich::KeyboardNavigation,
+			dark ? system->focus.dark : system->focus.light);
 	}
 	return palette;
 }

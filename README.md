@@ -43,9 +43,11 @@ teilen können. In macOS-Gestalt zeichnet er bisher:
   Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, runde
   Ecken oben und unten, Schatten, durch den Klicks an das Fenster darunter gehen.
 - **Systemfarben** (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten die Farben von
-  macOS, hell und dunkel, mit der Akzentfarbe des Systems. Soll er unter Linux und Windows macOS'
-  Blau behalten statt der Farbe des Desktops: `BApplication::SetAccentColor(BAccentColor::Look)`
-  oder `NGUI_ACCENT_COLOR=look`.
+  macOS, hell und dunkel, mit der Akzentfarbe des Systems: bei macOS' Blau die gemessenen Farben,
+  bei den übrigen Akzentfarben von macOS die Töne, die macOS daraus für Auswahl, Fokusring und
+  Textauswahl ableitet (gemessen an macOS 26.7.3). Soll er unter Linux und Windows macOS' Blau
+  behalten statt der Farbe des Desktops: `BApplication::SetAccentColor(BAccentColor::Look)` oder
+  `NGUI_ACCENT_COLOR=look`.
 
 Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`); die Controls
 bekommen nacheinander ihre macOS-Gestalt.

@@ -45,9 +45,12 @@ bool RegisterMacLook(ngui::LookRegistry& registry);
 /*!	The system colors of macOS 26, light or \a dark (docs/mac-look-masse.md,
 	sections 3 and 4): the window's and the documents' white or #1E1E1E,
 	macOS's text, control, menu, selection, link and accent colors. Roles
-	macOS was not measured for keep Haiku's color. With an \a accent other
-	than macOS's blue, the accent roles (check marks, progress, focus,
-	selection) take it as it is.
+	macOS was not measured for keep Haiku's color. With an \a accent: macOS's
+	blue keeps these colors; another of macOS's accent colors (as
+	NSColor.controlAccentColor reports it) is taken by the accent roles
+	(check marks, progress, the menu's selection), while the selected rows and
+	the keyboard focus take the tones macOS derives from it; any other color
+	(another system's accent) is taken by all accent roles as it is.
 
 	The macOS look supplies these as its colors (ControlLook::Colors(),
 	NewGUI specification 18.10): while it is the application's look, they

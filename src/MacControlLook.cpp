@@ -397,9 +397,6 @@ constexpr Shade kSidebarBackground{Hex(0xE4E4E4), Hex(0x3A3A3A)};
 constexpr Shade kSidebarSelection{Hex(0x006FFB), Hex(0x00A2FF)};
 constexpr Shade kSidebarUnfocusedSelection{Hex(0xDADADA), Hex(0x464646)};
 constexpr Shade kSidebarDisclosure{Hex(0x656565), Hex(0xC6C6C6)};
-// macOS's blue accent (MacPalette()'s ControlHighlight); another one the
-// system's
-constexpr gfx::Color kBlueAccent = Hex(0x007AFF);
 
 // The slider's thumb is 20 x 16 (upright 16 x 20) at macOS's font of 13 pt;
 // the check box and radio button kMarkBoxSize.
@@ -412,10 +409,6 @@ constexpr gfx::Size kSliderThumbSize{20, 16};
 // text view lies in the middle, at least the ring away from the edge.
 constexpr float kTextFieldRadius = 6;
 constexpr Shade kTextFieldRing{Hex(0xE8E8E8), Hex(0x272727)};
-// Selected text in a field with the focus (docs/mac-look-masse.md section
-// 1, textfield.*.2x.png): light blue, dark a muted blue; the text keeps its
-// color
-constexpr Shade kTextSelection{Hex(0xB3D7FF), Hex(0x3F638B)};
 constexpr float kTextFieldSideInset = 4;
 constexpr float kTextFieldInset = 3;
 // What BTextView keeps above and below its line inside its rectangle
@@ -1935,7 +1928,8 @@ MacControlLook::DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Colo
 		if (!flags.Has(ControlState::Focused))
 			color = kSidebarUnfocusedSelection.For(palette);
 		else
-			color = accent == kBlueAccent ? kSidebarSelection.For(palette) : accent;
+			color = FindSystemAccent(accent) == &kBlueSystemAccent
+				? kSidebarSelection.For(palette) : accent;
 	}
 	if (kind != ListKind::List && !IsSidebar(kind)) {
 		context.canvas.FillRect(row, {.color = color});
@@ -2096,7 +2090,13 @@ std::optional<gfx::Color>
 MacControlLook::TextSelectionBackground(const Palette& palette,
 	ControlStateFlags /*flags*/) const
 {
-	return kTextSelection.For(palette);
+	// Selected text in a field with the focus (docs/mac-look-masse.md
+	// sections 1 and 3): the tone macOS derives from its accent, of macOS's
+	// blue (light blue, dark a muted blue) for another system's accent; the
+	// text keeps its color
+	const SystemAccent* system = FindSystemAccent(
+		palette.Get(BColorWhich::ControlHighlight));
+	return (system != nullptr ? *system : kBlueSystemAccent).textSelection.For(palette);
 }
 
 
