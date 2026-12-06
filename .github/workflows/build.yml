@@ -321,10 +321,26 @@ jobs:
       - name: Check the rationale blocks
         run: python3 .github/scripts/generate-test-catalog.py --check
 
+  # The rules of .editorconfig for the C++ sources (at most 100 columns,
+  # LF, a final newline, no trailing whitespace), which editors apply only
+  # while one types. Reads the sources only, no build needed.
+  editorconfig:
+    name: EditorConfig
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the C++ sources
+        run: python3 .github/scripts/check-editorconfig.py
+
   build:
     name: Build
     if: always()
-    needs: [linux, windows, macos, asan, reproducible, test-rationale]
+    needs: [linux, windows, macos, asan, reproducible, test-rationale, editorconfig]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -336,7 +352,9 @@ jobs:
           ASAN: ${{ needs.asan.result }}
           REPRODUCIBLE: ${{ needs.reproducible.result }}
           RATIONALE: ${{ needs.test-rationale.result }}
+          EDITORCONFIG: ${{ needs.editorconfig.result }}
         run: |
-          echo "linux: $LINUX, windows: $WINDOWS, macos: $MACOS, asan: $ASAN, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE"
+          echo "linux: $LINUX, windows: $WINDOWS, macos: $MACOS, asan: $ASAN, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE, editorconfig: $EDITORCONFIG"
           test "$LINUX" = success && test "$WINDOWS" = success && test "$MACOS" = success \
-            && test "$ASAN" = success && test "$REPRODUCIBLE" = success && test "$RATIONALE" = success
+            && test "$ASAN" = success && test "$REPRODUCIBLE" = success && test "$RATIONALE" = success \
+            && test "$EDITORCONFIG" = success

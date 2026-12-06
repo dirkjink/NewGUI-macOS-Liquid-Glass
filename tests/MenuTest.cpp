@@ -262,7 +262,8 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages)
 			for (std::int32_t x = 0; x < overWhite.Width(); x++) {
 				const test::Rgba8 pixel = overWhite.At(x, y);
 				const auto over = [&pixel](std::uint8_t color) {
-					return static_cast<std::uint8_t>((color * pixel.a + 255 * (255 - pixel.a)) / 255);
+					return static_cast<std::uint8_t>(
+						(color * pixel.a + 255 * (255 - pixel.a)) / 255);
 				};
 				overWhite.Set(x, y, {over(pixel.r), over(pixel.g), over(pixel.b), 255});
 			}

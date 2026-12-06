@@ -67,20 +67,25 @@ namespace gfx = ngui::gfx;
 	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
 	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
 	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
-	DrawMenuBackground(), DrawMenuItemBackground(), MaterialTint()), the rows of lists and the
-	latches of outline lists (ListRowsByLook(), DrawListRow(),
-	ListRowTextColor(), DrawDisclosure()), the rows' height and text inset
-	(ListRowHeight(), ListRowTextInset()), the titles of column lists
-	(ColumnTitleHeight(), DrawColumnTitleBackground(),
+	DrawMenuBackground(), DrawMenuItemBackground(), MaterialTint()), the rows
+	of lists and the latches of outline lists (ListRowsByLook(),
+	DrawListRow(), DrawListRowBackground(), ListRowTextColor(),
+	DrawDisclosure()), the rows' height and text inset (ListRowHeight(),
+	ListRowTextInset()), the titles of column lists, without lines between
+	the rows (ColumnTitleHeight(), DrawColumnTitleBackground(),
 	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
-	BoldSortedColumnTitle()), the source list (ListBackground(),
+	BoldSortedColumnTitle(), ColumnRowDividers()), selected text and the
+	label of an open popup button (TextSelectionBackground(),
+	HighlightsMenuFieldLabel()), the source list (ListBackground(),
 	ListItemTextColor(), DrawListLatch() and the sidebar kinds of the list
 	hooks), the layout of an outline list's rows (OutlineRow()), the color
-	well (ColorWellSize(), DrawColorWell()), the menu items' margins and
-	check mark (MenuItemMargins(), DrawMenuItemMark()) and the window frame
-	with its shadow (CreateWindowDecorator(), MacWindowDecorator); the look
-	brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
-	its work to a base look, NewGUI's flat look; the drawing in the macOS
+	well (ColorWellSize(), DrawColorWell()), the room for the focus ring
+	around check boxes and radio buttons (MarkFocusInsets()), the menu items'
+	margins and check mark (MenuItemMargins(), DrawMenuItemMark()) and the
+	window frame with its shadow (CreateWindowDecorator(),
+	MacWindowDecorator); the look brings macOS's system colors (Colors(),
+	MacPalette()). Every other method still hands its work to a base look,
+	NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
 	docs/mac-look-masse.md. The base look is const and without state after
 	construction, as the look itself (rule L4).
@@ -89,9 +94,9 @@ class MacControlLook final : public ControlLook {
 public:
 								MacControlLook();
 
-			LookInfo		Info() const override;
+			LookInfo			Info() const override;
 
-			BAlignment	DefaultLabelAlignment() const override;
+			BAlignment			DefaultLabelAlignment() const override;
 			float				DefaultLabelSpacing(const TextSystem& text)
 									const override;
 			float				DefaultItemSpacing(const TextSystem& text)
@@ -223,7 +228,7 @@ public:
 									ControlStateFlags flags, float tint)
 									const override;
 
-			gfx::Color	SliderBarColor(const Palette& palette,
+			gfx::Color			SliderBarColor(const Palette& palette,
 									const gfx::Color& base) const override;
 
 			void				DrawSliderBar(DrawContext& context,
@@ -323,10 +328,10 @@ public:
 									const BAlignment& alignment,
 									const gfx::Color* textColor) const override;
 
-			Insets		FrameInsets(const TextSystem& text,
+			Insets				FrameInsets(const TextSystem& text,
 									FrameType frameType,
 									ControlStateFlags flags) const override;
-			Insets		BackgroundInsets(const TextSystem& text,
+			Insets				BackgroundInsets(const TextSystem& text,
 									BackgroundType backgroundType,
 									ControlStateFlags flags) const override;
 
@@ -453,6 +458,9 @@ public:
 									const gfx::Color& base, bool ascending,
 									bool primary) const override;
 			bool				BoldSortedColumnTitle() const override;
+									// The rows' height and text, the titles of
+									// column lists (NewGUI specification 18.17,
+									// interface version 14).
 			bool				ColumnRowDividers() const override;
 									// No lines between the rows of a column list, as
 									// macOS's tables (interface version 17).
@@ -494,9 +502,6 @@ public:
 									// Room around the box of a check box or radio
 									// button for the focus ring outside it (NewGUI
 									// specification 18.14, interface version 23).
-									// The rows' height and text, the titles of
-									// column lists (NewGUI specification 18.17,
-									// interface version 14).
 			Insets				MenuShadowInsets() const override;
 			void				DrawMenuShadow(DrawContext& context,
 									gfx::Rect menu) const override;

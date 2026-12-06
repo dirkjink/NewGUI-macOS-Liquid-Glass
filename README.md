@@ -238,8 +238,9 @@ er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in
 
 **CI:** Der Workflow `Build` baut und testet jede Änderung unter Linux mit GCC 13 und 14 und
 Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Preset `ci`), dazu
-mit den Sanitizern, und prüft, dass zwei Builds an verschiedenen Pfaden byte-gleich sind. Er
-erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
+mit den Sanitizern, und prüft, dass zwei Builds an verschiedenen Pfaden byte-gleich sind und
+der C++-Code die Regeln aus `.editorconfig` einhält (höchstens 100 Zeichen je Zeile;
+`python3 .github/scripts/check-editorconfig.py` prüft das lokal). Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
 [SECURITY.md](SECURITY.md).
 

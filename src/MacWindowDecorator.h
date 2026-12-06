@@ -18,7 +18,7 @@ namespace maclook {
 /*!	The window frame of the macOS look (NewGUI specification 18.9): a title
 	bar of 32 pt over the whole width with the close, minimize and zoom
 	buttons at its left and the title after them, a 1-pt outline around the
-	window, the top corners rounded. Measured on
+	window, rounded at every corner. Measured on
 	mac-reference/window-plain-*.2x.png and the screenshots
 	(docs/mac-look-masse.md, section 4).
 

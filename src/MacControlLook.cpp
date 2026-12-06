@@ -24,8 +24,9 @@
 
 
 using namespace ngui;
-using maclook::Hex;
-using maclook::Shade;
+
+
+namespace maclook {
 
 
 namespace {
@@ -69,7 +70,8 @@ constexpr float kDarkPressedAccentLighten = 0.1f;
 // #154981 dark; the rule gives #8FC3FC and #134881).
 constexpr float kDisabledAccentOpacity = 0.44f;
 
-// Check box and radio button (sections 1 and 3): a box of 16 pt, the check
+// Check box and radio button (sections 1 and 3): a box of 16 pt at macOS's
+// font of 13 pt (ControlHeight() scales it with the plain font), the check
 // box rounded, the radio button round, no outline; off a light grey, on (and
 // mixed) the accent with a white mark. The radius and the marks are fitted
 // to mac-reference/{checkbox,radio}-*.2x.png, in points of the 16-point box:
@@ -401,9 +403,8 @@ constexpr Shade kSidebarDisclosure{Hex(0x656565), Hex(0xC6C6C6)};
 // system's
 constexpr gfx::Color kBlueAccent = Hex(0x007AFF);
 
-// The check box and radio button are 16 pt and the slider's thumb 20 x 16
-// (upright 16 x 20) at macOS's font of 13 pt.
-constexpr float kMarkBoxSide = 16;
+// The slider's thumb is 20 x 16 (upright 16 x 20) at macOS's font of 13 pt;
+// the check box and radio button kMarkBoxSize.
 constexpr gfx::Size kSliderThumbSize{20, 16};
 
 // The text field (mac-reference/textfield.*.2x.png): rounded 6 pt, a ring
@@ -459,7 +460,7 @@ IsSidebar(ListKind kind)
 void
 DrawChevron(DrawContext& context, gfx::Rect rect, bool expanded, const gfx::Color& color)
 {
-	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+	if (!rect.IsFinite() || rect.IsEmpty())
 		return;
 	const float x = (rect.x0 + rect.x1) / 2;
 	const float y = (rect.y0 + rect.y1) / 2;
@@ -725,9 +726,6 @@ TextViewHeight(const TextSystem& text)
 } // namespace
 
 
-namespace maclook {
-
-
 MacControlLook::MacControlLook()
 	:
 	fBase(CreateFlatLook())
@@ -915,10 +913,9 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 		return;
 	const Palette& palette = context.palette;
 	const gfx::RRect outer{rect, gfx::Radii::Uniform(kMenuRadius)};
-	const gfx::Rect inside{rect.x0 + kLineWidth, rect.y0 + kLineWidth, rect.x1 - kLineWidth,
-		rect.y1 - kLineWidth};
+	const gfx::Rect inside = rect.InsetByCopy(kLineWidth, kLineWidth);
 	const auto ring = [&rect](float in) {
-		return gfx::RRect{{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in},
+		return gfx::RRect{rect.InsetByCopy(in, in),
 			gfx::Radii::Uniform(kMenuRadius - in)};
 	};
 	const gfx::RRect middle = ring(kMenuEdgeLine);
@@ -927,7 +924,7 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 	const gfx::RRect edge = ring(highlight);
 	// over a material (18.20) only its tint; a menu too small for its edge
 	// without it
-	const bool edged = edge.rect.x0 < edge.rect.x1 && edge.rect.y0 < edge.rect.y1;
+	const bool edged = !edge.rect.IsEmpty();
 	const gfx::Color fill = context.materials ? kMenuMaterialTint.For(palette)
 		: palette.Get(BColorWhich::MenuBackground);
 	if (fill.a > 0)
@@ -987,10 +984,9 @@ MacControlLook::DrawStatusBar(DrawContext& context, gfx::Rect& rect,
 	if (track.x0 >= track.x1 || track.y0 >= track.y1)
 		return;
 	const gfx::RRect outer = Capsule(track);
-	const gfx::Rect inner{track.x0 + kProgressEdge, track.y0 + kProgressEdge,
-		track.x1 - kProgressEdge, track.y1 - kProgressEdge};
+	const gfx::Rect inner = track.InsetByCopy(kProgressEdge, kProgressEdge);
 	canvas.FillRRect(outer, {.color = kProgressTrackEdge.For(palette)});
-	if (inner.x0 < inner.x1 && inner.y0 < inner.y1)
+	if (!inner.IsEmpty())
 		canvas.FillRRect(Capsule(inner), {.color = kProgressTrack.For(palette)});
 
 	// the fill: a capsule from the left to the position, at least round,
@@ -1153,7 +1149,7 @@ MacControlLook::DrawSliderBar(DrawContext& context, gfx::Rect rect,
 	const gfx::Color& /*base*/, gfx::Color fillColor, ControlStateFlags /*flags*/,
 	BOrientation /*orientation*/) const
 {
-	if (rect.x0 < rect.x1 && rect.y0 < rect.y1)
+	if (!rect.IsEmpty())
 		context.canvas.FillRRect(Capsule(rect), {.color = fillColor});
 }
 
@@ -1172,8 +1168,7 @@ MacControlLook::DrawSliderThumb(DrawContext& context, gfx::Rect& rect,
 			{.color = kDarkThumbEdge});
 	} else {
 		for (const ShadowRing& ring : kThumbShadow) {
-			const gfx::Rect grown{rect.x0 - ring.width, rect.y0 - ring.width,
-				rect.x1 + ring.width, rect.y1 + ring.width};
+			const gfx::Rect grown = rect.InsetByCopy(-ring.width, -ring.width);
 			canvas.FillRing(Capsule(grown), thumb,
 				{.color = Hex(0x000000, ring.opacity)});
 		}
@@ -1190,9 +1185,8 @@ MacControlLook::DrawSliderThumb(DrawContext& context, gfx::Rect& rect,
 	// focused, the focus ring around it, 3.5 pt outside it
 	// (desktop-fokus3-slider.*.png)
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)) {
-		const gfx::Rect r = thumb.rect;
 		const float out = kSliderFocusOutside;
-		canvas.FillRing({{r.x0 - out, r.y0 - out, r.x1 + out, r.y1 + out}, Grown(thumb.radii, out)},
+		canvas.FillRing({thumb.rect.InsetByCopy(-out, -out), Grown(thumb.radii, out)},
 			thumb, {.color = FocusRing(palette)});
 	}
 }
@@ -1376,13 +1370,13 @@ MacControlLook::DrawTextControlBorder(DrawContext& context, gfx::Rect& rect,
 	gfx::Canvas& canvas = context.canvas;
 	const bool focused = flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled);
 	const auto shape = [&rect](float in) {
-		return gfx::RRect{{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in},
+		return gfx::RRect{rect.InsetByCopy(in, in),
 			gfx::Radii::Uniform(std::max(0.0f, kTextFieldRadius + kTextFieldFocusOutside - in))};
 	};
 	const gfx::RRect field = shape(kTextFieldFocusOutside);
 	const gfx::RRect inner = shape(kTextFieldFocusOutside + kLineWidth);
 	const gfx::RRect focus = shape(kTextFieldFocusOutside + kTextFieldFocusInside);
-	if (focus.rect.x0 < focus.rect.x1 && focus.rect.y0 < focus.rect.y1) {
+	if (!focus.rect.IsEmpty()) {
 		canvas.FillRing(field, inner, {.color = kTextFieldRing.For(palette)});
 		canvas.FillRRect(inner, {.color = palette.Get(BColorWhich::DocumentBackground)});
 		if (focused)
@@ -1526,8 +1520,8 @@ MacControlLook::DrawScrollBarThumb(DrawContext& context, gfx::Rect& rect,
 	const gfx::Rect thumb = horizontal ? gfx::Rect{along0, across0, along1, across1}
 		: gfx::Rect{across0, along0, across1, along1};
 	if (context.palette.IsDark()) {
-		context.canvas.FillRRect(Capsule({thumb.x0 - kLineWidth, thumb.y0 - kLineWidth,
-			thumb.x1 + kLineWidth, thumb.y1 + kLineWidth}), {.color = kDarkScrollThumbRim});
+		context.canvas.FillRRect(Capsule(thumb.InsetByCopy(-kLineWidth, -kLineWidth)),
+			{.color = kDarkScrollThumbRim});
 	}
 	context.canvas.FillRRect(Capsule(thumb), {.color = kScrollThumb.For(context.palette)});
 }
@@ -1564,7 +1558,7 @@ MacControlLook::_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
 	// No outline (section 2): the frame holds only the focus ring.
 	const gfx::Rect inner = Inset(rect, _ButtonFrameInset(context.text), borders);
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)
-		&& inner.x0 < inner.x1 && inner.y0 < inner.y1) {
+		&& !inner.IsEmpty()) {
 		const float inset = _ButtonFrameInset(context.text);
 		context.canvas.FillRing({rect, Grown(radii, inset)}, {inner, radii},
 			{.color = FocusRing(context.palette)});
@@ -1584,7 +1578,7 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 	// lightening what lies below (desktop-toolbar*.png)
 	if (flags.Has(ControlState::Flat)) {
 		const bool hover = flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled);
-		if ((pressed || hover) && rect.x0 < rect.x1 && rect.y0 < rect.y1) {
+		if ((pressed || hover) && !rect.IsEmpty()) {
 			const Shade& tint = pressed ? kFlatButtonPressed : kFlatButtonHover;
 			context.canvas.FillRRect(Capsule(rect), {.color = tint.For(context.palette)});
 		}
@@ -1603,9 +1597,9 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 	// the focus ring's part over the bezel (the frame drew the rest)
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)) {
 		const float in = kButtonFocusInside;
-		const gfx::Rect inner{rect.x0 + in, rect.y0 + in, rect.x1 - in, rect.y1 - in};
+		const gfx::Rect inner = rect.InsetByCopy(in, in);
 		const auto less = [in](float radius) { return std::max(0.0f, radius - in); };
-		if (inner.x0 < inner.x1 && inner.y0 < inner.y1) {
+		if (!inner.IsEmpty()) {
 			context.canvas.FillRing({rect, radii}, {inner, {less(radii.tl), less(radii.tr),
 				less(radii.br), less(radii.bl)}}, {.color = FocusRing(context.palette)});
 		}
@@ -1653,8 +1647,8 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 	if (flags.Has(ControlState::Focused) && !disabled) {
 		const float out = kMarkFocusOutside * unit;
 		const float in = kButtonFocusInside * unit;
-		const gfx::Rect outer{box.x0 - out, box.y0 - out, box.x1 + out, box.y1 + out};
-		const gfx::Rect inner{box.x0 + in, box.y0 + in, box.x1 - in, box.y1 - in};
+		const gfx::Rect outer = box.InsetByCopy(-out, -out);
+		const gfx::Rect inner = box.InsetByCopy(in, in);
 		if (inner.x0 < inner.x1) {
 			context.canvas.FillRing({outer, gfx::Radii::Uniform(radius + out)},
 				{inner, gfx::Radii::Uniform(std::max(0.0f, radius - in))},
@@ -1749,7 +1743,7 @@ MacControlLook::ControlHeight(ControlKind kind, const TextSystem& text) const
 			return scaled(kTabBarHeight);
 		case ControlKind::CheckBox:
 		case ControlKind::RadioButton:
-			return scaled(kMarkBoxSide);
+			return scaled(kMarkBoxSize);
 	}
 	return std::nullopt;
 }
@@ -1838,9 +1832,10 @@ MacControlLook::DrawStepperButton(DrawContext& context, gfx::Rect& rect,
 		fill = kButtonDisabled.For(palette);
 	else if (flags.Has(ControlState::Activated))
 		fill = kButtonPressed.For(palette);
-	const float r = kStepperRadius;
-	canvas.FillRRect({rect, up ? gfx::Radii{r, r, 0, 0} : gfx::Radii{0, 0, r, r}},
-		{.color = fill});
+	const float radius = kStepperRadius;
+	const gfx::Radii outer = up ? gfx::Radii{radius, radius, 0, 0}
+		: gfx::Radii{0, 0, radius, radius};
+	canvas.FillRRect({rect, outer}, {.color = fill});
 	if (!up) {
 		canvas.FillRect({rect.x0, rect.y0, rect.x1, rect.y0 + kStepperLine},
 			{.color = disabled ? kStepperLineDisabled.For(palette) : kButtonPressed.For(palette)});
@@ -1919,8 +1914,7 @@ MacControlLook::DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Colo
 	ControlStateFlags flags, ListKind kind) const
 {
 	// only a selected row has a background of its own
-	if (!flags.Has(ControlState::Activated) || !row.IsFinite() || row.x0 >= row.x1
-		|| row.y0 >= row.y1)
+	if (!flags.Has(ControlState::Activated) || !row.IsFinite() || row.IsEmpty())
 		return;
 	const Palette& palette = context.palette;
 	gfx::Color color = flags.Has(ControlState::Focused)
@@ -2012,7 +2006,7 @@ MacControlLook::DrawColumnTitleBackground(DrawContext& context, gfx::Rect rect,
 	const gfx::Color& base, ControlStateFlags flags) const
 {
 	// the list's background, no button
-	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+	if (!rect.IsFinite() || rect.IsEmpty())
 		return;
 	context.canvas.FillRect(rect, {.color = base});
 	if (flags.Has(ControlState::Clicked)) {
@@ -2027,7 +2021,7 @@ void
 MacControlLook::DrawColumnTitleSeparator(DrawContext& context, gfx::Rect rect,
 	const gfx::Color& /*line*/, const gfx::Color& /*light*/, BOrientation orientation) const
 {
-	if (!rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+	if (!rect.IsFinite() || rect.IsEmpty())
 		return;
 	if (orientation == BOrientation::Horizontal) {
 		context.canvas.FillRect({rect.x0, rect.y1 - 1, rect.x1, rect.y1},
@@ -2065,7 +2059,7 @@ MacControlLook::DrawSortIndicator(DrawContext& context, gfx::Rect rect,
 	const gfx::Color& /*base*/, bool ascending, bool primary) const
 {
 	// macOS shows the order of the first sort column only
-	if (!primary || !rect.IsFinite() || rect.x0 >= rect.x1 || rect.y0 >= rect.y1)
+	if (!primary || !rect.IsFinite() || rect.IsEmpty())
 		return;
 	const float x = (rect.x0 + rect.x1) / 2;
 	const float y = (rect.y0 + rect.y1) / 2;
@@ -2151,7 +2145,7 @@ void
 MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::Color& /*base*/,
 	const gfx::Color& color, ColorWellStyle style, ControlStateFlags flags) const
 {
-	if (!rect.IsFinite() || !(rect.x1 > rect.x0) || !(rect.y1 > rect.y0))
+	if (!rect.IsFinite() || rect.IsEmpty())
 		return;
 	const Palette& palette = context.palette;
 	gfx::Canvas& canvas = context.canvas;
@@ -2167,8 +2161,7 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	const auto fill = [&](const gfx::RRect& shape) {
 		canvas.FillRRect(shape, {.color = shown});
 		// StrokeRRect() strokes inside the shape
-		const gfx::Rect r = shape.rect;
-		if (r.x1 - r.x0 > kColorEdge && r.y1 - r.y0 > kColorEdge) {
+		if (shape.rect.Width() > kColorEdge && shape.rect.Height() > kColorEdge) {
 			canvas.StrokeRRect(shape, {.color = {0, 0, 0, kColorEdgeDarken * opacity},
 				.strokeWidth = kColorEdge});
 		}
@@ -2177,8 +2170,8 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	const auto edge = [&](const gfx::RRect& shape) {
 		if (!focused)
 			return;
-		const gfx::Rect r = shape.rect;
-		if (r.x1 - r.x0 <= kColorWellFocusEdge || r.y1 - r.y0 <= kColorWellFocusEdge)
+		if (shape.rect.Width() <= kColorWellFocusEdge
+			|| shape.rect.Height() <= kColorWellFocusEdge)
 			return;
 		canvas.StrokeRRect(shape,
 			{.color = FocusRing(palette), .strokeWidth = kColorWellFocusEdge});
@@ -2236,9 +2229,8 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	else if (focused)
 		ring = palette.Get(BColorWhich::ControlMark);
 	canvas.FillRRect(capsule, {.color = ring.WithAlpha(ring.a * opacity)});
-	const gfx::Rect inner{rect.x0 + kColorWellRingWidth, rect.y0 + kColorWellRingWidth,
-		rect.x1 - kColorWellRingWidth, rect.y1 - kColorWellRingWidth};
-	if (inner.x1 > inner.x0 && inner.y1 > inner.y0)
+	const gfx::Rect inner = rect.InsetByCopy(kColorWellRingWidth, kColorWellRingWidth);
+	if (!inner.IsEmpty())
 		fill(Capsule(inner));
 }
 
@@ -2312,7 +2304,7 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 	// specification 18.20) they would show through it: each ring is then
 	// the smallest rounded rectangle around it and the menu, so that they
 	// lie beside the menu as before and never on it.
-	if (!menu.IsFinite() || menu.x0 >= menu.x1 || menu.y0 >= menu.y1)
+	if (!menu.IsFinite() || menu.IsEmpty())
 		return;
 	const bool dark = context.palette.IsDark();
 	const float opacity = dark ? kDarkMenuShadowOpacity : kMenuShadowOpacity;
@@ -2321,7 +2313,7 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 		menu.x1 - kMenuShadowShrink, menu.y1 - kMenuShadowShrink + kMenuShadowDrop};
 	const auto level = [&base](float u) {
 		const float grow = kMenuShadowReach * u;
-		return gfx::RRect{{base.x0 - grow, base.y0 - grow, base.x1 + grow, base.y1 + grow},
+		return gfx::RRect{base.InsetByCopy(-grow, -grow),
 			gfx::Radii::Uniform(std::max(0.0f, kMenuRadius - kMenuShadowShrink + grow))};
 	};
 	// around the menu too: rounded by the menu's radius and by as much more
@@ -2344,7 +2336,7 @@ MacControlLook::DrawMenuShadow(DrawContext& context, gfx::Rect menu) const
 		}
 		// a menu narrower than the shrinking has no inner ring
 		const gfx::RRect in = level(inner);
-		if (in.rect.x0 < in.rect.x1 && in.rect.y0 < in.rect.y1)
+		if (!in.rect.IsEmpty())
 			context.canvas.FillRing(level(outer), in, {.color = {0, 0, 0, alpha}});
 		else
 			context.canvas.FillRRect(level(outer), {.color = {0, 0, 0, alpha}});
@@ -2385,7 +2377,7 @@ MacControlLook::DrawTabContentFrame(DrawContext& context, gfx::Rect& rect,
 	const Palette& palette = context.palette;
 	gfx::Canvas& canvas = context.canvas;
 	const auto inset = [&rect](float by) {
-		return gfx::RRect{{rect.x0 + by, rect.y0 + by, rect.x1 - by, rect.y1 - by},
+		return gfx::RRect{rect.InsetByCopy(by, by),
 			gfx::Radii::Uniform(std::max(0.0f, kTabContentRadius - by))};
 	};
 	const float half = kLineWidth / 2;
