@@ -170,7 +170,7 @@ TEST(ListTest, TheRowsDependOnTheKindOfListAndTheFocus)
 	//   focus, else the list's text color.
 	// Why it matters: macOS 26 draws a table's selection inset and rounded,
 	//   an outline view's and a table with column headers' across the row,
-	//   in the accent with the focus and grey without
+	//   in the accent with the focus and gray without
 	//   (docs/mac-look-masse.md section 6).
 	const auto look = maclook::CreateMacLook();
 	const ControlStateFlags focused = ControlState::Activated | ControlState::Focused;
@@ -490,7 +490,7 @@ TEST(ListTest, TheSourceListsSelectionMatchesTheScreenshots)
 	//   #3478F6 in sRGB within 2. Measured: mask 99.8 % light and dark.
 	// Why it matters: The screenshots are the only source of the source
 	//   list's selection (cacheDisplay draws it black): inset 10 points,
-	//   rounded, in another blue than a table's; without the focus grey with
+	//   rounded, in another blue than a table's; without the focus gray with
 	//   blue text. Their dark background is tinted as the window's and is
 	//   not compared.
 	const auto look = maclook::CreateMacLook();

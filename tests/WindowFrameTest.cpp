@@ -83,7 +83,7 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	//   31 beside and 50 below it in the bounds ({-32, -55, 352, 211}); the
 	//   content cut to bottom corners of 17 (18 outside the outline); the
 	//   buttons 14 across,
-	//   centred at x = 16, 39 and 62 and 16 below the title bar's top
+	//   centered at x = 16, 39 and 62 and 16 below the title bar's top
 	//   (close {9, -23, 23, -9}, minimize {32, ...}, zoom {55, ...}); the
 	//   footprint the title bar, the three sides of the outline, the
 	//   corner that resizes ({302, 142, 326, 166}) and the other edges and

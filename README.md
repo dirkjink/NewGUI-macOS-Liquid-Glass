@@ -232,6 +232,9 @@ von NewGUI: auf Skia, dem Standard, gegen das er gemessen ist, und auf Blend2D
 
 ## Bauen
 
+Für den Code gelten NewGUIs Konventionen ([CONVENTIONS.md](external/NewGUI/CONVENTIONS.md)):
+US-Englisch in Namen und Kommentaren, Haikus Layout, ausgeschriebene Namen, die Datei-Köpfe.
+
 CMake 3.27+, Ninja, GCC 13+, Clang 19+ oder MSVC 2022,
 [vcpkg](https://github.com/microsoft/vcpkg) mit `VCPKG_ROOT`:
 

@@ -122,7 +122,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 	//   backgrounds, labels) and its metrics and sizes, in any order, light
 	//   and dark, with arbitrary rectangles, states, border sides, colors,
 	//   orientations, opacities and labels.
-	// Success criteria: No call crashes or runs into undefined behaviour
+	// Success criteria: No call crashes or runs into undefined behavior
 	//   (ASan, UBSan); every rectangle a frame or background method leaves is
 	//   finite, as is an outline row's layout of a finite row, the menu's
 	//   shadow insets and item margins are finite and not

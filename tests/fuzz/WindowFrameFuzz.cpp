@@ -98,7 +98,7 @@ MACLOOK_FUZZ_TARGET(WindowFrame)
 	//   window look, flags, content size (also negative or huge), focus,
 	//   title bytes, pressed button and part under the mouse: its geometry,
 	//   its drawing, and the parts at arbitrary points.
-	// Success criteria: Nothing crashes or runs into undefined behaviour
+	// Success criteria: Nothing crashes or runs into undefined behavior
 	//   (ASan, UBSan); the bounds hold the content; every button, the title
 	//   bar and the areas that resize lie in the bounds; a point in the middle of a non-empty
 	//   content is no part of the frame; a point the frame calls a button

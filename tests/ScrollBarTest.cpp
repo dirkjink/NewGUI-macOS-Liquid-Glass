@@ -84,7 +84,7 @@ TEST(ScrollBarTest, TheBarHasASlotAndAThumbButNoArrows)
 	//   y = 4 to 12; disabled no thumb; the border nothing. The scroll view's
 	//   frame is a line on each side, the rectangle 1 smaller all round.
 	// Why it matters: macOS's scroll bars have no arrows and no border, a
-	//   thin slot and a thumb of grey; BScrollBar leaves the arrows out when
+	//   thin slot and a thumb of gray; BScrollBar leaves the arrows out when
 	//   the look has none (NewGUI specification 18.13).
 	const auto look = maclook::CreateMacLook();
 	const gfx::Color base = maclook::MacPalette(false).Get(BColorWhich::PanelBackground);
