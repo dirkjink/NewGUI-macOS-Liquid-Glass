@@ -22,6 +22,7 @@
 #include <string_view>
 
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/DisplayList.h>
 
 #include "FuzzTarget.h"
 
@@ -145,7 +146,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 39) {
+		switch ((method & 0x7f) % 48) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -355,6 +356,62 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				look->DrawMenuShadow(glass, rect);
 				look->DrawMenuBackground(glass, rect, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			}
+			case 39:
+			{
+				// any count the application may set (BSlider::SetHashMarkCount()):
+				// at most as many dots as fit a dot's width apart along the bar,
+				// on each side (docs/assessment, finding 1)
+				gfx::Canvas marks({-1024, -1024, 1024, 1024});
+				DrawContext markContext{marks, context.caps, context.palette, context.text, 1};
+				const auto count = static_cast<std::int32_t>(input.Bits());
+				look->DrawSliderHashMarks(markContext, rect, base, count,
+					static_cast<BHashMarkLocation>(input.Byte() % 4), flags, orientation);
+				const float length = orientation == BOrientation::Horizontal
+					? rect.x1 - rect.x0 : rect.y1 - rect.y0;
+				const gfx::DisplayListRef list = marks.Finish();
+				MACLOOK_FUZZ_CHECK(list != nullptr);
+				MACLOOK_FUZZ_CHECK(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
+				break;
+			}
+			case 40:
+				look->DrawSplitter(context, rect, base, orientation, flags, borders);
+				break;
+			case 41:
+				look->DrawBorder(context, rect, base, static_cast<BBorderStyle>(input.Byte() % 3),
+					flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 42:
+				look->DrawScrollViewFrame(context, rect, input.Rect(), input.Rect(), base,
+					static_cast<BBorderStyle>(input.Byte() % 3), flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 43:
+			{
+				const auto side = static_cast<Border>(1u << (input.Byte() % 4));
+				const auto index = static_cast<std::int32_t>(input.Byte() % 4);
+				look->DrawInactiveTab(context, rect, base, flags, borders, side, index, -1, 0,
+					static_cast<std::int32_t>(input.Byte() % 4));
+				break;
+			}
+			case 44:
+				look->DrawTabFrame(context, rect, base, flags, borders,
+					static_cast<BBorderStyle>(input.Byte() % 3),
+					static_cast<Border>(1u << (input.Byte() % 4)));
+				break;
+			case 45:
+				look->DrawArrowShape(context, rect, base,
+					static_cast<ArrowDirection>(input.Byte() % 8), flags,
+					input.Byte() / 127.5f);
+				break;
+			case 46:
+			{
+				const Insets room = look->MarkFocusInsets(context.text);
+				MACLOOK_FUZZ_CHECK(std::isfinite(room.left) && std::isfinite(room.top)
+					&& std::isfinite(room.right) && std::isfinite(room.bottom)
+					&& room.left >= 0 && room.top >= 0 && room.right >= 0 && room.bottom >= 0);
 				break;
 			}
 			default:
