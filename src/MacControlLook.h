@@ -77,9 +77,9 @@ namespace gfx = ngui::gfx;
 	ListItemTextColor(), DrawListLatch() and the sidebar kinds of the list
 	hooks), the layout of an outline list's rows (OutlineRow()), the color
 	well (ColorWellSize(), DrawColorWell()), the menu items' margins and
-	check mark
-	(MenuItemMargins(), DrawMenuItemMark()) and the window frame with its shadow (CreateWindowDecorator(), MacWindowDecorator); the
-	look brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
+	check mark (MenuItemMargins(), DrawMenuItemMark()) and the window frame
+	with its shadow (CreateWindowDecorator(), MacWindowDecorator); the look
+	brings macOS's system colors (Colors(), MacPalette()). Every other method still hands
 	its work to a base look, NewGUI's flat look; the drawing in the macOS
 	style replaces them one by one, with the measurements of
 	docs/mac-look-masse.md. The base look is const and without state after

@@ -163,6 +163,15 @@ MacWindowDecorator::_Frame() const
 }
 
 
+gfx::Rect
+MacWindowDecorator::_BodyFrame() const
+{
+	// the frame, but on the right no wider than the content and its outline
+	const gfx::Rect frame = _Frame();
+	return {frame.x0, frame.y0, std::min(frame.x1, ContentSize().w + kBorder), frame.y1};
+}
+
+
 std::vector<WindowDecorator::ResizeArea>
 MacWindowDecorator::ResizeAreas() const
 {
@@ -172,15 +181,18 @@ MacWindowDecorator::ResizeAreas() const
 	// corners, at the bottom over the rounding (b), at the top smaller (t);
 	// the right bottom one is ResizeRect(); a small window keeps its middle
 	const gfx::Rect f = _Frame();
+	// below the title bar the frame is as wide as the content, also where
+	// the title bar reaches beyond it (a window narrower than its buttons)
+	const gfx::Rect c = _BodyFrame();
 	const float o = kEdgeOutside;
-	const float third = std::min(f.Width(), f.Height()) / 3;
-	const float t = std::min(kTopCorner, third);
-	const float b = std::min(kCornerRadius, third);
+	const float t = std::min(kTopCorner, std::min(f.Width(), f.Height()) / 3);
+	const float b = std::min(kCornerRadius, std::min(c.Width(), c.Height()) / 3);
+	const float rightTop = c.x1 < f.x1 ? 0 : f.y0 + t;
 	return {
 		{{f.x0 - o, f.y0 + t, f.x0 + kBorder, f.y1 - b}, Region::LeftBorder},
-		{{f.x1 - kBorder, f.y0 + t, f.x1 + o, f.y1 - b}, Region::RightBorder},
+		{{c.x1 - kBorder, rightTop, c.x1 + o, c.y1 - b}, Region::RightBorder},
 		{{f.x0 + t, f.y0 - o, f.x1 - t, f.y0 + kBorder}, Region::TopBorder},
-		{{f.x0 + b, f.y1 - kBorder, f.x1 - b, f.y1 + o}, Region::BottomBorder},
+		{{c.x0 + b, c.y1 - kBorder, c.x1 - b, c.y1 + o}, Region::BottomBorder},
 		{{f.x0 - o, f.y0 - o, f.x0 + t, f.y0 + t}, Region::LeftTopCorner},
 		{{f.x1 - t, f.y0 - o, f.x1 + o, f.y0 + t}, Region::RightTopCorner},
 		{{f.x0 - o, f.y1 - b, f.x0 + b, f.y1 + o}, Region::LeftBottomCorner}};
@@ -314,9 +326,30 @@ MacWindowDecorator::Draw(DrawContext& context)
 	// the outline around the whole window, a ring rounded at every corner;
 	// the content lies inside, cut to its rounded bottom corners
 	// (ContentShape())
-	canvas.FillRing({bounds, gfx::Radii::Uniform(radius)},
-		{{bounds.x0 + kBorder, bounds.y0 + kBorder, bounds.x1 - kBorder, bounds.y1 - kBorder},
-			gfx::Radii::Uniform(radius - kBorder)}, {.color = kOutline.For(palette)});
+	const gfx::Paint outline{.color = kOutline.For(palette)};
+	const gfx::Rect body = _BodyFrame();
+	if (body.x1 >= bounds.x1) {
+		canvas.FillRing({bounds, gfx::Radii::Uniform(radius)},
+			{{bounds.x0 + kBorder, bounds.y0 + kBorder, bounds.x1 - kBorder,
+				bounds.y1 - kBorder}, gfx::Radii::Uniform(radius - kBorder)}, outline);
+	} else {
+		// A window narrower than its buttons: the title bar reaches beyond
+		// the content, the outline goes around both. The title bar's, its
+		// bottom only beyond the content; the content's below it, from 1 pt
+		// down, so that no point of the translucent line is drawn twice.
+		const float inner = radius - kBorder;
+		canvas.FillRing({{bounds.x0, bounds.y0, bounds.x1, kBorder}, {radius, radius, 0, 0}},
+			{{bounds.x0 + kBorder, bounds.y0 + kBorder, bounds.x1 - kBorder, kBorder},
+				{inner, inner, 0, 0}}, outline);
+		canvas.FillRect({body.x1 - kBorder, 0, bounds.x1 - kBorder, kBorder}, outline);
+		const gfx::Rect inside{body.x0 + kBorder, kBorder, body.x1 - kBorder,
+			body.y1 - kBorder};
+		const gfx::RRect outer{{body.x0, kBorder, body.x1, body.y1}, {0, 0, radius, radius}};
+		if (inside.x0 < inside.x1 && inside.y0 < inside.y1)
+			canvas.FillRing(outer, {inside, {0, 0, inner, inner}}, outline);
+		else if (kBorder < body.y1)
+			canvas.FillRRect(outer, outline);
+	}
 	if (!_HasTitleBar())
 		return;
 
@@ -347,7 +380,9 @@ MacWindowDecorator::Draw(DrawContext& context)
 void
 MacWindowDecorator::_DrawShadow(DrawContext& context) const
 {
-	const gfx::Rect frame = _Frame();
+	// around the content's frame; a title bar reaching beyond it lies on
+	// the shadow, not over a strip of it
+	const gfx::Rect frame = _BodyFrame();
 	const float opacity = context.palette.IsDark() ? kDarkShadowOpacity : kShadowOpacity;
 	const auto level = [&frame](float u) {
 		return gfx::RRect{{frame.x0 - kShadowSide * u, frame.y0 - kShadowTop * u,
@@ -475,8 +510,10 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	switch (button) {
 		case Region::CloseButton:
 		{
-			const gfx::Point first[] = {{x - diagonal, y - diagonal}, {x + diagonal, y + diagonal}};
-			const gfx::Point second[] = {{x - diagonal, y + diagonal}, {x + diagonal, y - diagonal}};
+			const gfx::Point first[] = {{x - diagonal, y - diagonal},
+				{x + diagonal, y + diagonal}};
+			const gfx::Point second[] = {{x - diagonal, y + diagonal},
+				{x + diagonal, y - diagonal}};
 			canvas.StrokePolyline(first, false, symbol);
 			canvas.StrokePolyline(second, false, symbol);
 			break;
