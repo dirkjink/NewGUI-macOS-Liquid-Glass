@@ -116,6 +116,86 @@ Bei Mehrfarbig und bei Blau liefert `controlAccentColor` denselben Wert (#007AFF
 
 Bei Grün leitet macOS die Töne aus der Akzentfarbe ab: Auswahl #4DA033 / #43932A und Fokusring #4EAB30 / #8DF56C (je 50 %) bei `controlAccentColor` #62BA46; die Auswahl ist also dunkler als der Akzent, der Fokusring hell/dunkel verschieden. `unemphasizedSelectedContentBackgroundColor` und `linkColor` bleiben unverändert.
 
+#### Violett
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 5
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #953D96 | #A550A7 |
+| selectedContentBackgroundColor (Listenauswahl) | #7D2A7E | #803482 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #842685 50 % | #DC78DE 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #DFC5E0 | #705771 |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Rosa
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 6
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #F74F9E | #F74F9E |
+| selectedContentBackgroundColor (Listenauswahl) | #D93B86 | #C93379 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #EC398D 50 % | #FF77D4 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #FDCBE2 | #89576E |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Rot
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 0
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #E0383E | #FF5257 |
+| selectedContentBackgroundColor (Listenauswahl) | #C4262B | #D13539 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #D32127 50 % | #FF7A80 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #F6C4C5 | #8B5759 |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Orange
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 1
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #F7821B | #F7821B |
+| selectedContentBackgroundColor (Listenauswahl) | #D96B0A | #C96003 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #EC7002 50 % | #FFB33A 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #FDDABB | #896647 |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Gelb
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 2
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #FFC726 | #FFC600 |
+| selectedContentBackgroundColor (Listenauswahl) | #E1AC15 | #D19E00 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #F4B90E 50 % | #FFFF1A 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #FFEEBE | #8B7A3F |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Graphit
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: -1
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #989898 | #8C8C8C |
+| selectedContentBackgroundColor (Listenauswahl) | #808080 | #696969 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #99999E | #C3C3C3 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #E0E0E0 | #696969 |
+| linkColor (Link) | #0068DA | #419CFF |
+
+Auch bei den übrigen Akzenten wird die Auswahl dunkler als der Akzent abgeleitet. Rot, Violett, Gelb und Graphit liefern für hell und dunkel **verschiedene** `controlAccentColor`-Werte (Rot #E0383E / #FF5257, Violett #953D96 / #A550A7, Gelb #FFC726 / #FFC600, Graphit #989898 / #8C8C8C); Rosa, Orange, Grün und Blau liefern in beiden Erscheinungsbildern denselben Wert. Bei Graphit gibt das Skript für den Fokusring hell #99999E ohne Prozentangabe aus.
+
 ## 4. Fensterrahmen, Menü, Scrollbalken, Hover
 
 Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansichten, Scrollbalken-Teile von Hand gezeichnet).
