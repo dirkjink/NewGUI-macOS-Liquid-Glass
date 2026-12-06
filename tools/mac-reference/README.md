@@ -41,6 +41,17 @@ Schrift, die NewGUI seit NewGUI #306 nimmt, das solche Schriften überspringt. D
 tools/mac-reference/font-fallback.sh
 ```
 
+## Akzentfarbe des Systems
+
+`AccentColors.swift` gibt die Akzentfarbe aus, wie NewGUI sie von macOS bekommt (`NSColor.controlAccentColor` in
+sRGB, je Kanal auf ein Byte gerundet, wie `CocoaAccent.mm`), dazu die Töne, die macOS daraus ableitet
+(Listenauswahl, Auswahl ohne Fokus, Fokusring, Textauswahl, Link), hell und dunkel als Markdown-Tabelle. Die
+Akzentfarbe stellt man vorher in den Systemeinstellungen unter Erscheinungsbild ein; das Skript liest nur.
+
+```sh
+swift tools/mac-reference/AccentColors.swift
+```
+
 ## Fensterecke, Schatten und Menühintergrund
 
 Diese Teile lassen sich nicht aus der Anwendung heraus rendern
