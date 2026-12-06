@@ -55,6 +55,35 @@ bekommen nacheinander ihre macOS-Gestalt.
 | `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
 | `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/tools`) |
 
+## Neu gegenüber Haiku
+
+Für diesen Look sind in NewGUI zwei Controls hinzugekommen, die Haiku nicht hat. Sie gehören zu NewGUI, nicht zum
+Look; Haikus Looks zeichnen sie ebenfalls.
+
+| Control | Was es ist | NewGUI-Spezifikation |
+|---|---|---|
+| `BSwitch` | Schalter für an/aus mit Beschriftung daneben, wie macOS' `NSSwitch`; schaltet wie eine Checkbox per Klick, Enter oder Leertaste. Haikus Looks zeichnen ihn als Slider-Balken mit Knopf am Ende. | 18.14 |
+| `BColorWell` | Farbfeld wie macOS' `NSColorWell`, in den Stilen Standard, minimal und erweitert; ein Klick öffnet darunter einen Picker mit Haikus `BColorControl`. | 18.19 |
+
+Dazu kamen neue Darstellungen und Fähigkeiten bestehender Controls. Ein Look kann sie nutzen; die Voreinstellung
+bleibt wie bei Haiku:
+
+- **Stepper:** die beiden Buttons eines Spinners übereinander als macOS-Stepper (18.14).
+- **Scrollbalken über dem Inhalt:** nur beim Scrollen sichtbar, danach ausblendend (18.15).
+- **Seitenleiste:** `BListView::SetSidebar()` markiert eine Liste als Source List, mit eigenem Hintergrund, eigener
+  Auswahl und eigenen Winkeln (18.17).
+- **Listen:** Der Look zeichnet die Zeilen selbst, je nach Art der Liste und mit verbundener Auswahl, dazu
+  Zeilenhöhe, Spaltenköpfe als schlichte Leiste und die Lage der Winkel in Gliederungen (18.17).
+- **Menüs:** runde Ecken, Schatten, Ränder und Haken der Einträge (18.16), macOS' Glas dahinter (18.20).
+- **Fensterrahmen vom Look:** Ampel, runde Ecken, Schatten, durch den Klicks an das Fenster darunter gehen (18.9,
+  18.16).
+- **Textauswahl in Farbe** statt invertiert; die Beschriftung eines Menüfelds bleibt bei offenem Menü unverändert
+  (18.18).
+- **Maße:** Controls in macOS' Höhen, Platz für den Fokusring um Buttons, Textfelder und das Kästchen von Checkbox und
+  Radio-Button (18.13, 18.14).
+
+Die Nummern verweisen auf NewGUIs Spezifikation (`external/NewGUI/docs/canvas-core-profil-spezifikation.md`).
+
 ## Übereinstimmung mit macOS
 
 Die Tests rendern jedes Teil mit Skia in doppelter Auflösung an die Stelle, an der es im Referenzbild von macOS 26 liegt,
