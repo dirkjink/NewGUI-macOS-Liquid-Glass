@@ -6,7 +6,7 @@
 # Only while the repository is public: code scanning of a private repository
 # needs GitHub Advanced Security, and CodeQL's license covers open source
 # codebases. While the repository is private the job is skipped (README.md,
-# "Privates Repository"); it runs without a change once it is public.
+# "Sichtbarkeit und Einstellungen des Repositorys"); it runs while it is public.
 
 name: CodeQL
 
