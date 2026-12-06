@@ -6,8 +6,8 @@
 #
 # Every run keeps the site as the artifact "github-pages". It is deployed to
 # GitHub Pages only from "main" and only while the repository is public:
-# Pages of a private repository need a paid plan (README.md, "Privates
-# Repository"). Pull requests build the site without deploying it, so a
+# Pages of a private repository need a paid plan (README.md, "Sichtbarkeit
+# und Einstellungen des Repositorys"). Pull requests build the site without deploying it, so a
 # change that breaks the docs (a failing --strict build, a Doxygen warning)
 # shows up before the merge.
 

@@ -247,25 +247,29 @@ erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](h
 Testlauf mit JUnit-Ausgabe, Code-Referenz) aus jedem Commit: die Projektdokumente, die
 Maßtabelle, den Test-Nachweis (jeder Test mit Ergebnis und Begründung, siehe
 [tests/README.md](tests/README.md)), den Coverage-Bericht mit Badge und die Code-Referenz
-(Doxygen). Solange das Repository privat ist, liegt sie als Artefakt `github-pages` am Lauf.
+(Doxygen). Von `main` wird sie nach GitHub Pages veröffentlicht
+(<https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/>); jeder Lauf hängt sie außerdem als
+Artefakt `github-pages` an.
 
-## Privates Repository
+## Sichtbarkeit und Einstellungen des Repositorys
 
-Das Repository ist privat. Einiges, was ein öffentliches Repository hat, gibt GitHub einem
-privaten ohne bezahlten Plan nicht; die Workflows dafür sind angelegt und prüfen, ob das
-Repository öffentlich ist (`github.event.repository.private`). Sie laufen ohne Änderung, sobald
-es das ist:
+Das Repository ist öffentlich, mit ihm die Referenzbilder in `mac-reference/`, die Screenshots
+und die ganze Git-Historie. Eingestellt ist es wie NewGUI und Beezer:
 
-| Was | Solange das Repository privat ist |
+| Was | Stand |
 |---|---|
-| Branch-Protection auf `main` (Pflicht-Check `Build`, kein Force-Push, kein Löschen, aufgelöste Review-Konversationen) | nicht einstellbar (GitHub Pro nötig) |
-| Auto-Merge (`gh pr merge --auto`) | nicht einstellbar; Branches werden nach dem Merge gelöscht |
-| CodeQL (`codeql.yml`) | übersprungen: Code Scanning braucht in privaten Repositories GitHub Advanced Security |
-| OpenSSF Scorecard (`scorecard.yml`) | übersprungen: bewertet und veröffentlicht öffentliche Repositories |
-| GitHub Pages (`docs.yml`, Job `Deploy`) | übersprungen; die Site liegt als Artefakt am Lauf, das Coverage-Badge darin |
-| SLSA-Provenance (`release.yml`, Job `Provenance`) | bricht ab: Der SLSA-Generator schreibt den Namen eines privaten Repositorys nur mit `private-repository: true` in das öffentliche Transparenz-Log (Rekor) |
+| Branch-Protection auf `main` | Pflicht-Check `Build` (von GitHub Actions), kein Force-Push, kein Löschen, aufgelöste Review-Konversationen |
+| Auto-Merge (`gh pr merge --auto`) | erlaubt; Branches werden nach dem Merge gelöscht |
+| CodeQL (`codeql.yml`) | läuft |
+| OpenSSF Scorecard (`scorecard.yml`) | läuft |
+| GitHub Pages (`docs.yml`, Job `Deploy`) | veröffentlicht die Doku-Site von `main` nach <https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/> (Quelle: GitHub Actions) |
+| SLSA-Provenance (`release.yml`, Job `Provenance`) | schreibt die Provenance mit dem Namen des Repositorys in das öffentliche Transparenz-Log (Rekor) |
 
-Wird das Repository öffentlich, sind auch die Referenzbilder in `mac-reference/` öffentlich.
+Die Workflows prüfen weiter, ob das Repository privat ist (`github.event.repository.private`).
+Würde es wieder privat, übersprängen sie CodeQL, Scorecard und das Deployment nach Pages; die
+gibt GitHub einem privaten Repository ohne bezahlten Plan nicht. Die Provenance bräche dann ab,
+solange `private-repository` nicht gesetzt ist. Branch-Protection und Auto-Merge verlangen
+privat GitHub Pro.
 
 ## Release
 
@@ -279,7 +283,7 @@ Wird das Repository öffentlich, sind auch die Referenzbilder in `mac-reference/
      (Preset `package`, GCC 13) mit den Lizenzen von allem, was darin steckt,
    - `newgui-macos-liquid-glass-X.Y.Z.spdx.json`: die SBOM,
    - `newgui-macos-liquid-glass-X.Y.Z.intoto.jsonl`: die mit Sigstore signierte SLSA-Provenance
-     (siehe „Privates Repository“).
+     (siehe „Sichtbarkeit und Einstellungen des Repositorys“).
 3. **Reproduzierbarkeit:** Alle Zeitstempel kommen aus dem getaggten Commit
    (`SOURCE_DATE_EPOCH`), ein von Hand gepflegter Zeitstempel ist nicht nötig. Das Plugin wird
    zweimal an verschiedenen Pfaden gebaut und verglichen, bevor es gepackt wird. Jede Kopie lässt
