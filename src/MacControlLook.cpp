@@ -1185,9 +1185,8 @@ MacControlLook::DrawSliderThumb(DrawContext& context, gfx::Rect& rect,
 	// focused, the focus ring around it, 3.5 pt outside it
 	// (desktop-fokus3-slider.*.png)
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)) {
-		const gfx::Rect r = thumb.rect;
 		const float out = kSliderFocusOutside;
-		canvas.FillRing({r.InsetByCopy(-out, -out), Grown(thumb.radii, out)},
+		canvas.FillRing({thumb.rect.InsetByCopy(-out, -out), Grown(thumb.radii, out)},
 			thumb, {.color = FocusRing(palette)});
 	}
 }
@@ -1833,9 +1832,10 @@ MacControlLook::DrawStepperButton(DrawContext& context, gfx::Rect& rect,
 		fill = kButtonDisabled.For(palette);
 	else if (flags.Has(ControlState::Activated))
 		fill = kButtonPressed.For(palette);
-	const float r = kStepperRadius;
-	canvas.FillRRect({rect, up ? gfx::Radii{r, r, 0, 0} : gfx::Radii{0, 0, r, r}},
-		{.color = fill});
+	const float radius = kStepperRadius;
+	const gfx::Radii outer = up ? gfx::Radii{radius, radius, 0, 0}
+		: gfx::Radii{0, 0, radius, radius};
+	canvas.FillRRect({rect, outer}, {.color = fill});
 	if (!up) {
 		canvas.FillRect({rect.x0, rect.y0, rect.x1, rect.y0 + kStepperLine},
 			{.color = disabled ? kStepperLineDisabled.For(palette) : kButtonPressed.For(palette)});
@@ -2161,8 +2161,7 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	const auto fill = [&](const gfx::RRect& shape) {
 		canvas.FillRRect(shape, {.color = shown});
 		// StrokeRRect() strokes inside the shape
-		const gfx::Rect r = shape.rect;
-		if (r.x1 - r.x0 > kColorEdge && r.y1 - r.y0 > kColorEdge) {
+		if (shape.rect.Width() > kColorEdge && shape.rect.Height() > kColorEdge) {
 			canvas.StrokeRRect(shape, {.color = {0, 0, 0, kColorEdgeDarken * opacity},
 				.strokeWidth = kColorEdge});
 		}
@@ -2171,8 +2170,8 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 	const auto edge = [&](const gfx::RRect& shape) {
 		if (!focused)
 			return;
-		const gfx::Rect r = shape.rect;
-		if (r.x1 - r.x0 <= kColorWellFocusEdge || r.y1 - r.y0 <= kColorWellFocusEdge)
+		if (shape.rect.Width() <= kColorWellFocusEdge
+			|| shape.rect.Height() <= kColorWellFocusEdge)
 			return;
 		canvas.StrokeRRect(shape,
 			{.color = FocusRing(palette), .strokeWidth = kColorWellFocusEdge});

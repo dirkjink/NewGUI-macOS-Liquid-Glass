@@ -171,24 +171,30 @@ MacWindowDecorator::ResizeAreas() const
 	if (!_HasBorder() || !IsResizable())
 		return {};
 	// strips along the outline, out into the shadow, and squares at the
-	// corners, at the bottom over the rounding (b), at the top smaller (t);
-	// the right bottom one is ResizeRect(); a small window keeps its middle
-	const gfx::Rect f = _Frame();
+	// corners, at the bottom over the rounding, at the top smaller; the
+	// right bottom one is ResizeRect(); a small window keeps its middle
+	const gfx::Rect frame = _Frame();
 	// below the title bar the frame is as wide as the content, also where
 	// the title bar reaches beyond it (a window narrower than its buttons)
-	const gfx::Rect c = _BodyFrame();
-	const float o = kEdgeOutside;
-	const float t = std::min(kTopCorner, std::min(f.Width(), f.Height()) / 3);
-	const float b = std::min(kCornerRadius, std::min(c.Width(), c.Height()) / 3);
-	const float rightTop = c.x1 < f.x1 ? 0 : f.y0 + t;
+	const gfx::Rect body = _BodyFrame();
+	const float out = kEdgeOutside;
+	const float top = std::min(kTopCorner, std::min(frame.Width(), frame.Height()) / 3);
+	const float bottom = std::min(kCornerRadius, std::min(body.Width(), body.Height()) / 3);
+	const float rightTop = body.x1 < frame.x1 ? 0 : frame.y0 + top;
 	return {
-		{{f.x0 - o, f.y0 + t, f.x0 + kBorder, f.y1 - b}, Region::LeftBorder},
-		{{c.x1 - kBorder, rightTop, c.x1 + o, c.y1 - b}, Region::RightBorder},
-		{{f.x0 + t, f.y0 - o, f.x1 - t, f.y0 + kBorder}, Region::TopBorder},
-		{{c.x0 + b, c.y1 - kBorder, c.x1 - b, c.y1 + o}, Region::BottomBorder},
-		{{f.x0 - o, f.y0 - o, f.x0 + t, f.y0 + t}, Region::LeftTopCorner},
-		{{f.x1 - t, f.y0 - o, f.x1 + o, f.y0 + t}, Region::RightTopCorner},
-		{{f.x0 - o, f.y1 - b, f.x0 + b, f.y1 + o}, Region::LeftBottomCorner}};
+		{{frame.x0 - out, frame.y0 + top, frame.x0 + kBorder, frame.y1 - bottom},
+			Region::LeftBorder},
+		{{body.x1 - kBorder, rightTop, body.x1 + out, body.y1 - bottom}, Region::RightBorder},
+		{{frame.x0 + top, frame.y0 - out, frame.x1 - top, frame.y0 + kBorder},
+			Region::TopBorder},
+		{{body.x0 + bottom, body.y1 - kBorder, body.x1 - bottom, body.y1 + out},
+			Region::BottomBorder},
+		{{frame.x0 - out, frame.y0 - out, frame.x0 + top, frame.y0 + top},
+			Region::LeftTopCorner},
+		{{frame.x1 - top, frame.y0 - out, frame.x1 + out, frame.y0 + top},
+			Region::RightTopCorner},
+		{{frame.x0 - out, frame.y1 - bottom, frame.x0 + bottom, frame.y1 + out},
+			Region::LeftBottomCorner}};
 }
 
 
@@ -496,7 +502,7 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 	const float keep = (1 - kSymbolDarken) * (IsPressed(button) ? 1 - kPressedDarken : 1);
 	const gfx::Paint symbol{.color = {color.r * keep, color.g * keep, color.b * keep, color.a},
 		.strokeWidth = kSymbolWidth, .cap = gfx::Paint::Cap::Round};
-	const float d = kBarHalf;
+	const float bar = kBarHalf;
 	const float diagonal = kCrossHalf;
 	switch (button) {
 		case Region::CloseButton:
@@ -511,14 +517,14 @@ MacWindowDecorator::_DrawButton(DrawContext& context, Region button) const
 		}
 		case Region::MinimizeButton:
 		{
-			const gfx::Point line[] = {{x - d, y}, {x + d, y}};
+			const gfx::Point line[] = {{x - bar, y}, {x + bar, y}};
 			canvas.StrokePolyline(line, false, symbol);
 			break;
 		}
 		default:
 		{
-			const gfx::Point across[] = {{x - d, y}, {x + d, y}};
-			const gfx::Point down[] = {{x, y - d}, {x, y + d}};
+			const gfx::Point across[] = {{x - bar, y}, {x + bar, y}};
+			const gfx::Point down[] = {{x, y - bar}, {x, y + bar}};
 			canvas.StrokePolyline(across, false, symbol);
 			canvas.StrokePolyline(down, false, symbol);
 			break;
