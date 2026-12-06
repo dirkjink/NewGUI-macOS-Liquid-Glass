@@ -69,10 +69,11 @@ Contains(const std::vector<std::string>& ids, std::string_view id)
 TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 {
 	// What is tested: Info() of the look CreateMacLook() makes.
-	// Success criteria: id "mac" (kMacLookId), the name "macOS", version 1 and
-	//   conformance level C2.
+	// Success criteria: id "mac-liquid-glass" (kMacLookId), the name "macOS
+	//   Liquid Glass", version 1 and conformance level C2.
 	// Why it matters: The id is what the setting ngui.controlLook and
-	//   Window::SetControlLook() name, and the level decides on which backends
+	//   Window::SetControlLook() name; it names Apple's design generation, so
+	//   that a later design can be a look of its own. The level decides on which backends
 	//   the registry offers the look (rule L9); C2 because the flat look draws
 	//   the parts not yet drawn in the macOS style, with linear gradients.
 	const auto look = maclook::CreateMacLook();
@@ -80,9 +81,9 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 
 	const LookInfo info = look->Info();
 
-	EXPECT_EQ(info.id, "mac");
+	EXPECT_EQ(info.id, "mac-liquid-glass");
 	EXPECT_EQ(info.id, maclook::kMacLookId);
-	EXPECT_EQ(info.displayName, "macOS");
+	EXPECT_EQ(info.displayName, "macOS Liquid Glass");
 	EXPECT_EQ(info.version, 1u);
 	EXPECT_EQ(info.required, ConformanceLevel::C2);
 }
@@ -92,8 +93,9 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
 {
 	// What is tested: RegisterMacLook() in an empty registry, twice, and
 	//   Find() of the look for a backend with the core profile.
-	// Success criteria: The first registration succeeds and lists "mac", the
-	//   second is refused; Find() gives a look with the id "mac".
+	// Success criteria: The first registration succeeds and lists
+	//   "mac-liquid-glass", the second is refused; Find() gives a look with
+	//   that id.
 	// Why it matters: An application registers the look at start; a second
 	//   registration must not replace a look windows already draw with, and a
 	//   look the registry cannot find would leave the application on the
@@ -103,18 +105,18 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
 	EXPECT_TRUE(maclook::RegisterMacLook(registry));
 	EXPECT_FALSE(maclook::RegisterMacLook(registry));
 
-	EXPECT_TRUE(Contains(registry.Ids(), "mac"));
+	EXPECT_TRUE(Contains(registry.Ids(), "mac-liquid-glass"));
 	const auto found = registry.Find(maclook::kMacLookId, gfx::Caps{});
 	ASSERT_TRUE(found.has_value());
-	EXPECT_EQ((*found)->Info().id, "mac");
+	EXPECT_EQ((*found)->Info().id, "mac-liquid-glass");
 }
 
 
 TEST(MacLookTest, LoadsAsLookPlugin)
 {
 	// What is tested: LookRegistry::LoadPlugin() with the plugin this project
-	//   builds (ngui-look-mac).
-	// Success criteria: The plugin loads with the id "mac", and the registry
+	//   builds (ngui-look-mac-liquid-glass).
+	// Success criteria: The plugin loads with the id "mac-liquid-glass", and the registry
 	//   then finds the look under that id with the same info as
 	//   CreateMacLook()'s.
 	// Why it matters: The plugin is how an application takes the look
@@ -126,8 +128,8 @@ TEST(MacLookTest, LoadsAsLookPlugin)
 	const auto id = registry.LoadPlugin(MACLOOK_PLUGIN_FILE);
 
 	ASSERT_TRUE(id.has_value()) << ErrorCodeName(id.error().code) << ": " << id.error().message;
-	EXPECT_EQ(*id, "mac");
-	const auto found = registry.Find("mac", gfx::Caps{});
+	EXPECT_EQ(*id, "mac-liquid-glass");
+	const auto found = registry.Find("mac-liquid-glass", gfx::Caps{});
 	ASSERT_TRUE(found.has_value());
 	EXPECT_EQ((*found)->Info().displayName, maclook::CreateMacLook()->Info().displayName);
 }

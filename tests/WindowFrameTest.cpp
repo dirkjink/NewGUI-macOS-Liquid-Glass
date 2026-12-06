@@ -436,7 +436,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot)
 	//   states - active, inactive, inactive with the mouse over a button,
 	//   active with the close button pressed, without zoom, and bordered -
 	//   light and dark, rendered by Skia at scale 1 and 2 against
-	//   WindowFrameTest_Frames.mac.skia.{1,2}x.png.
+	//   WindowFrameTest_Frames.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the frame active and
 	//   inactive only; the snapshot pins the rounded corners, the outline,
@@ -485,7 +485,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Frames", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Frames", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

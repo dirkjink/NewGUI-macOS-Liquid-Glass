@@ -62,7 +62,7 @@ Ausgemessen und in den Look übernommen ist noch nichts; das folgt später.
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `f8c2164` (Repository), `d41fbfc` (Submodul `external/NewGUI`, Merge von #326) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`; natives Demo `tools/mac-reference/demo.sh` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`; natives Demo `tools/mac-reference/demo.sh` |
 
 Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 2 (Tastaturnavigation an) und blieb unverändert; es
 war nichts zurückzustellen. Am Code wurde nichts geändert.
@@ -95,7 +95,7 @@ Der Vergleich der Ringbreiten beruht auf dem Augenmaß des Benutzers, nicht auf 
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `7f669ba` (Repository), `3c83232` (Submodul `external/NewGUI`, Merge von #325) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, ohne `NGUI_MATERIAL`; natives Demo `tools/mac-reference/demo.sh` (nur hell) |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, ohne `NGUI_MATERIAL`; natives Demo `tools/mac-reference/demo.sh` (nur hell) |
 
 Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 0 (aus); der Benutzer schaltete die
 Tastaturnavigation für Teil B an und am Ende wieder aus. Am Code wurde nichts geändert.
@@ -180,7 +180,7 @@ Alle in `mac-reference/screenshots/`: `desktop-glas3-nativ.{hell,dunkel}.png`, `
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `75b7bc5` (Repository), `d32fa06` (Submodul `external/NewGUI`, Merge von #324) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_MATERIAL` je Ansicht; natives Demo-Fenster `tools/mac-reference/demo.sh` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_MATERIAL` je Ansicht; natives Demo-Fenster `tools/mac-reference/demo.sh` |
 
 Alle drei Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Abweichungen vom Ablauf: Das
 Kontextmenü öffnete sich nur mit dem Zwei-Finger-Tipp (Rechtsklick mit der Maus öffnete es nicht). Das native Menü war
@@ -233,7 +233,7 @@ Zeilen „macOS: material …“ (`/tmp/ngui-<ansicht>.txt`):
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `b74d6d3` (Repository), `6d47d84` (Submodul `external/NewGUI`, Merge von #323) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
 
@@ -256,7 +256,7 @@ untersucht (Code bewusst nicht angefasst). Zu prüfen wäre, ob die `NSVisualEff
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `64b7221` (Repository), `527085b` (Submodul `external/NewGUI`, Merge von #321; #320 liegt davor) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
 
@@ -292,7 +292,7 @@ Wichtigstes Ergebnis: Punkt 1 bis 3 schlagen fehl. Die 24 pt bleiben, und die Me
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `286e4ac` (Repository), `c1f64d4` (Submodul `external/NewGUI`, Merge von #318; #319 liegt davor) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
 
@@ -321,7 +321,7 @@ der Menüleiste gehalten) passt zu den ca. 24 pt, ist aber nicht bewiesen.
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `93a152b` (Repository), `6a3ad10` (Submodul `external/NewGUI`, Merge von #317) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Geprüft wurde die Seite „Colors“ mit den
 drei Farbfeldern (Default, Minimal, Expanded).
@@ -349,7 +349,7 @@ Nicht geprüft: Vergleich mit einem echten macOS-Farbfeld (nicht zur Hand).
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `edcfa21` (Repository), `522d080` (Submodul `external/NewGUI`, Merge von #316) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, einmal hell, einmal dunkel |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Die Seite heißt im Programm „Listen“.
 
@@ -376,7 +376,7 @@ Screenshots: `desktop-sourcelist.hell.png`, `desktop-sourcelist.dunkel.png`, `de
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `ddca62e` (Repository), `fd5aafe` (Submodul `external/NewGUI`, Merge von #314) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell, `NGUI_TRACE_FRAME=1` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell, `NGUI_TRACE_FRAME=1` |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
 
@@ -416,7 +416,7 @@ Es gab keine Fehler und keine Screenshots. Am Code wurde nichts geändert.
 | Datum | 2026-12-05 |
 | macOS | 26.7.3 |
 | Stand | `43a849f` (Repository), `e78dd0c` (Submodul `external/NewGUI`, Merge von #313) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, hell, `NGUI_TRACE_FRAME=1` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell, `NGUI_TRACE_FRAME=1` |
 
 Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
 
@@ -439,7 +439,7 @@ Fehlschlags wurde nicht notiert; ein eigener Screenshot `desktop-kurz-1.png` wur
 | macOS | 26.7.3 |
 | Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
 | Stand | `2b0c936` (Repository), `cfc0325` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
 Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
 enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
@@ -538,7 +538,7 @@ Hell und dunkel: nichts gemeldet.
 | macOS | 26.7.3 |
 | Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
 | Stand | `8809202` (Repository), `28217a6` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
 Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
 enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
@@ -643,7 +643,7 @@ Keine Fehler beim Zeichnen, Flackern oder falsche Farben gemeldet. Zwei Auffäll
 | macOS | 26.7.3 |
 | Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
 | Stand | `dc12544` (Repository), `4724de3` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
 Die Merges von #30, #31, #35 (Look) und #297, #298, #300, #304 (NewGUI) waren im Stand enthalten. Beide Builds liefen
 ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirmaktionen und Screenshots machte der
@@ -739,7 +739,7 @@ Hell und dunkel hat der Benutzer ausdrücklich bestätigt: kein Flackern, keine 
 | macOS | 26.7.3 |
 | Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
 | Stand | `648438e` (Repository), `492be2b` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
 Das Programm gab hell wie dunkel (auch mit `SDL_RENDER_DRIVER=opengl`) keine Meldung zum Look aus. Beide Builds liefen
 ohne Fehler. Die Screenshots liegen in `mac-reference/screenshots/`; die gleichnamigen Dateien des früheren Durchgangs
@@ -847,7 +847,7 @@ wie erwartet (die Abdunklung ist ungemessen), Zeilenauswahl blau, eckig, mit wei
 | macOS | 26.7.3 |
 | Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
 | Stand | `580dabd` (Repository), `5cfcc7a` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac.so`, `NGUI_CONTROL_LOOK=mac NGUI_WINDOW_FRAMES=look` |
+| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
 Das Programm gab weder hell noch dunkel eine Meldung zum Look-Plugin aus. Die Screenshots liegen in
 `mac-reference/screenshots/`. Farben wurden nicht aus den Screenshots gemessen.

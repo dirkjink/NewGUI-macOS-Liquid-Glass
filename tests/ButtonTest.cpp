@@ -366,7 +366,7 @@ TEST(ButtonTest, MatchesItsSnapshot)
 	// What is tested: The bezels of the macOS look side by side - normal,
 	//   default, pressed, disabled, focused, focused default - light and dark,
 	//   rendered by Skia at scale 1 and 2 against
-	//   ButtonTest_Bezels.mac.skia.{1,2}x.png.
+	//   ButtonTest_Bezels.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images cover four states and no focus;
 	//   the snapshot pins all six, the focus ring included, in every change
@@ -397,7 +397,7 @@ TEST(ButtonTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Bezels", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Bezels", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

@@ -1,5 +1,5 @@
 # The macOS look (Liquid Glass) for NewGUI:
-#   - src: the look "mac" as a static library (maclook::look, for
+#   - src: the look "mac-liquid-glass" as a static library (maclook::look, for
 #     applications that register it) and as a look plugin (maclook_plugin,
 #     for LookRegistry::LoadPlugin())
 #   - external/NewGUI: the toolkit (git submodule)

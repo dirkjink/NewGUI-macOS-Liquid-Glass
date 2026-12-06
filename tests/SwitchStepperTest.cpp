@@ -236,7 +236,7 @@ TEST(SwitchStepperTest, MatchesItsSnapshot)
 	// What is tested: Switches off, on, pressed on and disabled on, and
 	//   steppers normal, with the upper half pressed and disabled, light and
 	//   dark, rendered by Skia at scale 1 and 2 against
-	//   SwitchStepperTest_Switches.mac.skia.{1,2}x.png.
+	//   SwitchStepperTest_Switches.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show one switch on and one
 	//   stepper; the snapshot pins the other states.
@@ -274,7 +274,7 @@ TEST(SwitchStepperTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Switches", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Switches", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }

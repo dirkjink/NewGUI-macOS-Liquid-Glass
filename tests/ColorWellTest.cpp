@@ -263,7 +263,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 	//   side: color wells for a layout in each style, at their preferred
 	//   size, in the colors #3366CC, #FF9500 and #34C759; the default one
 	//   again with its picker open; rendered by Skia at scale 1 and 2
-	//   against ColorWellTest_Wells.mac.skia.{1,2}x.png.
+	//   against ColorWellTest_Wells.mac-liquid-glass.skia.{1,2}x.png.
 	// Success criteria: Equal within the anti-aliasing tolerance; each well
 	//   is the look's size.
 	// Why it matters: The snapshot pins the wells as the macOS look draws
@@ -309,7 +309,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *list, scale);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		EXPECT_IMAGE_SNAPSHOT(*image, "Wells", {.look = "mac", .backend = "skia",
+		EXPECT_IMAGE_SNAPSHOT(*image, "Wells", {.look = "mac-liquid-glass", .backend = "skia",
 			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
 	}
 }
