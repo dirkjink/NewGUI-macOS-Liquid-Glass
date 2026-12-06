@@ -1,0 +1,36 @@
+AppleAccentColor: nicht gesetzt (Mehrfarbig)
+macOS: Version 26.7.3 (Build 25G342)
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #007AFF | #007AFF |
+| selectedContentBackgroundColor (Listenauswahl) | #0064E1 | #0059D1 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #0067F4 50 % | #1AA9FF 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #B3D7FF | #3F638B |
+| linkColor (Link) | #0068DA | #419CFF |
+
+AppleAccentColor: 4
+macOS: Version 26.7.3 (Build 25G342)
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #007AFF | #007AFF |
+| selectedContentBackgroundColor (Listenauswahl) | #0064E1 | #0059D1 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #0067F4 50 % | #1AA9FF 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #B3D7FF | #3F638B |
+| linkColor (Link) | #0068DA | #419CFF |
+
+AppleAccentColor: 3
+macOS: Version 26.7.3 (Build 25G342)
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #62BA46 | #62BA46 |
+| selectedContentBackgroundColor (Listenauswahl) | #4DA033 | #43932A |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #4EAB30 50 % | #8DF56C 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #D0EAC8 | #5C7654 |
+| linkColor (Link) | #0068DA | #419CFF |
+

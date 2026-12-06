@@ -71,6 +71,51 @@ Messwerte der nativen AppKit-Controls von **macOS 26.7 (Liquid Glass)**, Referen
 
 Alle Flächen sind **einfarbig** (kein vertikaler Verlauf). Der macOS-26-Look kommt ohne Bevel aus: Tiefe entsteht nur durch Flächenfarbe und Schatten von Slider-Knopf und Switch.
 
+### Akzentfarbe des Systems (`controlAccentColor`)
+
+#### Mehrfarbig
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: nicht gesetzt
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #007AFF | #007AFF |
+| selectedContentBackgroundColor (Listenauswahl) | #0064E1 | #0059D1 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #0067F4 50 % | #1AA9FF 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #B3D7FF | #3F638B |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Blau
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 4
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #007AFF | #007AFF |
+| selectedContentBackgroundColor (Listenauswahl) | #0064E1 | #0059D1 |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #0067F4 50 % | #1AA9FF 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #B3D7FF | #3F638B |
+| linkColor (Link) | #0068DA | #419CFF |
+
+#### Grün
+
+macOS 26.7.3 (Build 25G342), `AppleAccentColor`: 3
+
+| Farbe | Hell | Dunkel |
+|---|---|---|
+| controlAccentColor (was NewGUI liest) | #62BA46 | #62BA46 |
+| selectedContentBackgroundColor (Listenauswahl) | #4DA033 | #43932A |
+| unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus) | #DCDCDC | #464646 |
+| keyboardFocusIndicatorColor (Fokusring) | #4EAB30 50 % | #8DF56C 50 % |
+| selectedTextBackgroundColor (Textauswahl) | #D0EAC8 | #5C7654 |
+| linkColor (Link) | #0068DA | #419CFF |
+
+Bei Mehrfarbig und bei Blau liefert `controlAccentColor` denselben Wert (#007AFF, hell wie dunkel); auch alle übrigen Zeilen sind identisch. Bei Blau stimmen `selectedContentBackgroundColor` (#0064E1 / #0059D1) und `keyboardFocusIndicatorColor` (#0067F4 / #1AA9FF, je 50 %) mit den gemessenen Werten der Farbtabelle oben überein, es gibt keine Abweichung.
+
+Bei Grün leitet macOS die Töne aus der Akzentfarbe ab: Auswahl #4DA033 / #43932A und Fokusring #4EAB30 / #8DF56C (je 50 %) bei `controlAccentColor` #62BA46; die Auswahl ist also dunkler als der Akzent, der Fokusring hell/dunkel verschieden. `unemphasizedSelectedContentBackgroundColor` und `linkColor` bleiben unverändert.
+
 ## 4. Fensterrahmen, Menü, Scrollbalken, Hover
 
 Quelle: `MacReferenceWindow.swift` (Rahmen und Menü aus den echten AppKit-Ansichten, Scrollbalken-Teile von Hand gezeichnet).
