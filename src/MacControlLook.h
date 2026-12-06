@@ -487,9 +487,13 @@ public:
 									// specification 18.19, interface version 21).
 			std::optional<gfx::Color> MaterialTint(Material material,
 									const Palette& palette) const override;
-									// macOS's material behind menus, nothing over
-									// it (NewGUI specification 18.20, interface
+									// macOS's material behind menus and its tint
+									// (NewGUI specification 18.20, interface
 									// version 22).
+			Insets				MarkFocusInsets(const TextSystem& text) const override;
+									// Room around the box of a check box or radio
+									// button for the focus ring outside it (NewGUI
+									// specification 18.14, interface version 23).
 									// The rows' height and text, the titles of
 									// column lists (NewGUI specification 18.17,
 									// interface version 14).

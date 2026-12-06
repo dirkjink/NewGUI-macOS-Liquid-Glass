@@ -54,6 +54,7 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 constexpr float kFocusRingOpacity = 0.5f;
 constexpr float kButtonFocusInside = 0.5f;
 constexpr float kSliderFocusOutside = 3.5f;
+constexpr float kMarkFocusOutside = 3;
 constexpr float kTextFieldFocusOutside = 2;
 constexpr float kTextFieldFocusInside = 1.5f;
 // An accent pressed: light 10 % darker, dark 10 % of the way towards white,
@@ -296,6 +297,10 @@ constexpr float kMenuMarkStroke = 1.9f;
 constexpr Shade kUnfocusedSelection{Hex(0xDCDCDC), Hex(0x464646)};
 constexpr float kListSelectionInset = 10;
 constexpr float kListSelectionRadius = 8.5f;
+// Two selected rows one below the other (table-inset-multi.*.2x.png): each
+// rounded on its own, the last point of the upper one white at 10 % over its
+// color (#1A74E4 on #0064E1, #1A6AD6 on #0059D1)
+constexpr gfx::Color kJoinedRowsLine = Hex(0xFFFFFF, 0.1f);
 
 // The rows are at least 24 pt high, in every kind of list; in a list (a
 // macOS table) the text begins 19 pt from the left, 9 pt inside the
@@ -933,6 +938,15 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 		context.canvas.FillRing(middle, edge, {.color = kMenuHighlight.For(palette)});
 	}
 	rect = inside;
+}
+
+
+Insets
+MacControlLook::MarkFocusInsets(const TextSystem& text) const
+{
+	// the focus ring's 3 pt outside the box at macOS's 13 pt, rounded up
+	const float room = std::ceil(kMarkFocusOutside * text.FontSize(FontRole::Plain) / kMacFontSize);
+	return {room, room, room, room};
 }
 
 
@@ -1600,8 +1614,9 @@ MacControlLook::_DrawButtonBackground(DrawContext& context, gfx::Rect& rect,
 
 // The box of a check box or radio button: the largest square in the middle
 // of \a rect, rounded by \a radiusPer16 at 16 pt, filled with the color of
-// its state; with the keyboard focus, the ring takes the outer 2 pt of 16
-// and the fill the rest, so that the box keeps its size. Gives the square.
+// its state; with the keyboard focus, the focus ring 3 pt outside it (in the
+// room MarkFocusInsets() keeps) and 0.5 pt over it, at 16 pt, as at a button
+// (desktop-fokus3-checkbox.*.png, -radio). Gives the square.
 gfx::Rect
 MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float radiusPer16,
 	ControlStateFlags flags) const
@@ -1625,18 +1640,19 @@ MacControlLook::_DrawMarkBox(DrawContext& context, const gfx::Rect& rect, float 
 	else if (pressed)
 		color = on ? Pressed(accent, palette) : kMarkBoxOffPressed.For(palette);
 
-	gfx::Rect fill = box;
-	float radius = radiusPer16 * unit;
+	const float radius = radiusPer16 * unit;
+	context.canvas.FillRRect({box, gfx::Radii::Uniform(radius)}, {.color = color});
 	if (flags.Has(ControlState::Focused) && !disabled) {
-		const float ring = std::max(1.0f, std::round(2 * unit));
-		fill = {box.x0 + ring, box.y0 + ring, box.x1 - ring, box.y1 - ring};
-		context.canvas.FillRing({box, gfx::Radii::Uniform(radius)},
-			{fill, gfx::Radii::Uniform(std::max(0.0f, radius - ring))},
-			{.color = FocusRing(palette)});
-		radius = std::max(0.0f, radius - ring);
+		const float out = kMarkFocusOutside * unit;
+		const float in = kButtonFocusInside * unit;
+		const gfx::Rect outer{box.x0 - out, box.y0 - out, box.x1 + out, box.y1 + out};
+		const gfx::Rect inner{box.x0 + in, box.y0 + in, box.x1 - in, box.y1 - in};
+		if (inner.x0 < inner.x1) {
+			context.canvas.FillRing({outer, gfx::Radii::Uniform(radius + out)},
+				{inner, gfx::Radii::Uniform(std::max(0.0f, radius - in))},
+				{.color = FocusRing(palette)});
+		}
 	}
-	if (fill.x0 < fill.x1)
-		context.canvas.FillRRect({fill, gfx::Radii::Uniform(radius)}, {.color = color});
 	return box;
 }
 
@@ -1918,6 +1934,12 @@ MacControlLook::DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Colo
 	const float radius = std::min({kListSelectionRadius, (inset.x1 - inset.x0) / 2,
 		(inset.y1 - inset.y0) / 2});
 	context.canvas.FillRRect({inset, gfx::Radii::Uniform(radius)}, {.color = color});
+	// the next row selected too: the joint between them, the last point of
+	// this one lighter, between the rounded corners
+	if (flags.Has(ControlState::SelectedBelow) && inset.x0 + radius < inset.x1 - radius) {
+		context.canvas.FillRect({inset.x0 + radius, inset.y1 - kLineWidth, inset.x1 - radius,
+			inset.y1}, {.color = kJoinedRowsLine});
+	}
 }
 
 
