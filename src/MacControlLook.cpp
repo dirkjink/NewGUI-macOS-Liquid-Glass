@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <numbers>
 
 #include <ngui/FlatLook.h>
@@ -1222,13 +1223,20 @@ MacControlLook::DrawSliderHashMarks(DrawContext& context, gfx::Rect& rect,
 	ControlStateFlags flags, BOrientation orientation) const
 {
 	// Dots where Haiku draws its lines: \a rect is the bar with 6 on either
-	// side; spaced as Haiku spaces them, at least the two ends
-	const std::int32_t marks = std::max(count, std::int32_t{2});
+	// side; spaced as Haiku spaces them, at least the two ends, at most as
+	// many as fit side by side (a dot's width apart): more could not be told
+	// apart, and a count from the application (BSlider::SetHashMarkCount())
+	// is unbounded
 	const bool horizontal = orientation == BOrientation::Horizontal;
 	const float start = (horizontal ? rect.x0 : rect.y0) + 2;
 	const float length = (horizontal ? rect.x1 - rect.x0 : rect.y1 - rect.y0) - 3;
-	if (!(length > 0))
+	if (!(length > 0) || !std::isfinite(length))
 		return;
+	const float fit = std::floor(length / kTickSize) + 1;
+	const std::int32_t most = fit < static_cast<float>(std::numeric_limits<std::int32_t>::max())
+		? std::max(static_cast<std::int32_t>(fit), std::int32_t{2})
+		: std::numeric_limits<std::int32_t>::max();
+	const std::int32_t marks = std::clamp(count, std::int32_t{2}, most);
 	const float step = length / static_cast<float>(marks - 1);
 	gfx::Color color = kTick.For(context.palette);
 	if (flags.Has(ControlState::Disabled))

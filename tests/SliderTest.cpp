@@ -13,6 +13,7 @@
 #include <maclook/MacLook.h>
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -168,11 +169,15 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb)
 	//   marks below, above and on both sides, and 1 mark; DrawSliderTriangle()
 	//   against DrawSliderThumb() in the same frame.
 	// Success criteria: Below and above 10 dots 2 across each, barely
-	//   rounded, both sides 20, 1 mark still 2 (the ends, as in Haiku); the
-	//   triangle is drawn as the thumb.
+	//   rounded, both sides 20, 1 mark still 2 (the ends, as in Haiku); at
+	//   most as many as fit a dot's width apart on the 140 between the first
+	//   and the last: 71, also for 72 marks and for the largest count on
+	//   both sides (142); the triangle is drawn as the thumb.
 	// Why it matters: macOS marks a slider's stops with dots, not lines, and
 	//   has one kind of thumb; Haiku's triangle thumb must not fall back to
-	//   the flat look's.
+	//   the flat look's. The count comes unbounded from the application:
+	//   10 million marks took 2.7 s and 5.5 GB per redraw, the largest count
+	//   ended in std::bad_alloc (docs/assessment, finding 1).
 	const auto look = maclook::CreateMacLook();
 	const Palette light = maclook::MacPalette(false);
 	const auto recorded = [&](auto draw) {
@@ -210,6 +215,10 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb)
 	EXPECT_EQ(count(marks(10, BHashMarkLocation::TopOrLeft)), 10);
 	EXPECT_EQ(count(marks(10, BHashMarkLocation::Both)), 20);
 	EXPECT_EQ(count(marks(1, BHashMarkLocation::BottomOrRight)), 2);
+	EXPECT_EQ(count(marks(71, BHashMarkLocation::BottomOrRight)), 71);
+	EXPECT_EQ(count(marks(72, BHashMarkLocation::BottomOrRight)), 71);
+	EXPECT_EQ(count(marks(std::numeric_limits<std::int32_t>::max(),
+		BHashMarkLocation::Both)), 142);
 	EXPECT_NE(marks(10, BHashMarkLocation::BottomOrRight).find(
 		"FillRRect rrect=[21 34 23 36] radii=(0.5 0.5 0.5 0.5)"), std::string::npos)
 		<< marks(10, BHashMarkLocation::BottomOrRight);
