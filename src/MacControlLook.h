@@ -46,49 +46,15 @@ namespace gfx = ngui::gfx;
 
 /*!	The macOS look (CreateMacLook()).
 
-	Drawn in the macOS style so far: the push button (DrawButtonFrame(),
-	DrawButtonBackground(), the frame insets of FrameType::Button and the
-	label of the default button), the check box (DrawCheckBox()), the
-	radio button (DrawRadioButton()), the popup button (DrawMenuFieldFrame(),
-	DrawMenuFieldBackground()), the slider (DrawSliderBar(),
-	DrawSliderThumb(), SliderBarColor()), the progress bar
-	(DrawStatusBar()), the group box and the separator (DrawGroupFrame(),
-	GroupBackground(), the frame insets of FrameType::Group, DrawBorder()),
-	the tab bar as a segmented control (DrawActiveTab(), DrawInactiveTab(),
-	DrawTabFrame(), TabBar(), the label of the selected tab) and the pages
-	under it (DrawTabContentFrame()), the text field (DrawTextControlBorder(),
-	TextControlInsets()), the split view's divider (DrawSplitter()), the
-	scroll bar (DrawScrollBarBackground(),
-	DrawScrollBarThumb(), DrawScrollBarBorder(), ScrollBarWidth(),
-	HasScrollBarArrows(), DrawScrollViewFrame()), the slider's tick marks
-	and triangle (DrawSliderHashMarks(), DrawSliderTriangle()), the
-	pull-down button (DrawButtonWithPopUpBackground()), macOS's sizes
-	(ControlHeight(), SliderThumbSize(), SwitchSize()), the switch
-	(DrawSwitch()), the stepper (HasStepper(), DrawStepperButton()), the
-	scroll bar over the content (ScrollBarsOverlay(), DrawOverlayScrollBar()),
-	the menu (MenuCornerRadius(), MenuShadowInsets(), DrawMenuShadow(),
-	DrawMenuBackground(), DrawMenuItemBackground(), MaterialTint()), the rows
-	of lists and the latches of outline lists (ListRowsByLook(),
-	DrawListRow(), DrawListRowBackground(), ListRowTextColor(),
-	DrawDisclosure()), the rows' height and text inset (ListRowHeight(),
-	ListRowTextInset()), the titles of column lists, without lines between
-	the rows (ColumnTitleHeight(), DrawColumnTitleBackground(),
-	DrawColumnTitleSeparator(), SortIndicatorFrame(), DrawSortIndicator(),
-	BoldSortedColumnTitle(), ColumnRowDividers()), selected text and the
-	label of an open popup button (TextSelectionBackground(),
-	HighlightsMenuFieldLabel()), the source list (ListBackground(),
-	ListItemTextColor(), DrawListLatch() and the sidebar kinds of the list
-	hooks), the layout of an outline list's rows (OutlineRow()), the color
-	well (ColorWellSize(), DrawColorWell()), the room for the focus ring
-	around check boxes and radio buttons (MarkFocusInsets()), the menu items'
-	margins and check mark (MenuItemMargins(), DrawMenuItemMark()) and the
-	window frame with its shadow (CreateWindowDecorator(),
-	MacWindowDecorator); the look brings macOS's system colors (Colors(),
-	MacPalette()). Every other method still hands its work to a base look,
-	NewGUI's flat look; the drawing in the macOS
-	style replaces them one by one, with the measurements of
-	docs/mac-look-masse.md. The base look is const and without state after
-	construction, as the look itself (rule L4).
+	Every method it overrides with drawing or values of its own is in the
+	macOS style, measured as docs/mac-look-masse.md records; the comments
+	after the groups below name the NewGUI specification section of each.
+	What it does not draw yet it hands to a base look, NewGUI's flat look
+	(fBase): the methods that only call fBase, and the parts DrawLabel() and
+	FrameInsets() leave to it (all but the label colors of the default button
+	and the selected tab, and the frames of buttons and boxes). The drawing in
+	the macOS style replaces them one by one. The base look is const and
+	without state after construction, as the look itself (rule L4).
 */
 class MacControlLook final : public ControlLook {
 public:

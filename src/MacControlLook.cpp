@@ -32,7 +32,8 @@ namespace maclook {
 namespace {
 
 
-// Push button (section 1): rounded 6 pt, no outline, one flat color per state.
+// Push button (docs/mac-look-masse.md section 1): rounded 6 pt, no outline, one
+// flat color per state.
 constexpr float kButtonRadius = 6;
 constexpr Shade kButton{Hex(0xEBEBEB), Hex(0x303030)};
 constexpr Shade kButtonPressed{Hex(0xD4D4D4), Hex(0x444444)};
@@ -66,17 +67,17 @@ constexpr float kTextFieldFocusInside = 1.5f;
 constexpr float kPressedAccent = 0.9f;
 constexpr float kDarkPressedAccentLighten = 0.1f;
 // An accent disabled: at 44 % over the window's background. Fitted to the
-// check box on and disabled (checkbox-disabled.*.2x.png: #8FC2FB light,
-// #154981 dark; the rule gives #8FC3FC and #134881).
+// check box on and disabled (checkbox-disabled.*.2x.png, docs/mac-look-
+// masse.md section 3).
 constexpr float kDisabledAccentOpacity = 0.44f;
 
-// Check box and radio button (sections 1 and 3): a box of 16 pt at macOS's
-// font of 13 pt (ControlHeight() scales it with the plain font), the check
+// Check box and radio button (docs/mac-look-masse.md sections 1 and 3): a
+// box of 16 pt at macOS's font of 13 pt (ControlHeight() scales it with the plain font), the check
 // box rounded, the radio button round, no outline; off a light grey, on (and
 // mixed) the accent with a white mark. The radius and the marks are fitted
 // to mac-reference/{checkbox,radio}-*.2x.png, in points of the 16-point box:
 // a circular radius of 5.5 comes closest to macOS's continuous corners
-// (measured 4.5 to 5 by a circle fit, section 1).
+// (measured 4.5 to 5 by a circle fit, docs/mac-look-masse.md section 1).
 constexpr float kMarkBoxSize = 16;
 constexpr float kCheckBoxRadius = 5.5f;
 constexpr Shade kMarkBoxOff{Hex(0xE6E6E6), Hex(0x343434)};
@@ -112,7 +113,7 @@ constexpr Shade kProgressTrackEdge{Hex(0xDFDFDF), Hex(0x383838)};
 // left of the thumb in the accent (BColorWhich::ControlMark), right of it
 // grey; the thumb a capsule, white in light mode with a soft shadow,
 // #DDDDDD in dark mode with a dark edge below. The thumb fills the frame
-// BSlider gives it (18 x 14 at the bar's thickness 6; macOS's is 20 x 16).
+// BSlider gives it, macOS's 20 x 16 at 13 pt (SliderThumbSize()).
 constexpr Shade kSliderTrack{Hex(0xE6E6E6), Hex(0x343434)};
 constexpr Shade kSliderThumb{Hex(0xFFFFFF), Hex(0xDDDDDD)};
 // The shadow, which macOS blurs, as rings of falling opacity around the
@@ -246,12 +247,11 @@ constexpr float kStepperDisabledChevronOpacity = 0.3f;
 // rounded 7, 5 pt in from the sides. The edge (mac-reference/screenshots/
 // menu.light.png, menu-dark.png, desktop-glas2-nativ.*.png, 2x): a line of
 // 0.5 pt, light black at 20 %, dark #060706, and inside it a highlight, light
-// 0.5 pt white, dark 1 pt white at 28 % (#5D615F and #666C6A over #242726);
-// what lies inside starts 1 pt in. The tint (desktop-glas2-nativ.*.png over
-// NewGUI's window, against desktop-glas2-glass.*.png, macOS's glass without
-// it): light black at 3 % (#FAFAFA becomes #F2F2F2; macOS's menu #F0F6FA to
-// #F3F9FD over white), dark white at 4 % (#1D1D1D becomes #262626; macOS's
-// #222629 to #262A2D over #1E1E1E).
+// 0.5 pt white, dark 1 pt white at 28 %; what lies inside starts 1 pt in. The
+// tint (desktop-glas2-nativ.*.png over NewGUI's window, against
+// desktop-glas2-glass.*.png, macOS's glass without it): light black at 3 %,
+// dark white at 4 %. How the values follow from the screenshots:
+// docs/mac-look-masse.md section 4.
 constexpr float kMenuRadius = 13;
 constexpr Shade kMenuEdge{Hex(0x000000, 0.2f), Hex(0x060706)};
 constexpr float kMenuEdgeLine = 0.5f;
@@ -282,7 +282,7 @@ constexpr float kMenuSelectionRadius = 7;
 // menu's outer edge): rows of 24 pt, the label 25.5 pt in; the check mark a
 // stroke of 1.9 pt with round ends from (12, +1.2) through (14.65, +4.3) to
 // (19.4, -2.7), y from the row's middle, in the label's color (fitted to the
-// screenshot: 80 % of the pixels where either has ink agree).
+// screenshot, docs/mac-look-masse.md section 4).
 constexpr float kMenuRowHeight = 24;
 constexpr float kMenuLabelInset = 25.5f;
 constexpr gfx::Point kMenuMarkStart{12.0f, 1.2f};
@@ -302,7 +302,7 @@ constexpr float kListSelectionInset = 10;
 constexpr float kListSelectionRadius = 8.5f;
 // Two selected rows one below the other (table-inset-multi.*.2x.png): each
 // rounded on its own, the last point of the upper one white at 10 % over its
-// color (#1A74E4 on #0064E1, #1A6AD6 on #0059D1)
+// color (docs/mac-look-masse.md section 6)
 constexpr gfx::Color kJoinedRowsLine = Hex(0xFFFFFF, 0.1f);
 
 // The rows are at least 24 pt high, in every kind of list; in a list (a
@@ -358,7 +358,7 @@ constexpr float kSidebarLevelIndent = 12;
 
 // The color well (docs/mac-look-masse.md section 6, colorwell-*.*.2x.png,
 // sRGB): Default and Minimal 48 x 24, a capsule; Default with a ring of
-// 3 pt, #E6E6E6 / #343434 (the screenshots' #3E403E is tinted), the color
+// 3 pt, #E6E6E6 / #343434 (the screenshots are tinted), the color
 // inside it a capsule of 42 x 18; Minimal only the color. Expanded 72 x 24:
 // the color 47 wide, rounded 5, 1 pt of air, a button of 24 x 24, rounded 5,
 // in the button's color, with a color wheel of 16 pt in its middle (the
@@ -367,11 +367,11 @@ constexpr float kSidebarLevelIndent = 12;
 // disabled, everything at half opacity; open (Activated, the picker) the
 // ring in the check box's accent (BColorWhich::ControlMark, #0077F9 /
 // #067DFF), the expanded style's button #DFDFDF / #3A3A3A, the minimal style
-// unchanged. Not measured (pressed holds the mouse, cacheDisplay draws no
-// focus ring): pressed the ring and the button take the pressed button's
-// color, focused an edge of 2 pt in the focus ring's color (not measured);
-// the default style focused its ring in the accent, as when open
-// (desktop-fokus3-farbfeld.*.png).
+// unchanged; the default style focused its ring in the accent, as when open
+// (desktop-fokus3-farbfeld.*.png). Not measured (pressed holds the mouse,
+// cacheDisplay draws no focus ring): pressed the ring and the button take
+// the pressed button's color; the minimal and expanded styles focused an
+// edge of 2 pt in the focus ring's color.
 constexpr gfx::Size kColorWellSize{48, 24};
 constexpr gfx::Size kExpandedColorWellSize{72, 24};
 constexpr float kColorWellRingWidth = 3;
@@ -386,15 +386,13 @@ constexpr float kColorWellDisabledOpacity = 0.5f;
 constexpr Shade kColorWellButtonOpen{Hex(0xDFDFDF), Hex(0x3A3A3A)};
 
 // A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
-// section 6): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
-// sRGB; the screenshots show #E4E5E4 / #494B4A, tinted as their window's
-// background); the selected row inset and rounded as in a table, with the
-// focus #006FFB / #00A2FF (screenshots/listen-fokus-sourcelist.*.png,
-// converted from Display P3: #006DF2 / #259FFF), with another system accent
-// that one; without the focus #DADADA / #464646 (the screenshots'
-// #DADBDA / #545655 on their tinted background, the same step from the
-// list's background) with the text in the accent (#3478F6 in P3, #007AFF);
-// the latches darker than an outline view's, #656565 / #C6C6C6.
+// section 6, where the screenshots' tinted and Display-P3 values are
+// converted): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
+// sRGB); the selected row inset and rounded as in a table, with the focus
+// #006FFB / #00A2FF (screenshots/listen-fokus-sourcelist.*.png), with another
+// system accent that one; without the focus #DADADA / #464646 with the text
+// in the accent (#007AFF); the latches darker than an outline view's,
+// #656565 / #C6C6C6.
 constexpr Shade kSidebarBackground{Hex(0xE4E4E4), Hex(0x3A3A3A)};
 constexpr Shade kSidebarSelection{Hex(0x006FFB), Hex(0x00A2FF)};
 constexpr Shade kSidebarUnfocusedSelection{Hex(0xDADADA), Hex(0x464646)};
@@ -435,7 +433,7 @@ constexpr Shade kTick{Hex(0xC1C1C1), Hex(0x525252)};
 // The heights of macOS's controls at its system font of 13 pt (metrics.txt):
 // the bezels of the push button and the popup button and the tab bar 24, the
 // text field 22 inside a ring of 1 pt. The look scales them with the plain
-// font; buttons and popup buttons add the frame for the focus ring.
+// font; each kind adds the room for its focus ring (ControlHeight()).
 constexpr float kMacFontSize = 13;
 constexpr float kBezelHeight = 24;
 constexpr float kTextFieldHeight = 24;
@@ -929,8 +927,8 @@ MacControlLook::DrawMenuBackground(DrawContext& context, gfx::Rect& rect,
 		: palette.Get(BColorWhich::MenuBackground);
 	if (fill.a > 0)
 		context.canvas.FillRRect(edged ? middle : outer, {.color = fill});
-	// inside the line, which lies over what is behind the menu, as macOS's
-	// (over the window below: #B2B2B2 over #DDDDDD); the highlight inside it
+	// inside the line, which lies over what is behind the menu, as macOS's;
+	// the highlight inside it
 	if (edged) {
 		context.canvas.FillRing(outer, middle, {.color = kMenuEdge.For(palette)});
 		context.canvas.FillRing(middle, edge, {.color = kMenuHighlight.For(palette)});
@@ -1555,7 +1553,8 @@ void
 MacControlLook::_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
 	const gfx::Radii& radii, ControlStateFlags flags, BorderFlags borders) const
 {
-	// No outline (section 2): the frame holds only the focus ring.
+	// No outline (docs/mac-look-masse.md section 2): the frame holds only the
+	// focus ring.
 	const gfx::Rect inner = Inset(rect, _ButtonFrameInset(context.text), borders);
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)
 		&& !inner.IsEmpty()) {
