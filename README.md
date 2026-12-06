@@ -55,6 +55,70 @@ bekommen nacheinander ihre macOS-Gestalt.
 | `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
 | `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/tools`) |
 
+## Übereinstimmung mit macOS
+
+Die Tests rendern jedes Teil mit Skia in doppelter Auflösung an die Stelle, an der es im Referenzbild von macOS 26 liegt,
+und vergleichen Pixel für Pixel: Ein Pixel stimmt, wenn jede Farbkomponente höchstens 6 von 255 abweicht (bei den
+Listen 2). Verglichen wird das Teil mit etwas Rand, ohne Beschriftungen (die zeichnet NewGUI, nicht der Look). Die
+Referenzbilder rendert das Werkzeug `tools/mac-reference` aus echten AppKit-Controls; wo es das nicht kann (Schatten,
+Glas, Fokusring), dienen Screenshots vom Desktop. Gemessen beim Schreiben der Tests; jeder Test verlangt eine
+Untergrenze darunter und schlägt fehl, wenn der Look sie unterschreitet.
+
+| Teil | Zustand | hell | dunkel | Was abweicht |
+|---|---|---:|---:|---|
+| Push-Button | normal, gedrückt, deaktiviert | ≥ 99,9 % | ≥ 99,9 % | |
+| | Default-Button | 99,2 % | 99,2 % | Ecken: macOS rundet stetig, der Look mit Kreisbögen |
+| | Default-Button gedrückt | 99,3 % | 99,3 % | Ecken |
+| Checkbox | aus | 100 % | 100 % | |
+| | an | 93,6 % | 93,6 % | Kanten des Häkchens (bei macOS eine Glyphe) |
+| | gemischt | 96,0 % | 96,0 % | Kanten des Strichs |
+| | deaktiviert | 97,3 % | 96,8 % | Kanten |
+| | aus gedrückt | 99,4 % | 100 % | |
+| | an gedrückt | 93,6 % | 93,9 % | Kanten des Häkchens |
+| Radio-Button | aus | 100 % | 100 % | |
+| | an | 92,9 % | 93,1 % | Kanten des Kreises vor dem Blau |
+| | an gedrückt | 92,4 % | 92,6 % | ebenso |
+| Popup-Button | normal | 98,4 % | 98,4 % | Kanten des Doppelpfeils (Glyphe) und der Ecken |
+| | deaktiviert | 98,7 % | 98,7 % | ebenso |
+| Textfeld | normal | 99,5 % | 99,2 % | Ecken |
+| Slider | Spur und Knopf | 98,7 % | 98,4 % | Ecken und Schatten des Knopfs |
+| | Teilstriche | 98,1 % | 98,1 % | Ecken der Punkte |
+| Fortschrittsbalken | | 99,3 % | 99,3 % | Enden der Kapsel |
+| Switch | an | 94,7 % | 93,6 % | weicher Schatten des Knopfs (macOS verwischt, der Look zeichnet zwei Ringe) |
+| | aus | 98,4 % | 98,6 % | |
+| | deaktiviert an / aus | 95,8 / 98,4 % | 96,9 / 98,5 % | |
+| | gedrückt (Spur) | 100 % | 100 % | |
+| Stepper | normal | 91,5 % | 91,7 % | Winkel (bei macOS Glyphen) |
+| | oben / unten gedrückt | 91,3 / 92,8 % | 91,5 / 93,1 % | ebenso |
+| | deaktiviert | 92,9 % | 93,1 % | ebenso |
+| Scrollbalken | Legacy waagrecht / senkrecht | 99,0 / 99,2 % | 95,9 / 96,5 % | dunkel: Rand um den Knopf und Schattierung des Schlitzes |
+| | über dem Inhalt | 98,8 % | 98,8 % | rundes Ende des Knopfs |
+| | über dem Inhalt, unter der Maus | 98,5 % | 98,6 % | ebenso |
+| Gruppenbox | | 99,9 % | 99,9 % | 6 bzw. 8 Pixel an den Ecken |
+| Trennlinie | | 100 % | 100 % | |
+| Tab-Ansicht | Leiste | 99,4 % | 99,4 % | Enden der Leiste und des gewählten Segments |
+| | Seiten | 99,9 % | 99,9 % | 2 bzw. 11 Pixel an den Ecken |
+| Farbfeld | Standard / minimal / erweitert | 99,0 / 97,6 / 98,9 % | 99,1 / 97,7 / 99,0 % | Rand der Kapsel |
+| | Farbkreis | 93,3 % | 90,8 % | Verlauf der Farbtöne |
+| | deaktiviert (Standard) | 99,4 % | 99,6 % | |
+| | offen (Standard) | 97,9 % | 97,9 % | |
+| Listen | Auswahl Gliederung | 100 % | 100 % | |
+| | Auswahl Tabelle ohne Fokus | 99,25 % | 99,2 % | Ecken |
+| | Auswahl Tabelle, Form (Screenshot) | 99,9 % | 99,8 % | Ecken |
+| | Winkel der Gliederung | 96,7 % | 96,6 % | Kanten (bei macOS ein Bild) |
+| | Source List: Hintergrund / Winkel | 100 / 96,7 % | 100 / 96,5 % | Kanten der Winkel |
+| | Source List: Auswahl (Screenshot) | 99,8 % | 99,8 % | |
+| | Spaltenköpfe (Chevron allein) | 99,6 % (96,5 %) | 99,6 % (96,5 %) | Kanten des Chevrons |
+| Menü | gewählte Zeile | 98,6 % | 98,6 % | runde Enden der Zeile |
+| | Schatten (Screenshot) | 96,1 % | 96,6 % | Auslauf des Schattens (macOS verwischt, der Look zeichnet 16 Ringe) |
+| | Rand über dem Glas (Screenshot) | 82,4 % | 78,1 % | macOS' Glas bricht am Rand, was dahinter liegt |
+| Fensterrahmen | Titelleiste aktiv / inaktiv | 98,4 / 99,1 % | 98,4 / 99,1 % | Ränder der Ampel-Knöpfe; ohne den Titel |
+| | Ampel-Zeichen × (Screenshot) | 99,1 % | 99,1 % | |
+
+Nicht in Prozent gemessen: der Haken in Menüs (80 % der Pixel mit Tinte in einem der Bilder stimmen überein) und die
+Lage des Winkels in Gliederungszeilen (rund 60 % Deckung der Tinte, an Haikus Stelle 0 %); die Werte stehen mit ihrer
+Herkunft in [docs/mac-look-masse.md](docs/mac-look-masse.md) und in den Tests ([tests/README.md](tests/README.md)).
+
 ## Benutzen
 
 Als Bibliothek, in einer Anwendung, die NewGUI mit `add_subdirectory()` einbindet:

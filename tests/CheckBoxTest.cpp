@@ -173,7 +173,9 @@ TEST(CheckBoxTest, MatchesTheReferenceImages)
 	// Success criteria: The box lies where the reference's does, 16 x 16 pt,
 	//   and at least 92 % of the compared pixels are within 6 of the
 	//   reference in every component. Measured: 100 % off, 97 % disabled,
-	//   96 % mixed, 93.6 % on and 92.9 % for the radio button on; the rest
+	//   96 % mixed, 93.6 % on and 92.9 % for the radio button on; pressed
+	//   99.4 / 100 % off, 93.6 / 93.9 % on, radio 92.4 / 92.6 % (light /
+	//   dark); the rest
 	//   are anti-aliased edges, of the check mark (a glyph on macOS) and of
 	//   the box, where the blue against the window shows every difference.
 	// Why it matters: The reference images are what the look imitates; this
