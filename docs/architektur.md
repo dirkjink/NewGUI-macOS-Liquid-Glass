@@ -193,7 +193,7 @@ fragt sie über `LookRegistry::Current()` den aktuellen Look nach seinen Farben:
 Systemfarben von macOS 26. Rollen, die nicht gemessen wurden, behalten Haikus Farbe. Bringt das System eine
 Akzentfarbe mit, übernehmen die Akzentrollen sie (Häkchen, Fortschritt, Fokus, Auswahl). Mit
 `BApplication::SetAccentColor(BAccentColor::Look)` behält die Anwendung stattdessen die gemessenen Farben des
-Looks. Diesen Schalter bringt NewGUI #339; im Code steht er erst nach dem Submodul-Bump.
+Looks, ohne Code-Änderung mit `NGUI_ACCENT_COLOR=look`.
 
 ### 4.4 Menüs über Glas
 
