@@ -65,6 +65,9 @@ constexpr float kButtonSize = 14;
 // close button (9)
 constexpr float kMinTitleBarWidth = 78;
 constexpr float kButtonRing = 0.5f;
+constexpr float kCloseCentreX = 16;
+constexpr float kMinimizeCentreX = 39;
+constexpr float kZoomCentreX = 62;
 constexpr float kButtonCentreY = 16;
 struct ButtonColors {
 	Shade	fill;
@@ -451,13 +454,13 @@ MacWindowDecorator::_ButtonCircle(Region button) const
 	float centreX = 0;
 	switch (button) {
 		case Region::CloseButton:
-			centreX = 16;
+			centreX = kCloseCentreX;
 			break;
 		case Region::MinimizeButton:
-			centreX = 39;
+			centreX = kMinimizeCentreX;
 			break;
 		case Region::ZoomButton:
-			centreX = 62;
+			centreX = kZoomCentreX;
 			break;
 		default:
 			return {0, 0, 0, 0};
