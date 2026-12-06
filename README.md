@@ -105,6 +105,7 @@ Untergrenze darunter und schlägt fehl, wenn der Look sie unterschreitet.
 | Listen | Auswahl Gliederung | 100 % | 100 % | |
 | | Auswahl Tabelle ohne Fokus | 99,25 % | 99,2 % | Ecken |
 | | Auswahl Tabelle, Form (Screenshot) | 99,9 % | 99,8 % | Ecken |
+| | zwei gewählte Zeilen hintereinander | 98,8 % | 98,8 % | Ecken; die Fuge zwischen ihnen 327 bzw. 328 von 328 Pixeln |
 | | Winkel der Gliederung | 96,7 % | 96,6 % | Kanten (bei macOS ein Bild) |
 | | Source List: Hintergrund / Winkel | 100 / 96,7 % | 100 / 96,5 % | Kanten der Winkel |
 | | Source List: Auswahl (Screenshot) | 99,8 % | 99,8 % | |
