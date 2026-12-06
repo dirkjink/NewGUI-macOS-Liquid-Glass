@@ -20,9 +20,12 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include <ngui/gfx/Canvas.h>
 #include <ngui/gfx/DisplayList.h>
+#include <ngui/test/LookCalls.h>
 
 #include "FuzzTarget.h"
 
@@ -146,7 +149,7 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 		const auto flags = ControlStateFlags::FromRaw(input.Bits());
 		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
 		const BOrientation orientation = input.Orientation();
-		switch ((method & 0x7f) % 48) {
+		switch ((method & 0x7f) % 49) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
 				MACLOOK_FUZZ_CHECK(IsFinite(rect));
@@ -412,6 +415,19 @@ MACLOOK_FUZZ_TARGET(LookDraw)
 				MACLOOK_FUZZ_CHECK(std::isfinite(room.left) && std::isfinite(room.top)
 					&& std::isfinite(room.right) && std::isfinite(room.bottom)
 					&& room.left >= 0 && room.top >= 0 && room.right >= 0 && room.bottom >= 0);
+				break;
+			}
+			case 47:
+			{
+				// every drawing method NewGUI's test kit lists, so that a
+				// method NewGUI adds is fuzzed without a case of its own
+				static const std::vector<test::LookCall> calls = [] {
+					std::vector<test::LookCall> all = test::EveryLookCall(*look);
+					for (test::LookCall& call : test::EveryAddedLookCall(*look))
+						all.push_back(std::move(call));
+					return all;
+				}();
+				calls[input.Byte() % calls.size()].draw(context, rect, flags);
 				break;
 			}
 			default:
