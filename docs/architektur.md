@@ -132,7 +132,9 @@ Rand, den sie verbraucht haben, damit `Draw…Background()` im Rest zeichnet (Re
 
 Der Fensterrahmen, wenn NewGUI ihn selbst zeichnet (`NGUI_WINDOW_FRAMES=look`, Abschnitt 18.9): Titelleiste mit
 den drei farbigen Knöpfen, Titel, Umriss, Schatten. `MacControlLook::CreateWindowDecorator()` erzeugt für jedes
-Fenster einen eigenen Rahmen («create» im Diagramm).
+Fenster einen eigenen Rahmen («create» im Diagramm). Den Rahmen kann eine Anwendung auch getrennt vom Look der
+Controls wählen (`NGUI_WINDOW_FRAMES=look:mac-liquid-glass`): Dann erzeugt NewGUI ihn mit diesem Look für Fenster,
+deren Controls ein anderer Look zeichnet.
 
 | Operation | Zweck |
 |---|---|
@@ -194,7 +196,9 @@ fragt sie über `LookRegistry::Current()` den aktuellen Look nach seinen Farben:
 Systemfarben von macOS 26. Rollen, die nicht gemessen wurden, behalten Haikus Farbe. Bringt das System eine
 Akzentfarbe mit, übernehmen die Akzentrollen sie (Häkchen, Fortschritt, Fokus, Auswahl). Mit
 `BApplication::SetAccentColor(BAccentColor::Look)` behält die Anwendung stattdessen die gemessenen Farben des
-Looks, ohne Code-Änderung mit `NGUI_ACCENT_COLOR=look`.
+Looks, ohne Code-Änderung mit `NGUI_ACCENT_COLOR=look`. Mit `BApplication::SetAccentColor(farbe)` oder
+`NGUI_ACCENT_COLOR=#rrggbb` gibt die Anwendung eine eigene Akzentfarbe vor (`BAccentColor::Custom`), in jedem
+Farbschema und zur Laufzeit änderbar; `Colors()` bekommt sie wie die des Systems.
 
 ### 4.4 Menüs über Glas
 
