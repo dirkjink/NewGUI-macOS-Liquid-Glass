@@ -41,6 +41,7 @@ exclude_docs: |
 
 nav:
   - Start: index.md
+  - Architektur: architektur.md
   - Maßtabelle des macOS-Looks: mac-look-masse.md
   - Desktop-Test des macOS-Looks: desktop-test-macos.md
   # The README files and the security policy stay where GitHub and the
