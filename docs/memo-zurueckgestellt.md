@@ -14,17 +14,22 @@ Wege es gibt und was vor dem Beginn zu entscheiden ist. Beide verlangen Änderun
 
 NewGUIs Fenster mit eigenem Rahmen (`BWindowFrames::Look`) und die Popups der Menüs sind transparente Fenster: Der Look
 zeichnet Schatten und runde Ecken hinein. Damit Klicks auf den Schatten an das gehen, was darunter liegt, sagt NewGUI der
-Plattform, wo das Fenster die Maus nimmt (`WindowFrameLayout::input`, Spezifikation 18.16). Unter Windows und X11 setzt
+Plattform, wo das Fenster die Maus nimmt (`WindowFrameLayout::input`, Spezifikation 18.16). Unter Windows setzt
 `ApplyInputShape()` (`src/platform/sdl3/SdlPlatform.cpp`) das mit `SDL_SetWindowShape()` um:
 
 - **Windows:** SDL macht daraus `SetWindowRgn()` (`SDL_windowsshape.c`). Eine Fensterregion beschneidet aber nicht nur die
   Maus, sondern auch das Gezeichnete. **Der Schatten wird vermutlich abgeschnitten.** Unter macOS war es dieselbe Ursache
   (SDLs Renderer maskierte das Fenster); behoben mit NewGUI #304 und dem nativen Weg in `CocoaInputShape.mm`
   (`ignoresMouseEvents`, je nach Lage der Maus umgeschaltet).
-- **X11:** SDL setzt nur die Eingabeform (`XShapeCombineMask(…, ShapeInput, …)`). Das Gezeichnete bleibt; der Schatten
-  sollte stehen bleiben. Ungeprüft.
+- **Linux (erledigt, NewGUI #347):** Die Vermutung, unter X11 bleibe der Schatten stehen, war falsch. SDL setzt dort
+  zwar nur die Eingabeform, sein Renderer maskiert das Bild beim Anzeigen aber trotzdem mit der Form
+  (`SDL_RenderApplyWindowShape()`), unter Wayland ebenso. Unter GNOME war der Schatten des Rahmens wenige Pixel außerhalb
+  rechteckig abgeschnitten (2026-12-06, über XWayland). Seit NewGUI #347 setzt NewGUI die Eingabeform unter Wayland und
+  X11 nativ (`LinuxInputShape.cpp`), ohne `SDL_SetWindowShape()`.
 
-Beobachtet ist nichts: Es gibt keinen Desktop-Test unter Windows. Der Look selbst zeichnet überall gleich (Skia).
+Unter Windows ist nichts beobachtet: Es gibt keinen Desktop-Test unter Windows. Der Look selbst zeichnet überall gleich
+(Skia). Weil SDLs Renderer unter Windows ebenso maskiert, ist der Schatten dort mit hoher Wahrscheinlichkeit
+abgeschnitten, auch ohne `SetWindowRgn()`.
 
 ### Wege
 
