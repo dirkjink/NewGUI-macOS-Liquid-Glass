@@ -159,8 +159,8 @@ TEST(TabTest, MatchesTheReferenceImages)
 	//   below the bar. The translucent track of the reference is put over the
 	//   window and the surface first.
 	// Success criteria: At least 97 % of the compared pixels are within 6 of
-	//   the reference in every component, in each part. Measured: bar 99.4 %
-	//   light and dark, the rest the ends of the bar and of the selected
+	//   the reference in every component, in each part. Measured: bar 98.85 %
+	//   light and 98.17 % dark, the rest the ends of the bar and of the selected
 	//   segment, which macOS rounds as continuous curves; pages 99.9 % (all
 	//   but 2 and 11 pixels at the corners).
 	// Why it matters: The reference images are what the look imitates; this
