@@ -337,10 +337,30 @@ jobs:
       - name: Check the C++ sources
         run: python3 .github/scripts/check-editorconfig.py
 
+  # The look as an application adds it next to its own NewGUI (README,
+  # "Benutzen"): the look must leave the application's NewGUI settings as
+  # they are, also when CMake configures a second time (tests/embedding).
+  # Configure only, NewGUI's core needs no packages.
+  embedding:
+    name: Embedding
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Configure twice
+        run: |
+          cmake -S tests/embedding -B build/embedding
+          cmake build/embedding
+
   build:
     name: Build
     if: always()
-    needs: [linux, windows, macos, asan, reproducible, test-rationale, editorconfig]
+    needs: [linux, windows, macos, asan, reproducible, test-rationale, editorconfig, embedding]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -353,8 +373,9 @@ jobs:
           REPRODUCIBLE: ${{ needs.reproducible.result }}
           RATIONALE: ${{ needs.test-rationale.result }}
           EDITORCONFIG: ${{ needs.editorconfig.result }}
+          EMBEDDING: ${{ needs.embedding.result }}
         run: |
-          echo "linux: $LINUX, windows: $WINDOWS, macos: $MACOS, asan: $ASAN, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE, editorconfig: $EDITORCONFIG"
+          echo "linux: $LINUX, windows: $WINDOWS, macos: $MACOS, asan: $ASAN, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE, editorconfig: $EDITORCONFIG, embedding: $EMBEDDING"
           test "$LINUX" = success && test "$WINDOWS" = success && test "$MACOS" = success \
             && test "$ASAN" = success && test "$REPRODUCIBLE" = success && test "$RATIONALE" = success \
-            && test "$EDITORCONFIG" = success
+            && test "$EDITORCONFIG" = success && test "$EMBEDDING" = success
