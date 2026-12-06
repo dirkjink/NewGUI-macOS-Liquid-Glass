@@ -64,6 +64,21 @@ mkdir -p "$stage/licenses"
 cp "$source/build/package/src/ngui-look-mac-liquid-glass.so" "$stage/"
 cp "$source/LICENSE" "$stage/licenses/NewGUI-macOS-Liquid-Glass.txt"
 cp "$source/external/NewGUI/LICENSE" "$stage/licenses/NewGUI.txt"
+# For which applications it fits: NewGUI's loader checks NewGUI's version
+# (major.minor) and the compiler, but the plugin runs its own copy of
+# NewGUI's code on the application's objects (Canvas, Palette, DrawContext),
+# so the application must be built from the same NewGUI commit
+# (architecture review 2026-12-06, open question 3).
+newgui=$(git -C external/NewGUI rev-parse HEAD)
+printf '%s\n' \
+	"ngui-look-mac-liquid-glass $version, built with GCC 13 and libstdc++ (x86_64 Linux)" \
+	"" \
+	"It fits applications built with GCC 13 and libstdc++ from NewGUI commit" \
+	"$newgui" \
+	"(the submodule external/NewGUI of this release). NewGUI's loader checks only" \
+	"NewGUI's version and the compiler; with another NewGUI commit, build the" \
+	"plugin from the sources instead (README.md, \"Benutzen\")." \
+	> "$stage/README.txt"
 (cd "$stage" && find . -mindepth 1 -printf '%P\0') \
 	| (cd "$stage" && pack "$name-linux-x86_64" "$out/$name-linux-x86_64.tar.gz")
 

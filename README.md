@@ -217,8 +217,11 @@ ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
 ```
 
 Als Plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (unter Windows
-`.dll`). Das Plugin muss mit demselben Compiler und derselben NewGUI-Version gebaut sein wie die
-Anwendung, sonst lehnt NewGUI es ab (`ngui::LookPluginBuildKey()`).
+`.dll`). Das Plugin muss mit demselben Compiler und demselben NewGUI-Stand (Commit) gebaut sein wie
+die Anwendung. NewGUI lehnt es ab, wenn Compiler oder NewGUI-Version (major.minor) nicht passen
+(`ngui::LookPluginBuildKey()`); den Commit prüft es nicht. Das Plugin führt aber seine eigene Kopie
+von NewGUIs Code auf den Objekten der Anwendung aus (Canvas, Palette, DrawContext), deren Aufbau sich
+vor NewGUI 1.0 auch innerhalb einer Version ändern kann.
 
 Der Look braucht nur NewGUIs Core-Profil (Konformitätsstufe C2) und läuft damit auf jedem Backend
 von NewGUI: auf Skia, dem Standard, gegen das er gemessen ist, und auf Blend2D
@@ -291,7 +294,9 @@ privat GitHub Pro.
    veröffentlichen. Der Workflow `release.yml` baut aus dem Tag und hängt an das Release:
    - `newgui-macos-liquid-glass-X.Y.Z.tar.gz`: die Quellen mit NewGUI,
    - `newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz`: das Plugin `ngui-look-mac-liquid-glass.so`
-     (Preset `package`, GCC 13) mit den Lizenzen von allem, was darin steckt,
+     (Preset `package`, GCC 13) mit den Lizenzen von allem, was darin steckt, und einer `README.txt`.
+     Sie nennt den NewGUI-Commit, zu dem es passt: Anwendungen, die mit GCC 13 und libstdc++ aus
+     demselben NewGUI-Stand gebaut sind; sonst baut man das Plugin aus den Quellen,
    - `newgui-macos-liquid-glass-X.Y.Z.spdx.json`: die SBOM,
    - `newgui-macos-liquid-glass-X.Y.Z.intoto.jsonl`: die mit Sigstore signierte SLSA-Provenance
      (siehe „Sichtbarkeit und Einstellungen des Repositorys“).

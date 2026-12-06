@@ -249,4 +249,8 @@ Added after the analysis, at the user's request; the sections above are left as 
   - `./tests/embedding/CMakeLists.txt` is an application with its own NewGUI (NewGUI's tools on, no packages needed) that fails when the look changes an `NGUI_` cache entry. Before the fix it failed on the first configure (`NGUI_BUILD_TOOLS: ON -> OFF`); after it, both configures pass.
   - The CI job "Embedding" runs it twice as part of the required check `Build`.
   - A fresh configure of the look itself still yields the same NewGUI targets (`ngui_skia`, `ngui_blend2d`, `ngui_testkit`; no NewGUI tests or tools). All 94 tests pass.
+- **Open question 3, answered by documentation:** The prebuilt plugin is meant for applications built from the same NewGUI commit as the release (the tag's submodule) with GCC 13 and libstdc++.
+  - `./README.md` ("Benutzen" and "Release") now says so and why: NewGUI's loader checks the version and the compiler, not the commit, while the plugin runs its own copy of NewGUI's code on the application's objects.
+  - `./.github/scripts/release-assets.sh` puts a `README.txt` naming that NewGUI commit into the plugin archive.
+  - A finer build key (NewGUI's commit or an ABI hash) would be a change to NewGUI's plugin mechanism. It is not made here.
 
