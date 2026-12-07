@@ -42,6 +42,7 @@ exclude_docs: |
 nav:
   - Start: index.md
   - Architektur: architektur.md
+  - Projektstruktur: project-structure.md
   - Maßtabelle des macOS-Looks: mac-look-masse.md
   - Desktop-Test des macOS-Looks: desktop-test-macos.md
   - Werkzeuge: TOOLSET.md
