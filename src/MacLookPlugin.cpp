@@ -10,7 +10,7 @@
 // with new, as NGUI_LOOK_PLUGIN() asks.
 
 
-#include <ngui/LookPlugin.h>
+#include <libngui/LookPlugin.hpp>
 
 #include "MacControlLook.h"
 

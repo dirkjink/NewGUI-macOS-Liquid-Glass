@@ -19,14 +19,14 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/FlatLook.h>
-#include <ngui/Palette.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Dump.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/GTest.h>
-#include <ngui/test/Image.h>
-#include <ngui/test/Render.h>
+#include <libngui/FlatLook.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
 
 #include "Reference.h"
 

@@ -43,18 +43,18 @@ include(MacLookCompilerOptions)
 # (tests/CrossBackendTest.cpp), and for its fuzzer NewGUI's instrumentation,
 # since the look's drawing goes on into NewGUI's looks. Normal variables,
 # which NewGUI's option()s take (CMP0077), and only to switch on: NewGUI's
-# own tests and tools stay off as for any subproject, and an application's
-# choices (e.g. -DNGUI_WITH_SKIA=ON) hold (tests/embedding/look-only).
+# own tests stay off as for any subproject, and an application's
+# choices (e.g. -DLIBNGUI_WITH_SKIA=ON) hold (tests/embedding/look-only).
 if(NOT TARGET ngui::ngui)
     if(MACLOOK_BUILD_TESTS)
-        set(NGUI_BUILD_TESTKIT ON)
-        set(NGUI_WITH_SKIA ON)
-        set(NGUI_WITH_BLEND2D ON)
+        set(LIBNGUI_BUILD_TESTKIT ON)
+        set(LIBNGUI_WITH_SKIA ON)
+        set(LIBNGUI_WITH_BLEND2D ON)
     endif()
     if(MACLOOK_FUZZING)
-        set(NGUI_FUZZING ON)
+        set(LIBNGUI_FUZZING ON)
     endif()
-    add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL)
+    add_subdirectory(external/NewGUI/libngui EXCLUDE_FROM_ALL)
 endif()
 
 add_subdirectory(src)

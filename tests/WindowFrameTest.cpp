@@ -23,22 +23,22 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Application.h>
-#include <ngui/Looper.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/Palette.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/WindowDecorator.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Dump.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/platform/HeadlessPlatform.h>
-#include <ngui/test/Driver.h>
-#include <ngui/test/GTest.h>
-#include <ngui/test/Image.h>
-#include <ngui/test/Render.h>
+#include <libngui/AppDefs.hpp>
+#include <libngui/Application.hpp>
+#include <libngui/Looper.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/platform/HeadlessPlatform.hpp>
+#include <libngui/test/Driver.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
 
 #include "Reference.h"
 

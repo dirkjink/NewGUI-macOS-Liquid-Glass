@@ -15,7 +15,7 @@
 #include <limits>
 #include <numbers>
 
-#include <ngui/FlatLook.h>
+#include <libngui/FlatLook.hpp>
 
 #include <maclook/MacLook.h>
 

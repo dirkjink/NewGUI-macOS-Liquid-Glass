@@ -7,7 +7,7 @@
 
 #include <maclook/MacLook.h>
 
-#include <ngui/Palette.h>
+#include <libngui/Palette.hpp>
 
 #include "MacColors.h"
 

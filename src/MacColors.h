@@ -13,8 +13,8 @@
 #include <cstdint>
 #include <iterator>
 
-#include <ngui/Palette.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/Palette.hpp>
+#include <libngui/gfx/Color.hpp>
 
 
 namespace maclook {

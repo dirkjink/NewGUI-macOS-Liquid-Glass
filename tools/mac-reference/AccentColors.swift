@@ -4,7 +4,7 @@
 //
 // The system's accent color and the colors macOS derives from it, light and
 // dark, as NewGUI reads them: NSColor in sRGB, each component rounded to a
-// byte (external/NewGUI/src/platform/sdl3/CocoaAccent.mm). Prints a Markdown
+// byte (external/NewGUI/libngui/libngui/platform/sdl3/CocoaAccent.mm). Prints a Markdown
 // table for docs/mac-look-masse.md, section 3.
 //
 // Usage: swift tools/mac-reference/AccentColors.swift

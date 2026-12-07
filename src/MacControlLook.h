@@ -9,9 +9,9 @@
 #include <memory>
 #include <optional>
 
-#include <ngui/ControlLook.h>
-#include <ngui/WindowDecorator.h>
-#include <ngui/gfx/RRect.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/RRect.hpp>
 
 
 namespace maclook {

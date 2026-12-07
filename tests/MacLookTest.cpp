@@ -18,12 +18,12 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/Error.h>
-#include <ngui/FlatLook.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Dump.h>
-#include <ngui/test/LookCalls.h>
+#include <libngui/Error.hpp>
+#include <libngui/FlatLook.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/test/LookCalls.hpp>
 
 
 namespace {
