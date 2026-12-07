@@ -5,7 +5,7 @@
  */
 
 
-#include "MacWindowDecorator.h"
+#include <libmaclook/private/MacWindowDecorator.hpp>
 
 #include <algorithm>
 #include <string>
@@ -14,7 +14,7 @@
 #include <libngui/TextSystem.hpp>
 #include <libngui/gfx/Canvas.hpp>
 
-#include "MacColors.h"
+#include <libmaclook/private/MacColors.hpp>
 
 
 using namespace ngui;

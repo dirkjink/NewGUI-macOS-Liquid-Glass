@@ -19,7 +19,7 @@ NewGUI als Git-Submodul (`external/NewGUI`) ein. Er hat drei Rollen, die das Dia
 | Komponente | Art | Was sie ist |
 |---|---|---|
 | **Anwendung** | fremder Code | ein Programm, das NewGUI benutzt und den macOS-Look wählt |
-| **NewGUI-macOS-Liquid-Glass** | dieses Repository | der Look als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac-liquid-glass` |
+| **NewGUI-macOS-Liquid-Glass** | dieses Repository | der Look als statische Bibliothek `maclook::maclook` und als Look-Plugin `ngui-look-mac-liquid-glass` |
 | **NewGUI** | Submodul | das Toolkit: Basisklassen der Looks, Registry, Anwendung, Zeichenschicht |
 
 Der Look hängt nur von NewGUIs **Core** ab, ohne Plattform, Backend oder Text-Subsystem. Er zeichnet
@@ -28,32 +28,36 @@ und jeder Plattform, die NewGUI hat (Abschnitt 6).
 
 ## 2. Die Komponenten
 
-### 2.1 `maclook::look`: die Bibliothek
+### 2.1 `maclook::maclook`: die Bibliothek
 
-Die statische Bibliothek enthält den ganzen Look. Eine Anwendung, die NewGUI mit `add_subdirectory()` baut,
-linkt sie direkt:
+Die Bibliothek (statisch, mit `BUILD_SHARED_LIBS` gemeinsam) enthält den ganzen Look. Sie ist das Paket
+`libmaclook/` nach dem Layout P1204R0. Eine Anwendung, die NewGUI mit `add_subdirectory()` baut, bindet das
+Paket daneben ein und linkt sie direkt:
 
 ```cmake
-target_link_libraries(app PRIVATE maclook::look)
+add_subdirectory(external/NewGUI-macOS-Liquid-Glass/libmaclook)
+target_link_libraries(app PRIVATE maclook::maclook)
 ```
 
-Bringt die Anwendung NewGUI selbst mit, benutzt der Look dieses und lässt dessen Einstellungen unverändert.
-Sonst bindet er NewGUI selbst ein und schaltet nur ein, was seine eigenen Tests brauchen (Test-Kit, Skia,
-Blend2D); die übrigen Optionen wählt die Anwendung, etwa `-DLIBNGUI_WITH_SKIA=ON`. `tests/embedding`,
-`tests/embedding/look-only` und der CI-Job „Embedding“ prüfen beide Fälle.
+Das Paket benutzt das NewGUI der Anwendung oder, für sich gebaut, ein installiertes (`find_package(libngui)`),
+und lässt dessen Einstellungen unverändert. Eine Anwendung ohne eigenes NewGUI bindet stattdessen das
+Wurzelverzeichnis ein, den Workspace: Er bringt NewGUI aus dem Submodul mit und schaltet nur ein, was die Tests
+des Looks brauchen (Test-Kit, Skia, Blend2D); die übrigen Optionen wählt die Anwendung, etwa
+`-DLIBNGUI_WITH_SKIA=ON`. `libmaclook/tests/embedding`,
+`libmaclook/tests/embedding/look-only` und der CI-Job „Embedding“ prüfen beide Fälle.
 
 | Datei | Inhalt |
 |---|---|
-| `include/maclook/MacLook.h` | die öffentliche Schnittstelle (der einzige öffentliche Header) |
-| `src/MacControlLook.h`, `.cpp` | die Klasse `MacControlLook`: alles, was Controls betrifft |
-| `src/MacWindowDecorator.h`, `.cpp` | die Klasse `MacWindowDecorator`: der Fensterrahmen |
-| `src/MacPalette.cpp` | die Systemfarben von macOS (`MacPalette()`) |
-| `src/MacColors.h` | `Shade` und `Hex()`: Farben für hell und dunkel |
+| `libmaclook/libmaclook/MacLook.hpp` | die öffentliche Schnittstelle (der einzige öffentliche Header) |
+| `libmaclook/libmaclook/MacControlLook.cpp`, `private/MacControlLook.hpp` | die Klasse `MacControlLook`: alles, was Controls betrifft |
+| `libmaclook/libmaclook/MacWindowDecorator.cpp`, `private/MacWindowDecorator.hpp` | die Klasse `MacWindowDecorator`: der Fensterrahmen |
+| `libmaclook/libmaclook/MacPalette.cpp` | die Systemfarben von macOS (`MacPalette()`) |
+| `libmaclook/libmaclook/private/MacColors.hpp` | `Shade` und `Hex()`: Farben für hell und dunkel |
 
 ### 2.2 `ngui-look-mac-liquid-glass`: das Plugin
 
 Dasselbe als ladbares Modul (`.so`, unter Windows `.dll`) für Anwendungen, die den Look nicht linken, sondern
-zur Laufzeit laden. `src/MacLookPlugin.cpp` enthält nur die Fabrik `CreatePluginLook()` und das Makro
+zur Laufzeit laden. `libmaclook/libmaclook/MacLookPlugin.cpp` enthält nur die Fabrik `CreatePluginLook()` und das Makro
 `NGUI_LOOK_PLUGIN`. Das Makro exportiert drei C-Funktionen:
 
 - `ngui_create_control_look(interfaceVersion)` erzeugt den Look, oder `nullptr`, wenn die Schnittstellenversion
@@ -61,7 +65,7 @@ zur Laufzeit laden. `src/MacLookPlugin.cpp` enthält nur die Fabrik `CreatePlugi
 - `ngui_destroy_control_look(look)` gibt ihn frei;
 - `ngui_look_plugin_build_key()` nennt Compiler und NewGUI-Version, mit denen das Plugin gebaut wurde.
 
-Das Plugin linkt `maclook::look` und `libngui` statisch («link» im Diagramm). Es hat also eine eigene Kopie von
+Das Plugin kompiliert die Quellen des Looks selbst und linkt `libngui` statisch («link» im Diagramm). Es hat also eine eigene Kopie von
 NewGUIs Code. Darum prüft NewGUI beim Laden den Build-Key und lehnt ein Plugin ab, das nicht mit demselben
 Compiler und derselben NewGUI-Version gebaut wurde. Das ist sicherer, als ein unpassendes Plugin abstürzen zu
 lassen.
@@ -85,7 +89,7 @@ Aus NewGUI zeigt das Diagramm nur die Teile, mit denen der Look zu tun hat:
 
 ### 3.1 Die öffentliche Schnittstelle (`maclook`, «utility»)
 
-`include/maclook/MacLook.h` ist alles, was eine Anwendung vom Look sieht. Die Klassen dahinter sind privat:
+`libmaclook/libmaclook/MacLook.hpp` ist alles, was eine Anwendung vom Look sieht. Die Klassen dahinter sind privat:
 
 | Element | Zweck |
 |---|---|
@@ -212,7 +216,7 @@ schiene er durch das Glas.
 Die Werte im Code sind keine Schätzungen, sondern Messungen an macOS 26. Gemessen wurde an nativen
 AppKit-Controls, die `tools/mac-reference/` auf einem Mac rendert, und an Bildschirmfotos echter Fenster.
 
-- Jedes Maß ist eine benannte Konstante in `src/MacControlLook.cpp` oder `src/MacWindowDecorator.cpp`. Im
+- Jedes Maß ist eine benannte Konstante in `libmaclook/libmaclook/MacControlLook.cpp` oder `libmaclook/libmaclook/MacWindowDecorator.cpp`. Im
   Kommentar darüber stehen das Referenzbild und der Abschnitt der Maßtabelle (`docs/mac-look-masse.md`).
 - Werte, die nicht gemessen werden konnten, sind im Kommentar mit „Not measured“ markiert und bleiben so auffindbar.
 - Die Übereinstimmung mit macOS steht je Teil im README, im Durchschnitt 97,40 %.
@@ -221,14 +225,14 @@ AppKit-Controls, die `tools/mac-reference/` auf einem Mac rendert, und an Bildsc
 
 | Ziel | braucht |
 |---|---|
-| `maclook::look`, Plugin | nur NewGUIs Core (`ngui::ngui`), ohne Fremdbibliotheken |
+| `maclook::maclook`, Plugin | nur NewGUIs Core (`ngui::ngui`), ohne Fremdbibliotheken |
 | Tests | zusätzlich GoogleTest, libpng, Skia und Blend2D (vcpkg-Feature `tests`) |
 
 Weil der Look nur Operationen des Core-Profils benutzt, läuft er auf beiden Backends von NewGUI:
 
 - **Skia** ist der Standard und das, wogegen gemessen wurde. Nur Skia kann auch auf der Grafikkarte zeichnen und
   in linearem Licht mischen.
-- **Blend2D** (`NGUI_BACKEND=blend2d`) zeichnet nur auf der CPU. `tests/CrossBackendTest.cpp` vergleicht jede
+- **Blend2D** (`NGUI_BACKEND=blend2d`) zeichnet nur auf der CPU. `libmaclook/tests/blend2d/CrossBackendTest.cpp` vergleicht jede
   Zeichenmethode in jedem Zustand und den Fensterrahmen auf beiden Backends. Sie unterscheiden sich nur in der
   Glättung runder Kanten.
 
@@ -236,12 +240,12 @@ Weil der Look nur Operationen des Core-Profils benutzt, läuft er auf beiden Bac
 
 | Absicherung | Was sie prüft |
 |---|---|
-| Referenzvergleiche (`tests/*Test.cpp`, `tests/Reference.h`) | die Controls gegen die macOS-Bilder in `mac-reference/`, mit Toleranz |
-| Bild-Snapshots (`tests/snapshots/`) | ganze Szenen im Fenster gegen eingecheckte Bilder, damit sich nichts unbemerkt ändert |
+| Referenzvergleiche (`libmaclook/tests/*/*Test.cpp`, `libmaclook/tests/support/Reference.hpp`) | die Controls gegen die macOS-Bilder in `mac-reference/`, mit Toleranz |
+| Bild-Snapshots (`libmaclook/tests/snapshots/`) | ganze Szenen im Fenster gegen eingecheckte Bilder, damit sich nichts unbemerkt ändert |
 | `MacLookTest` | Identität, Registrierung, Laden als Plugin, und dass jede Methode zeichnet oder an den flachen Look abgibt |
-| Fuzzing (`tests/fuzz/`) | jede Zeichenmethode und der Fensterrahmen mit beliebigen Rechtecken und Zuständen, nachts mit Sanitizern |
+| Fuzzing (`libmaclook/libmaclook/*.fuzz.cpp`, Korpora in `libmaclook/fuzz/`) | jede Zeichenmethode und der Fensterrahmen mit beliebigen Rechtecken und Zuständen, nachts mit Sanitizern |
 | `CrossBackendTest` | gleiches Aussehen auf Skia und Blend2D |
-| CI (`Build`) | Linux mit GCC und Clang, Windows mit MSVC, macOS mit Apple Clang, AddressSanitizer, reproduzierbarer Build, die Regeln aus `.editorconfig`, die Einbindung neben dem NewGUI einer Anwendung (`tests/embedding`) |
+| CI (`Build`) | Linux mit GCC und Clang, Windows mit MSVC, macOS mit Apple Clang, AddressSanitizer, reproduzierbarer Build, die Regeln aus `.editorconfig`, die Einbindung neben dem NewGUI einer Anwendung (`libmaclook/tests/embedding`) |
 
 ## 8. Erweitern
 

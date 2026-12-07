@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT License.
  * SPDX-License-Identifier: MIT
  *
- * Taken from NewGUI (tests/fuzz/FuzzTarget.h), in the namespace of the macOS look.
+ * Taken from NewGUI (libngui/fuzz/FuzzTarget.hpp), in the namespace of the macOS look.
  */
 #pragma once
 
@@ -21,9 +21,9 @@ namespace maclook_test {
 using FuzzFunction = void (*)(std::span<const std::uint8_t> data);
 
 
-/*!	Registers a fuzz target. Defined twice: in the regression build
-	(FuzzRegressionTest.cpp) it adds a GoogleTest test, in the libFuzzer build
-	(LibFuzzerMain.cpp) it becomes the function libFuzzer calls.
+/*!	Registers a fuzz target: LibFuzzerMain.cpp makes it the function behind
+	LLVMFuzzerTestOneInput, which libFuzzer calls in the fuzz build and
+	regression_main.cpp calls with the corpus in every test run.
 */
 class FuzzTargetRegistration {
 public:
@@ -43,7 +43,8 @@ void							FuzzCheckFailed(const char* expression,
 
 
 /*!	Defines the fuzz target \a Name; the function body follows the macro.
-	The target file is tests/fuzz/<Name>Fuzz.cpp (tests/README.md).
+	The target file is <Name>.fuzz.cpp next to the code it tests
+	(libmaclook/tests/README.md).
 */
 #define MACLOOK_FUZZ_TARGET(Name) \
 	static void MacLookFuzz##Name(std::span<const std::uint8_t> data); \

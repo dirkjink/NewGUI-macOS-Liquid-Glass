@@ -5,7 +5,7 @@
  */
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <algorithm>
 #include <cstddef>

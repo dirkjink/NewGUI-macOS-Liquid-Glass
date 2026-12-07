@@ -5,11 +5,11 @@
  */
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <libngui/Palette.hpp>
 
-#include "MacColors.h"
+#include <libmaclook/private/MacColors.hpp>
 
 
 using namespace ngui;

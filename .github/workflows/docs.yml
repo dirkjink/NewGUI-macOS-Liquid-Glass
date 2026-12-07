@@ -22,10 +22,8 @@ on:
       - "**.md"
       # The test evidence, the coverage and the code reference are generated
       # from the sources and the tests.
-      - include/**
-      - src/**
-      - tests/**
-      - cmake/**
+      - libmaclook/**
+      - mac-reference/**
       - external/NewGUI
       - CMakeLists.txt
       - CMakePresets.json
@@ -70,7 +68,7 @@ jobs:
 
       # Skia's OpenGL backend (the tests render with Skia) builds against the
       # system's headers of EGL, OpenGL and GLES. Doxygen from the signed
-      # Ubuntu archive (1.9.8 on 24.04, the minimum cmake/MacLookApiDocs.cmake
+      # Ubuntu archive (1.9.8 on 24.04, the minimum libmaclook/cmake/libmaclook-api-docs.cmake
       # asks for).
       - name: Install the GL headers and Doxygen
         run: .github/scripts/apt-install.sh libegl-dev libgl-dev libgles-dev doxygen
@@ -100,12 +98,12 @@ jobs:
         if: always()
         uses: ./.github/actions/save-vcpkg
 
-      # The look's code; the tests, NewGUI (its own site has its coverage)
-      # and the packages of vcpkg are not what it is about.
+      # The look's code; its tests and fuzz targets, NewGUI (its own site
+      # has its coverage) and the packages of vcpkg are not what it is about.
       - name: Coverage report
         run: |
           mkdir -p build/docs/coverage
-          gcovr --root . --filter 'src/' --filter 'include/' \
+          gcovr --root . --filter 'libmaclook/libmaclook/' --exclude '.*\.fuzz\.cpp$' \
             --gcov-executable gcov-13 \
             --html-details build/docs/coverage/index.html --html-title "macOS-Look – Coverage" \
             --json-summary build/docs/coverage-summary.json \
@@ -127,13 +125,13 @@ jobs:
       # A README.md becomes the index page of its folder.
       - name: Assert the generated pages made it into the site
         run: |
-          for page in tests/test-evidence project project/SECURITY project/tests project/tools/mac-reference mac-look-masse; do
+          for page in tests/test-evidence project project/SECURITY project/libmaclook/tests project/tools/mac-reference mac-look-masse; do
             test -f "site/$page/index.html" || { echo "::error::missing page: $page"; exit 1; }
           done
 
       - name: Add code reference, coverage report and badge to site
         run: |
-          cp -r build/docs/api/html site/api
+          cp -r build/docs/libmaclook/api/html site/api
           cp -r build/docs/coverage site/coverage
           python3 .github/scripts/generate-coverage-badge.py site/coverage/badge.svg build/docs/coverage-summary.json
 

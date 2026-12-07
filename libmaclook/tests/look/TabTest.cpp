@@ -13,7 +13,7 @@
 // macOS look.
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -34,7 +34,7 @@
 #include <libngui/test/Image.hpp>
 #include <libngui/test/Render.hpp>
 
-#include "Reference.h"
+#include "support/Reference.hpp"
 
 
 namespace {

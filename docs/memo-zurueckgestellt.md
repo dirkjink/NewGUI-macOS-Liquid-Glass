@@ -15,7 +15,7 @@ Wege es gibt und was vor dem Beginn zu entscheiden ist. Beide verlangen Änderun
 NewGUIs Fenster mit eigenem Rahmen (`BWindowFrames::Look`) und die Popups der Menüs sind transparente Fenster: Der Look
 zeichnet Schatten und runde Ecken hinein. Damit Klicks auf den Schatten an das gehen, was darunter liegt, sagt NewGUI der
 Plattform, wo das Fenster die Maus nimmt (`WindowFrameLayout::input`, Spezifikation 18.16). Unter Windows setzt
-`ApplyInputShape()` (`src/platform/sdl3/SdlPlatform.cpp`) das mit `SDL_SetWindowShape()` um:
+`ApplyInputShape()` (`libngui/libngui/platform/sdl3/SdlPlatform.cpp`) das mit `SDL_SetWindowShape()` um:
 
 - **Windows:** SDL macht daraus `SetWindowRgn()` (`SDL_windowsshape.c`). Eine Fensterregion beschneidet aber nicht nur die
   Maus, sondern auch das Gezeichnete. **Der Schatten wird vermutlich abgeschnitten.** Unter macOS war es dieselbe Ursache
@@ -45,7 +45,7 @@ Wert für „durchlässig“.
 | C | nichts ändern, Schatten unter Windows abschalten (`MenuShadowInsets()` und Rahmen-Schatten nur, wo die Plattform es kann) | keiner | – | Rückfall, falls A und B scheitern |
 
 **Empfehlung:** A zuerst (behebt das Sichtbare), B danach, wenn A sich bewährt. Beides gehört in NewGUI
-(`src/platform/sdl3/`, eine `WinInputShape.cpp` neben `CocoaInputShape.mm`), mit Spezifikation 18.16 und einem Eintrag im
+(`libngui/libngui/platform/sdl3/`, eine `WinInputShape.cpp` neben `CocoaInputShape.mm`), mit Spezifikation 18.16 und einem Eintrag im
 ADR zu runden Ecken und Schatten (ADR-114).
 
 ### Prüfen

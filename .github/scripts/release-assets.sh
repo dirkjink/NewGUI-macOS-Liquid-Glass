@@ -51,17 +51,17 @@ trap 'rm -rf "$work"' EXIT
 for dir in "$work/a/maclook" "$work/b/other/place/maclook"; do
 	mkdir -p "$dir"
 	tar -xzf "$out/$name.tar.gz" -C "$dir" --strip-components=1
-	(cd "$dir" && cmake --preset package > /dev/null && cmake --build --preset package)
+	(cd "$dir" && cmake --workflow --preset package > /dev/null)
 done
-cmp "$work/a/maclook/build/package/src/ngui-look-mac-liquid-glass.so" \
-	"$work/b/other/place/maclook/build/package/src/ngui-look-mac-liquid-glass.so"
+cmp "$work/a/maclook/build/package/libmaclook/ngui-look-mac-liquid-glass.so" \
+	"$work/b/other/place/maclook/build/package/libmaclook/ngui-look-mac-liquid-glass.so"
 
 # Beside the plugin: the licenses of everything in it - the look's and
 # NewGUI's (the look needs no vcpkg port)
 source="$work/a/maclook"
 stage="$work/stage"
 mkdir -p "$stage/licenses"
-cp "$source/build/package/src/ngui-look-mac-liquid-glass.so" "$stage/"
+cp "$source/build/package/libmaclook/ngui-look-mac-liquid-glass.so" "$stage/"
 cp "$source/LICENSE" "$stage/licenses/NewGUI-macOS-Liquid-Glass.txt"
 cp "$source/external/NewGUI/LICENSE" "$stage/licenses/NewGUI.txt"
 # For which applications it fits: NewGUI's loader checks NewGUI's version

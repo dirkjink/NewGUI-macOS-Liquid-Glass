@@ -3,15 +3,18 @@
  * Distributed under the terms of the MIT License.
  * SPDX-License-Identifier: MIT
  *
- * Taken from NewGUI (tests/fuzz/LibFuzzerMain.cpp), in the namespace of the macOS look.
+ * Taken from NewGUI (libngui/fuzz/LibFuzzerMain.cpp), in the namespace of the macOS look.
  */
 
 
-// Entry point of a libFuzzer executable: one per fuzz target, built from the
-// target file and this file (MACLOOK_FUZZING, Clang only).
+// libFuzzer's entry point LLVMFuzzerTestOneInput for one fuzz target, built
+// from the target file and this file (../CMakeLists.txt,
+// libmaclook_add_fuzz_target): with libFuzzer in the fuzz build
+// (LIBMACLOOK_FUZZING, Clang only), with regression_main.cpp in every test run.
+// A broken invariant aborts, which is a finding there and a failed test here.
 
 
-#include "FuzzTarget.h"
+#include "FuzzTarget.hpp"
 
 #include <cstddef>
 #include <cstdint>

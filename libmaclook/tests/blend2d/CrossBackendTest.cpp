@@ -12,7 +12,7 @@
 // be equal pixel for pixel.
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <functional>
 #include <string>

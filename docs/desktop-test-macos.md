@@ -826,7 +826,7 @@ wie erwartet (die Abdunklung ist ungemessen), Zeilenauswahl blau, eckig, mit wei
 - Verschieben an der Titelleiste: ohne Artefakte (hell bestätigt; dunkel nicht ausdrücklich gemeldet).
 - Vergrößern an der rechten unteren Ecke: das Fenster lässt sich **nicht** vergrößern. Der grüne Knopf der Ampel
   vergrößert nur in der Höhe, nicht in der Breite. Mögliche Ursache (nicht geprüft, nicht geändert): Die Fläche zum
-  Vergrößern ist im Look nur 3 pt groß (`src/MacWindowDecorator.cpp`, `kResizeCorner`).
+  Vergrößern ist im Look nur 3 pt groß (`libmaclook/libmaclook/MacWindowDecorator.cpp`, `kResizeCorner`).
 
 ### 9 Sonst Auffälliges
 

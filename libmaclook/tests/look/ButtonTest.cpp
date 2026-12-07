@@ -11,7 +11,7 @@
 // images of mac-reference/ (docs/mac-look-masse.md).
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -28,7 +28,7 @@
 #include <libngui/test/Image.hpp>
 #include <libngui/test/Render.hpp>
 
-#include "Reference.h"
+#include "support/Reference.hpp"
 
 
 namespace {

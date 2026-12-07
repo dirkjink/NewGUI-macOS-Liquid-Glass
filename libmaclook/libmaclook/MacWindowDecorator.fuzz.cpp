@@ -11,7 +11,7 @@
 // is asked about.
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -21,7 +21,7 @@
 #include <libngui/WindowDecorator.hpp>
 #include <libngui/gfx/Canvas.hpp>
 
-#include "FuzzTarget.h"
+#include "FuzzTarget.hpp"
 
 
 namespace {
@@ -92,7 +92,7 @@ IsEmpty(const gfx::Rect& rect)
 } // namespace
 
 
-MACLOOK_FUZZ_TARGET(WindowFrame)
+MACLOOK_FUZZ_TARGET(MacWindowDecorator)
 {
 	// What is tested: The macOS look's window frame with an arbitrary
 	//   window look, flags, content size (also negative or huge), focus,

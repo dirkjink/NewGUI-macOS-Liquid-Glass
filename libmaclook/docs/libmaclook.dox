@@ -6,11 +6,12 @@
 	wie macOS 26 (Liquid Glass) zeichnet. Diese Referenz umfasst seinen ganzen
 	Code:
 
-	- <b>include/maclook/MacLook.h</b>: maclook::CreateMacLook() und
-	  maclook::RegisterMacLook(), für Anwendungen, die die statische
-	  Bibliothek <code>maclook::look</code> linken;
-	- <b>src</b>: der Look (maclook::MacControlLook) und das Look-Plugin
-	  <code>ngui-look-mac-liquid-glass</code>.
+	- <b>libmaclook/MacLook.hpp</b>: maclook::CreateMacLook(),
+	  maclook::RegisterMacLook() und maclook::MacPalette(), für Anwendungen,
+	  die die Bibliothek <code>maclook::maclook</code> linken, und
+	  <b>libmaclook/Version.hpp</b>, die Version des Looks;
+	- <b>libmaclook/</b>: der Look (maclook::MacControlLook), der Fensterrahmen
+	  und das Look-Plugin <code>ngui-look-mac-liquid-glass</code>.
 
 	Was noch nicht in macOS-Gestalt gezeichnet wird, zeichnet NewGUIs flacher
 	Look; seine Dokumentation steht in NewGUIs Code-Referenz.

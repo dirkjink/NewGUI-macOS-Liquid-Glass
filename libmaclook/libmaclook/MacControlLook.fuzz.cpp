@@ -12,7 +12,7 @@
 // used up.
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -27,7 +27,7 @@
 #include <libngui/gfx/DisplayList.hpp>
 #include <libngui/test/LookCalls.hpp>
 
-#include "FuzzTarget.h"
+#include "FuzzTarget.hpp"
 
 
 namespace {
@@ -110,7 +110,7 @@ IsFinite(const gfx::Rect& rect)
 } // namespace
 
 
-MACLOOK_FUZZ_TARGET(LookDraw)
+MACLOOK_FUZZ_TARGET(MacControlLook)
 {
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over

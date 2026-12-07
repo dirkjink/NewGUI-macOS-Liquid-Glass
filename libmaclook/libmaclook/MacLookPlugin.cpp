@@ -12,7 +12,7 @@
 
 #include <libngui/LookPlugin.hpp>
 
-#include "MacControlLook.h"
+#include <libmaclook/private/MacControlLook.hpp>
 
 
 namespace {

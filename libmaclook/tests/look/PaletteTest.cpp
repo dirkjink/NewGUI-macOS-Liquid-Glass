@@ -10,7 +10,7 @@
 // to the application.
 
 
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 #include <optional>
 #include <string>

@@ -15,6 +15,8 @@
 #include <libngui/Palette.hpp>
 #include <libngui/gfx/Color.hpp>
 
+#include <libmaclook/export.hpp>
+
 
 namespace maclook {
 
@@ -34,12 +36,12 @@ inline constexpr std::string_view kMacLookId = "mac-liquid-glass";
 	look does (ngui::CreateFlatLook()), so it needs conformance level C2 for
 	the flat look's linear gradients.
 */
-std::shared_ptr<const ngui::ControlLook> CreateMacLook();
+LIBMACLOOK_EXPORT std::shared_ptr<const ngui::ControlLook> CreateMacLook();
 
 
 /*!	Registers the macOS look in \a registry under kMacLookId; false if the
 	id is taken (ngui::LookRegistry::Register()). */
-bool RegisterMacLook(ngui::LookRegistry& registry);
+LIBMACLOOK_EXPORT bool RegisterMacLook(ngui::LookRegistry& registry);
 
 
 /*!	The system colors of macOS 26, light or \a dark (docs/mac-look-masse.md,
@@ -55,7 +57,7 @@ bool RegisterMacLook(ngui::LookRegistry& registry);
 	The macOS look supplies these as its colors (ControlLook::Colors(),
 	NewGUI specification 18.10): while it is the application's look, they
 	are the application's palette. */
-ngui::Palette MacPalette(bool dark,
+LIBMACLOOK_EXPORT ngui::Palette MacPalette(bool dark,
 	const std::optional<ngui::gfx::Color>& accent = std::nullopt);
 
 

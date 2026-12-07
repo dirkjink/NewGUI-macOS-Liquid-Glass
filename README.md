@@ -3,6 +3,9 @@
 [![Build](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/build.yml)
 [![Docs](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/docs.yml)
 [![Fuzz](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/fuzz.yml/badge.svg)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/fuzz.yml)
+[![CodeQL](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/codeql.yml)
+[![Coverage](https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/coverage/badge.svg)](https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/coverage/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/NewGUI-macOS-Liquid-Glass/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/NewGUI-macOS-Liquid-Glass)
 
 Ein Look für [NewGUI](https://github.com/dirkjink/NewGUI), das plattformübergreifende UI-Toolkit
 nach dem Vorbild von Haikus Interface Kit: Er zeichnet die Controls wie macOS 26 (Liquid Glass).
@@ -56,11 +59,19 @@ teilen können. In macOS-Gestalt zeichnet er bisher:
 Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`); die Controls
 bekommen nacheinander ihre macOS-Gestalt.
 
+Das Repository ist ein Workspace nach dem kanonischen Projektlayout
+[P1204R0](https://wg21.link/P1204R0), aufgesetzt nach der Vorlage
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical) wie NewGUI: Das oberste
+`CMakeLists.txt` setzt das Paket `libmaclook` mit NewGUI zusammen; das Paket baut auch für sich,
+gegen ein installiertes NewGUI.
+
 | Teil | Inhalt |
 |---|---|
-| `include/maclook/MacLook.h` | `maclook::CreateMacLook()`, `maclook::RegisterMacLook()` und `maclook::MacPalette()` |
-| `src/` | der Look (`MacControlLook`) als statische Bibliothek `maclook::look` und als Look-Plugin `ngui-look-mac-liquid-glass` |
-| `tests/` | GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft, die Fuzz-Ziele ([tests/README.md](tests/README.md)) |
+| `libmaclook/` | das Bibliothekspaket: der Look als Bibliothek `maclook::maclook` und als Look-Plugin `ngui-look-mac-liquid-glass` (`maclook::plugin`) |
+| `libmaclook/libmaclook/MacLook.hpp` | die öffentliche Schnittstelle: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()` und `maclook::MacPalette()` |
+| `libmaclook/libmaclook/` | die Quellen des Looks (`MacControlLook`, `MacWindowDecorator`, `MacPalette`), die internen Header in `private/` und die Fuzz-Ziele `*.fuzz.cpp` neben dem Code |
+| `libmaclook/tests/` | die Funktionstests: GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft ([libmaclook/tests/README.md](libmaclook/tests/README.md)) |
+| `libmaclook/fuzz/` | das Gerüst der Fuzz-Ziele und ihre Korpora |
 | `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |
 | `mac-reference/` | die Referenzbilder und Messwerte der nativen Controls, aus denen die Maßtabelle stammt |
 | `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
@@ -206,19 +217,23 @@ Die Zahlen sagen also, wie viele Pixel praktisch gleich sind, nicht, ob ein Teil
 
 Die Lage des Winkels in Gliederungszeilen ist nicht als Anteil gleicher Pixel gemessen, sondern als Deckung der Tinte
 (rund 60 %, an Haikus Stelle 0 %) und fehlt deshalb in der Tabelle. Herkunft und Einzelheiten der Werte stehen in
-[docs/mac-look-masse.md](docs/mac-look-masse.md) und in den Tests ([tests/README.md](tests/README.md)).
+[docs/mac-look-masse.md](docs/mac-look-masse.md) und in den Tests ([libmaclook/tests/README.md](libmaclook/tests/README.md)).
 
 ## Benutzen
 
 Als Bibliothek, in einer Anwendung, die NewGUI mit `add_subdirectory()` einbindet:
 
 ```cmake
-add_subdirectory(external/NewGUI-macOS-Liquid-Glass)
-target_link_libraries(app PRIVATE maclook::look)
+add_subdirectory(external/NewGUI/libngui)
+add_subdirectory(external/NewGUI-macOS-Liquid-Glass/libmaclook)
+target_link_libraries(app PRIVATE maclook::maclook)
 ```
 
+Gegen ein installiertes NewGUI und einen installierten Look genügt `find_package(libmaclook)`. Eine
+Anwendung ohne eigenes NewGUI bindet das Wurzelverzeichnis ein (`add_subdirectory(external/NewGUI-macOS-Liquid-Glass)`), das NewGUI mitbringt.
+
 ```cpp
-#include <maclook/MacLook.h>
+#include <libmaclook/MacLook.hpp>
 
 maclook::RegisterMacLook(ngui::LookRegistry::Default());
 ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
@@ -234,47 +249,57 @@ vor NewGUI 1.0 auch innerhalb einer Version ändern kann.
 Der Look braucht nur NewGUIs Core-Profil (Konformitätsstufe C2) und läuft damit auf jedem Backend
 von NewGUI: auf Skia, dem Standard, gegen das er gemessen ist, und auf Blend2D
 (`NGUI_BACKEND=blend2d`). Ein Test vergleicht jede Zeichenmethode und den Fensterrahmen auf beiden
-(`tests/CrossBackendTest.cpp`); sie unterscheiden sich nur in der Kantenglättung.
+(`libmaclook/tests/blend2d/CrossBackendTest.cpp`); sie unterscheiden sich nur in der Kantenglättung.
 
 ## Bauen
 
 Für den Code gelten NewGUIs Konventionen ([CONVENTIONS.md](external/NewGUI/CONVENTIONS.md)):
 US-Englisch in Namen und Kommentaren, Haikus Layout, ausgeschriebene Namen, die Datei-Köpfe.
 
-CMake 3.27+, Ninja, GCC 13+, Clang 19+ oder MSVC 2022,
-[vcpkg](https://github.com/microsoft/vcpkg) mit `VCPKG_ROOT`:
+CMake 3.28+, Ninja, GCC 13+, Clang 19+ oder MSVC 2022,
+[vcpkg](https://github.com/microsoft/vcpkg) mit `VCPKG_ROOT`; die Versionen im Einzelnen in
+[docs/TOOLSET.md](docs/TOOLSET.md), vcpkg in [docs/VCPKG.md](docs/VCPKG.md):
 
 ```sh
 git submodule update --init
-cmake --preset debug
-cmake --build --preset debug
-ctest --preset debug
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev
 ```
 
-`cmake --workflow --preset ci` baut und testet in einem Schritt, mit Warnungen als Fehler. Das
-Preset `asan` baut mit AddressSanitizer und UBSan (`cmake --preset asan`,
-`cmake --build --preset asan`, `ctest --preset asan`), das Preset `fuzz` die Fuzz-Ziele mit
-libFuzzer (Clang, [tests/README.md](tests/README.md)). Das Preset `package` baut den Look, wie
-er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in
-`build/package/src/ngui-look-mac-liquid-glass.so`.
+| Preset | Wofür |
+|---|---|
+| `dev` | Entwicklung (Debug, statisch) |
+| `ci`, `ci-msvc` | `cmake --workflow --preset ci` baut und testet in einem Schritt, mit Warnungen als Fehler (Release); `ci-msvc` dasselbe mit MSVC |
+| `shared` | mit gemeinsamen Bibliotheken |
+| `multi` | Multi-Config, Debug und Release (`cmake --workflow --preset multi`) |
+| `asan` | mit AddressSanitizer und UBSan |
+| `tidy` | mit clang-tidy (`cmake --preset tidy && cmake --build --preset tidy`; CMake 3.30+) |
+| `docs` | Coverage, Testlauf mit JUnit-Ausgabe, Code-Referenz (`cmake --workflow --preset docs`) |
+| `fuzz` | die Fuzz-Ziele mit libFuzzer (Clang, [libmaclook/tests/README.md](libmaclook/tests/README.md)) |
+| `package` | der Look, wie er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in `build/package/libmaclook/ngui-look-mac-liquid-glass.so` |
 
 **CI:** Der Workflow `Build` baut und testet jede Änderung unter Linux mit GCC 13 und 14 und
-Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Preset `ci`), dazu
-mit den Sanitizern, und prüft, dass zwei Builds an verschiedenen Pfaden byte-gleich sind und
+Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Presets `ci` und
+`ci-msvc`), dazu mit den Presets `multi`, `shared`, `asan` und `tidy`, baut das Paket für sich
+gegen ein installiertes NewGUI und seine Tests gegen die Installation (Job „Standalone“), prüft
+die Rechtschreibung (codespell) und die Submodule und prüft, dass zwei Builds an verschiedenen
+Pfaden byte-gleich sind und
 der C++-Code die Regeln aus `.editorconfig` einhält (höchstens 100 Zeichen je Zeile;
 `python3 .github/scripts/check-editorconfig.py` prüft das lokal) und die Referenzbilder,
 Dokumente und Spezifikationsabschnitte, die Kommentare nennen, existieren
-(`check-comment-references.py`). Der Job „Embedding“ bindet den
-Look wie eine Anwendung neben ihr eigenes NewGUI ein (`tests/embedding`) und prüft, dass er dessen
-Einstellungen unverändert lässt, und ohne eigenes NewGUI (`tests/embedding/look-only`), wo der Look
-NewGUI mitbringt und die Anwendung dessen Optionen wählt, etwa `-DLIBNGUI_WITH_SKIA=ON`. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
+(`check-comment-references.py`). Der Job „Embedding“ bindet das
+Paket wie eine Anwendung neben ihr eigenes NewGUI ein (`libmaclook/tests/embedding`) und prüft,
+dass er dessen Einstellungen unverändert lässt, und den Workspace ohne eigenes NewGUI
+(`libmaclook/tests/embedding/look-only`), wo er NewGUI mitbringt und die Anwendung dessen
+Optionen wählt, etwa `-DLIBNGUI_WITH_SKIA=ON`. Der Build erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
 [SECURITY.md](SECURITY.md).
 
 **Doku-Site:** Der Workflow `Docs` baut sie mit `cmake --workflow --preset docs` (Coverage,
 Testlauf mit JUnit-Ausgabe, Code-Referenz) aus jedem Commit: die Projektdokumente, die
 Maßtabelle, den Test-Nachweis (jeder Test mit Ergebnis und Begründung, siehe
-[tests/README.md](tests/README.md)), den Coverage-Bericht mit Badge und die Code-Referenz
+[libmaclook/tests/README.md](libmaclook/tests/README.md)), den Coverage-Bericht mit Badge und die Code-Referenz
 (Doxygen). Von `main` wird sie nach GitHub Pages veröffentlicht
 (<https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/>); jeder Lauf hängt sie außerdem als
 Artefakt `github-pages` an.

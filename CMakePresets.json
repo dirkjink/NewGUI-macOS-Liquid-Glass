@@ -2,105 +2,203 @@
   "version": 6,
   "cmakeMinimumRequired": {
     "major": 3,
-    "minor": 25,
+    "minor": 28,
     "patch": 0
   },
   "configurePresets": [
     {
+      "name": "vcpkg",
+      "hidden": true,
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+    },
+    {
       "name": "base",
       "hidden": true,
+      "inherits": [
+        "vcpkg"
+      ],
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "installDir": "${sourceDir}/build/${presetName}-install",
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
         "VCPKG_MANIFEST_FEATURES": "tests",
-        "MACLOOK_BUILD_TESTS": "ON"
+        "CMAKE_CXX_SCAN_FOR_MODULES": "OFF"
       }
     },
     {
-      "name": "debug",
-      "displayName": "Debug",
-      "inherits": "base",
+      "name": "flags",
+      "hidden": true,
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wdate-time"
       }
     },
     {
-      "name": "release",
-      "displayName": "Release",
-      "inherits": "base",
+      "name": "dev",
+      "displayName": "Development (Debug, static)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_SHARED_LIBS": "OFF"
       }
     },
     {
-      "name": "package",
-      "displayName": "Package (Release, without tests: the look as it ships)",
-      "inherits": "base",
+      "name": "shared",
+      "displayName": "Shared libraries (Debug)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "MACLOOK_BUILD_TESTS": "OFF",
-        "VCPKG_MANIFEST_FEATURES": ""
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_SHARED_LIBS": "ON"
       }
     },
     {
       "name": "ci",
-      "displayName": "CI (warnings as errors)",
-      "inherits": "base",
+      "displayName": "CI (Release, warnings as errors)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "MACLOOK_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wdate-time -ffile-prefix-map=${sourceDir}/=",
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "OFF",
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON"
+      }
+    },
+    {
+      "name": "ci-msvc",
+      "displayName": "CI with MSVC (Release, warnings as errors)",
+      "inherits": [
+        "base"
+      ],
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc /W4",
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "OFF",
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON"
+      }
+    },
+    {
+      "name": "multi",
+      "displayName": "Multi-config (Debug and Release)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
+      "generator": "Ninja Multi-Config",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "BUILD_SHARED_LIBS": "OFF"
+      }
+    },
+    {
+      "name": "tidy",
+      "displayName": "clang-tidy (CMake 3.30 or newer)",
+      "inherits": [
+        "dev"
+      ],
+      "cacheVariables": {
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy"
       }
     },
     {
       "name": "asan",
       "displayName": "ASan and UBSan (GCC or Clang; without UBSan's vptr check, as vcpkg's Skia has no RTTI)",
-      "inherits": "base",
+      "inherits": [
+        "dev"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr -fno-sanitize-recover=undefined -fno-omit-frame-pointer",
-        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wdate-time -fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_MODULE_LINKER_FLAGS": "-fsanitize=address,undefined"
       }
     },
     {
       "name": "docs",
       "displayName": "Docs (coverage, test results, code reference)",
-      "inherits": "base",
+      "inherits": [
+        "dev"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "MACLOOK_COVERAGE": "ON",
-        "MACLOOK_BUILD_API_DOCS": "ON",
-        "MACLOOK_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wdate-time --coverage -fprofile-update=atomic",
+        "CMAKE_EXE_LINKER_FLAGS": "--coverage",
+        "CMAKE_SHARED_LINKER_FLAGS": "--coverage",
+        "CMAKE_MODULE_LINKER_FLAGS": "--coverage",
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+        "LIBMACLOOK_BUILD_API_DOCS": "ON"
       }
     },
     {
       "name": "fuzz",
       "displayName": "Fuzz (libFuzzer, ASan, UBSan; requires CC=clang CXX=clang++)",
-      "inherits": "base",
+      "inherits": [
+        "dev"
+      ],
       "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wdate-time -fsanitize=address,undefined,fuzzer-no-link -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_MODULE_LINKER_FLAGS": "-fsanitize=address,undefined",
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "MACLOOK_FUZZING": "ON",
-        "MACLOOK_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+        "BUILD_TESTING": "OFF",
+        "VCPKG_MANIFEST_FEATURES": "",
+        "LIBMACLOOK_FUZZING": "ON"
+      }
+    },
+    {
+      "name": "package",
+      "displayName": "Package (Release, without tests: the look as it ships)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "OFF",
+        "BUILD_TESTING": "OFF",
+        "VCPKG_MANIFEST_FEATURES": ""
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "debug",
-      "configurePreset": "debug"
+      "name": "dev",
+      "configurePreset": "dev"
     },
     {
-      "name": "release",
-      "configurePreset": "release"
-    },
-    {
-      "name": "package",
-      "configurePreset": "package"
+      "name": "shared",
+      "configurePreset": "shared"
     },
     {
       "name": "ci",
       "configurePreset": "ci"
+    },
+    {
+      "name": "ci-msvc",
+      "configurePreset": "ci-msvc"
+    },
+    {
+      "name": "multi-debug",
+      "configurePreset": "multi",
+      "configuration": "Debug"
+    },
+    {
+      "name": "multi-release",
+      "configurePreset": "multi",
+      "configuration": "Release"
+    },
+    {
+      "name": "tidy",
+      "configurePreset": "tidy"
     },
     {
       "name": "asan",
@@ -108,24 +206,32 @@
     },
     {
       "name": "docs",
-      "configurePreset": "docs"
-    },
-    {
-      "name": "docs-api",
       "configurePreset": "docs",
       "targets": [
-        "maclook_api_docs"
+        "all",
+        "libmaclook_api_docs"
       ]
     },
     {
       "name": "fuzz",
       "configurePreset": "fuzz"
+    },
+    {
+      "name": "package",
+      "configurePreset": "package"
     }
   ],
   "testPresets": [
     {
-      "name": "debug",
-      "configurePreset": "debug",
+      "name": "dev",
+      "configurePreset": "dev",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "shared",
+      "configurePreset": "shared",
       "output": {
         "outputOnFailure": true
       }
@@ -133,6 +239,29 @@
     {
       "name": "ci",
       "configurePreset": "ci",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ci-msvc",
+      "configurePreset": "ci-msvc",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "multi-debug",
+      "configurePreset": "multi",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "multi-release",
+      "configurePreset": "multi",
+      "configuration": "Release",
       "output": {
         "outputOnFailure": true
       }
@@ -150,13 +279,6 @@
       "output": {
         "outputOnFailure": true,
         "outputJUnitFile": "test-results.xml"
-      }
-    },
-    {
-      "name": "fuzz",
-      "configurePreset": "fuzz",
-      "output": {
-        "outputOnFailure": true
       }
     }
   ],
@@ -179,6 +301,48 @@
       ]
     },
     {
+      "name": "ci-msvc",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "ci-msvc"
+        },
+        {
+          "type": "build",
+          "name": "ci-msvc"
+        },
+        {
+          "type": "test",
+          "name": "ci-msvc"
+        }
+      ]
+    },
+    {
+      "name": "multi",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "multi"
+        },
+        {
+          "type": "build",
+          "name": "multi-debug"
+        },
+        {
+          "type": "build",
+          "name": "multi-release"
+        },
+        {
+          "type": "test",
+          "name": "multi-debug"
+        },
+        {
+          "type": "test",
+          "name": "multi-release"
+        }
+      ]
+    },
+    {
       "name": "docs",
       "steps": [
         {
@@ -192,10 +356,6 @@
         {
           "type": "test",
           "name": "docs"
-        },
-        {
-          "type": "build",
-          "name": "docs-api"
         }
       ]
     },
@@ -209,10 +369,19 @@
         {
           "type": "build",
           "name": "fuzz"
+        }
+      ]
+    },
+    {
+      "name": "package",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "package"
         },
         {
-          "type": "test",
-          "name": "fuzz"
+          "type": "build",
+          "name": "package"
         }
       ]
     }

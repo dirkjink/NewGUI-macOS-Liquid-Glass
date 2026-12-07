@@ -33,7 +33,7 @@ RAW_URL = "https://raw.githubusercontent.com/dirkjink/NewGUI-macOS-Liquid-Glass/
 DOCUMENTS = [
     "README.md",
     "SECURITY.md",
-    "tests/README.md",
+    "libmaclook/tests/README.md",
     "tools/mac-reference/README.md",
 ]
 # Inline Markdown links and images: [text](target) - the target without a
