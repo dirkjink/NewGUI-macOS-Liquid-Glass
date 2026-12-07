@@ -1,0 +1,447 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The drawing methods of the macOS look with what a view hands them: any
+// rectangle, state, border sides, orientation and label. The input is read
+// as a sequence of calls: a byte chooses the method (its high bit the dark
+// palette), the bytes after it its arguments (FuzzInput), until the input is
+// used up.
+
+
+#include <libmaclook/MacLook.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <optional>
+#include <cstdint>
+#include <span>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/DisplayList.hpp>
+#include <libngui/test/LookCalls.hpp>
+
+#include "FuzzTarget.hpp"
+
+
+namespace {
+
+
+using namespace ngui;
+
+
+// Reads the arguments from the input; past its end, every value is 0.
+class FuzzInput {
+public:
+	explicit FuzzInput(std::span<const std::uint8_t> data)
+		:
+		fData(data)
+	{
+	}
+
+	bool AtEnd() const { return fData.empty(); }
+
+	std::uint8_t Byte()
+	{
+		if (fData.empty())
+			return 0;
+		const std::uint8_t byte = fData.front();
+		fData = fData.subspan(1);
+		return byte;
+	}
+
+	std::uint32_t Bits()
+	{
+		std::uint32_t bits = 0;
+		for (int i = 0; i < 4; i++)
+			bits = (bits << 8) | Byte();
+		return bits;
+	}
+
+	// 0 to 1, in steps of 1/255.
+	float Unit() { return static_cast<float>(Byte()) / 255.0f; }
+
+	// A coordinate in quarter points, -4096 to +4096: views have any size,
+	// also an empty or inverted one.
+	float Coordinate()
+	{
+		const auto raw = static_cast<std::int16_t>((Byte() << 8) | Byte());
+		return static_cast<float>(raw) / 8.0f;
+	}
+
+	gfx::Rect Rect() { return {Coordinate(), Coordinate(), Coordinate(), Coordinate()}; }
+
+	gfx::Color Color()
+	{
+		return {Unit(), Unit(), Unit(), Unit()};
+	}
+
+	BOrientation Orientation()
+	{
+		return Byte() % 2 == 0 ? BOrientation::Horizontal : BOrientation::Vertical;
+	}
+
+	// Up to 32 bytes as they come: labels are UTF-8 from anywhere, valid
+	// or not.
+	std::string_view Label()
+	{
+		const std::size_t length = std::min<std::size_t>(Byte() % 33, fData.size());
+		const std::string_view label(reinterpret_cast<const char*>(fData.data()), length);
+		fData = fData.subspan(length);
+		return label;
+	}
+
+private:
+	std::span<const std::uint8_t> fData;
+};
+
+
+bool
+IsFinite(const gfx::Rect& rect)
+{
+	return std::isfinite(rect.x0) && std::isfinite(rect.y0) && std::isfinite(rect.x1)
+		&& std::isfinite(rect.y1);
+}
+
+
+} // namespace
+
+
+MACLOOK_FUZZ_TARGET(MacControlLook)
+{
+	// What is tested: The drawing methods of the macOS look (frames,
+	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
+	//   the content, sliders, tabs and their content, switches, steppers,
+	//   menus with their rows, check marks and shadow, the rows of lists and
+	//   the latches of outline lists and the layout of their rows, of every
+	//   kind of list including the sidebars with their background, color
+	//   wells in their three styles, the group's and menu bar's
+	//   backgrounds, labels) and its metrics and sizes, in any order, light
+	//   and dark, with arbitrary rectangles, states, border sides, colors,
+	//   orientations, opacities and labels.
+	// Success criteria: No call crashes or runs into undefined behavior
+	//   (ASan, UBSan); every rectangle a frame or background method leaves is
+	//   finite, as is an outline row's layout of a finite row, the menu's
+	//   shadow insets and item margins are finite and not
+	//   negative, and the canvas finishes into a display list.
+	// Why it matters: Views hand the look their bounds and state as they are,
+	//   also empty, inverted or huge ones, and labels in any bytes; the look
+	//   draws in every window of an application, so one bad rectangle must
+	//   not take the application down.
+	static const auto look = maclook::CreateMacLook();
+
+	FuzzInput input(data);
+	gfx::Canvas canvas({0, 0, 256, 256});
+	const gfx::Caps caps;
+	static const Palette light = maclook::MacPalette(false);
+	static const Palette dark = maclook::MacPalette(true);
+	DrawContext lightContext{canvas, caps, light, TextSystem::Default(), 1};
+	DrawContext darkContext{canvas, caps, dark, TextSystem::Default(), 1};
+
+	while (!input.AtEnd()) {
+		const std::uint8_t method = input.Byte();
+		DrawContext& context = (method & 0x80) != 0 ? darkContext : lightContext;
+		gfx::Rect rect = input.Rect();
+		const gfx::Color base = input.Color();
+		const auto flags = ControlStateFlags::FromRaw(input.Bits());
+		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
+		const BOrientation orientation = input.Orientation();
+		switch ((method & 0x7f) % 49) {
+			case 0:
+				look->DrawButtonFrame(context, rect, base, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 1:
+				look->DrawButtonBackground(context, rect, input.Coordinate(), base, flags,
+					borders, orientation);
+				break;
+			case 2:
+				look->DrawMenuFieldFrame(context, rect, base, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 3:
+				look->DrawMenuFieldBackground(context, rect, base, input.Byte() % 2 == 0,
+					flags);
+				break;
+			case 4:
+				look->DrawCheckBox(context, rect, base, flags);
+				break;
+			case 5:
+				look->DrawRadioButton(context, rect, base, flags);
+				break;
+			case 6:
+				look->DrawScrollBarThumb(context, rect, base, flags, orientation,
+					static_cast<KnobStyle>(input.Byte() % 3));
+				break;
+			case 7:
+				look->DrawSliderBar(context, rect, base, input.Color(), input.Color(),
+					input.Unit(), flags, orientation);
+				break;
+			case 8:
+				look->DrawSliderThumb(context, rect, base, flags, orientation);
+				break;
+			case 9:
+				look->DrawActiveTab(context, rect, base, flags, borders,
+					static_cast<Border>(1u << (input.Byte() % 4)));
+				break;
+			case 10:
+				look->DrawTextControlBorder(context, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 11:
+				look->DrawStatusBar(context, rect, base, input.Color(),
+					input.Coordinate());
+				break;
+			case 12:
+				look->DrawLabel(context, input.Label(), rect, base, flags);
+				break;
+			case 13:
+				look->DrawSwitch(context, rect, base, flags);
+				break;
+			case 14:
+				look->DrawStepperButton(context, rect, base, flags,
+					static_cast<ArrowDirection>(input.Byte() % 8));
+				break;
+			case 15:
+				// opacities from -0.5 to 1.5: NewGUI gives 0 to 1
+				look->DrawOverlayScrollBar(context, rect, input.Rect(), base, flags, orientation,
+					static_cast<float>(input.Byte()) / 127.5f - 0.5f);
+				break;
+			case 16:
+				look->DrawMenuBackground(context, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 17:
+				look->DrawMenuItemBackground(context, rect, base, flags, borders);
+				break;
+			case 18:
+				look->DrawMenuShadow(context, rect);
+				break;
+			case 19:
+				look->DrawMenuBarBackground(context, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 20:
+				look->DrawTabContentFrame(context, rect, base, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 21:
+				look->DrawGroupFrame(context, rect, base, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 22:
+				look->DrawButtonWithPopUpBackground(context, rect, base, flags, borders);
+				break;
+			case 23:
+			{
+				gfx::Rect second = input.Rect();
+				look->DrawScrollBarBackground(context, rect, second, base, flags, orientation);
+				look->DrawScrollBarBorder(context, rect, base, flags, orientation);
+				break;
+			}
+			case 24:
+				look->DrawRaisedBorder(context, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 25:
+				look->DrawSliderTriangle(context, rect, base, input.Color(), flags, orientation);
+				break;
+			case 26:
+			{
+				const Insets shadow = look->MenuShadowInsets();
+				MACLOOK_FUZZ_CHECK(std::isfinite(shadow.left) && shadow.left >= 0
+					&& std::isfinite(shadow.top) && shadow.top >= 0
+					&& std::isfinite(shadow.right) && shadow.right >= 0
+					&& std::isfinite(shadow.bottom) && shadow.bottom >= 0);
+				(void)look->ControlHeight(static_cast<ControlKind>(input.Byte() % 6),
+					context.text);
+				(void)look->SliderThumbSize(context.text, orientation);
+				(void)look->SwitchSize(context.text);
+				(void)look->TextControlInsets(context.text);
+				(void)look->GroupBackground(context.palette);
+				(void)look->TabBar();
+				(void)look->MenuCornerRadius();
+				break;
+			}
+			case 27:
+				look->DrawListRow(context, rect, base, flags,
+					static_cast<ListKind>(input.Byte() % 5));
+				break;
+			case 28:
+				look->DrawDisclosure(context, rect, base, input.Byte() % 2 == 0, flags);
+				break;
+			case 29:
+				look->DrawListRowBackground(context, rect, base, flags);
+				(void)look->ListRowTextColor(context.palette, flags);
+				(void)look->ListRowsByLook();
+				break;
+			case 30:
+				look->DrawColumnTitleBackground(context, rect, base, flags);
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ColumnTitleHeight(input.Coordinate())));
+				break;
+			case 31:
+				look->DrawColumnTitleSeparator(context, rect, base, base, orientation);
+				break;
+			case 32:
+			{
+				const gfx::Rect indicator = look->SortIndicatorFrame(rect);
+				MACLOOK_FUZZ_CHECK(indicator.IsEmpty() || IsFinite(indicator));
+				look->DrawSortIndicator(context, indicator, base, input.Byte() % 2 == 0,
+					input.Byte() % 2 == 0);
+				look->DrawSortIndicator(context, rect, base, true, true);
+				break;
+			}
+			case 33:
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowHeight(input.Coordinate())));
+				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
+					static_cast<ListKind>(input.Byte() % 5))));
+				(void)look->BoldSortedColumnTitle();
+				(void)look->ColumnRowDividers();
+				{
+					const OutlineRowLayout row = look->OutlineRow(context.text, rect,
+						static_cast<std::int32_t>(input.Byte()) - 8,
+						static_cast<ListKind>(input.Byte() % 5));
+					MACLOOK_FUZZ_CHECK(!IsFinite(rect)
+						|| (IsFinite(row.latch) && std::isfinite(row.contentLeft)));
+				}
+				break;
+			case 35:
+			{
+				const Insets margins = look->MenuItemMargins(context.text);
+				for (const float margin : {margins.left, margins.top, margins.right,
+						margins.bottom}) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(margin) && margin >= 0);
+				}
+				look->DrawMenuItemMark(context, rect, base, flags);
+				if (const std::optional<gfx::Color> selection = look->TextSelectionBackground(
+						context.palette, flags)) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(selection->r) && std::isfinite(selection->g)
+						&& std::isfinite(selection->b) && std::isfinite(selection->a));
+				}
+				(void)look->HighlightsMenuFieldLabel();
+				break;
+			}
+			case 36:
+			{
+				const auto kind = static_cast<ListKind>(input.Byte() % 5);
+				if (const std::optional<gfx::Color> background = look->ListBackground(
+						context.palette, kind)) {
+					MACLOOK_FUZZ_CHECK(std::isfinite(background->r)
+						&& std::isfinite(background->g) && std::isfinite(background->b)
+						&& std::isfinite(background->a));
+				}
+				const gfx::Color text = look->ListItemTextColor(context.palette, flags, kind);
+				MACLOOK_FUZZ_CHECK(std::isfinite(text.r) && std::isfinite(text.g)
+					&& std::isfinite(text.b) && std::isfinite(text.a));
+				look->DrawListLatch(context, rect, base, input.Byte() % 2 == 0, flags, kind);
+				break;
+			}
+			case 37:
+			{
+				const auto style = static_cast<ColorWellStyle>(input.Byte() % 3);
+				const gfx::Size size = look->ColorWellSize(context.text, style);
+				MACLOOK_FUZZ_CHECK(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
+					&& size.h > 0);
+				look->DrawColorWell(context, rect, base, input.Color(), style, flags);
+				break;
+			}
+			case 38:
+			{
+				// a menu over a material (NewGUI specification 18.20)
+				const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
+					context.palette);
+				MACLOOK_FUZZ_CHECK(!tint.has_value() || tint->IsValid());
+				DrawContext glass{context.canvas, context.caps, context.palette, context.text,
+					context.scale, nullptr, true};
+				look->DrawMenuShadow(glass, rect);
+				look->DrawMenuBackground(glass, rect, base, flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			}
+			case 39:
+			{
+				// any count the application may set (BSlider::SetHashMarkCount()):
+				// at most as many dots as fit a dot's width apart along the bar,
+				// on each side (docs/assessment, finding 1)
+				gfx::Canvas marks({-1024, -1024, 1024, 1024});
+				DrawContext markContext{marks, context.caps, context.palette, context.text, 1};
+				const auto count = static_cast<std::int32_t>(input.Bits());
+				look->DrawSliderHashMarks(markContext, rect, base, count,
+					static_cast<BHashMarkLocation>(input.Byte() % 4), flags, orientation);
+				const float length = orientation == BOrientation::Horizontal
+					? rect.x1 - rect.x0 : rect.y1 - rect.y0;
+				const gfx::DisplayListRef list = marks.Finish();
+				MACLOOK_FUZZ_CHECK(list != nullptr);
+				MACLOOK_FUZZ_CHECK(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
+				break;
+			}
+			case 40:
+				look->DrawSplitter(context, rect, base, orientation, flags, borders);
+				break;
+			case 41:
+				look->DrawBorder(context, rect, base, static_cast<BBorderStyle>(input.Byte() % 3),
+					flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 42:
+				look->DrawScrollViewFrame(context, rect, input.Rect(), input.Rect(), base,
+					static_cast<BBorderStyle>(input.Byte() % 3), flags, borders);
+				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				break;
+			case 43:
+			{
+				const auto side = static_cast<Border>(1u << (input.Byte() % 4));
+				const auto index = static_cast<std::int32_t>(input.Byte() % 4);
+				look->DrawInactiveTab(context, rect, base, flags, borders, side, index, -1, 0,
+					static_cast<std::int32_t>(input.Byte() % 4));
+				break;
+			}
+			case 44:
+				look->DrawTabFrame(context, rect, base, flags, borders,
+					static_cast<BBorderStyle>(input.Byte() % 3),
+					static_cast<Border>(1u << (input.Byte() % 4)));
+				break;
+			case 45:
+				look->DrawArrowShape(context, rect, base,
+					static_cast<ArrowDirection>(input.Byte() % 8), flags,
+					static_cast<float>(input.Byte()) / 127.5f);
+				break;
+			case 46:
+			{
+				const Insets room = look->MarkFocusInsets(context.text);
+				MACLOOK_FUZZ_CHECK(std::isfinite(room.left) && std::isfinite(room.top)
+					&& std::isfinite(room.right) && std::isfinite(room.bottom)
+					&& room.left >= 0 && room.top >= 0 && room.right >= 0 && room.bottom >= 0);
+				break;
+			}
+			case 47:
+			{
+				// every drawing method NewGUI's test kit lists, so that a
+				// method NewGUI adds is fuzzed without a case of its own
+				static const std::vector<test::LookCall> calls = [] {
+					std::vector<test::LookCall> all = test::EveryLookCall(*look);
+					for (test::LookCall& call : test::EveryAddedLookCall(*look))
+						all.push_back(std::move(call));
+					return all;
+				}();
+				calls[input.Byte() % calls.size()].draw(context, rect, flags);
+				break;
+			}
+			default:
+				(void)look->FrameInsets(context.text,
+					static_cast<FrameType>(input.Byte() % 5), flags);
+				(void)look->BackgroundInsets(context.text,
+					static_cast<BackgroundType>(input.Byte() % 8), flags);
+				(void)look->ScrollBarWidth(context.text, orientation);
+				break;
+		}
+	}
+
+	MACLOOK_FUZZ_CHECK(canvas.Finish() != nullptr);
+}

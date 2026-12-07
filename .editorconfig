@@ -1,3 +1,6 @@
+# Editor settings for every file in the repository. There is no
+# .clang-format: as in NewGUI, plain clang-format cannot keep the tabular
+# class declarations of the Haiku style (external/NewGUI/CONVENTIONS.md 4.5).
 root = true
 
 [*]
@@ -7,7 +10,7 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 
 # The look's code as NewGUI's (external/NewGUI/.editorconfig): tabs
-[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm}]
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm,hpp.in,h.in}]
 indent_style = tab
 indent_size = 4
 tab_width = 4
@@ -30,7 +33,7 @@ indent_style = tab
 indent_size = 4
 tab_width = 4
 
-[{CMakeLists.txt,*.cmake}]
+[{CMakeLists.txt,*.cmake,*.cmake.in}]
 indent_style = space
 indent_size = 4
 
@@ -43,7 +46,7 @@ indent_style = space
 indent_size = 2
 
 # The fuzz corpus: inputs byte for byte
-[tests/fuzz/corpus/**]
+[**/fuzz/corpus/**]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

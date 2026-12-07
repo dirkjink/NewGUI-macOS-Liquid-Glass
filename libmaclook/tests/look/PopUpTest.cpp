@@ -1,0 +1,254 @@
+/*
+ * Copyright 2026, The NewGUI Authors. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ * SPDX-License-Identifier: MIT
+ */
+
+
+// The popup button (BMenuField) in the macOS style: DrawMenuFieldFrame() and
+// DrawMenuFieldBackground(), as recorded drawing commands and rendered by
+// Skia against the reference images of mac-reference/
+// (docs/mac-look-masse.md).
+
+
+#include <libmaclook/MacLook.hpp>
+
+#include <cstdint>
+#include <string>
+
+#include <gtest/gtest.h>
+
+#include <libngui/Palette.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
+
+#include "support/Reference.hpp"
+
+
+namespace {
+
+
+using namespace ngui;
+using namespace maclook_test;
+
+
+// How often \a what occurs in \a text.
+int
+Count(const std::string& text, const std::string& what)
+{
+	int count = 0;
+	for (std::size_t at = text.find(what); at != std::string::npos;
+			at = text.find(what, at + 1)) {
+		count++;
+	}
+	return count;
+}
+
+
+TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
+{
+	// What is tested: DrawMenuFieldFrame() normal and focused, and the
+	//   rectangle it leaves; DrawMenuFieldBackground() with and without the
+	//   popup marker, and the overload for a menu bar's fields (borders,
+	//   no marker).
+	// Success criteria: The frame draws nothing without the focus and a ring
+	//   with it, and shrinks the rectangle by 3 on each side as the push
+	//   button's; the background fills one rounded rectangle and, with the
+	//   marker, strokes the two chevrons of the double arrow, without it none.
+	// Why it matters: BMenuField draws the frame around its menu bar and the
+	//   bar its background; the double arrow says that a click opens a list
+	//   to choose from, which a bar without marker must not claim.
+	const auto look = maclook::CreateMacLook();
+	const Palette palette = maclook::MacPalette(false);
+	const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+	const auto recorded = [&](auto draw) {
+		gfx::Canvas canvas({0, 0, 120, 40});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		draw(context);
+		return gfx::DumpText(*canvas.Finish());
+	};
+
+	gfx::Rect framed{0, 0, 100, 28};
+	const std::string plainFrame = recorded([&](DrawContext& context) {
+		look->DrawMenuFieldFrame(context, framed, base, base, {});
+	});
+	const std::string focusedFrame = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 100, 28};
+		look->DrawMenuFieldFrame(context, rect, base, base, ControlState::Focused);
+	});
+	const std::string marked = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawMenuFieldBackground(context, rect, base, true, {});
+	});
+	const std::string unmarked = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawMenuFieldBackground(context, rect, base, false, {});
+	});
+	const std::string barField = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawMenuFieldBackground(context, rect, base, {}, kAllBorders);
+	});
+
+	EXPECT_EQ(Count(plainFrame, "Fill"), 0) << plainFrame;
+	EXPECT_EQ(Count(focusedFrame, "FillRing"), 1) << focusedFrame;
+	EXPECT_EQ(framed, (gfx::Rect{3, 3, 97, 25}));
+	EXPECT_EQ(Count(marked, "FillRRect"), 1) << marked;
+	EXPECT_EQ(Count(marked, "StrokePolyline"), 2) << marked;
+	EXPECT_EQ(Count(unmarked, "StrokePolyline"), 0) << unmarked;
+	EXPECT_EQ(Count(barField, "StrokePolyline"), 0) << barField;
+}
+
+
+TEST(PopUpTest, APullDownButtonHasOneChevron)
+{
+	// What is tested: The three overloads of DrawButtonWithPopUpBackground()
+	//   (a BButton with a menu), normal, as the default button and disabled;
+	//   the overload with a radius per corner with two of them 0.
+	// Success criteria: Each fills the push button's bezel (one rounded
+	//   rectangle, 6 at the corners) and strokes one chevron pointing down,
+	//   in the control text's color, white on the default button and at 30 %
+	//   disabled (popup-disabled.*.2x.png); corners the caller makes square stay square.
+	// Why it matters: macOS's pull-down button is a push button with one
+	//   chevron; the double arrow belongs to the popup button, which shows
+	//   its choice.
+	const auto look = maclook::CreateMacLook();
+	const Palette palette = maclook::MacPalette(false);
+	const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+	const auto recorded = [&](auto draw) {
+		gfx::Canvas canvas({0, 0, 120, 40});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		draw(context);
+		return gfx::DumpText(*canvas.Finish());
+	};
+	const auto pullDown = [&](ControlStateFlags flags) {
+		return recorded([&](DrawContext& context) {
+			gfx::Rect rect{0, 0, 94, 24};
+			look->DrawButtonWithPopUpBackground(context, rect, base, flags, kAllBorders,
+				BOrientation::Horizontal);
+		});
+	};
+	const std::string normal = pullDown({});
+	const std::string defaultButton = pullDown(ControlState::DefaultButton);
+	const std::string disabled = pullDown(ControlState::Disabled);
+	const std::string radius = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawButtonWithPopUpBackground(context, rect, 4, base, {}, kAllBorders,
+			BOrientation::Horizontal);
+	});
+	const std::string corners = recorded([&](DrawContext& context) {
+		gfx::Rect rect{0, 0, 94, 24};
+		look->DrawButtonWithPopUpBackground(context, rect, 4, 0, 4, 0, base, {}, kAllBorders,
+			BOrientation::Horizontal);
+	});
+
+	EXPECT_EQ(Count(normal, "FillRRect rrect=[0 0 94 24] radii=(6 6 6 6)"), 1) << normal;
+	EXPECT_EQ(Count(normal, "StrokePolyline"), 1) << normal;
+	EXPECT_EQ(Count(defaultButton, "closed=0 color=(1 1 1 1)"), 1)
+		<< defaultButton;
+	EXPECT_EQ(Count(disabled, " 0.3)"), 1) << disabled;
+	EXPECT_EQ(Count(radius, "radii=(6 6 6 6)"), 1) << radius;
+	EXPECT_EQ(Count(corners, "radii=(6 0 0 6)"), 1) << corners;
+}
+
+
+TEST(PopUpTest, MatchesTheReferenceImages)
+{
+	// What is tested: The popup button's bezel with the double arrow,
+	//   enabled and disabled, light and dark, rendered by Skia at scale 2 in
+	//   the size and place of the reference images of macOS 26
+	//   (mac-reference/popup{,-disabled}.{light,dark}.2x.png: 94 x 24 at
+	//   (12, 12)), compared pixel by pixel around the bezel except the label
+	//   ("First", drawn by the menu field's item, not the look).
+	// Success criteria: At least 97 % of the compared pixels are within 6 of
+	//   the reference in every component. Measured: 98.4 % light and dark,
+	//   disabled 98.7 %;
+	//   the rest are the anti-aliased edges of the chevrons, which macOS draws
+	//   as a glyph, and of the corners.
+	// Why it matters: The reference images are what the look imitates; this
+	//   ties the bezel's color and radius and the arrow's place, size and
+	//   color to them.
+	const auto look = maclook::CreateMacLook();
+	for (const bool disabled : {false, true})
+	for (const bool dark : {false, true}) {
+		const std::string file = std::string(disabled ? "popup-disabled" : "popup")
+			+ (dark ? ".dark" : ".light") + ".2x.png";
+		SCOPED_TRACE(file);
+		const auto expected = ReadReference(file);
+		ASSERT_TRUE(expected.has_value()) << expected.error().message;
+		const Palette palette = maclook::MacPalette(dark);
+		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
+		const gfx::Caps caps;
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+		gfx::Rect rect{12, 12, 106, 36};
+		look->DrawMenuFieldBackground(context, rect,
+			palette.Get(BColorWhich::ControlBackground), true,
+			disabled ? ControlStateFlags{ControlState::Disabled} : ControlStateFlags{});
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+			BackgroundOf(*expected));
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+
+		// the bezel and 2 points around it, without the label
+		const Agreement agreement = Compare(*image, *expected, 6,
+			[](std::int32_t x, std::int32_t y) {
+				const bool label = x >= 40 && x < 112;
+				return x >= 20 && x < 216 && y >= 20 && y < 76 && !label;
+			});
+		EXPECT_TRUE(agreement.AtLeast(97))
+			<< agreement.matching << " of " << agreement.compared;
+	}
+}
+
+
+TEST(PopUpTest, MatchesItsSnapshot)
+{
+	// What is tested: Popup buttons - normal, focused, disabled, and a menu
+	//   field without marker - light and dark, frame and background as
+	//   BMenuField draws them, rendered by Skia at scale 1 and 2 against
+	//   PopUpTest_PopUps.mac-liquid-glass.skia.{1,2}x.png.
+	// Success criteria: Equal within the anti-aliasing tolerance.
+	// Why it matters: The reference images show one popup button; the
+	//   snapshot pins the focus ring, the disabled arrow and the field
+	//   without marker.
+	const auto look = maclook::CreateMacLook();
+	const struct {
+		ControlStateFlags	flags;
+		bool				marker;
+	} states[] = {{{}, true}, {ControlState::Focused, true}, {ControlState::Disabled, true},
+		{{}, false}};
+	gfx::Canvas canvas({0, 0, 2 * 130, 4 * 36});
+	const gfx::Caps caps;
+	for (int scheme = 0; scheme < 2; scheme++) {
+		const Palette palette = maclook::MacPalette(scheme != 0);
+		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+		const float left = static_cast<float>(scheme) * 130.0f;
+		const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+		canvas.FillRect({left, 0, left + 130, 4 * 36},
+			{.color = palette.Get(BColorWhich::PanelBackground)});
+		for (int row = 0; row < 4; row++) {
+			const float top = static_cast<float>(row) * 36.0f;
+			gfx::Rect rect{left + 16, top + 4, left + 114, top + 32};
+			look->DrawMenuFieldFrame(context, rect, base, base, states[row].flags);
+			look->DrawMenuFieldBackground(context, rect, base, states[row].marker,
+				states[row].flags);
+		}
+	}
+	const gfx::DisplayListRef list = canvas.Finish();
+
+	for (const float scale : {1.0f, 2.0f}) {
+		gfx::SkiaBackend backend;
+		const auto image = test::RenderToImage(backend, *list, scale);
+		ASSERT_TRUE(image.has_value()) << image.error().message;
+		EXPECT_IMAGE_SNAPSHOT(*image, "PopUps", {.look = "mac-liquid-glass", .backend = "skia",
+			.scale = scale, .tolerance = test::Tolerance::AntiAliased()});
+	}
+}
+
+
+} // namespace

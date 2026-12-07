@@ -45,10 +45,10 @@ Bereits umgesetzte Maßnahmen:
   begründet und befristet in `osv-scanner.toml`. Die SBOM liegt jedem Lauf als Artefakt bei.
   Dependabot schlägt Aktualisierungen der vcpkg-Baseline, des NewGUI-Submoduls, der per SHA
   gepinnten Actions und der Python-Pakete der Doku vor.
-- **Die Zeichenmethoden und der Fensterrahmen werden gefuzzt.** Das Fuzz-Ziel `LookDraw` ruft
+- **Die Zeichenmethoden und der Fensterrahmen werden gefuzzt.** Das Fuzz-Ziel `libmaclook.MacControlLook.fuzz` ruft
   die Zeichenmethoden in beliebiger Folge mit beliebigen Rechtecken, Zuständen, Farben und
-  Beschriftungen auf, `WindowFrame` gibt dem Fensterrahmen einen beliebigen Zustand (Größe, Titel,
-  Flags, Buttons) und prüft seine Geometrie (`tests/fuzz`, `tests/README.md`). Der Workflow Fuzz
+  Beschriftungen auf, `libmaclook.MacWindowDecorator.fuzz` gibt dem Fensterrahmen einen beliebigen Zustand (Größe, Titel,
+  Flags, Buttons) und prüft seine Geometrie (`libmaclook/libmaclook/*.fuzz.cpp`, `libmaclook/tests/README.md`). Der Workflow Fuzz
   untersucht beide jede Nacht mit AddressSanitizer und
   UndefinedBehaviorSanitizer, NewGUIs Code eingeschlossen; jeder Testlauf spielt die
   eingecheckten Funde erneut ab.

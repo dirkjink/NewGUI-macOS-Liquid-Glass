@@ -2,10 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "newgui-macos-liquid-glass",
   "version-semver": "0.1.0",
-  "description": "macOS look (Liquid Glass) for NewGUI. The look needs NewGUI's core only, which has no dependencies; its tests render it with Skia, as NewGUI's feature skia configures it (its vcpkg.json says why). The baseline is NewGUI's (external/NewGUI/vcpkg-configuration.json).",
+  "description": "macOS look (Liquid Glass) for NewGUI. The look needs NewGUI's core only, which has no dependencies; its tests render it with Skia, as NewGUI's feature skia configures it (its vcpkg.json says why). The registry baseline (vcpkg-configuration.json) is NewGUI's (external/NewGUI/vcpkg-configuration.json), whose overlay ports the look uses.",
   "homepage": "https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass",
   "license": "MIT",
-  "builtin-baseline": "277978ad2eddc3b05ecf288dcd33071968cd2f79",
   "dependencies": [],
   "features": {
     "tests": {

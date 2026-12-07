@@ -4,14 +4,14 @@
 # SPDX-License-Identifier: MIT
 """Check the look's C++ sources against the rules of .editorconfig.
 
-The section [*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm}] asks for tabs of width 4
+The section [*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm,hpp.in,h.in}] asks for tabs of width 4
 and at most 100 columns, the section [*] for LF line ends, a final newline
 and no trailing whitespace. Editors honor these only while one types; this
 check finds what slipped through (the code-style analysis of 2026-12-06,
 finding 11: three lines over 100 columns had reached main). It only reads,
 it changes nothing.
 
-Checked are the C++ files git tracks under src/, include/ and tests/; the
+Checked are the C++ files git tracks in the package libmaclook/; the
 copies of NewGUI's tools (tools/hey, tools/replay) are outside the build and
 stay as NewGUI has them.
 
@@ -25,9 +25,9 @@ import sys
 MAX_COLUMNS = 100
 TAB_WIDTH = 4
 PATTERNS = [
-    f"{root}/**/*.{ext}"
-    for root in ("src", "include", "tests")
-    for ext in ("c", "cc", "cpp", "cxx", "h", "hh", "hpp", "hxx", "inl", "m", "mm")
+    f"libmaclook/**/*.{ext}"
+    for ext in ("c", "cc", "cpp", "cxx", "h", "hh", "hpp", "hxx", "inl", "m", "mm",
+                "hpp.in", "h.in")
 ]
 
 

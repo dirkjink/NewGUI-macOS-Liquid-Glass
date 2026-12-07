@@ -39,12 +39,12 @@ verglichen werden. Weicht der Look ab, wird er angepasst; jeder Zustand bekommt 
 
 ## Hintergrund (bitte zuerst lesen)
 
-- `README.md`, `tests/README.md`, `docs/mac-look-masse.md` (Abschnitt 5 „Umsetzung“ mit den „Nicht gemessen“-Stellen).
+- `README.md`, `libmaclook/tests/README.md`, `docs/mac-look-masse.md` (Abschnitt 5 „Umsetzung“ mit den „Nicht gemessen“-Stellen).
 - `tools/mac-reference/README.md`, `MacReference.swift` (Controls), `MacReferenceWindow.swift` (Scrollbalken, Menü),
   `demo.sh` (Demo-Fenster für Screenshots), `analyze.py`.
-- Bestehende Referenzvergleiche als Vorbild: `tests/SwitchStepperTest.cpp`, `tests/MenuTest.cpp`,
-  `tests/ScrollBarTest.cpp` (`OverOtherContentOnlyTheThumbShows`), Hilfen in `tests/Reference.h`.
-- Der Look: `src/MacControlLook.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
+- Bestehende Referenzvergleiche als Vorbild: `libmaclook/tests/look/SwitchStepperTest.cpp`, `libmaclook/tests/look/MenuTest.cpp`,
+  `libmaclook/tests/look/ScrollBarTest.cpp` (`OverOtherContentOnlyTheThumbShows`), Hilfen in `libmaclook/tests/support/Reference.hpp`.
+- Der Look: `libmaclook/libmaclook/MacControlLook.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
   `DrawMenuBackground()`).
 - `external/NewGUI` ist ein Submodul (das Toolkit). **Nicht ändern.** Braucht der Look dort etwas, im PR beschreiben
   und aufhören.
@@ -88,13 +88,13 @@ verglichen werden. Weicht der Look ab, wird er angepasst; jeder Zustand bekommt 
 7. **Den Look nur anpassen, wo die Messung abweicht.**
    - Neue Konstanten oben in `MacControlLook.cpp`, mit Kommentar zur Quelle (Bilddatei, Wert).
    - Ziel: dieselbe Übereinstimmung wie bei den bestehenden Vergleichen, mindestens etwa 90 %.
-8. **Snapshots** (`tests/snapshots/`):
-   - Nur erneuern, wenn sich der Look sichtbar ändert: `--snapshot-dir=tests/snapshots --update-snapshots`.
+8. **Snapshots** (`libmaclook/tests/snapshots/`):
+   - Nur erneuern, wenn sich der Look sichtbar ändert: `--snapshot-dir=libmaclook/tests/snapshots --update-snapshots`.
    - Im PR nennen, welche und warum.
 9. **Dokumentation:**
    - `docs/mac-look-masse.md`: Messwerte in die Tabellen; die „Nicht gemessen“-Stellen streichen oder begründen,
      warum etwas nicht messbar war.
-   - `tests/README.md` und `tools/mac-reference/README.md` ergänzen.
+   - `libmaclook/tests/README.md` und `tools/mac-reference/README.md` ergänzen.
 
 ## Regeln
 
@@ -125,5 +125,5 @@ vergleichen nur Bilder aus `mac-reference/`, nicht das laufende System.
 - [ ] Die neuen Referenzbilder stammen von macOS 26; die bestehenden sind unverändert.
 - [ ] Jeder Zustand der Tabelle oben hat einen Referenztest, oder ist begründet als nicht messbar dokumentiert.
 - [ ] Die Schwellen liegen unter den Messwerten; die Messwerte stehen in den Testkommentaren.
-- [ ] `docs/mac-look-masse.md`, `tests/README.md` und `tools/mac-reference/README.md` sind aktuell.
+- [ ] `docs/mac-look-masse.md`, `libmaclook/tests/README.md` und `tools/mac-reference/README.md` sind aktuell.
 - [ ] CI ist grün.

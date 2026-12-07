@@ -9,7 +9,7 @@ reference image (mac-reference/...png), a document (docs/...md) and its
 section, or a section of NewGUI's specification. They are prose, so nothing
 else notices when an image is renamed or a document is renumbered (comment
 audit of 2026-12-06, finding 9). This check reads the comments of the C++
-files under src/ and include/ and reports:
+files of the package libmaclook/ (without its tests) and reports:
 
   - a file name or pattern (*.png, *.md, *.txt, with * and {a,b}) that
     matches no file below the repository, mac-reference/,
@@ -105,9 +105,10 @@ def headings(path, level):
 def main():
     sections = headings(MEASUREMENTS, 2)
     specification = headings(SPECIFICATION, 3)
-    files = subprocess.run(["git", "ls-files", "--", ":(glob)src/**", ":(glob)include/**"],
+    files = subprocess.run(["git", "ls-files", "--", ":(glob)libmaclook/libmaclook/**"],
         check=True, capture_output=True, text=True).stdout.split()
-    files = [path for path in files if path.endswith((".h", ".cpp", ".mm"))]
+    files = [path for path in files
+             if path.endswith((".hpp", ".cpp", ".mm")) and not path.endswith(".fuzz.cpp")]
     problems = []
     checked = 0
     for path in files:
