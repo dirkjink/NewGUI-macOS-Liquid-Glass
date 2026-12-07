@@ -58,7 +58,8 @@ des Looks brauchen (Test-Kit, Skia, Blend2D); die übrigen Optionen wählt die A
 
 Dasselbe als ladbares Modul (`.so`, unter Windows `.dll`) für Anwendungen, die den Look nicht linken, sondern
 zur Laufzeit laden. `libmaclook/libmaclook/MacLookPlugin.cpp` enthält nur die Fabrik `CreatePluginLook()` und das Makro
-`NGUI_LOOK_PLUGIN`. Das Makro exportiert drei C-Funktionen:
+`NGUI_LOOK_PLUGIN`. Das Makro exportiert drei C-Funktionen, mit dem eigenen, von CMake erzeugten
+Export-Makro des Plugins (`LIBMACLOOK_PLUGIN_EXPORT`):
 
 - `ngui_create_control_look(interfaceVersion)` erzeugt den Look, oder `nullptr`, wenn die Schnittstellenversion
   nicht passt (Regel L12);

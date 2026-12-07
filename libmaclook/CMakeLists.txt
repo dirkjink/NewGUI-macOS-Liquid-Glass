@@ -130,12 +130,19 @@ maclook_configure_target(libmaclook)
 # plugin does, and compiles the look's sources itself rather than linking
 # libmaclook: a shared libmaclook exports only the public API, not the
 # MacControlLook the plugin creates. Its own code exports only the plugin's
-# three functions. Exported as maclook::plugin, so that the functional tests
+# three functions, with its own generated export macro. Exported as maclook::plugin, so that the functional tests
 # find its file in an installation as well.
 add_library(libmaclook_plugin MODULE libmaclook/MacLookPlugin.cpp ${libmaclook_sources})
 add_library(maclook::plugin ALIAS libmaclook_plugin)
 target_include_directories(libmaclook_plugin PRIVATE
     "${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
+# Its own export macro, LIBMACLOOK_PLUGIN_EXPORT (libmaclook/MacLookPlugin.cpp),
+# for the plugin's three functions; not installed, as no one includes the
+# plugin's headers. The look's sources in it export nothing: for them it is
+# a static build of libmaclook (LIBMACLOOK_STATIC_DEFINE).
+generate_export_header(libmaclook_plugin
+    BASE_NAME libmaclook_plugin
+    EXPORT_FILE_NAME "${PROJECT_BINARY_DIR}/libmaclook/private/plugin_export.hpp")
 target_compile_definitions(libmaclook_plugin PRIVATE LIBMACLOOK_STATIC_DEFINE)
 target_link_libraries(libmaclook_plugin PRIVATE ngui::ngui)
 set_target_properties(libmaclook_plugin PROPERTIES
