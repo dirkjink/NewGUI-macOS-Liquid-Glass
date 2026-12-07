@@ -60,13 +60,21 @@ NewGUI-macOS-Liquid-Glass/
   | Ziel | `libmaclook` |
   | Datei | `libmaclook.a` |
   | Export und Alias | `maclook::maclook` |
-  | Makros | `LIBMACLOOK_*` |
+  | Makros | `LIBMACLOOK_*` (Export: `LIBMACLOOK_EXPORT`) |
   | Namensraum | `maclook` |
   | Look-Plugin: Ziel und Alias | `libmaclook_plugin`, `maclook::plugin` |
   | Look-Plugin: Datei | `ngui-look-mac-liquid-glass.so` (unter Windows `.dll`) |
+  | Look-Plugin: Export-Makro | `LIBMACLOOK_PLUGIN_EXPORT` |
 
   Das Plugin kompiliert die Quellen des Looks selbst, denn eine gemeinsame `libmaclook` exportiert nur die
   öffentliche Schnittstelle.
+- **Export-Makros:** Jede Bibliothek bekommt ein eigenes Makro, das CMake erzeugt (`generate_export_header`):
+  - `LIBMACLOOK_EXPORT` steht in `<libmaclook/export.hpp>` und wird installiert.
+  - Das Plugin hat `LIBMACLOOK_PLUGIN_EXPORT` in `<libmaclook/private/plugin_export.hpp>`, nicht installiert.
+    Mit ihm exportiert es seine drei Funktionen. NewGUIs Makro `NGUI_LOOK_PLUGIN()` bestimmt dabei nur die
+    C-Bindung; den von Hand geschriebenen Export `NGUI_LOOK_PLUGIN_EXPORT` ersetzt das Plugin durch sein
+    eigenes Makro (`MacLookPlugin.cpp`).
+  - Die Klassen hinter der öffentlichen Schnittstelle exportieren nichts (Sichtbarkeit `hidden`).
 - **Pakete kennen einander nur über Exportnamen:**
   `if(NOT TARGET ngui::ngui) find_package(libngui 0.1 CONFIG REQUIRED)`. Derselbe Code baut dann im Workspace,
   neben dem NewGUI einer Anwendung und gegen eine Installation.
