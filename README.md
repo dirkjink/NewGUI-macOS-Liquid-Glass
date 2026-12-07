@@ -307,12 +307,14 @@ Artefakt `github-pages` an.
 ## Sichtbarkeit und Einstellungen des Repositorys
 
 Das Repository ist öffentlich, mit ihm die Referenzbilder in `mac-reference/`, die Screenshots
-und die ganze Git-Historie. Eingestellt ist es wie NewGUI und Beezer:
+und die ganze Git-Historie. Eingestellt ist es wie NewGUI und Beezer, mit `.github/scripts/configure-repository.sh`:
 
 | Was | Stand |
 |---|---|
 | Branch-Protection auf `main` | Pflicht-Check `Build` (von GitHub Actions), kein Force-Push, kein Löschen, aufgelöste Review-Konversationen |
 | Auto-Merge (`gh pr merge --auto`) | erlaubt; Branches werden nach dem Merge gelöscht |
+| Ruleset `protect-main` | dasselbe für `main` als Ruleset, dazu Änderungen nur per PR (Admins ausgenommen); Scorecard liest es |
+| Meldung von Schwachstellen | vertraulich über GitHub Security Advisories eingeschaltet ([SECURITY.md](SECURITY.md)) |
 | CodeQL (`codeql.yml`) | läuft |
 | OpenSSF Scorecard (`scorecard.yml`) | läuft |
 | GitHub Pages (`docs.yml`, Job `Deploy`) | veröffentlicht die Doku-Site von `main` nach <https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/> (Quelle: GitHub Actions) |
