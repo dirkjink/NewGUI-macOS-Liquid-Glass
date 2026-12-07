@@ -18,8 +18,8 @@
 #include <span>
 #include <string>
 
-#include <ngui/WindowDecorator.h>
-#include <ngui/gfx/Canvas.h>
+#include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Canvas.hpp>
 
 #include "FuzzTarget.h"
 

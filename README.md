@@ -64,7 +64,7 @@ bekommen nacheinander ihre macOS-Gestalt.
 | `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |
 | `mac-reference/` | die Referenzbilder und Messwerte der nativen Controls, aus denen die Maßtabelle stammt |
 | `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
-| `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/tools`) |
+| `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/ngui_hey`, `external/NewGUI/ngui_replay` und `external/NewGUI/libngui/tools/mime`) |
 
 ## Neu gegenüber Haiku
 
@@ -267,7 +267,7 @@ Dokumente und Spezifikationsabschnitte, die Kommentare nennen, existieren
 (`check-comment-references.py`). Der Job „Embedding“ bindet den
 Look wie eine Anwendung neben ihr eigenes NewGUI ein (`tests/embedding`) und prüft, dass er dessen
 Einstellungen unverändert lässt, und ohne eigenes NewGUI (`tests/embedding/look-only`), wo der Look
-NewGUI mitbringt und die Anwendung dessen Optionen wählt, etwa `-DNGUI_WITH_SKIA=ON`. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
+NewGUI mitbringt und die Anwendung dessen Optionen wählt, etwa `-DLIBNGUI_WITH_SKIA=ON`. Er erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
 [SECURITY.md](SECURITY.md).
 

@@ -10,9 +10,9 @@
 #include <algorithm>
 #include <string>
 
-#include <ngui/ControlLook.h>
-#include <ngui/TextSystem.h>
-#include <ngui/gfx/Canvas.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/gfx/Canvas.hpp>
 
 #include "MacColors.h"
 

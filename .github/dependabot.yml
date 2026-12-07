@@ -6,7 +6,7 @@ updates:
   # step back to known vulnerabilities, as NewGUI found). All tags up to the
   # newest one older than the baseline are ignored; when the baseline moves
   # past a newer tag by hand, raise the bound to that tag. The baseline should
-  # stay NewGUI's (external/NewGUI/vcpkg.json), whose overlay ports the look uses.
+  # stay NewGUI's (external/NewGUI/vcpkg-configuration.json), whose overlay ports the look uses.
   - package-ecosystem: vcpkg
     directory: /
     schedule:

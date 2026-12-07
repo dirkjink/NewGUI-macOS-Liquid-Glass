@@ -10,10 +10,10 @@
 #include <optional>
 #include <string_view>
 
-#include <ngui/ControlLook.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/Palette.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/gfx/Color.hpp>
 
 
 namespace maclook {

@@ -17,8 +17,8 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/LookRegistry.h>
-#include <ngui/Palette.h>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
 
 
 namespace {

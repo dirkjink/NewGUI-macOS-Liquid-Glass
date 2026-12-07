@@ -8,8 +8,8 @@
 
 #include <vector>
 
-#include <ngui/WindowDecorator.h>
-#include <ngui/gfx/RRect.h>
+#include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/RRect.hpp>
 
 
 namespace maclook {

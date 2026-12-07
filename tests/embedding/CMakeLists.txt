@@ -3,21 +3,21 @@
 # look must leave the application's NewGUI as it is, also when CMake
 # configures a second time (the CI job "Embedding" runs it twice).
 #
-# The application builds NewGUI's tools (NGUI_BUILD_TOOLS), which the look's
-# own build switches off and which need only NewGUI's core, so no package
-# manager is needed. Configure only; nothing is built.
+# The application keeps SDL visible to its own code (LIBNGUI_HIDE_SDL OFF,
+# on by default under Linux and Windows), a choice that needs no package
+# manager. Configure only; nothing is built.
 #
 #   cmake -S tests/embedding -B build/embedding && cmake build/embedding
 
-cmake_minimum_required(VERSION 3.27)
+cmake_minimum_required(VERSION 3.28)
 project(MacLookEmbedding LANGUAGES CXX)
 
-set(NGUI_BUILD_TOOLS ON CACHE BOOL "The application builds NewGUI's tools")
-add_subdirectory(../../external/NewGUI newgui EXCLUDE_FROM_ALL)
+set(LIBNGUI_HIDE_SDL OFF CACHE BOOL "The application keeps SDL visible")
+add_subdirectory(../../external/NewGUI/libngui newgui EXCLUDE_FROM_ALL)
 
 # NewGUI's settings as the application left them
 get_cmake_property(cacheVariables CACHE_VARIABLES)
-list(FILTER cacheVariables INCLUDE REGEX "^NGUI_")
+list(FILTER cacheVariables INCLUDE REGEX "^LIBNGUI_")
 foreach(variable IN LISTS cacheVariables)
     set(before_${variable} "${${variable}}")
 endforeach()
@@ -35,7 +35,7 @@ if(changed)
     list(JOIN changed "\n  " lines)
     message(FATAL_ERROR "The look changed NewGUI's settings of the application:\n  ${lines}")
 endif()
-foreach(target IN ITEMS ngui_hey ngui_replay maclook::look)
+foreach(target IN ITEMS ngui::ngui maclook::look)
     if(NOT TARGET ${target})
         message(FATAL_ERROR "Missing target ${target}")
     endif()

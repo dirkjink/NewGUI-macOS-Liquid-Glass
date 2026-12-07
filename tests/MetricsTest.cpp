@@ -18,24 +18,24 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/Menu.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Palette.h>
-#include <ngui/ScrollBar.h>
-#include <ngui/Slider.h>
-#include <ngui/TabView.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/GTest.h>
-#include <ngui/test/Image.h>
-#include <ngui/test/Render.h>
+#include <libngui/Button.hpp>
+#include <libngui/CheckBox.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/MenuField.hpp>
+#include <libngui/MenuItem.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/ScrollBar.hpp>
+#include <libngui/Slider.hpp>
+#include <libngui/TabView.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
 
 
 namespace {

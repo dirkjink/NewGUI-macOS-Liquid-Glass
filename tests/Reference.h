@@ -18,9 +18,9 @@
 #include <functional>
 #include <string>
 
-#include <ngui/Error.h>
-#include <ngui/gfx/Color.h>
-#include <ngui/test/Image.h>
+#include <libngui/Error.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/test/Image.hpp>
 
 
 namespace maclook_test {

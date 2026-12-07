@@ -25,22 +25,22 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/AppDefs.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/ListView.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/Message.h>
-#include <ngui/OutlineListView.h>
-#include <ngui/Palette.h>
-#include <ngui/StringItem.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Dump.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/GTest.h>
-#include <ngui/test/Image.h>
-#include <ngui/test/Render.h>
+#include <libngui/AppDefs.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/ColumnTypes.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/OutlineListView.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/StringItem.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
 
 #include "Reference.h"
 

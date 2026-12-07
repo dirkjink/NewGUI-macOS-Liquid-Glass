@@ -23,9 +23,9 @@
 #include <utility>
 #include <vector>
 
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/DisplayList.h>
-#include <ngui/test/LookCalls.h>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/DisplayList.hpp>
+#include <libngui/test/LookCalls.hpp>
 
 #include "FuzzTarget.h"
 

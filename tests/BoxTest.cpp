@@ -20,21 +20,21 @@
 
 #include <gtest/gtest.h>
 
-#include <ngui/Box.h>
-#include <ngui/CheckBox.h>
-#include <ngui/GroupView.h>
-#include <ngui/LookRegistry.h>
-#include <ngui/Palette.h>
-#include <ngui/RadioButton.h>
-#include <ngui/SeparatorView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Dump.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/GTest.h>
-#include <ngui/test/Image.h>
-#include <ngui/test/Render.h>
+#include <libngui/Box.hpp>
+#include <libngui/CheckBox.hpp>
+#include <libngui/GroupView.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/RadioButton.hpp>
+#include <libngui/SeparatorView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/GTest.hpp>
+#include <libngui/test/Image.hpp>
+#include <libngui/test/Render.hpp>
 
 #include "Reference.h"
 
