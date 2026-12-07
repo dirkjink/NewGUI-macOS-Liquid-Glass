@@ -197,8 +197,10 @@ endif()
 
 # --- Installation and package export --------------------------------------------------
 # The library with its public headers, and the plugin next to it (loaded,
-# not linked: its target only names the file).
+# not linked: its target only names the file). A module has a default
+# destination only since CMake 4.5, hence LIBRARY DESTINATION.
 install(TARGETS libmaclook libmaclook_plugin EXPORT libmaclook-targets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     FILE_SET HEADERS
     FILE_SET generated)
 install(EXPORT libmaclook-targets
