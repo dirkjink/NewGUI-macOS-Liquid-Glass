@@ -294,7 +294,9 @@ dass er dessen Einstellungen unverändert lässt, und den Workspace ohne eigenes
 (`libmaclook/tests/embedding/look-only`), wo er NewGUI mitbringt und die Anwendung dessen
 Optionen wählt, etwa `-DLIBNGUI_WITH_SKIA=ON`. Der Build erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
 (Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). Ändert ein Pull Request nur Dokumentation (Markdown-Dateien,
+`mkdocs.yml`, Issue-Formulare), überspringt `Build` die Jobs, die Code bauen, testen oder prüfen,
+und zählt sie als bestanden; Rechtschreibung, EditorConfig und die Doku-Site laufen weiter.
 
 **Doku-Site:** Der Workflow `Docs` baut sie mit `cmake --workflow --preset docs` (Coverage,
 Testlauf mit JUnit-Ausgabe, Code-Referenz) aus jedem Commit: die Projektdokumente, die
