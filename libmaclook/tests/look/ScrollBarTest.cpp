@@ -238,7 +238,7 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 400, 130});
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
-		const float left = scheme * 200.0f;
+		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 130},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		const auto add = [&](gfx::Rect frame, BOrientation orientation, bool scrolls) {
@@ -330,8 +330,8 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
 			shot.height);
 		const bool dark = std::string_view(shot.file).find("dark") != std::string_view::npos;
 		const Palette palette = maclook::MacPalette(dark);
-		const float width = shot.width / 2.0f;
-		const float height = shot.height / 2.0f;
+		const float width = ToPoints(shot.width);
+		const float height = ToPoints(shot.height);
 		gfx::Canvas canvas({0, 0, width, height});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -378,7 +378,7 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 400, 130});
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
-		const float left = scheme * 200.0f;
+		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 130},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		const auto add = [&](gfx::Rect frame, int how) {

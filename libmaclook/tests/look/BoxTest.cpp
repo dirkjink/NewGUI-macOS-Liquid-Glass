@@ -14,6 +14,7 @@
 
 #include <libmaclook/MacLook.hpp>
 
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -63,7 +64,9 @@ Count(const std::string& text, const std::string& what)
 test::Rgba8
 Rgb(const gfx::Color& color)
 {
-	const auto byte = [](float value) { return static_cast<std::uint8_t>(value * 255 + 0.5f); };
+	const auto byte = [](float value) {
+		return static_cast<std::uint8_t>(std::lround(value * 255));
+	};
 	return {byte(color.r), byte(color.g), byte(color.b), 255};
 }
 
@@ -156,7 +159,7 @@ TEST(BoxTest, MatchesTheReferenceImages)
 		const Palette palette = maclook::MacPalette(dark);
 		const std::string scheme = dark ? ".dark" : ".light";
 		const auto render = [&](const test::Image& expected, auto draw) {
-			gfx::Canvas canvas({0, 0, expected.Width() / 2.0f, expected.Height() / 2.0f});
+			gfx::Canvas canvas({0, 0, ToPoints(expected.Width()), ToPoints(expected.Height())});
 			const gfx::Caps caps;
 			DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 			draw(context);

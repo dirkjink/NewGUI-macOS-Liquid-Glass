@@ -2231,13 +2231,12 @@ MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect, const gfx::C
 		return;
 	}
 
-	// Default: the ring, the color inside it
+	// Default: the ring, the color inside it. Open, the ring has the accent
+	// color also while pressed.
 	gfx::Color ring = kColorWellRing.For(palette);
-	if (open)
-		ring = palette.Get(BColorWhich::ControlMark);
-	else if (pressed)
+	if (pressed && !open)
 		ring = kButtonPressed.For(palette);
-	else if (focused)
+	else if (open || focused)
 		ring = palette.Get(BColorWhich::ControlMark);
 	canvas.FillRRect(capsule, {.color = ring.WithAlpha(ring.a * opacity)});
 	const gfx::Rect inner = rect.InsetByCopy(kColorWellRingWidth, kColorWellRingWidth);

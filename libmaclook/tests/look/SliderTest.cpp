@@ -12,6 +12,7 @@
 
 #include <libmaclook/MacLook.hpp>
 
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -81,7 +82,9 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb)
 		return std::pair{image->At(40, 20), image->At(160, 20)};
 	};
 	const auto rgb = [](const gfx::Color& color) {
-		const auto byte = [](float value) { return static_cast<std::uint8_t>(value * 255 + 0.5f); };
+		const auto byte = [](float value) {
+			return static_cast<std::uint8_t>(std::lround(value * 255));
+		};
 		return test::Rgba8{byte(color.r), byte(color.g), byte(color.b), 255};
 	};
 
@@ -126,7 +129,7 @@ TEST(SliderTest, MatchesTheReferenceImages)
 				gfx::Rect rect{12, 12, 172, 24};
 				look.DrawStatusBar(context, rect, {},
 					context.palette.Get(BColorWhich::StatusBar), 107);
-			}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+			}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
 				BackgroundOf(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the bar and 2 points around it
@@ -147,7 +150,7 @@ TEST(SliderTest, MatchesTheReferenceImages)
 					(77.0f - 12) / 160, {}, BOrientation::Horizontal);
 				gfx::Rect thumb{67, 16, 87, 32};
 				look.DrawSliderThumb(context, thumb, {}, {}, BOrientation::Horizontal);
-			}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+			}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
 				BackgroundOf(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the slider and 2 points around it
@@ -252,7 +255,7 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages)
 			gfx::Rect rect{20, 19, 163, 37};
 			slider.DrawSliderHashMarks(context, rect, {}, 11,
 				BHashMarkLocation::BottomOrRight, {}, BOrientation::Horizontal);
-		}, expected->Width() / 2.0f, expected->Height() / 2.0f, palette,
+		}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
 			BackgroundOf(*expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 		// the row of the dots, without the thumb
@@ -314,7 +317,7 @@ TEST(SliderTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float left = scheme * 200.0f;
+		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 220},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		const gfx::Color track = look->SliderBarColor(palette, {});
@@ -324,7 +327,7 @@ TEST(SliderTest, MatchesItsSnapshot)
 		} sliders[] = {{0, {}}, {0.5f, {}}, {1, {}}, {0.3f, ControlState::Focused},
 			{0.7f, ControlState::Disabled}};
 		for (int row = 0; row < 5; row++) {
-			const float y = 10 + row * 24.0f;
+			const float y = 10 + static_cast<float>(row) * 24.0f;
 			const gfx::Rect bar{left + 20, y + 9, left + 150, y + 15};
 			look->DrawSliderBar(context, bar, {}, track, track, sliders[row].value,
 				sliders[row].flags, BOrientation::Horizontal);
@@ -339,7 +342,7 @@ TEST(SliderTest, MatchesItsSnapshot)
 		look->DrawSliderThumb(context, vertical, {}, {}, BOrientation::Vertical);
 		const float positions[] = {0, 3, 0.5f, 1};
 		for (int row = 0; row < 4; row++) {
-			const float y = 136 + row * 20.0f;
+			const float y = 136 + static_cast<float>(row) * 20.0f;
 			gfx::Rect rect{left + 20, y, left + 180, y + 12};
 			const float end = row == 1 ? rect.x0 + positions[row]
 				: rect.x0 + (rect.x1 - rect.x0) * positions[row];

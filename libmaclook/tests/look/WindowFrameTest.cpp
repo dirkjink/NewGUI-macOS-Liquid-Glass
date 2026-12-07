@@ -369,7 +369,7 @@ FindRedButton(const test::Image& image, std::int32_t width, std::int32_t height)
 	if (greens.empty())
 		return {};
 	std::sort(greens.begin(), greens.end());
-	return {(x0 + x1 + 1) / 2.0f, (y0 + y1 + 1) / 2.0f, greens[greens.size() / 2]};
+	return {ToPoints(x0 + x1 + 1), ToPoints(y0 + y1 + 1), greens[greens.size() / 2]};
 }
 
 
@@ -462,7 +462,8 @@ TEST(WindowFrameTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette& palette = scheme == 0 ? Palette::Default() : Palette::Dark();
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		canvas.FillRect({scheme * 220.0f, 0, (scheme + 1) * 220.0f, 6 * 72}, {.color = scheme == 0
+		const float left = static_cast<float>(scheme) * 220.0f;
+		canvas.FillRect({left, 0, left + 220, 6 * 72}, {.color = scheme == 0
 			? gfx::Color{0.9f, 0.9f, 0.9f, 1} : gfx::Color{0.1f, 0.1f, 0.1f, 1}});
 		for (int row = 0; row < 6; row++) {
 			const State& state = states[row];
@@ -474,7 +475,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot)
 			frame->SetHover(state.hover);
 			frame->SetPressed(state.pressed, true);
 			canvas.Save();
-			canvas.Translate(scheme * 220.0f + 10, row * 72.0f + 40);
+			canvas.Translate(left + 10, static_cast<float>(row) * 72.0f + 40);
 			frame->Draw(context);
 			canvas.Restore();
 		}

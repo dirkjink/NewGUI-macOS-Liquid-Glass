@@ -15,6 +15,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -214,10 +215,14 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	const auto selection = [&look](bool dark) {
 		return look->TextSelectionBackground(maclook::MacPalette(dark), ControlState::Focused);
 	};
-	ASSERT_TRUE(selection(false).has_value());
-	ASSERT_TRUE(selection(true).has_value());
-	EXPECT_EQ(*selection(false), gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
-	EXPECT_EQ(*selection(true), gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
+	const std::optional<gfx::Color> lightSelection = selection(false);
+	const std::optional<gfx::Color> darkSelection = selection(true);
+	ASSERT_TRUE(lightSelection.has_value());
+	ASSERT_TRUE(darkSelection.has_value());
+	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
+	EXPECT_EQ(*lightSelection, gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
+	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
+	EXPECT_EQ(*darkSelection, gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
 	const auto accented = [&look](bool dark, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
 		return look->TextSelectionBackground(
 			maclook::MacPalette(dark, gfx::Color::FromRgba8(r, g, b, 255)), ControlState::Focused);
@@ -267,7 +272,7 @@ TEST(TextFieldTest, MatchesTheReferenceImages)
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
 		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, expected->Width() / 2.0f, expected->Height() / 2.0f});
+		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		// the field with the room for the focus ring around it
@@ -306,11 +311,12 @@ TEST(TextFieldTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float left = scheme * 170.0f;
+		const float left = static_cast<float>(scheme) * 170.0f;
 		canvas.FillRect({left, 0, left + 170, 3 * 34},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		for (int row = 0; row < 3; row++) {
-			gfx::Rect rect{left + 15, row * 34.0f + 6, left + 155, row * 34.0f + 28};
+			const float top = static_cast<float>(row) * 34.0f;
+			gfx::Rect rect{left + 15, top + 6, left + 155, top + 28};
 			look->DrawTextControlBorder(context, rect,
 				palette.Get(BColorWhich::PanelBackground), states[row], kAllBorders);
 		}

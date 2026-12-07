@@ -15,8 +15,10 @@
 
 #include <libmaclook/MacLook.hpp>
 
+#include <cmath>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -80,7 +82,8 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl)
 	const gfx::Color base = maclook::MacPalette(false).Get(BColorWhich::PanelBackground);
 	const auto tab = [&](std::int32_t index) {
 		return Recorded([&](DrawContext& context) {
-			gfx::Rect rect{index * 50.0f, 0, index * 50.0f + 51, 24};
+			const float left = static_cast<float>(index) * 50.0f;
+			gfx::Rect rect{left, 0, left + 51, 24};
 			if (index == 1) {
 				look->DrawActiveTab(context, rect, base, {}, kAllBorders, Border::Top, index,
 					1, 0, 2);
@@ -134,10 +137,10 @@ Opaque(const test::Image& expected, const gfx::Color& background, const gfx::Col
 		const gfx::Color& under = y < surfaceTop ? background : surface;
 		for (std::int32_t x = 0; x < image.Width(); x++) {
 			const test::Rgba8 pixel = image.At(x, y);
-			const float alpha = pixel.a / 255.0f;
+			const float alpha = static_cast<float>(pixel.a) / 255.0f;
 			const auto over = [alpha](std::uint8_t color, float beneath) {
-				return static_cast<std::uint8_t>(alpha * color + (1 - alpha) * beneath * 255
-					+ 0.5f);
+				return static_cast<std::uint8_t>(
+					std::lround(alpha * static_cast<float>(color) + (1 - alpha) * beneath * 255));
 			};
 			image.Set(x, y, {over(pixel.r, under.r), over(pixel.g, under.g),
 				over(pixel.b, under.b), 255});
@@ -173,9 +176,12 @@ TEST(TabTest, MatchesTheReferenceImages)
 		const auto read = ReadReference(file);
 		ASSERT_TRUE(read.has_value()) << read.error().message;
 		const Palette palette = maclook::MacPalette(dark);
-		const gfx::Color surface = *look->GroupBackground(palette);
+		const std::optional<gfx::Color> group = look->GroupBackground(palette);
+		ASSERT_TRUE(group.has_value());
+		// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
+		const gfx::Color surface = *group;
 		const test::Image expected = Opaque(*read, BackgroundOf(*read), surface, 56);
-		gfx::Canvas canvas({0, 0, expected.Width() / 2.0f, expected.Height() / 2.0f});
+		gfx::Canvas canvas({0, 0, ToPoints(expected.Width()), ToPoints(expected.Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		const gfx::Color base = palette.Get(BColorWhich::PanelBackground);

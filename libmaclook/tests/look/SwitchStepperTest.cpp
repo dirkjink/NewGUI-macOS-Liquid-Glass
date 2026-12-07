@@ -71,7 +71,7 @@ std::expected<test::Image, Error>
 Rendered(const test::Image& reference, const Palette& palette, Draw draw)
 {
 	const auto look = maclook::CreateMacLook();
-	gfx::Canvas canvas({0, 0, reference.Width() / 2.0f, reference.Height() / 2.0f});
+	gfx::Canvas canvas({0, 0, ToPoints(reference.Width()), ToPoints(reference.Height())});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 	draw(*look, context);
@@ -250,16 +250,17 @@ TEST(SwitchStepperTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float left = scheme * 140.0f;
+		const float left = static_cast<float>(scheme) * 140.0f;
 		canvas.FillRect({left, 0, left + 140, 4 * 34},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		for (int row = 0; row < 4; row++) {
-			gfx::Rect rect{left + 10, row * 34.0f + 5, left + 64, row * 34.0f + 29};
+			const float top = static_cast<float>(row) * 34.0f;
+			gfx::Rect rect{left + 10, top + 5, left + 64, top + 29};
 			look->DrawSwitch(context, rect, {}, switches[row]);
 		}
 		for (int row = 0; row < 3; row++) {
 			const float x = left + 90;
-			const float y = row * 34.0f + 4;
+			const float y = static_cast<float>(row) * 34.0f + 4;
 			gfx::Rect up{x, y, x + 20, y + 13};
 			gfx::Rect down{x, y + 13, x + 20, y + 26};
 			look->DrawStepperButton(context, up, {}, steppers[row], ArrowDirection::Up);

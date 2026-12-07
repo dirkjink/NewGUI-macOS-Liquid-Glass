@@ -198,12 +198,12 @@ TEST(CheckBoxTest, MatchesTheReferenceImages)
 			ASSERT_EQ(box.x1 - box.x0, 32);
 			ASSERT_EQ(box.y1 - box.y0, 32);
 
-			const float width = expected->Width() / 2.0f;
-			const float height = expected->Height() / 2.0f;
+			const float width = ToPoints(expected->Width());
+			const float height = ToPoints(expected->Height());
 			gfx::Canvas canvas({0, 0, width, height});
 			const gfx::Caps caps;
 			DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-			gfx::Rect rect{box.x0 / 2.0f, box.y0 / 2.0f, box.x1 / 2.0f, box.y1 / 2.0f};
+			gfx::Rect rect{ToPoints(box.x0), ToPoints(box.y0), ToPoints(box.x1), ToPoints(box.y1)};
 			(*reference.draw)(*look, context, rect, reference.flags);
 			gfx::SkiaBackend backend;
 			const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
@@ -249,13 +249,14 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float top = scheme * 4 * 24.0f;
+		const float top = static_cast<float>(scheme) * 4 * 24.0f;
 		canvas.FillRect({0, top, 5 * 24, top + 4 * 24}, {.color = scheme == 0
 			? gfx::Color{1, 1, 1, 1} : gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255)});
 		for (int row = 0; row < 4; row++) {
+			const float rowTop = top + static_cast<float>(row) * 24.0f;
 			for (int column = 0; column < 5; column++) {
-				gfx::Rect rect{column * 24.0f + 4, top + row * 24.0f + 4, column * 24.0f + 20,
-					top + row * 24.0f + 20};
+				const float left = static_cast<float>(column) * 24.0f;
+				gfx::Rect rect{left + 4, rowTop + 4, left + 20, rowTop + 20};
 				(*columns[column].draw)(*look, context, rect,
 					columns[column].value | states[row]);
 			}

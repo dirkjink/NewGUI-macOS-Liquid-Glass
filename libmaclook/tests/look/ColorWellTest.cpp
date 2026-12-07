@@ -280,7 +280,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 		gfx::Color::FromRgba8(0xFF, 0x95, 0x00, 255), gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)};
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
-		const float left = scheme * 200.0f;
+		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 80},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
@@ -291,6 +291,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 			const gfx::Size size = well->PreferredSize();
 			EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0f : 48.0f, 24}));
 			const float x = left + 10 + static_cast<float>(index % 2) * 90;
+			// NOLINTNEXTLINE(bugprone-integer-division): the whole row
 			const float y = 10 + static_cast<float>(index / 2) * 34;
 			well->MoveTo({x, y});
 			well->ResizeTo(size.w, size.h);

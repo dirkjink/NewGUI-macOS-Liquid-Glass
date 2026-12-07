@@ -133,7 +133,7 @@ TEST(MetricsTest, MatchesItsSnapshot)
 		Palette::SetCurrent(palette);
 		BWindow window({0, 0, 440, 230}, "controls");
 		UseMacLook(window);
-		const float left = scheme * 220.0f;
+		const float left = static_cast<float>(scheme) * 220.0f;
 		canvas.FillRect({left, 0, left + 220, 230},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		float top = 8;

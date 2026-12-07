@@ -182,7 +182,7 @@ TEST(PopUpTest, MatchesTheReferenceImages)
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
 		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, expected->Width() / 2.0f, expected->Height() / 2.0f});
+		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		gfx::Rect rect{12, 12, 106, 36};
@@ -227,12 +227,13 @@ TEST(PopUpTest, MatchesItsSnapshot)
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		const float left = scheme * 130.0f;
+		const float left = static_cast<float>(scheme) * 130.0f;
 		const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
 		canvas.FillRect({left, 0, left + 130, 4 * 36},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		for (int row = 0; row < 4; row++) {
-			gfx::Rect rect{left + 16, row * 36.0f + 4, left + 114, row * 36.0f + 32};
+			const float top = static_cast<float>(row) * 36.0f;
+			gfx::Rect rect{left + 16, top + 4, left + 114, top + 32};
 			look->DrawMenuFieldFrame(context, rect, base, base, states[row].flags);
 			look->DrawMenuFieldBackground(context, rect, base, states[row].marker,
 				states[row].flags);

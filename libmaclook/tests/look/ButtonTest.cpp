@@ -342,8 +342,8 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 			ASSERT_FALSE(bezel.IsEmpty());
 
 			const auto image = RenderedBezel(*look, palette, button.flags,
-				{bezel.x0 / 2.0f, bezel.y0 / 2.0f, bezel.x1 / 2.0f, bezel.y1 / 2.0f},
-				reference->Width() / 2.0f, reference->Height() / 2.0f, 2,
+				{ToPoints(bezel.x0), ToPoints(bezel.y0), ToPoints(bezel.x1), ToPoints(bezel.y1)},
+				ToPoints(reference->Width()), ToPoints(reference->Height()), 2,
 				BackgroundOf(*reference));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			ASSERT_EQ(image->Width(), reference->Width());
@@ -383,10 +383,11 @@ TEST(ButtonTest, MatchesItsSnapshot)
 		const gfx::Color window = row == 0 ? gfx::Color{1, 1, 1, 1}
 			: gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-		canvas.FillRect({0, row * 36.0f, 6 * 80, (row + 1) * 36.0f}, {.color = window});
+		const float top = static_cast<float>(row) * 36.0f;
+		canvas.FillRect({0, top, 6 * 80, top + 36}, {.color = window});
 		for (int column = 0; column < 6; column++) {
-			gfx::Rect rect{column * 80.0f + 6, row * 36.0f + 4, column * 80.0f + 74,
-				row * 36.0f + 32};
+			const float left = static_cast<float>(column) * 80.0f;
+			gfx::Rect rect{left + 6, top + 4, left + 74, top + 32};
 			look->DrawButtonFrame(context, rect, kBase, window, states[column]);
 			look->DrawButtonBackground(context, rect, kBase, states[column]);
 		}

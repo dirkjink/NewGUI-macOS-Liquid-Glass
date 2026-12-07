@@ -64,6 +64,9 @@ public:
 		return bits;
 	}
 
+	// 0 to 1, in steps of 1/255.
+	float Unit() { return static_cast<float>(Byte()) / 255.0f; }
+
 	// A coordinate in quarter points, -4096 to +4096: views have any size,
 	// also an empty or inverted one.
 	float Coordinate()
@@ -76,7 +79,7 @@ public:
 
 	gfx::Color Color()
 	{
-		return {Byte() / 255.0f, Byte() / 255.0f, Byte() / 255.0f, Byte() / 255.0f};
+		return {Unit(), Unit(), Unit(), Unit()};
 	}
 
 	BOrientation Orientation()
@@ -178,7 +181,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 7:
 				look->DrawSliderBar(context, rect, base, input.Color(), input.Color(),
-					input.Byte() / 255.0f, flags, orientation);
+					input.Unit(), flags, orientation);
 				break;
 			case 8:
 				look->DrawSliderThumb(context, rect, base, flags, orientation);
@@ -208,7 +211,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 15:
 				// opacities from -0.5 to 1.5: NewGUI gives 0 to 1
 				look->DrawOverlayScrollBar(context, rect, input.Rect(), base, flags, orientation,
-					input.Byte() / 127.5f - 0.5f);
+					static_cast<float>(input.Byte()) / 127.5f - 0.5f);
 				break;
 			case 16:
 				look->DrawMenuBackground(context, rect, base, flags, borders);
@@ -407,7 +410,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 45:
 				look->DrawArrowShape(context, rect, base,
 					static_cast<ArrowDirection>(input.Byte() % 8), flags,
-					input.Byte() / 127.5f);
+					static_cast<float>(input.Byte()) / 127.5f);
 				break;
 			case 46:
 			{

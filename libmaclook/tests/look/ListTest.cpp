@@ -250,7 +250,7 @@ TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages)
 			SCOPED_TRACE(file);
 			const auto expected = ReadReference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f,
+			const auto image = Rendered(ToPoints(expected->Width()), ToPoints(expected->Height()),
 				dark, BackgroundOf(*expected),
 				[&band](const ControlLook& look, DrawContext& context) {
 					look.DrawListRow(context, band.row, {}, band.flags, band.kind);
@@ -295,7 +295,7 @@ TEST(ListTest, TwoSelectedRowsMatchTheReferenceImages)
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
 		const ControlStateFlags selected = ControlState::Activated | ControlState::Focused;
-		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+		const auto image = Rendered(ToPoints(expected->Width()), ToPoints(expected->Height()), dark,
 			BackgroundOf(*expected), [&selected](const ControlLook& look, DrawContext& context) {
 				look.DrawListRow(context, {12, 46, 172, 70}, {},
 					selected | ControlState::SelectedBelow, ListKind::List);
@@ -385,7 +385,7 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron)
 		SCOPED_TRACE(file);
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+		const auto image = Rendered(ToPoints(expected->Width()), ToPoints(expected->Height()), dark,
 			BackgroundOf(*expected), [&chevrons](const ControlLook& look, DrawContext& context) {
 				for (const Chevron& chevron : chevrons) {
 					look.DrawDisclosure(context,
@@ -397,8 +397,8 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron)
 		const Agreement agreement = Compare(*image, *expected, 16,
 			[&chevrons](std::int32_t x, std::int32_t y) {
 				for (const Chevron& chevron : chevrons) {
-					if (x >= (chevron.x - 9) * 2 && x < (chevron.x + 9) * 2
-						&& y >= (chevron.y - 9) * 2 && y < (chevron.y + 9) * 2)
+					if (ToPoints(x) >= chevron.x - 9 && ToPoints(x) < chevron.x + 9
+						&& ToPoints(y) >= chevron.y - 9 && ToPoints(y) < chevron.y + 9)
 						return true;
 				}
 				return false;
@@ -439,7 +439,7 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches)
 		SCOPED_TRACE(file);
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+		const auto image = Rendered(ToPoints(expected->Width()), ToPoints(expected->Height()), dark,
 			BackgroundOf(*expected), [&chevrons](const ControlLook& look, DrawContext& context) {
 				const auto background = look.ListBackground(context.palette,
 					ListKind::SidebarOutline);
@@ -459,8 +459,8 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches)
 		const Agreement latches = Compare(*image, *expected, 16,
 			[&chevrons](std::int32_t x, std::int32_t y) {
 				for (const Chevron& chevron : chevrons) {
-					if (x >= (chevron.x - 9) * 2 && x < (chevron.x + 9) * 2
-						&& y >= (chevron.y - 9) * 2 && y < (chevron.y + 9) * 2)
+					if (ToPoints(x) >= chevron.x - 9 && ToPoints(x) < chevron.x + 9
+						&& ToPoints(y) >= chevron.y - 9 && ToPoints(y) < chevron.y + 9)
 						return true;
 				}
 				return false;
@@ -706,7 +706,7 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 		SCOPED_TRACE(file);
 		const auto expected = ReadReference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const auto image = Rendered(expected->Width() / 2.0f, expected->Height() / 2.0f, dark,
+		const auto image = Rendered(ToPoints(expected->Width()), ToPoints(expected->Height()), dark,
 			BackgroundOf(*expected), [&](const ControlLook& look, DrawContext& context) {
 				const gfx::Color base = context.palette.Get(BColorWhich::PanelBackground);
 				look.DrawColumnTitleBackground(context, bar, base, {});
@@ -720,7 +720,8 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage)
 		const Agreement agreement = Compare(*image, *expected, 16,
 			[](std::int32_t x, std::int32_t y) {
 				const auto in = [x, y](float x0, float y0, float x1, float y1) {
-					return x >= x0 * 2 && x < x1 * 2 && y >= y0 * 2 && y < y1 * 2;
+					return ToPoints(x) >= x0 && ToPoints(x) < x1 && ToPoints(y) >= y0
+						&& ToPoints(y) < y1;
 				};
 				return in(16, 12, 28, 40) || in(140, 12, 152, 40) || in(129, 20, 142, 32)
 					|| in(12, 36, 232, 40);
@@ -860,7 +861,7 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout)
 					const test::Rgba8 pixel = picture.At(x, y);
 					if (std::abs(pixel.r - background.r) + std::abs(pixel.g - background.g)
 						+ std::abs(pixel.b - background.b) > 200)
-						return x / 2.0f;
+						return static_cast<float>(x) / 2.0f;
 				}
 			}
 			return -1.0f;
@@ -894,7 +895,7 @@ TEST(ListTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 640, 200});
 	for (int scheme = 0; scheme < 2; scheme++) {
 		const Palette palette = maclook::MacPalette(scheme != 0);
-		const float left = scheme * 320.0f;
+		const float left = static_cast<float>(scheme) * 320.0f;
 		canvas.FillRect({left, 0, left + 320, 200},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
 		const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
@@ -902,7 +903,7 @@ TEST(ListTest, MatchesItsSnapshot)
 			canvas.DrawList(view->RecordTree(environment), {view->Frame().x0, view->Frame().y0});
 		};
 		for (const bool focus : {false, true}) {
-			const float x = left + (focus ? 110 : 10);
+			const float x = left + (focus ? 110.0f : 10.0f);
 			auto* list = static_cast<BListView*>(window.AddChild(
 				std::make_unique<BListView>(gfx::Rect{x, 10, x + 100, 90}, "list")));
 			for (const char* name : {"Eins", "Zwei", "Drei", "Vier"})

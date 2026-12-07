@@ -34,6 +34,15 @@ ReadReference(const std::string& name)
 }
 
 
+/*!	The length in points of \a pixels of a reference image: macOS captures
+	them with scale 2. Exact in float for every size of an image. */
+inline float
+ToPoints(std::int32_t pixels)
+{
+	return static_cast<float>(pixels) / 2.0f;
+}
+
+
 /*!	A rectangle of pixels, half-open. */
 struct PixelBox {
 	std::int32_t	x0 = 0;
