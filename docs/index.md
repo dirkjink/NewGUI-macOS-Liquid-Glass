@@ -9,6 +9,7 @@ er aufgebaut ist und wie man ihn baut, steht in [Der macOS-Look](../README.md).
 
 ## Auf dieser Seite
 
+- **Projektstruktur:** wie der Workspace aufgebaut ist und wo neuer Code hinkommt, kurz gefasst.
 - **Maßtabelle des macOS-Looks:** die Maße und Farben der nativen AppKit-Controls, denen der Look
   folgt.
 - **Werkzeuge** und **vcpkg:** die unterstützten Versionen der Werkzeuge und wie der Look seine
