@@ -1,18 +1,20 @@
 version: 2
 updates:
-  # vcpkg: Dependabot moves the builtin-baseline of vcpkg.json forward as a
-  # whole. The baseline is a master commit, which Dependabot takes for older
-  # than any release tag: it proposes tags that are older than the baseline (a
-  # step back to known vulnerabilities, as NewGUI found). All tags up to the
-  # newest one older than the baseline are ignored; when the baseline moves
-  # past a newer tag by hand, raise the bound to that tag. The baseline should
-  # stay NewGUI's (external/NewGUI/vcpkg-configuration.json), whose overlay ports the look uses.
+  # vcpkg: the registry baseline in vcpkg-configuration.json (docs/VCPKG.md,
+  # rule V2), which stays NewGUI's (external/NewGUI/vcpkg-configuration.json),
+  # whose overlay ports the look uses. The baseline is a master commit, which
+  # Dependabot takes for older than any release tag: it proposes tags that are
+  # older than the baseline (a step back to known vulnerabilities, as NewGUI
+  # found, and #99 here). All tags up to the newest one older than the
+  # baseline are ignored; when the baseline moves past a newer tag with
+  # NewGUI, raise the bound to that tag. The name is the registry's URL, as
+  # Dependabot names it for vcpkg-configuration.json.
   - package-ecosystem: vcpkg
     directory: /
     schedule:
       interval: weekly
     ignore:
-      - dependency-name: "github.com/microsoft/vcpkg"
+      - dependency-name: "https://github.com/microsoft/vcpkg"
         # every tag up to 2026.10.16 is older than the baseline 277978a of
         # 2026-11-22
         versions: ["<= 2026.10.16"]
