@@ -69,7 +69,8 @@ Export-Makro des Plugins (`LIBMACLOOK_PLUGIN_EXPORT`):
 Das Plugin kompiliert die Quellen des Looks selbst und linkt `libngui` statisch («link» im Diagramm). Es hat also eine eigene Kopie von
 NewGUIs Code. Darum prüft NewGUI beim Laden den Build-Key und lehnt ein Plugin ab, das nicht mit demselben
 Compiler und derselben NewGUI-Version gebaut wurde. Das ist sicherer, als ein unpassendes Plugin abstürzen zu
-lassen.
+lassen. Die Kopie bleibt im Plugin: NewGUI ist mit Sichtbarkeit `hidden` übersetzt (NewGUIs ADR-131), das Plugin
+exportiert von ihr nichts und überlagert so nicht das NewGUI einer Anwendung.
 
 ### 2.3 NewGUI
 
