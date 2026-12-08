@@ -75,6 +75,10 @@ NewGUI-macOS-Liquid-Glass/
     C-Bindung; den von Hand geschriebenen Export `NGUI_LOOK_PLUGIN_EXPORT` ersetzt das Plugin durch sein
     eigenes Makro (`MacLookPlugin.cpp`).
   - Die Klassen hinter der öffentlichen Schnittstelle exportieren nichts (Sichtbarkeit `hidden`).
+  - Das statisch gelinkte NewGUI exportiert das Plugin ebenfalls nicht. NewGUI ist selbst mit `hidden`
+    übersetzt, und ein statischer Build lässt seine Export-Makros leer (NewGUIs ADR-131). Was das Plugin
+    außer seinen drei Funktionen noch exportiert, sind Template-Instanzen der Standardbibliothek: Deren
+    Header geben ihnen Sichtbarkeit `default`.
 - **Pakete kennen einander nur über Exportnamen:**
   `if(NOT TARGET ngui::ngui) find_package(libngui 0.1 CONFIG REQUIRED)`. Derselbe Code baut dann im Workspace,
   neben dem NewGUI einer Anwendung und gegen eine Installation.
