@@ -20,7 +20,7 @@ namespace maclook {
 	buttons at its left and the title after them, a 1-pt outline around the
 	window, rounded at every corner. Measured on
 	mac-reference/window-plain-*.2x.png and the screenshots
-	(docs/mac-look-masse.md, section 4).
+	(docs/mac-look-measurements.md, section 4).
 
 	Windows without a title bar (bordered, modal) get only the outline,
 	windows without border nothing. The buttons show their symbols while the

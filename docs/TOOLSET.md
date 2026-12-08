@@ -1,56 +1,56 @@
-# Werkzeuge
+# Tools
 
-Die unterstützten Versionen der Werkzeuge. *Unterstützt* heißt: Der Workspace konfiguriert, baut, testet und besteht jede Prüfung mit dieser Version. Die Spalte *Geprüft* nennt, wo das nachgewiesen ist: in der CI (`.github/workflows/build.yml`) oder lokal unter Ubuntu 24.04.5 LTS im Dezember 2026. Für den Code gelten NewGUIs Festlegungen zu Sprache und Compilern ([`CONVENTIONS.md`](https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md), Abschnitt 1); die Untergrenzen hier sind die von NewGUI, das der Look mitbaut.
+The supported versions of the tools. *Supported* means: the workspace configures, builds, tests, and passes every check with this version. The column *Verified* names where that is shown: in CI (`.github/workflows/build.yml`) or locally on Ubuntu 24.04.5 LTS in December 2026. NewGUI's rules on language and compilers apply to the code ([`CONVENTIONS.md`](https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md), section 1); the lower bounds here are those of NewGUI, which the look builds along with it.
 
-## Build-Werkzeuge
+## Build tools
 
-| Werkzeug | Unterstützt | Geprüft | Untergrenze, weil |
+| Tool | Supported | Verified | Lower bound because |
 | --- | --- | --- | --- |
-| CMake | 3.28 oder neuer (Policies bis 4.4) | 4.5.1 lokal; die CMake-Version der Runner in der CI | `cmake_minimum_required(VERSION 3.28...4.4)`, Dateimengen (`FILE_SET`), `block()` und `add_subdirectory(... SYSTEM)` |
-| CMake für das Preset `tidy` | 3.30 oder neuer | die CMake-Version der Runner | Vor 3.30 schreibt `GenerateExportHeader` `#if 0` ohne `NOLINT`, was clang-tidy meldet |
-| Schema der CMake-Presets | 6 | 6 | Workflow-Presets (`cmake --workflow`) |
-| Ninja | 1.11 oder neuer | 1.11.1 | Generator aller Presets |
-| vcpkg | die Version der Baseline | Registry-Commit `277978a` (2026-11-22), dieselbe wie NewGUI | siehe [VCPKG.md](VCPKG.md) |
+| CMake | 3.28 or newer (policies up to 4.4) | 4.5.1 locally; the runners' CMake version in CI | `cmake_minimum_required(VERSION 3.28...4.4)`, file sets (`FILE_SET`), `block()`, and `add_subdirectory(... SYSTEM)` |
+| CMake for the preset `tidy` | 3.30 or newer | the runners' CMake version | Before 3.30, `GenerateExportHeader` writes `#if 0` without `NOLINT`, which clang-tidy reports |
+| CMake presets schema | 6 | 6 | Workflow presets (`cmake --workflow`) |
+| Ninja | 1.11 or newer | 1.11.1 | Generator of all presets |
+| vcpkg | the baseline's version | registry commit `277978a` (2026-11-22), the same as NewGUI | see [VCPKG.md](VCPKG.md) |
 
-Die Presets schalten CMakes Suche nach C++-Modulen ab (`CMAKE_CXX_SCAN_FOR_MODULES=OFF`): Weder der Look noch NewGUI verwenden Module, und Clang bräuchte dafür sonst `clang-scan-deps`.
+The presets turn off CMake's scanning for C++ modules (`CMAKE_CXX_SCAN_FOR_MODULES=OFF`): neither the look nor NewGUI uses modules, and Clang would otherwise need `clang-scan-deps` for it.
 
-## Compiler
+## Compilers
 
-| Compiler | Unterstützt | Geprüft | Hinweise |
+| Compiler | Supported | Verified | Notes |
 | --- | --- | --- | --- |
-| GCC | 13, 14 | CI (Jobs `Linux (gcc-13)`, `Linux (gcc-14)`), lokal 13.3.0 | |
-| Clang | 19, 20 | CI (Jobs `Linux (clang-19)`, `Linux (clang-20)`), lokal 20.1.2 | NewGUI verlangt Clang 19: 17 und 18 haben mit der GNU-Standardbibliothek kein `std::expected` |
-| MSVC | 2022 (17.x) | CI (Job `Windows (msvc-2022)`, Preset `ci-msvc`) | eigenes Preset mit `/W4` statt der GCC/Clang-Flags |
-| Apple Clang | Xcode 16 oder neuer | CI (Job `macOS (apple-clang)`) | |
+| GCC | 13, 14 | CI (jobs `Linux (gcc-13)`, `Linux (gcc-14)`), locally 13.3.0 | |
+| Clang | 19, 20 | CI (jobs `Linux (clang-19)`, `Linux (clang-20)`), locally 20.1.2 | NewGUI requires Clang 19: 17 and 18 have no `std::expected` with the GNU standard library |
+| MSVC | 2022 (17.x) | CI (job `Windows (msvc-2022)`, preset `ci-msvc`) | own preset with `/W4` instead of the GCC/Clang flags |
+| Apple Clang | Xcode 16 or newer | CI (job `macOS (apple-clang)`) | |
 
-## Werkzeuge der Codequalität
+## Code quality tools
 
-| Werkzeug | Unterstützt | Geprüft | Untergrenze, weil |
+| Tool | Supported | Verified | Lower bound because |
 | --- | --- | --- | --- |
-| clang-tidy | 20 | 20.1.2, CI (Preset `tidy`) und lokal | Die Version, mit der der Look befundfrei ist; die Konfiguration ist NewGUIs (`.clang-tidy`) |
-| codespell | 2.3 oder neuer | 2.4.3 | 2.2.6 kennt den Kommentar `codespell:ignore` nicht |
-| libFuzzer (Preset `fuzz`) | Clang 20 | 20.1.2 (Ubuntu: `libclang-rt-20-dev`) | Die Version des Fuzz-Workflows; GCC hat kein libFuzzer, seine Testläufe spielen stattdessen die Korpora ab |
+| clang-tidy | 20 | 20.1.2, CI (preset `tidy`) and locally | The version with which the look has no findings; the configuration is NewGUI's (`.clang-tidy`) |
+| codespell | 2.3 or newer | 2.4.3 | 2.2.6 does not know the comment `codespell:ignore` |
+| libFuzzer (preset `fuzz`) | Clang 20 | 20.1.2 (Ubuntu: `libclang-rt-20-dev`) | The version of the fuzz workflow; GCC has no libFuzzer, its test runs replay the corpora instead |
 
-Formatiert wird nicht mit clang-format: Wie in NewGUI kann es die tabellarischen Klassendeklarationen von Haikus Stil nicht erzeugen (NewGUIs `CONVENTIONS.md`, Abschnitt 4.5). `.github/scripts/check-editorconfig.py` prüft stattdessen Spaltenzahl und Leerraum.
+Formatting is not done with clang-format: as in NewGUI, it cannot produce the tabular class declarations of Haiku's style (NewGUI's `CONVENTIONS.md`, section 4.5). `.github/scripts/check-editorconfig.py` checks column count and whitespace instead.
 
-## Dokumentation
+## Documentation
 
-Die Doku-Site (Preset `docs`, `.github/workflows/docs.yml`). Die Python-Werkzeuge sind per Hash in `.github/docs-requirements.txt` festgeschrieben; die CI verwendet genau diese Versionen.
+The docs site (preset `docs`, `.github/workflows/docs.yml`). The Python tools are pinned by hash in `.github/docs-requirements.txt`; CI uses exactly these versions.
 
-| Werkzeug | Unterstützt | Geprüft | Untergrenze, weil |
+| Tool | Supported | Verified | Lower bound because |
 | --- | --- | --- | --- |
-| Doxygen | 1.9.8 oder neuer | 1.9.8 | das Paket von Ubuntu 24.04, das die CI verwendet; `libmaclook/cmake/libmaclook-api-docs.cmake` verlangt es |
-| gcovr | festgeschriebene Version | CI | liest die Coverage-Daten mit dem `gcov` des Compilers, der sie geschrieben hat (`gcov-13`) |
-| MkDocs Material | festgeschriebene Version | CI | baut die Site aus `mkdocs.yml`, mit dem Hook `.github/scripts/mkdocs_links.py` |
+| Doxygen | 1.9.8 or newer | 1.9.8 | the Ubuntu 24.04 package that CI uses; `libmaclook/cmake/libmaclook-api-docs.cmake` requires it |
+| gcovr | pinned version | CI | reads the coverage data with the `gcov` of the compiler that wrote it (`gcov-13`) |
+| MkDocs Material | pinned version | CI | builds the site from `mkdocs.yml`, with the hook `.github/scripts/mkdocs_links.py` |
 
-## Plattformen
+## Platforms
 
-| Plattform | Status |
+| Platform | Status |
 | --- | --- |
-| Linux (Ubuntu 24.04) | in der CI geprüft |
-| Windows (Windows Server 2022) | in der CI geprüft |
-| macOS (macOS 15, Apple Silicon) | in der CI geprüft |
+| Linux (Ubuntu 24.04) | verified in CI |
+| Windows (Windows Server 2022) | verified in CI |
+| macOS (macOS 15, Apple Silicon) | verified in CI |
 
-## Eine Version ändern
+## Changing a version
 
-Alle Prüfungen des Build-Workflows durchlaufen lassen (Presets `ci`, `ci-msvc`, `multi`, `shared`, `asan`, `tidy`, `docs`, `fuzz`, codespell und den Build gegen eine Installation), dann diese Datei anpassen. Für vcpkg zusätzlich die Rezepte in [VCPKG.md](VCPKG.md).
+Run all checks of the build workflow (presets `ci`, `ci-msvc`, `multi`, `shared`, `asan`, `tidy`, `docs`, `fuzz`, codespell, and the build against an installation), then update this file. For vcpkg, also the recipes in [VCPKG.md](VCPKG.md).

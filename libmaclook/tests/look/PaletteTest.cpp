@@ -41,7 +41,7 @@ TEST(PaletteTest, TheColorsAreMacOSs)
 	//   text, the push button's surface, the check mark's accent, the
 	//   selection, links, the title bar's title, and a role macOS was not
 	//   measured for (the tool tip's background); IsDark() of both.
-	// Success criteria: The measured colors of docs/mac-look-masse.md
+	// Success criteria: The measured colors of docs/mac-look-measurements.md
 	//   (#FFFFFF / #1E1E1E, #000000 / #FFFFFF, #EBEBEB / #303030,
 	//   #0077F9 / #067DFF, #0064E1 / #0059D1, #0068DA / #419CFF, #1F1F1F /
 	//   #9A9A9A); the tool tip's background is Haiku's; the light palette is

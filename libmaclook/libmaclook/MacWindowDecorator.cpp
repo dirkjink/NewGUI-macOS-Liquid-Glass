@@ -26,7 +26,7 @@ namespace maclook {
 namespace {
 
 
-// The title bar (docs/mac-look-masse.md, section 4, measured on
+// The title bar (docs/mac-look-measurements.md, section 4, measured on
 // mac-reference/window-plain-*.2x.png): 32 pt over the content, its last
 // point the separator; the window's background, unified with the content.
 constexpr float kTitleBarHeight = 32;
@@ -85,7 +85,7 @@ constexpr ButtonColors kGray{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex
 // button shows its full screen symbol; NewGUI's zooms, so the look draws a +,
 // as long as the −. A pressed button (desktop-ampel4-gedrueckt.*.png) is
 // 17 % darker, its symbol half of that. The measured colors:
-// docs/mac-look-masse.md section 4.
+// docs/mac-look-measurements.md section 4.
 constexpr float kSymbolDarken = 0.5f;
 constexpr float kSymbolWidth = 2;
 constexpr float kCrossHalf = 2.5f;

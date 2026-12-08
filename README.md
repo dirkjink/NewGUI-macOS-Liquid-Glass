@@ -1,4 +1,4 @@
-# macOS-Look (Liquid Glass) für NewGUI
+# macOS look (Liquid Glass) for NewGUI
 
 [![Build](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/build.yml)
 [![Docs](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/actions/workflows/docs.yml)
@@ -7,221 +7,221 @@
 [![Coverage](https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/coverage/badge.svg)](https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/coverage/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/NewGUI-macOS-Liquid-Glass/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/NewGUI-macOS-Liquid-Glass)
 
-Ein Look für [NewGUI](https://github.com/dirkjink/NewGUI), das plattformübergreifende UI-Toolkit
-nach dem Vorbild von Haikus Interface Kit: Er zeichnet die Controls wie macOS 26 (Liquid Glass).
-Die Maße und Farben, denen er folgt, stehen in [docs/mac-look-masse.md](docs/mac-look-masse.md),
-gemessen an nativen AppKit-Controls ([tools/mac-reference](tools/mac-reference/README.md)).
+A look for [NewGUI](https://github.com/dirkjink/NewGUI), the cross-platform UI toolkit modeled
+on Haiku's Interface Kit: it draws the controls like macOS 26 (Liquid Glass).
+The measurements and colors it follows are in [docs/mac-look-measurements.md](docs/mac-look-measurements.md),
+measured on native AppKit controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
-Der Look hat die Id `mac-liquid-glass`. Sie nennt Apples Designgeneration, nicht eine macOS-Version: Kleine
-Änderungen späterer macOS-Versionen werden in diesem Look nachgemessen (`LookInfo::version` steigt). Ein neues
-Design von Apple wird ein eigener Look in einem eigenen Repository; dann wird auch geprüft, was alter und neuer Look
-teilen können. In macOS-Gestalt zeichnet er bisher:
+The look has the id `mac-liquid-glass`. It names Apple's design generation, not a macOS version: small
+changes in later macOS versions are re-measured in this look (`LookInfo::version` goes up). A new
+design from Apple becomes a look of its own in a repository of its own; then it is also checked what the old and the
+new look can share. So far it draws in macOS form:
 
-- **Push-Button:** Fläche je Zustand, keine Randlinie, Fokusring; der Default-Button in der
-  Akzentfarbe mit weißer Beschriftung.
-- **Checkbox und Radio-Button:** Kästchen und Kreis ohne Randlinie, an in der Akzentfarbe mit
-  weißem Häkchen, Strich oder Punkt.
-- **Popup-Button** (`BMenuField`): Fläche wie der Button, mit Doppelpfeil; der Pull-down-Button
-  (`BButton` mit Menü) mit einem Winkel nach unten.
-- **Slider und Fortschrittsbalken:** Kapseln, gefüllt in der Akzentfarbe, der Slider-Knopf weiß
-  mit Schatten, Teilstriche als Punkte.
-- **Textfeld** (`BTextControl`): gerundeter Ring um die Dokumentfarbe, Fokusring in der
-  Akzentfarbe.
-- **Scrollbalken:** über dem Inhalt, nur beim Scrollen sichtbar und ausblendend (macOS'
-  Voreinstellung); im Legacy-Stil ohne Pfeile, mit schmalem Schlitz.
-- **Switch und Stepper:** der neue `BSwitch` als Kapsel mit weißem Knopf; die Buttons eines Spinners
-  als Stepper übereinander.
-- **Menüs:** runde Ecken, gewählte Zeile gerundet in der Akzentfarbe.
-- **Listen:** gewählte Zeile mit Fokus in der Akzentfarbe, ohne Fokus grau; in Listen eingerückt und
-  gerundet, in Gliederungen und Listen mit Spalten über die ganze Zeile; Chevrons statt Dreiecken;
-  Zeilen 24 pt hoch; Spaltenköpfe als schlichte Leiste mit kurzen Trennlinien und Chevron zur Sortierung.
-- **Gruppenbox und Trennlinie** (`BBox`, `BSeparatorView`): die Box als gefüllte Fläche ohne
-  Rand, die Überschrift darüber, die Controls auf der Fläche; die Trennlinie 1 pt in der Randfarbe
-  der Controls.
-- **Tab-Ansicht** (`BTabView`): die Tabs als Segmented Control, mittig auf der Oberkante der
-  Fläche, das gewählte Segment in der Akzentfarbe mit weißer Beschriftung.
-- **Maße:** Buttons, Popup-Buttons, Textfelder, Tabs, Checkboxen, Slider-Knopf und Switch so groß
-  wie bei macOS (mit der Schrift skaliert).
-- **Fensterrahmen**, wenn NewGUI ihn zeichnet (`BWindowFrames::Look`): Titelleiste mit den drei
-  Buttons links, die ihre Symbole unter der Maus zeigen, Titel daneben, feine Außenlinie, runde
-  Ecken oben und unten, Schatten, durch den Klicks an das Fenster darunter gehen. Auch um die
-  Controls eines anderen Looks: `BApplication::SetWindowFrames(BWindowFrames::Look,
-  "mac-liquid-glass")` oder `NGUI_WINDOW_FRAMES=look:mac-liquid-glass`.
-- **Systemfarben** (`maclook::MacPalette()`): Ist er der Look der Anwendung, gelten die Farben von
-  macOS, hell und dunkel, mit der Akzentfarbe des Systems: bei macOS' Blau die gemessenen Farben,
-  bei den übrigen Akzentfarben von macOS die Töne, die macOS daraus für Auswahl, Fokusring und
-  Textauswahl ableitet (gemessen an macOS 26.7.3). Soll er unter Linux und Windows macOS' Blau
-  behalten statt der Farbe des Desktops: `BApplication::SetAccentColor(BAccentColor::Look)` oder
-  `NGUI_ACCENT_COLOR=look`. Eine eigene Akzentfarbe der Anwendung, auch zur Laufzeit:
-  `BApplication::SetAccentColor(farbe)` oder `NGUI_ACCENT_COLOR=#rrggbb`; ist es eine von macOS
-  (etwa `#62BA46`), gelten auch deren Töne für Auswahl, Fokusring und Textauswahl.
+- **Push button:** fill per state, no border line, focus ring; the default button in the
+  accent color with a white label.
+- **Checkbox and radio button:** box and circle without a border line, on in the accent color with
+  a white check mark, dash, or dot.
+- **Pop-up button** (`BMenuField`): fill like the button, with a double arrow; the pull-down button
+  (`BButton` with a menu) with a downward chevron.
+- **Slider and progress bar:** capsules, filled in the accent color, the slider knob white
+  with a shadow, tick marks as dots.
+- **Text field** (`BTextControl`): rounded ring around the document color, focus ring in the
+  accent color.
+- **Scroll bar:** over the content, visible only while scrolling and fading out (macOS's
+  default); in the legacy style without arrows, with a narrow track.
+- **Switch and stepper:** the new `BSwitch` as a capsule with a white knob; the buttons of a spinner
+  as a stepper, one above the other.
+- **Menus:** round corners, selected row rounded in the accent color.
+- **Lists:** selected row with focus in the accent color, without focus gray; in lists inset and
+  rounded, in outlines and lists with columns across the whole row; chevrons instead of triangles;
+  rows 24 pt high; column headers as a plain bar with short separators and a chevron for sorting.
+- **Group box and separator** (`BBox`, `BSeparatorView`): the box as a filled surface without a
+  border, the heading above it, the controls on the surface; the separator 1 pt in the border color
+  of the controls.
+- **Tab view** (`BTabView`): the tabs as a segmented control, centered on the top edge of the
+  surface, the selected segment in the accent color with a white label.
+- **Measurements:** buttons, pop-up buttons, text fields, tabs, checkboxes, slider knob, and switch as large
+  as on macOS (scaled with the font).
+- **Window frame**, when NewGUI draws it (`BWindowFrames::Look`): title bar with the three
+  buttons on the left, which show their symbols when hovered, the title next to them, a fine outer line, round
+  corners at the top and bottom, a shadow that lets clicks through to the window below. Also around the
+  controls of another look: `BApplication::SetWindowFrames(BWindowFrames::Look,
+  "mac-liquid-glass")` or `NGUI_WINDOW_FRAMES=look:mac-liquid-glass`.
+- **System colors** (`maclook::MacPalette()`): if it is the application's look, macOS's colors apply,
+  light and dark, with the system's accent color: for macOS's blue the measured colors,
+  for macOS's other accent colors the shades macOS derives from them for selection, focus ring, and
+  text selection (measured on macOS 26.7.3). To keep macOS's blue on Linux and Windows instead of the
+  desktop's color: `BApplication::SetAccentColor(BAccentColor::Look)` or
+  `NGUI_ACCENT_COLOR=look`. An accent color of the application's own, also at runtime:
+  `BApplication::SetAccentColor(color)` or `NGUI_ACCENT_COLOR=#rrggbb`; if it is one of macOS's
+  (such as `#62BA46`), its shades for selection, focus ring, and text selection apply too.
 
-Alles andere zeichnet er noch wie NewGUIs flacher Look (`ngui::CreateFlatLook()`); die Controls
-bekommen nacheinander ihre macOS-Gestalt.
+Everything else it still draws like NewGUI's flat look (`ngui::CreateFlatLook()`); the controls
+get their macOS form one after another.
 
-Das Repository ist ein Workspace nach dem kanonischen Projektlayout
-[P1204R0](https://wg21.link/P1204R0), aufgesetzt nach der Vorlage
-[cmake-canonical](https://github.com/dirkjink/cmake-canonical) wie NewGUI: Das oberste
-`CMakeLists.txt` setzt das Paket `libmaclook` mit NewGUI zusammen; das Paket baut auch für sich,
-gegen ein installiertes NewGUI.
+The repository is a workspace in the canonical project layout
+[P1204R0](https://wg21.link/P1204R0), set up from the template
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical) like NewGUI: the top-level
+`CMakeLists.txt` puts the package `libmaclook` together with NewGUI; the package also builds on its own,
+against an installed NewGUI.
 
-| Teil | Inhalt |
+| Part | Contents |
 |---|---|
-| `libmaclook/` | das Bibliothekspaket: der Look als Bibliothek `maclook::maclook` und als Look-Plugin `ngui-look-mac-liquid-glass` (`maclook::plugin`) |
-| `libmaclook/libmaclook/MacLook.hpp` | die öffentliche Schnittstelle: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()` und `maclook::MacPalette()` |
-| `libmaclook/libmaclook/` | die Quellen des Looks (`MacControlLook`, `MacWindowDecorator`, `MacPalette`), die internen Header in `private/` und die Fuzz-Ziele `*.fuzz.cpp` neben dem Code |
-| `libmaclook/tests/` | die Funktionstests: GoogleTest mit NewGUIs Test-Kit, mit Skia gerendert und gegen die Referenzbilder geprüft ([libmaclook/tests/README.md](libmaclook/tests/README.md)) |
-| `libmaclook/fuzz/` | das Gerüst der Fuzz-Ziele und ihre Korpora |
-| `external/NewGUI` | das Toolkit, als git-Submodule (der Look braucht nur seinen Kern, die Tests dazu Skia) |
-| `mac-reference/` | die Referenzbilder und Messwerte der nativen Controls, aus denen die Maßtabelle stammt |
-| `tools/mac-reference` | die Programme, die sie unter macOS erzeugen, und ihre Auswertung |
-| `tools/hey`, `tools/replay`, `tools/mime` | Kopien von NewGUIs Werkzeugen, nicht Teil des Builds (die Originale liegen in `external/NewGUI/ngui_hey`, `external/NewGUI/ngui_replay` und `external/NewGUI/libngui/tools/mime`) |
+| `libmaclook/` | the library package: the look as the library `maclook::maclook` and as the look plugin `ngui-look-mac-liquid-glass` (`maclook::plugin`) |
+| `libmaclook/libmaclook/MacLook.hpp` | the public interface: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()`, and `maclook::MacPalette()` |
+| `libmaclook/libmaclook/` | the look's sources (`MacControlLook`, `MacWindowDecorator`, `MacPalette`), the internal headers in `private/`, and the fuzz targets `*.fuzz.cpp` next to the code |
+| `libmaclook/tests/` | the functional tests: GoogleTest with NewGUI's test kit, rendered with Skia and checked against the reference images ([libmaclook/tests/README.md](libmaclook/tests/README.md)) |
+| `libmaclook/fuzz/` | the scaffolding of the fuzz targets and their corpora |
+| `external/NewGUI` | the toolkit, as a git submodule (the look needs only its core, the tests Skia in addition) |
+| `mac-reference/` | the reference images and measured values of the native controls that the measurement table comes from |
+| `tools/mac-reference` | the programs that produce them on macOS, and their evaluation |
+| `tools/hey`, `tools/replay`, `tools/mime` | copies of NewGUI's tools, not part of the build (the originals are in `external/NewGUI/ngui_hey`, `external/NewGUI/ngui_replay`, and `external/NewGUI/libngui/tools/mime`) |
 
-## Neu gegenüber Haiku
+## New compared to Haiku
 
-Für diesen Look sind in NewGUI zwei Controls hinzugekommen, die Haiku nicht hat. Sie gehören zu NewGUI, nicht zum
-Look; Haikus Looks zeichnen sie ebenfalls.
+For this look, NewGUI gained two controls that Haiku does not have. They belong to NewGUI, not to the
+look; Haiku's looks draw them as well.
 
-| Control | Was es ist | NewGUI-Spezifikation |
+| Control | What it is | NewGUI specification |
 |---|---|---|
-| `BSwitch` | Schalter für an/aus mit Beschriftung daneben, wie macOS' `NSSwitch`; schaltet wie eine Checkbox per Klick, Enter oder Leertaste. Haikus Looks zeichnen ihn als Slider-Balken mit Knopf am Ende. | 18.14 |
-| `BColorWell` | Farbfeld wie macOS' `NSColorWell`, in den Stilen Standard, minimal und erweitert; ein Klick öffnet darunter einen Picker mit Haikus `BColorControl`. | 18.19 |
+| `BSwitch` | on/off switch with a label next to it, like macOS's `NSSwitch`; toggles like a checkbox by click, Enter, or Space. Haiku's looks draw it as a slider bar with the knob at the end. | 18.14 |
+| `BColorWell` | color well like macOS's `NSColorWell`, in the styles standard, minimal, and expanded; a click opens a picker below it with Haiku's `BColorControl`. | 18.19 |
 
-Dazu kamen neue Darstellungen und Fähigkeiten bestehender Controls. Ein Look kann sie nutzen; die Voreinstellung
-bleibt wie bei Haiku:
+In addition, existing controls gained new appearances and capabilities. A look can use them; the default
+stays as in Haiku:
 
-- **Stepper:** die beiden Buttons eines Spinners übereinander als macOS-Stepper (18.14).
-- **Scrollbalken über dem Inhalt:** nur beim Scrollen sichtbar, danach ausblendend (18.15).
-- **Seitenleiste:** `BListView::SetSidebar()` markiert eine Liste als Source List, mit eigenem Hintergrund, eigener
-  Auswahl und eigenen Winkeln (18.17).
-- **Listen:** Der Look zeichnet die Zeilen selbst, je nach Art der Liste und mit verbundener Auswahl, dazu
-  Zeilenhöhe, Spaltenköpfe als schlichte Leiste und die Lage der Winkel in Gliederungen (18.17).
-- **Menüs:** runde Ecken, Schatten, Ränder und Haken der Einträge (18.16), macOS' Glas dahinter (18.20).
-- **Fensterrahmen vom Look:** Ampel, runde Ecken, Schatten, durch den Klicks an das Fenster darunter gehen (18.9,
+- **Stepper:** the two buttons of a spinner one above the other as a macOS stepper (18.14).
+- **Scroll bars over the content:** visible only while scrolling, fading out afterwards (18.15).
+- **Sidebar:** `BListView::SetSidebar()` marks a list as a source list, with its own background, its own
+  selection, and its own chevrons (18.17).
+- **Lists:** the look draws the rows itself, depending on the kind of list and with joined selection, plus
+  row height, column headers as a plain bar, and the position of the chevrons in outlines (18.17).
+- **Menus:** round corners, shadow, margins and check marks of the items (18.16), macOS's glass behind them (18.20).
+- **Window frame from the look:** traffic lights, round corners, a shadow that lets clicks through to the window below (18.9,
   18.16).
-- **Textauswahl in Farbe** statt invertiert; die Beschriftung eines Menüfelds bleibt bei offenem Menü unverändert
+- **Text selection in color** instead of inverted; the label of a menu field stays unchanged while the menu is open
   (18.18).
-- **Maße:** Controls in macOS' Höhen, Platz für den Fokusring um Buttons, Textfelder und das Kästchen von Checkbox und
-  Radio-Button (18.13, 18.14).
+- **Measurements:** controls in macOS's heights, room for the focus ring around buttons, text fields, and the box of checkbox and
+  radio button (18.13, 18.14).
 
-Die Nummern verweisen auf NewGUIs Spezifikation (`external/NewGUI/docs/canvas-core-profil-spezifikation.md`).
+The numbers refer to NewGUI's specification (`external/NewGUI/docs/canvas-core-profil-spezifikation.md`).
 
-## Übereinstimmung mit macOS
+## Match with macOS
 
-Die Tests rendern jedes Teil mit Skia in doppelter Auflösung an die Stelle, an der es im Referenzbild von macOS 26 liegt,
-und vergleichen Pixel für Pixel: Ein Pixel stimmt, wenn jede Farbkomponente höchstens 6 von 255 abweicht (bei den
-Listen 2). Verglichen wird das Teil mit etwas Rand, ohne Beschriftungen (die zeichnet NewGUI, nicht der Look). Die
-Referenzbilder rendert das Werkzeug `tools/mac-reference` aus echten AppKit-Controls; wo es das nicht kann (Schatten,
-Glas, Fokusring, Ampel), dienen Screenshots vom Desktop. Jeder Test verlangt eine Untergrenze unter dem gemessenen Wert
-und schlägt fehl, wenn der Look sie unterschreitet.
+The tests render each part with Skia at double resolution at the position where it lies in the macOS 26 reference image,
+and compare pixel by pixel: a pixel matches if each color component differs by at most 6 of 255 (for the
+lists 2). The part is compared with a little margin, without labels (NewGUI draws those, not the look). The
+reference images are rendered by the tool `tools/mac-reference` from real AppKit controls; where it cannot do that (shadows,
+glass, focus ring, traffic lights), screenshots from the desktop serve instead. Each test requires a lower bound below the measured value
+and fails if the look falls below it.
 
-### Durchschnitt
+### Average
 
-Über alle 135 Messungen der Tabelle (68 hell, 67 dunkel) gleicht der Look macOS im Mittel zu **97,40 %** (hell
-97,31 %, dunkel 97,50 %). Nach der Zahl der verglichenen Pixel gewichtet sind es 98,77 %, denn große Flächen stimmen
-besser als kleine Zeichen. Der Median liegt bei 98,71 %; 57 Messungen erreichen mindestens 99 %, 110 mindestens 95 %.
-Am niedrigsten ist der Rand des Menüs über macOS' Glas (78,10 % dunkel).
+Across all 135 measurements in the table (68 light, 67 dark), the look matches macOS by **97.40%** on average (light
+97.31%, dark 97.50%). Weighted by the number of pixels compared, it is 98.77%, because large surfaces match
+better than small marks. The median is 98.71%; 57 measurements reach at least 99%, 110 at least 95%.
+The lowest is the menu's edge over macOS's glass (78.10% dark).
 
-### Warum nicht 100 %
+### Why not 100%
 
-- **Kantenglättung:** Skia und macOS' Core Graphics verteilen die Deckung an schrägen und runden Kanten verschieden.
-  An jeder Kante weichen deshalb ein paar Pixel ab, auch wenn Form und Farbe stimmen.
-- **Ecken:** macOS rundet seine Controls mit stetigen Kurven („continuous corners“), NewGUIs Canvas mit Kreisbögen.
-  Bei gleichem Radius weichen die Ecken um Bruchteile eines Punktes ab.
-- **Glyphen und Bilder:** Häkchen, Pfeile, Winkel und Chevrons sind bei macOS Zeichen der Systemschrift oder Bilder, im
-  Look Linienzüge. Ihre Kanten stimmen nie ganz überein, auch wenn Lage, Größe und Stärke stimmen.
-- **Unschärfe:** macOS verwischt Schatten weich (gaußsche Unschärfe). Das Core-Profil des Canvas hat keinen
-  Unschärfefilter, also setzt der Look Schatten aus abgestuften Ringen zusammen; der Auslauf weicht ab.
-- **Glas:** macOS' Material bricht und tönt, was hinter dem Fenster liegt. Das hängt vom Hintergrund ab und lässt sich
-  nicht nachzeichnen; der Look legt nur macOS' eigenes Material darunter und tönt es.
-- **Farbräume und Messung:** Screenshots vom Desktop tragen die Farben im Profil des Bildschirms (Display P3), die
-  Referenzbilder sRGB; die Toleranz von 6 fängt das meiste ab, aber nicht alles.
-- **Bewusste Vereinfachungen:** Einzelne Feinheiten zeichnet der Look nicht nach, etwa den dunklen Rand um den Knopf
-  des Legacy-Scrollbalkens.
+- **Anti-aliasing:** Skia and macOS's Core Graphics distribute the coverage on slanted and round edges differently.
+  So at every edge a few pixels differ, even when shape and color match.
+- **Corners:** macOS rounds its controls with continuous curves ("continuous corners"), NewGUI's canvas with circular arcs.
+  At the same radius the corners differ by fractions of a point.
+- **Glyphs and images:** check marks, arrows, angles, and chevrons are glyphs of the system font or images on macOS, in the
+  look polylines. Their edges never match completely, even when position, size, and weight match.
+- **Blur:** macOS blurs shadows softly (Gaussian blur). The canvas's core profile has no
+  blur filter, so the look builds shadows from graded rings; the falloff differs.
+- **Glass:** macOS's material refracts and tints what lies behind the window. That depends on the background and cannot
+  be reproduced; the look only puts macOS's own material underneath and tints it.
+- **Color spaces and measurement:** screenshots from the desktop carry the colors in the display's profile (Display P3), the
+  reference images sRGB; the tolerance of 6 absorbs most of that, but not all.
+- **Deliberate simplifications:** the look does not reproduce some fine details, such as the dark border around the knob
+  of the legacy scroll bar.
 
-Die Zahlen sagen also, wie viele Pixel praktisch gleich sind, nicht, ob ein Teil „richtig“ aussieht: Ein Häkchen mit
-93,56 % ist für das Auge dasselbe wie macOS'.
+So the numbers say how many pixels are practically the same, not whether a part looks "right": a check mark at
+93.56% is the same as macOS's to the eye.
 
-### Je Teil
+### Per part
 
-| Teil | Zustand | hell | dunkel | Was abweicht |
+| Part | State | light | dark | What differs |
 |---|---|---:|---:|---|
-| Push-Button | normal | 100,00 % | 100,00 % |  |
-|  | Default-Button | 99,20 % | 99,31 % | Ecken: macOS rundet stetig, der Look mit Kreisbögen |
-|  | gedrückt | 99,93 % | 99,98 % |  |
-|  | deaktiviert | 100,00 % | 100,00 % |  |
-|  | Default-Button gedrückt | 99,27 % | 99,28 % | Ecken |
-| Checkbox | aus | 100,00 % | 100,00 % |  |
-|  | an | 93,56 % | 93,56 % | Kanten des Häkchens (bei macOS eine Glyphe) |
-|  | gemischt | 96,00 % | 96,00 % | Kanten des Strichs |
-|  | deaktiviert | 97,31 % | 96,81 % | Kanten |
-|  | aus gedrückt | 99,44 % | 100,00 % |  |
-|  | an gedrückt | 93,56 % | 93,88 % | Kanten des Häkchens |
-| Radio-Button | aus | 100,00 % | 100,00 % |  |
-|  | an | 92,94 % | 93,06 % | Kanten des Kreises vor dem Blau |
-|  | an gedrückt | 92,38 % | 92,56 % | ebenso |
-| Popup-Button | normal | 98,40 % | 98,43 % | Kanten des Doppelpfeils (Glyphe) und der Ecken |
-|  | deaktiviert | 98,70 % | 98,75 % | ebenso |
-| Textfeld | normal | 99,46 % | 99,20 % | Ecken |
-| Slider | Spur und Knopf | 98,68 % | 98,39 % | Ecken und Schatten des Knopfs |
-|  | Teilstriche | 98,12 % | 98,12 % | Ecken der Punkte |
-| Fortschrittsbalken |  | 99,31 % | 99,35 % | Enden der Kapsel |
-| Switch | an | 94,72 % | 93,60 % | weicher Schatten des Knopfs (macOS verwischt, der Look zeichnet zwei Ringe) |
-|  | aus | 98,45 % | 98,55 % |  |
-|  | deaktiviert an | 95,81 % | 96,86 % | Schatten des Knopfs |
-|  | deaktiviert aus | 98,40 % | 98,52 % |  |
-|  | gedrückt an (Spur) | 100,00 % | 100,00 % |  |
-|  | gedrückt aus (Spur) | 100,00 % | 100,00 % |  |
-| Stepper | normal | 91,46 % | 91,67 % | Winkel (bei macOS Glyphen) |
-|  | oben gedrückt | 91,28 % | 91,53 % | ebenso |
-|  | unten gedrückt | 92,85 % | 93,06 % | ebenso |
-|  | deaktiviert | 92,92 % | 93,09 % | ebenso |
-| Scrollbalken | Legacy waagrecht | 99,04 % | 98,65 % | Enden des Knopfs; dunkel sein Rand |
-|  | Legacy senkrecht | 99,18 % | 99,18 % | ebenso |
-|  | über dem Inhalt (Screenshot) | 98,77 % | 98,81 % | rundes Ende des Knopfs |
-|  | über dem Inhalt, unter der Maus (Screenshot) | 98,53 % | 98,58 % | ebenso |
-| Gruppenbox |  | 99,99 % | 99,98 % | 6 bzw. 8 Pixel an den Ecken |
-| Trennlinie |  | 100,00 % | 100,00 % |  |
-| Tab-Ansicht | Leiste | 98,85 % | 98,17 % | Enden der Leiste und des gewählten Segments |
-|  | Seiten | 100,00 % | 99,98 % | wenige Pixel an den Ecken |
-| Farbfeld | Standard | 98,96 % | 99,10 % | Rand der Kapsel |
-|  | minimal | 97,57 % | 97,68 % | Rand der Kapsel |
-|  | erweitert | 98,94 % | 98,97 % |  |
-|  | Farbkreis | 93,26 % | 90,82 % | Verlauf der Farbtöne |
-|  | deaktiviert: Standard | 99,42 % | 99,57 % |  |
-|  | deaktiviert: minimal | 98,09 % | 99,19 % |  |
-|  | deaktiviert: erweitert | 99,35 % | 99,44 % |  |
-|  | deaktiviert: Farbkreis | 96,39 % | 98,44 % | Verlauf der Farbtöne |
-|  | offen: Standard | 97,91 % | 97,92 % |  |
-|  | offen: minimal | 97,57 % | 97,68 % | Rand der Kapsel |
-|  | offen: erweitert | 98,71 % | 98,81 % |  |
-|  | offen: Farbkreis | 93,16 % | 91,02 % | Verlauf der Farbtöne |
-| Listen | Auswahl Gliederung | 100,00 % | 100,00 % |  |
-|  | Auswahl Tabelle ohne Fokus | 99,25 % | 99,23 % | Ecken |
-|  | Auswahl Tabelle, Form (Screenshot) | 99,86 % | 99,82 % | Ecken |
-|  | zwei gewählte Zeilen hintereinander | 98,78 % | 98,81 % | Ecken |
-|  | Fuge zwischen ihnen | 99,70 % | 100,00 % | 1 Pixel |
-|  | Winkel der Gliederung | 96,72 % | 96,64 % | Kanten (bei macOS ein Bild) |
-|  | Source List: Hintergrund | 100,00 % | 100,00 % |  |
-|  | Source List: Winkel | 96,72 % | 96,53 % | Kanten |
-|  | Source List: Auswahl (Screenshot) | 99,78 % | 99,76 % | Ecken |
-|  | Spaltenköpfe | 99,59 % | 99,59 % | Kanten des Chevrons |
-|  | Chevron der Spaltenköpfe | 96,47 % | 96,47 % | Kanten (bei macOS ein Bild) |
-| Menü | gewählte Zeile | 98,60 % | 98,60 % | runde Enden der Zeile |
-|  | Haken (nur hell gemessen) | 80,34 % | – | Kante der Glyphe von macOS; verglichen, wo eines der Bilder Tinte hat |
-|  | Schatten (Screenshot) | 96,14 % | 96,58 % | Auslauf (macOS verwischt, der Look zeichnet 16 Ringe) |
-|  | Rand über dem Glas (Screenshot) | 82,35 % | 78,10 % | macOS' Glas bricht am Rand, was dahinter liegt |
-| Fensterrahmen | Titelleiste aktiv | 98,38 % | 98,35 % | Ränder der Ampel-Knöpfe; ohne den Titel |
-|  | Titelleiste inaktiv | 99,16 % | 99,07 % | ebenso |
-|  | Ampel-Zeichen × (Screenshot) | 99,11 % | 99,11 % |  |
+| Push button | normal | 100.00% | 100.00% |  |
+|  | default button | 99.20% | 99.31% | Corners: macOS rounds continuously, the look with circular arcs |
+|  | pressed | 99.93% | 99.98% |  |
+|  | disabled | 100.00% | 100.00% |  |
+|  | default button pressed | 99.27% | 99.28% | Corners |
+| Checkbox | off | 100.00% | 100.00% |  |
+|  | on | 93.56% | 93.56% | Edges of the check mark (a glyph on macOS) |
+|  | mixed | 96.00% | 96.00% | Edges of the dash |
+|  | disabled | 97.31% | 96.81% | Edges |
+|  | off pressed | 99.44% | 100.00% |  |
+|  | on pressed | 93.56% | 93.88% | Edges of the check mark |
+| Radio button | off | 100.00% | 100.00% |  |
+|  | on | 92.94% | 93.06% | Edges of the circle against the blue |
+|  | on pressed | 92.38% | 92.56% | Likewise |
+| Pop-up button | normal | 98.40% | 98.43% | Edges of the double arrow (glyph) and of the corners |
+|  | disabled | 98.70% | 98.75% | Likewise |
+| Text field | normal | 99.46% | 99.20% | Corners |
+| Slider | track and knob | 98.68% | 98.39% | Corners and shadow of the knob |
+|  | tick marks | 98.12% | 98.12% | Corners of the dots |
+| Progress bar |  | 99.31% | 99.35% | Ends of the capsule |
+| Switch | on | 94.72% | 93.60% | Soft shadow of the knob (macOS blurs, the look draws two rings) |
+|  | off | 98.45% | 98.55% |  |
+|  | disabled on | 95.81% | 96.86% | Shadow of the knob |
+|  | disabled off | 98.40% | 98.52% |  |
+|  | pressed on (track) | 100.00% | 100.00% |  |
+|  | pressed off (track) | 100.00% | 100.00% |  |
+| Stepper | normal | 91.46% | 91.67% | Chevrons (glyphs on macOS) |
+|  | top pressed | 91.28% | 91.53% | Likewise |
+|  | bottom pressed | 92.85% | 93.06% | Likewise |
+|  | disabled | 92.92% | 93.09% | Likewise |
+| Scroll bar | legacy horizontal | 99.04% | 98.65% | Ends of the knob; in dark its border |
+|  | legacy vertical | 99.18% | 99.18% | Likewise |
+|  | over the content (screenshot) | 98.77% | 98.81% | Round end of the knob |
+|  | over the content, hovered (screenshot) | 98.53% | 98.58% | Likewise |
+| Group box |  | 99.99% | 99.98% | 6 and 8 pixels, respectively, at the corners |
+| Separator |  | 100.00% | 100.00% |  |
+| Tab view | bar | 98.85% | 98.17% | Ends of the bar and of the selected segment |
+|  | pages | 100.00% | 99.98% | A few pixels at the corners |
+| Color well | standard | 98.96% | 99.10% | Edge of the capsule |
+|  | minimal | 97.57% | 97.68% | Edge of the capsule |
+|  | expanded | 98.94% | 98.97% |  |
+|  | color wheel | 93.26% | 90.82% | Gradient of the hues |
+|  | disabled: standard | 99.42% | 99.57% |  |
+|  | disabled: minimal | 98.09% | 99.19% |  |
+|  | disabled: expanded | 99.35% | 99.44% |  |
+|  | disabled: color wheel | 96.39% | 98.44% | Gradient of the hues |
+|  | open: standard | 97.91% | 97.92% |  |
+|  | open: minimal | 97.57% | 97.68% | Edge of the capsule |
+|  | open: expanded | 98.71% | 98.81% |  |
+|  | open: color wheel | 93.16% | 91.02% | Gradient of the hues |
+| Lists | selection, outline | 100.00% | 100.00% |  |
+|  | selection, table without focus | 99.25% | 99.23% | Corners |
+|  | selection, table, shape (screenshot) | 99.86% | 99.82% | Corners |
+|  | two consecutive selected rows | 98.78% | 98.81% | Corners |
+|  | seam between them | 99.70% | 100.00% | 1 pixel |
+|  | chevron of the outline | 96.72% | 96.64% | Edges (an image on macOS) |
+|  | source list: background | 100.00% | 100.00% |  |
+|  | source list: chevron | 96.72% | 96.53% | Edges |
+|  | source list: selection (screenshot) | 99.78% | 99.76% | Corners |
+|  | column headers | 99.59% | 99.59% | Edges of the chevron |
+|  | chevron of the column headers | 96.47% | 96.47% | Edges (an image on macOS) |
+| Menu | selected row | 98.60% | 98.60% | Round ends of the row |
+|  | check mark (measured in light only) | 80.34% | – | Edge of macOS's glyph; compared where one of the images has ink |
+|  | shadow (screenshot) | 96.14% | 96.58% | Falloff (macOS blurs, the look draws 16 rings) |
+|  | edge over the glass (screenshot) | 82.35% | 78.10% | macOS's glass refracts what lies behind it at the edge |
+| Window frame | title bar active | 98.38% | 98.35% | Edges of the traffic light buttons; without the title |
+|  | title bar inactive | 99.16% | 99.07% | Likewise |
+|  | traffic light symbol × (screenshot) | 99.11% | 99.11% |  |
 
-Die Lage des Winkels in Gliederungszeilen ist nicht als Anteil gleicher Pixel gemessen, sondern als Deckung der Tinte
-(rund 60 %, an Haikus Stelle 0 %) und fehlt deshalb in der Tabelle. Herkunft und Einzelheiten der Werte stehen in
-[docs/mac-look-masse.md](docs/mac-look-masse.md) und in den Tests ([libmaclook/tests/README.md](libmaclook/tests/README.md)).
+The position of the chevron in outline rows is not measured as a share of equal pixels but as ink coverage
+(about 60%, at Haiku's position 0%) and is therefore missing from the table. The origin and details of the values are in
+[docs/mac-look-measurements.md](docs/mac-look-measurements.md) and in the tests ([libmaclook/tests/README.md](libmaclook/tests/README.md)).
 
-## Benutzen
+## Usage
 
-Als Bibliothek, in einer Anwendung, die NewGUI mit `add_subdirectory()` einbindet:
+As a library, in an application that includes NewGUI with `add_subdirectory()`:
 
 ```cmake
 add_subdirectory(external/NewGUI/libngui)
@@ -229,8 +229,8 @@ add_subdirectory(external/NewGUI-macOS-Liquid-Glass/libmaclook)
 target_link_libraries(app PRIVATE maclook::maclook)
 ```
 
-Gegen ein installiertes NewGUI und einen installierten Look genügt `find_package(libmaclook)`. Eine
-Anwendung ohne eigenes NewGUI bindet das Wurzelverzeichnis ein (`add_subdirectory(external/NewGUI-macOS-Liquid-Glass)`), das NewGUI mitbringt.
+Against an installed NewGUI and an installed look, `find_package(libmaclook)` is enough. An
+application without its own NewGUI includes the root directory (`add_subdirectory(external/NewGUI-macOS-Liquid-Glass)`), which brings NewGUI along.
 
 ```cpp
 #include <libmaclook/MacLook.hpp>
@@ -239,25 +239,25 @@ maclook::RegisterMacLook(ngui::LookRegistry::Default());
 ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
 ```
 
-Als Plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (unter Windows
-`.dll`). Das Plugin muss mit demselben Compiler und demselben NewGUI-Stand (Commit) gebaut sein wie
-die Anwendung. NewGUI lehnt es ab, wenn Compiler oder NewGUI-Version (major.minor) nicht passen
-(`ngui::LookPluginBuildKey()`); den Commit prüft es nicht. Das Plugin führt aber seine eigene Kopie
-von NewGUIs Code auf den Objekten der Anwendung aus (Canvas, Palette, DrawContext), deren Aufbau sich
-vor NewGUI 1.0 auch innerhalb einer Version ändern kann.
+As a plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (on Windows
+`.dll`). The plugin must be built with the same compiler and the same NewGUI state (commit) as
+the application. NewGUI rejects it if the compiler or the NewGUI version (major.minor) does not match
+(`ngui::LookPluginBuildKey()`); it does not check the commit. The plugin, however, runs its own copy
+of NewGUI's code on the application's objects (canvas, palette, DrawContext), whose layout may
+change even within a version before NewGUI 1.0.
 
-Der Look braucht nur NewGUIs Core-Profil (Konformitätsstufe C2) und läuft damit auf jedem Backend
-von NewGUI: auf Skia, dem Standard, gegen das er gemessen ist, und auf Blend2D
-(`NGUI_BACKEND=blend2d`). Ein Test vergleicht jede Zeichenmethode und den Fensterrahmen auf beiden
-(`libmaclook/tests/blend2d/CrossBackendTest.cpp`); sie unterscheiden sich nur in der Kantenglättung.
+The look needs only NewGUI's core profile (conformance level C2) and so runs on every backend
+of NewGUI: on Skia, the default, against which it is measured, and on Blend2D
+(`NGUI_BACKEND=blend2d`). A test compares every drawing method and the window frame on both
+(`libmaclook/tests/blend2d/CrossBackendTest.cpp`); they differ only in anti-aliasing.
 
-## Bauen
+## Building
 
-Für den Code gelten NewGUIs Konventionen ([CONVENTIONS.md](external/NewGUI/CONVENTIONS.md)):
-US-Englisch in Namen und Kommentaren, Haikus Layout, ausgeschriebene Namen, die Datei-Köpfe.
+NewGUI's conventions apply to the code ([CONVENTIONS.md](external/NewGUI/CONVENTIONS.md)):
+US English in names and comments, Haiku's layout, names spelled out, the file headers.
 
-CMake 3.28+, Ninja, GCC 13+, Clang 19+ oder MSVC 2022,
-[vcpkg](https://github.com/microsoft/vcpkg) mit `VCPKG_ROOT`; die Versionen im Einzelnen in
+CMake 3.28+, Ninja, GCC 13+, Clang 19+ or MSVC 2022,
+[vcpkg](https://github.com/microsoft/vcpkg) with `VCPKG_ROOT`; the versions in detail in
 [docs/TOOLSET.md](docs/TOOLSET.md), vcpkg in [docs/VCPKG.md](docs/VCPKG.md):
 
 ```sh
@@ -267,94 +267,94 @@ cmake --build --preset dev
 ctest --preset dev
 ```
 
-| Preset | Wofür |
+| Preset | What for |
 |---|---|
-| `dev` | Entwicklung (Debug, statisch) |
-| `ci`, `ci-msvc` | `cmake --workflow --preset ci` baut und testet in einem Schritt, mit Warnungen als Fehler (Release); `ci-msvc` dasselbe mit MSVC |
-| `shared` | mit gemeinsamen Bibliotheken |
-| `multi` | Multi-Config, Debug und Release (`cmake --workflow --preset multi`) |
-| `asan` | mit AddressSanitizer und UBSan |
-| `tidy` | mit clang-tidy (`cmake --preset tidy && cmake --build --preset tidy`; CMake 3.30+) |
-| `docs` | Coverage, Testlauf mit JUnit-Ausgabe, Code-Referenz (`cmake --workflow --preset docs`) |
-| `fuzz` | die Fuzz-Ziele mit libFuzzer (Clang, [libmaclook/tests/README.md](libmaclook/tests/README.md)) |
-| `package` | der Look, wie er ausgeliefert wird (Release, ohne Tests); das Plugin liegt dann in `build/package/libmaclook/ngui-look-mac-liquid-glass.so` |
+| `dev` | development (Debug, static) |
+| `ci`, `ci-msvc` | `cmake --workflow --preset ci` builds and tests in one step, with warnings as errors (Release); `ci-msvc` the same with MSVC |
+| `shared` | with shared libraries |
+| `multi` | multi-config, Debug and Release (`cmake --workflow --preset multi`) |
+| `asan` | with AddressSanitizer and UBSan |
+| `tidy` | with clang-tidy (`cmake --preset tidy && cmake --build --preset tidy`; CMake 3.30+) |
+| `docs` | coverage, test run with JUnit output, code reference (`cmake --workflow --preset docs`) |
+| `fuzz` | the fuzz targets with libFuzzer (Clang, [libmaclook/tests/README.md](libmaclook/tests/README.md)) |
+| `package` | the look as it is shipped (Release, without tests); the plugin is then in `build/package/libmaclook/ngui-look-mac-liquid-glass.so` |
 
-**CI:** Der Workflow `Build` baut und testet jede Änderung unter Linux mit GCC 13 und 14 und
-Clang 19 und 20, unter Windows mit MSVC 2022 und unter macOS mit Apple Clang (Presets `ci` und
-`ci-msvc`), dazu mit den Presets `multi`, `shared`, `asan` und `tidy`, baut das Paket für sich
-gegen ein installiertes NewGUI und seine Tests gegen die Installation (Job „Standalone“), prüft
-die Rechtschreibung (codespell) und die Submodule und prüft, dass zwei Builds an verschiedenen
-Pfaden byte-gleich sind und
-der C++-Code die Regeln aus `.editorconfig` einhält (höchstens 100 Zeichen je Zeile;
-`python3 .github/scripts/check-editorconfig.py` prüft das lokal) und die Referenzbilder,
-Dokumente und Spezifikationsabschnitte, die Kommentare nennen, existieren
-(`check-comment-references.py`). Der Job „Embedding“ bindet das
-Paket wie eine Anwendung neben ihr eigenes NewGUI ein (`libmaclook/tests/embedding`) und prüft,
-dass er dessen Einstellungen unverändert lässt, und den Workspace ohne eigenes NewGUI
-(`libmaclook/tests/embedding/look-only`), wo er NewGUI mitbringt und die Anwendung dessen
-Optionen wählt, etwa `-DLIBNGUI_WITH_SKIA=ON`. Der Build erzeugt eine SBOM von allem, was ausgeliefert wird, und prüft sie gegen [OSV](https://osv.dev/)
-(Ausnahmen begründet in `osv-scanner.toml`). Der Workflow `Fuzz` fuzzt jede Nacht. Mehr in
-[SECURITY.md](SECURITY.md). Ändert ein Pull Request nur Dokumentation (Markdown-Dateien,
-`mkdocs.yml`, Issue-Formulare), überspringt `Build` die Jobs, die Code bauen, testen oder prüfen,
-und zählt sie als bestanden; Rechtschreibung, EditorConfig und die Doku-Site laufen weiter.
+**CI:** The workflow `Build` builds and tests every change on Linux with GCC 13 and 14 and
+Clang 19 and 20, on Windows with MSVC 2022, and on macOS with Apple Clang (presets `ci` and
+`ci-msvc`), plus with the presets `multi`, `shared`, `asan`, and `tidy`, builds the package on its own
+against an installed NewGUI and its tests against the installation (job "Standalone"), checks
+the spelling (codespell) and the submodules, and checks that two builds at different
+paths are byte-identical and
+that the C++ code follows the rules from `.editorconfig` (at most 100 characters per line;
+`python3 .github/scripts/check-editorconfig.py` checks that locally) and that the reference images,
+documents, and specification sections that comments name exist
+(`check-comment-references.py`). The job "Embedding" embeds the
+package like an application next to its own NewGUI (`libmaclook/tests/embedding`) and checks
+that it leaves that NewGUI's settings unchanged, and the workspace without its own NewGUI
+(`libmaclook/tests/embedding/look-only`), where it brings NewGUI along and the application chooses its
+options, such as `-DLIBNGUI_WITH_SKIA=ON`. The build produces an SBOM of everything that is shipped and checks it against [OSV](https://osv.dev/)
+(exceptions justified in `osv-scanner.toml`). The workflow `Fuzz` fuzzes every night. More in
+[SECURITY.md](SECURITY.md). If a pull request changes only documentation (Markdown files,
+`mkdocs.yml`, issue forms), `Build` skips the jobs that build, test, or check code,
+and counts them as passed; spelling, EditorConfig, and the docs site keep running.
 
-**Doku-Site:** Der Workflow `Docs` baut sie mit `cmake --workflow --preset docs` (Coverage,
-Testlauf mit JUnit-Ausgabe, Code-Referenz) aus jedem Commit: die Projektdokumente, die
-Maßtabelle, den Test-Nachweis (jeder Test mit Ergebnis und Begründung, siehe
-[libmaclook/tests/README.md](libmaclook/tests/README.md)), den Coverage-Bericht mit Badge und die Code-Referenz
-(Doxygen). Von `main` wird sie nach GitHub Pages veröffentlicht
-(<https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/>); jeder Lauf hängt sie außerdem als
-Artefakt `github-pages` an.
+**Docs site:** The workflow `Docs` builds it with `cmake --workflow --preset docs` (coverage,
+test run with JUnit output, code reference) from every commit: the project documents, the
+measurement table, the test evidence (each test with its result and rationale, see
+[libmaclook/tests/README.md](libmaclook/tests/README.md)), the coverage report with badge, and the code reference
+(Doxygen). From `main` it is published to GitHub Pages
+(<https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/>); every run also attaches it as the
+artifact `github-pages`.
 
-## Sichtbarkeit und Einstellungen des Repositorys
+## Repository visibility and settings
 
-Das Repository ist öffentlich, mit ihm die Referenzbilder in `mac-reference/`, die Screenshots
-und die ganze Git-Historie. Eingestellt ist es wie NewGUI und Beezer, mit `.github/scripts/configure-repository.sh`:
+The repository is public, and with it the reference images in `mac-reference/`, the screenshots,
+and the whole Git history. It is configured like NewGUI and Beezer, with `.github/scripts/configure-repository.sh`:
 
-| Was | Stand |
+| What | Status |
 |---|---|
-| Branch-Protection auf `main` | Pflicht-Check `Build` (von GitHub Actions), kein Force-Push, kein Löschen, aufgelöste Review-Konversationen |
-| Auto-Merge (`gh pr merge --auto`) | erlaubt; Branches werden nach dem Merge gelöscht |
-| Ruleset `protect-main` | dasselbe für `main` als Ruleset, dazu Änderungen nur per PR (Admins ausgenommen); Scorecard liest es |
-| Meldung von Schwachstellen | vertraulich über GitHub Security Advisories eingeschaltet ([SECURITY.md](SECURITY.md)) |
-| CodeQL (`codeql.yml`) | läuft |
-| OpenSSF Scorecard (`scorecard.yml`) | läuft |
-| GitHub Pages (`docs.yml`, Job `Deploy`) | veröffentlicht die Doku-Site von `main` nach <https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/> (Quelle: GitHub Actions) |
-| SLSA-Provenance (`release.yml`, Job `Provenance`) | schreibt die Provenance mit dem Namen des Repositorys in das öffentliche Transparenz-Log (Rekor) |
+| Branch protection on `main` | required check `Build` (from GitHub Actions), no force push, no deletion, resolved review conversations |
+| Auto-merge (`gh pr merge --auto`) | allowed; branches are deleted after the merge |
+| Ruleset `protect-main` | the same for `main` as a ruleset, plus changes only via PR (admins exempt); Scorecard reads it |
+| Vulnerability reporting | enabled, confidential via GitHub Security Advisories ([SECURITY.md](SECURITY.md)) |
+| CodeQL (`codeql.yml`) | runs |
+| OpenSSF Scorecard (`scorecard.yml`) | runs |
+| GitHub Pages (`docs.yml`, job `Deploy`) | publishes the docs site from `main` to <https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass/> (source: GitHub Actions) |
+| SLSA provenance (`release.yml`, job `Provenance`) | writes the provenance with the repository's name to the public transparency log (Rekor) |
 
-Die Workflows prüfen weiter, ob das Repository privat ist (`github.event.repository.private`).
-Würde es wieder privat, übersprängen sie CodeQL, Scorecard und das Deployment nach Pages; die
-gibt GitHub einem privaten Repository ohne bezahlten Plan nicht. Die Provenance bräche dann ab,
-solange `private-repository` nicht gesetzt ist. Branch-Protection und Auto-Merge verlangen
-privat GitHub Pro.
+The workflows still check whether the repository is private (`github.event.repository.private`).
+If it became private again, they would skip CodeQL, Scorecard, and the deployment to Pages; GitHub
+does not provide those to a private repository without a paid plan. The provenance would then fail
+as long as `private-repository` is not set. Branch protection and auto-merge require
+GitHub Pro for a private repository.
 
 ## Release
 
-1. **Versions-Commit** (per PR): die Version in `CMakeLists.txt` (`project(... VERSION x.y.z)`)
-   und in `vcpkg.json` (`version-semver`) setzen. Der Release-Workflow bricht ab, wenn beide nicht
-   zur Version des Tags passen (ein Pre-Release-Tag `vX.Y.Z-rc.N` gibt `X.Y.Z` frei).
-2. **Release** auf GitHub mit dem Tag `vX.Y.Z` auf dem gemergten Commit in `main`
-   veröffentlichen. Der Workflow `release.yml` baut aus dem Tag und hängt an das Release:
-   - `newgui-macos-liquid-glass-X.Y.Z.tar.gz`: die Quellen mit NewGUI,
-   - `newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz`: das Plugin `ngui-look-mac-liquid-glass.so`
-     (Preset `package`, GCC 13) mit den Lizenzen von allem, was darin steckt, und einer `README.txt`.
-     Sie nennt den NewGUI-Commit, zu dem es passt: Anwendungen, die mit GCC 13 und libstdc++ aus
-     demselben NewGUI-Stand gebaut sind; sonst baut man das Plugin aus den Quellen,
-   - `newgui-macos-liquid-glass-X.Y.Z.spdx.json`: die SBOM,
-   - `newgui-macos-liquid-glass-X.Y.Z.intoto.jsonl`: die mit Sigstore signierte SLSA-Provenance
-     (siehe „Sichtbarkeit und Einstellungen des Repositorys“).
-3. **Reproduzierbarkeit:** Alle Zeitstempel kommen aus dem getaggten Commit
-   (`SOURCE_DATE_EPOCH`), ein von Hand gepflegter Zeitstempel ist nicht nötig. Das Plugin wird
-   zweimal an verschiedenen Pfaden gebaut und verglichen, bevor es gepackt wird. Jede Kopie lässt
-   sich nachbauen und gegen das Release-Asset prüfen (aus einem Checkout des Tags mit Submodul,
-   mit GCC 13):
+1. **Version commit** (via PR): set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`)
+   and in `vcpkg.json` (`version-semver`). The release workflow aborts if either does not
+   match the tag's version (a pre-release tag `vX.Y.Z-rc.N` allows `X.Y.Z`).
+2. **Publish the release** on GitHub with the tag `vX.Y.Z` on the merged commit in `main`.
+   The workflow `release.yml` builds from the tag and attaches to the release:
+   - `newgui-macos-liquid-glass-X.Y.Z.tar.gz`: the sources with NewGUI,
+   - `newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz`: the plugin `ngui-look-mac-liquid-glass.so`
+     (preset `package`, GCC 13) with the licenses of everything it contains, and a `README.txt`.
+     It names the NewGUI commit it fits: applications built with GCC 13 and libstdc++ from
+     the same NewGUI state; otherwise, build the plugin from the sources,
+   - `newgui-macos-liquid-glass-X.Y.Z.spdx.json`: the SBOM,
+   - `newgui-macos-liquid-glass-X.Y.Z.intoto.jsonl`: the SLSA provenance signed with Sigstore
+     (see "Repository visibility and settings").
+3. **Reproducibility:** All timestamps come from the tagged commit
+   (`SOURCE_DATE_EPOCH`); a hand-maintained timestamp is not needed. The plugin is built
+   twice at different paths and compared before it is packed. Any copy can be
+   rebuilt and checked against the release asset (from a checkout of the tag with the submodule,
+   with GCC 13):
 
    ```sh
    .github/scripts/release-assets.sh X.Y.Z /tmp/assets && sha256sum /tmp/assets/*
    gh release download vX.Y.Z --pattern '*.tar.gz' --dir /tmp/release && sha256sum /tmp/release/*
    ```
 
-4. **Herkunft prüfen** mit [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
+4. **Verify the provenance** with [slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
 
    ```sh
    slsa-verifier verify-artifact newgui-macos-liquid-glass-X.Y.Z-linux-x86_64.tar.gz \
@@ -362,6 +362,6 @@ privat GitHub Pro.
    	--source-uri github.com/dirkjink/NewGUI-macOS-Liquid-Glass --source-tag vX.Y.Z
    ```
 
-## Lizenz
+## License
 
-MIT, wie NewGUI ([LICENSE](LICENSE)).
+MIT, like NewGUI ([LICENSE](LICENSE)).

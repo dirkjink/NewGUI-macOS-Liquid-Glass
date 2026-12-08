@@ -7,7 +7,7 @@
 
 // The check box and the radio button in the macOS style: DrawCheckBox() and
 // DrawRadioButton(), as recorded drawing commands and rendered by Skia
-// against the reference images of mac-reference/ (docs/mac-look-masse.md).
+// against the reference images of mac-reference/ (docs/mac-look-measurements.md).
 
 
 #include <libmaclook/MacLook.hpp>

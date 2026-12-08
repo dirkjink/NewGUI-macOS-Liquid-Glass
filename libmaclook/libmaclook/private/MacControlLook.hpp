@@ -47,7 +47,7 @@ namespace gfx = ngui::gfx;
 /*!	The macOS look (CreateMacLook()).
 
 	Every method it overrides with drawing or values of its own is in the
-	macOS style, measured as docs/mac-look-masse.md records; the comments
+	macOS style, measured as docs/mac-look-measurements.md records; the comments
 	after the groups below name the NewGUI specification section of each.
 	What it does not draw yet it hands to a base look, NewGUI's flat look
 	(fBase): the methods that only call fBase, and the parts DrawLabel() and

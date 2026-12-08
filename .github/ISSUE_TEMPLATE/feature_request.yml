@@ -1,24 +1,24 @@
-name: Vorschlag
-description: Eine Verbesserung oder neue Fähigkeit vorschlagen
+name: Suggestion
+description: Suggest an improvement or a new capability
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Welches Problem würde das lösen?
-      description: Beschreibe den Anwendungsfall, nicht nur die vorgeschlagene Lösung.
+      label: What problem would this solve?
+      description: Describe the use case, not only the proposed solution.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Vorgeschlagene Lösung
-      description: Wie soll es aussehen oder funktionieren? Wie zeichnet macOS es (Referenzbild, Maße)?
+      label: Proposed solution
+      description: What should it look like or how should it work? How does macOS draw it (reference image, measurements)?
     validations:
       required: false
   - type: textarea
     id: alternatives
     attributes:
-      label: Erwogene Alternativen
+      label: Alternatives considered
     validations:
       required: false

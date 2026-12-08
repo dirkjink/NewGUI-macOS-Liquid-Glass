@@ -32,7 +32,7 @@ namespace maclook {
 namespace {
 
 
-// Push button (docs/mac-look-masse.md section 1): rounded 6 pt, no outline, one
+// Push button (docs/mac-look-measurements.md section 1): rounded 6 pt, no outline, one
 // flat color per state.
 constexpr float kButtonRadius = 6;
 constexpr Shade kButton{Hex(0xEBEBEB), Hex(0x303030)};
@@ -52,7 +52,7 @@ constexpr gfx::Color kDefaultButtonText = Hex(0xFFFFFF);
 // check box and radio button on BColorWhich::ControlMark (#0077F9 /
 // #067DFF), the keyboard focus BColorWhich::KeyboardNavigation (#0067F4 /
 // #1AA9FF) at half opacity. The ring (desktop-fokus-*.png, 2x, docs/mac-look-
-// masse.md) is 3.5 pt wide: around a button 3 pt outside its bezel and 0.5 pt
+// measurements.md) is 3.5 pt wide: around a button 3 pt outside its bezel and 0.5 pt
 // over it, around a text field 2 pt outside and 1.5 pt over its edge.
 constexpr float kFocusRingOpacity = 0.5f;
 constexpr float kButtonFocusInside = 0.5f;
@@ -68,16 +68,16 @@ constexpr float kPressedAccent = 0.9f;
 constexpr float kDarkPressedAccentLighten = 0.1f;
 // An accent disabled: at 44 % over the window's background. Fitted to the
 // check box on and disabled (checkbox-disabled.*.2x.png, docs/mac-look-
-// masse.md section 3).
+// measurements.md section 3).
 constexpr float kDisabledAccentOpacity = 0.44f;
 
-// Check box and radio button (docs/mac-look-masse.md sections 1 and 3): a
+// Check box and radio button (docs/mac-look-measurements.md sections 1 and 3): a
 // box of 16 pt at macOS's font of 13 pt (ControlHeight() scales it with the plain font), the check
 // box rounded, the radio button round, no outline; off a light gray, on (and
 // mixed) the accent with a white mark. The radius and the marks are fitted
 // to mac-reference/{checkbox,radio}-*.2x.png, in points of the 16-point box:
 // a circular radius of 5.5 comes closest to macOS's continuous corners
-// (measured 4.5 to 5 by a circle fit, docs/mac-look-masse.md section 1).
+// (measured 4.5 to 5 by a circle fit, docs/mac-look-measurements.md section 1).
 constexpr float kMarkBoxSize = 16;
 constexpr float kCheckBoxRadius = 5.5f;
 constexpr Shade kMarkBoxOff{Hex(0xE6E6E6), Hex(0x343434)};
@@ -240,7 +240,7 @@ constexpr float kStepperChevronHalfHeight = 2;
 constexpr Shade kStepperLineDisabled{Hex(0xE3E3E3), Hex(0x363636)};
 constexpr float kStepperDisabledChevronOpacity = 0.3f;
 
-// The menu (measured by hand, docs/mac-look-masse.md section 4): its corners
+// The menu (measured by hand, docs/mac-look-measurements.md section 4): its corners
 // rounded 13, its material where the platform has materials (NewGUI
 // specification 18.20: macOS's own, blurring what is behind) with a tint
 // over it, else opaque in the measured color; an edge; the selected row
@@ -251,7 +251,7 @@ constexpr float kStepperDisabledChevronOpacity = 0.3f;
 // tint (desktop-glas2-nativ.*.png over NewGUI's window, against
 // desktop-glas2-glass.*.png, macOS's glass without it): light black at 3 %,
 // dark white at 4 %. How the values follow from the screenshots:
-// docs/mac-look-masse.md section 4.
+// docs/mac-look-measurements.md section 4.
 constexpr float kMenuRadius = 13;
 constexpr Shade kMenuEdge{Hex(0x000000, 0.2f), Hex(0x060706)};
 constexpr float kMenuEdgeLine = 0.5f;
@@ -282,7 +282,7 @@ constexpr float kMenuSelectionRadius = 7;
 // menu's outer edge): rows of 24 pt, the label 25.5 pt in; the check mark a
 // stroke of 1.9 pt with round ends from (12, +1.2) through (14.65, +4.3) to
 // (19.4, -2.7), y from the row's middle, in the label's color (fitted to the
-// screenshot, docs/mac-look-masse.md section 4).
+// screenshot, docs/mac-look-measurements.md section 4).
 constexpr float kMenuRowHeight = 24;
 constexpr float kMenuLabelInset = 25.5f;
 constexpr gfx::Point kMenuMarkStart{12.0f, 1.2f};
@@ -290,7 +290,7 @@ constexpr gfx::Point kMenuMarkValley{14.65f, 4.3f};
 constexpr gfx::Point kMenuMarkEnd{19.4f, -2.7f};
 constexpr float kMenuMarkStroke = 1.9f;
 
-// The rows of lists (docs/mac-look-masse.md section 6; colors from
+// The rows of lists (docs/mac-look-measurements.md section 6; colors from
 // mac-reference/table-inset*.2x.png, sRGB, the shapes from
 // screenshots/listen-fokus-*.png): the selected row with the focus in the
 // palette's selection color (#0064E1 / #0059D1), without it gray; in a list
@@ -302,7 +302,7 @@ constexpr float kListSelectionInset = 10;
 constexpr float kListSelectionRadius = 8.5f;
 // Two selected rows one below the other (table-inset-multi.*.2x.png): each
 // rounded on its own, the last point of the upper one white at 10 % over its
-// color (docs/mac-look-masse.md section 6)
+// color (docs/mac-look-measurements.md section 6)
 constexpr gfx::Color kJoinedRowsLine = Hex(0xFFFFFF, 0.1f);
 
 // The rows are at least 24 pt high, in every kind of list; in a list (a
@@ -356,7 +356,7 @@ constexpr float kOutlineItemLeft = 27;
 constexpr float kOutlineLevelIndent = 13;
 constexpr float kSidebarLevelIndent = 12;
 
-// The color well (docs/mac-look-masse.md section 6, colorwell-*.*.2x.png,
+// The color well (docs/mac-look-measurements.md section 6, colorwell-*.*.2x.png,
 // sRGB): Default and Minimal 48 x 24, a capsule; Default with a ring of
 // 3 pt, #E6E6E6 / #343434 (the screenshots are tinted), the color
 // inside it a capsule of 42 x 18; Minimal only the color. Expanded 72 x 24:
@@ -385,7 +385,7 @@ constexpr float kColorWellFocusEdge = 2;
 constexpr float kColorWellDisabledOpacity = 0.5f;
 constexpr Shade kColorWellButtonOpen{Hex(0xDFDFDF), Hex(0x3A3A3A)};
 
-// A list marked as a sidebar as macOS's source list (docs/mac-look-masse.md
+// A list marked as a sidebar as macOS's source list (docs/mac-look-measurements.md
 // section 6, where the screenshots' tinted and Display-P3 values are
 // converted): its whole area #E4E4E4 / #3A3A3A (outline-sourcelist.*.2x.png,
 // sRGB); the selected row inset and rounded as in a table, with the focus
@@ -1554,7 +1554,7 @@ void
 MacControlLook::_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
 	const gfx::Radii& radii, ControlStateFlags flags, BorderFlags borders) const
 {
-	// No outline (docs/mac-look-masse.md section 2): the frame holds only the
+	// No outline (docs/mac-look-measurements.md section 2): the frame holds only the
 	// focus ring.
 	const gfx::Rect inner = Inset(rect, _ButtonFrameInset(context.text), borders);
 	if (flags.Has(ControlState::Focused) && !flags.Has(ControlState::Disabled)
@@ -2090,7 +2090,7 @@ std::optional<gfx::Color>
 MacControlLook::TextSelectionBackground(const Palette& palette,
 	ControlStateFlags /*flags*/) const
 {
-	// Selected text in a field with the focus (docs/mac-look-masse.md
+	// Selected text in a field with the focus (docs/mac-look-measurements.md
 	// sections 1 and 3): the tone macOS derives from its accent, of macOS's
 	// blue (light blue, dark a muted blue) for another system's accent; the
 	// text keeps its color

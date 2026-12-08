@@ -31,7 +31,7 @@ inline constexpr std::string_view kMacLookId = "mac-liquid-glass";
 	versions with small changes are measured into this look (LookInfo's
 	version rises), a new design of Apple's becomes a look of its own.
 
-	The measurements it follows are in docs/mac-look-masse.md. Until a part
+	The measurements it follows are in docs/mac-look-measurements.md. Until a part
 	of it is drawn in the macOS style, it draws that part as NewGUI's flat
 	look does (ngui::CreateFlatLook()), so it needs conformance level C2 for
 	the flat look's linear gradients.
@@ -44,7 +44,7 @@ LIBMACLOOK_EXPORT std::shared_ptr<const ngui::ControlLook> CreateMacLook();
 LIBMACLOOK_EXPORT bool RegisterMacLook(ngui::LookRegistry& registry);
 
 
-/*!	The system colors of macOS 26, light or \a dark (docs/mac-look-masse.md,
+/*!	The system colors of macOS 26, light or \a dark (docs/mac-look-measurements.md,
 	sections 3 and 4): the window's and the documents' white or #1E1E1E,
 	macOS's text, control, menu, selection, link and accent colors. Roles
 	macOS was not measured for keep Haiku's color. With an \a accent: macOS's

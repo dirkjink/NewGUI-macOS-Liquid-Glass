@@ -10,7 +10,7 @@
 // DrawListRow(), ListRowTextColor(), DrawDisclosure(), the rows' height and
 // text inset and the column titles' methods, as recorded drawing commands,
 // rendered by Skia against the reference images and screenshots of
-// mac-reference/ (docs/mac-look-masse.md section 6), and in a window.
+// mac-reference/ (docs/mac-look-measurements.md section 6), and in a window.
 
 
 #include <libmaclook/MacLook.hpp>
@@ -171,7 +171,7 @@ TEST(ListTest, TheRowsDependOnTheKindOfListAndTheFocus)
 	// Why it matters: macOS 26 draws a table's selection inset and rounded,
 	//   an outline view's and a table with column headers' across the row,
 	//   in the accent with the focus and gray without
-	//   (docs/mac-look-masse.md section 6).
+	//   (docs/mac-look-measurements.md section 6).
 	const auto look = maclook::CreateMacLook();
 	const ControlStateFlags focused = ControlState::Activated | ControlState::Focused;
 	const auto row = [](ListKind kind, ControlStateFlags flags, bool dark = false) {
@@ -425,7 +425,7 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches)
 	//   96.5 % dark.
 	// Why it matters: macOS tints a source list's background (#E4E4E4 /
 	//   #3A3A3A) and draws its latches darker than an outline view's
-	//   (#656565 / #C6C6C6) at the same place (docs/mac-look-masse.md
+	//   (#656565 / #C6C6C6) at the same place (docs/mac-look-measurements.md
 	//   section 6).
 	struct Chevron {
 		bool	expanded;
@@ -634,7 +634,7 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar)
 	//   #E5E5E5. A second sort column has no indicator. The background is
 	//   the base; pressed, a 6 % black over it.
 	// Why it matters: macOS's rows are 24 points high and its table header
-	//   a bar of 28 points (docs/mac-look-masse.md section 6).
+	//   a bar of 28 points (docs/mac-look-measurements.md section 6).
 	const auto look = maclook::CreateMacLook();
 	const gfx::Rect title{0, 12, 147, 40};
 	const std::string before = Recorded(false, [](const ControlLook& look,

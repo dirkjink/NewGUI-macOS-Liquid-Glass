@@ -1,66 +1,66 @@
-# Sicherheitsrichtlinie
+# Security policy
 
-## Unterstützte Versionen
+## Supported versions
 
-Der macOS-Look entsteht gerade, eine Freigabe gibt es noch nicht. Sicherheitskorrekturen fließen
-in `main` ein. Ab der ersten Freigabe erhält nur die jeweils neueste Version Korrekturen.
+The macOS look is still being built; there is no release yet. Security fixes go
+into `main`. From the first release on, only the latest version receives fixes.
 
-## Eine Schwachstelle melden
+## Reporting a vulnerability
 
-Schwachstellen bitte **nicht** als Issue melden, sondern vertraulich über
+Please do **not** report vulnerabilities as an issue, but confidentially via
 [GitHub Security Advisories](https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass/security/advisories/new).
 
-Hilfreich sind:
+Helpful are:
 
-- eine Beschreibung der Schwachstelle und ihrer Auswirkung
-- die betroffene Version bzw. der Commit
-- Schritte zur Reproduktion, wenn möglich mit einem kleinen Programm oder einer Eingabe, die den
-  Fehler auslöst
+- a description of the vulnerability and its impact
+- the affected version or commit
+- steps to reproduce, if possible with a small program or an input that triggers the
+  bug
 
-Eine Eingangsbestätigung kommt innerhalb weniger Tage. Bitte vor einer Veröffentlichung
-angemessen Zeit für eine Korrektur lassen. Fehler, die im Toolkit liegen, gehören zu
+An acknowledgment of receipt comes within a few days. Please allow reasonable time for a fix
+before any disclosure. Bugs that lie in the toolkit belong to
 [NewGUI](https://github.com/dirkjink/NewGUI/security/advisories/new).
 
-## Hinweise zum Umfang
+## Notes on scope
 
-Der Look zeichnet in jedem Fenster einer Anwendung. Er bekommt von den Views ihre Grenzen, ihren
-Zustand und ihre Beschriftungen, so wie sie sind: leere, umgedrehte oder riesige Rechtecke und
-Beschriftungen aus beliebigen Bytes. Als Plugin lädt ihn eine Anwendung mit ihren eigenen Rechten.
-Ausdrücklich willkommen sind Meldungen über:
+The look draws in every window of an application. It gets the views' bounds, their
+state, and their labels as they are: empty, inverted, or huge rectangles and
+labels made of arbitrary bytes. As a plugin, an application loads it with its own privileges.
+Reports are explicitly welcome about:
 
-- **Speicherfehler** (Überläufe, Use-after-free, undefiniertes Verhalten) beim Zeichnen oder
-  Vermessen,
-- ein **Plugin**, das NewGUIs Loader trotz anderem Build-Schlüssel oder anderer
-  Schnittstellenversion annimmt.
+- **memory errors** (overflows, use-after-free, undefined behavior) while drawing or
+  measuring,
+- a **plugin** that NewGUI's loader accepts despite a different build key or a different
+  interface version.
 
-Bereits umgesetzte Maßnahmen:
+Measures already in place:
 
-- **Der Look zeichnet nur über den `DrawContext`** (Canvas, Palette, Textsystem), wie NewGUI es
-  von jedem Look verlangt (Regel L3); er hält nach dem Erzeugen keinen veränderlichen Zustand
-  (Regel L4).
-- **Abhängigkeiten werden laufend geprüft.** Der Build-Workflow erzeugt eine SBOM (SPDX 2.3) von
-  allem, was der Look ausliefert: die vcpkg-Abhängigkeiten (bisher keine) und NewGUI mit dem
-  Commit des Submoduls. Er schlägt fehl, wenn eine davon von einer in [OSV](https://osv.dev/)
-  bekannten Schwachstelle betroffen ist, bei jeder Änderung und wöchentlich. Ausnahmen stehen
-  begründet und befristet in `osv-scanner.toml`. Die SBOM liegt jedem Lauf als Artefakt bei.
-  Dependabot schlägt Aktualisierungen der vcpkg-Baseline, des NewGUI-Submoduls, der per SHA
-  gepinnten Actions und der Python-Pakete der Doku vor.
-- **Die Zeichenmethoden und der Fensterrahmen werden gefuzzt.** Das Fuzz-Ziel `libmaclook.MacControlLook.fuzz` ruft
-  die Zeichenmethoden in beliebiger Folge mit beliebigen Rechtecken, Zuständen, Farben und
-  Beschriftungen auf, `libmaclook.MacWindowDecorator.fuzz` gibt dem Fensterrahmen einen beliebigen Zustand (Größe, Titel,
-  Flags, Buttons) und prüft seine Geometrie (`libmaclook/libmaclook/*.fuzz.cpp`, `libmaclook/tests/README.md`). Der Workflow Fuzz
-  untersucht beide jede Nacht mit AddressSanitizer und
-  UndefinedBehaviorSanitizer, NewGUIs Code eingeschlossen; jeder Testlauf spielt die
-  eingecheckten Funde erneut ab.
-- **Jede Änderung läuft durch AddressSanitizer und UndefinedBehaviorSanitizer.** Der
-  Build-Workflow führt alle Tests auch im Preset `asan` aus.
-- **Der Build ist reproduzierbar.** Gleicher Commit und gleicher Compiler ergeben eine
-  byte-identische Bibliothek und ein byte-identisches Plugin. Der Build-Workflow prüft das bei
-  jeder Änderung.
-- **Release-Assets tragen eine SLSA-Provenance.** Der Release-Workflow baut Quellarchiv, Plugin
-  und SBOM aus dem Release-Tag, hängt sie an das GitHub-Release und ergänzt eine mit Sigstore
-  signierte SLSA-Provenance (`*.intoto.jsonl`), prüfbar mit
-  [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) (README, Abschnitt „Release“).
-- **Statische Analyse und Scorecard, sobald das Repository öffentlich ist.** CodeQL (C++, die
-  Workflows und die Python-Skripte) und OpenSSF Scorecard sind eingerichtet; solange das
-  Repository privat ist, überspringen sie sich (README, Abschnitt „Privates Repository“).
+- **The look draws only through the `DrawContext`** (canvas, palette, text system), as NewGUI
+  requires of every look (rule L3); it holds no mutable state after it is created
+  (rule L4).
+- **Dependencies are checked continuously.** The build workflow produces an SBOM (SPDX 2.3) of
+  everything the look ships: the vcpkg dependencies (none so far) and NewGUI with the
+  commit of the submodule. It fails if one of them is affected by a vulnerability known in
+  [OSV](https://osv.dev/), on every change and weekly. Exceptions are listed with a
+  rationale and an expiry date in `osv-scanner.toml`. The SBOM is attached to every run as an artifact.
+  Dependabot proposes updates of the vcpkg baseline, the NewGUI submodule, the SHA-pinned
+  actions, and the Python packages of the docs.
+- **The drawing methods and the window frame are fuzzed.** The fuzz target `libmaclook.MacControlLook.fuzz` calls
+  the drawing methods in any order with arbitrary rectangles, states, colors, and
+  labels; `libmaclook.MacWindowDecorator.fuzz` gives the window frame an arbitrary state (size, title,
+  flags, buttons) and checks its geometry (`libmaclook/libmaclook/*.fuzz.cpp`, `libmaclook/tests/README.md`). The workflow Fuzz
+  examines both every night with AddressSanitizer and
+  UndefinedBehaviorSanitizer, NewGUI's code included; every test run replays the
+  checked-in findings.
+- **Every change runs through AddressSanitizer and UndefinedBehaviorSanitizer.** The
+  build workflow also runs all tests in the preset `asan`.
+- **The build is reproducible.** The same commit and the same compiler produce a
+  byte-identical library and a byte-identical plugin. The build workflow checks this on
+  every change.
+- **Release assets carry SLSA provenance.** The release workflow builds the source archive, plugin,
+  and SBOM from the release tag, attaches them to the GitHub release, and adds an SLSA provenance
+  signed with Sigstore (`*.intoto.jsonl`), verifiable with
+  [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) (README, section "Release").
+- **Static analysis and Scorecard as soon as the repository is public.** CodeQL (C++, the
+  workflows, and the Python scripts) and OpenSSF Scorecard are set up; while the
+  repository is private, they skip themselves (README, section "Repository visibility and settings").

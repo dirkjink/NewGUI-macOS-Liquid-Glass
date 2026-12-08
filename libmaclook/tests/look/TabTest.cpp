@@ -9,7 +9,7 @@
 // content's surface: TabBar(), DrawActiveTab(), DrawInactiveTab(),
 // DrawTabFrame() and the label of the selected tab, as recorded drawing
 // commands, rendered by Skia against the reference images of mac-reference/
-// (docs/mac-look-masse.md), and as BTabView draws them in a window in the
+// (docs/mac-look-measurements.md), and as BTabView draws them in a window in the
 // macOS look.
 
 

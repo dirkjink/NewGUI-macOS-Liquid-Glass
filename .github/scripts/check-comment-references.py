@@ -14,7 +14,7 @@ files of the package libmaclook/ (without its tests) and reports:
   - a file name or pattern (*.png, *.md, *.txt, with * and {a,b}) that
     matches no file below the repository, mac-reference/,
     mac-reference/screenshots/ or docs/;
-  - "docs/mac-look-masse.md section N" without a heading "## N." there;
+  - "docs/mac-look-measurements.md section N" without a heading "## N." there;
   - "specification 18.x" without a heading "### 18.x" in NewGUI's
     specification;
   - "section N" that names no document.
@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 BASES = ["", "mac-reference/", "mac-reference/screenshots/", "docs/"]
-MEASUREMENTS = "docs/mac-look-masse.md"
+MEASUREMENTS = "docs/mac-look-measurements.md"
 SPECIFICATION = "external/NewGUI/docs/canvas-core-profil-spezifikation.md"
 FILE = re.compile(r"[\w./{}*,\-]+\.(?:png|md|txt)\b")
 
@@ -122,7 +122,7 @@ def main():
                 checked += 1
                 if not resolves(name):
                     report(match.start(), f"no file matches {name}")
-            for match in re.finditer(r"mac-look-masse\.md,? sections? (\d+)(?: and (\d+))?",
+            for match in re.finditer(r"mac-look-measurements\.md,? sections? (\d+)(?: and (\d+))?",
                     text):
                 for section in filter(None, match.groups()):
                     checked += 1

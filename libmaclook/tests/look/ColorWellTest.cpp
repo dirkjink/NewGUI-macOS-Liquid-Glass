@@ -7,7 +7,7 @@
 
 // The color well (NewGUI specification 18.19): ColorWellSize() and
 // DrawColorWell() in macOS's three styles, rendered by Skia against the
-// reference images of mac-reference/ (docs/mac-look-masse.md section 6), and
+// reference images of mac-reference/ (docs/mac-look-measurements.md section 6), and
 // BColorWell in a window in the macOS look.
 
 
@@ -108,7 +108,7 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages)
 	// Why it matters: macOS's three styles differ in shape (a capsule with a
 	//   ring, a bare capsule, a rounded swatch with a button and a color
 	//   wheel); the reference images are the only source of their sizes,
-	//   colors and the wheel (docs/mac-look-masse.md section 6).
+	//   colors and the wheel (docs/mac-look-measurements.md section 6).
 	struct Case {
 		ColorWellStyle	style;
 		const char*		file;

@@ -1,110 +1,112 @@
-# macOS-Referenzbilder
+# macOS reference images
 
-Rendert native AppKit-Controls als PNG und misst Radien, Linien und Farben aus.
-Xcode ist nicht nötig, die Command Line Tools (`xcode-select --install`) genügen.
-Die Ergebnisse stehen in `docs/mac-look-masse.md`.
+Renders native AppKit controls as PNG and measures radii, lines and colors.
+Xcode is not needed; the Command Line Tools (`xcode-select --install`) are enough.
+The results are in `docs/mac-look-measurements.md`.
 
-## Bilder erzeugen
+## Generating the images
 
-Im Repo-Wurzelverzeichnis, auf einem Mac mit angemeldeter Benutzersitzung:
+In the repository root, on a Mac with a logged-in user session:
 
 ```sh
-tools/mac-reference/run.sh            # Ausgabe nach build/mac-reference
-tools/mac-reference/run.sh /pfad      # anderes Ausgabeverzeichnis
+tools/mac-reference/run.sh            # output to build/mac-reference
+tools/mac-reference/run.sh /path      # different output directory
 ```
 
-Das Skript baut `MacReference.swift` (Controls, Hell/Dunkel, 1x/2x) und
-`MacReferenceWindow.swift` (Fensterrahmen, Scrollbalken, Menü) mit `swiftc`,
-startet beide und schreibt PNGs sowie `metrics*.txt` und `colors.txt`.
-Während des Laufs erscheinen kurz Fenster; nicht bedienen.
+The script builds `MacReference.swift` (controls, light/dark, 1x/2x) and
+`MacReferenceWindow.swift` (window frame, scroll bars, menu) with `swiftc`,
+starts both and writes PNGs as well as `metrics*.txt` and `colors.txt`.
+Windows appear briefly during the run; do not touch them.
 
-## Auswerten
+## Analyzing
 
-`analyze.py` braucht Pillow und numpy. macOS verbietet `pip` im System-Python,
-deshalb in einer venv:
+`analyze.py` needs Pillow and numpy. macOS forbids `pip` in the system Python,
+so use a venv:
 
 ```sh
 python3 -m venv /tmp/pv && /tmp/pv/bin/pip install pillow numpy
 /tmp/pv/bin/python tools/mac-reference/analyze.py
 ```
 
-## Schriften des Systems für fehlende Zeichen
+## System fonts for missing characters
 
-`font-fallback.sh` zeigt, welche Schrift macOS für Zeichen nimmt, die NewGUIs mitgelieferte Schriften nicht haben
-(chinesisch, japanisch, koreanisch, thailändisch, griechisch, hebräisch, arabisch, Pfeil), so wie NewGUIs
-`CoreTextSource` fragt, und welche Tabellen jede Fläche ihrer Datei hat. Eine Fläche ohne `glyf`, `CFF ` oder `CFF2`
-hat keine Umrisse, die FreeType und damit Skia zeichnen kann. Die Zeile „NewGUI:“ unter jedem Zeichen zeigt die
-Schrift, die NewGUI seit NewGUI #306 nimmt, das solche Schriften überspringt. Das Ergebnis steht danach in
-`mac-reference/font-fallback.txt`; das Skript liest nur, es braucht keine Freigabe.
+`font-fallback.sh` shows which font macOS takes for characters that NewGUI's bundled fonts lack
+(Chinese, Japanese, Korean, Thai, Greek, Hebrew, Arabic, arrow), the way NewGUI's
+`CoreTextSource` asks, and which tables each face of its file has. A face without `glyf`, `CFF ` or `CFF2`
+has no outlines that FreeType, and with it Skia, can draw. The line "NewGUI:" under each character shows the
+font that NewGUI takes since NewGUI #306, which skips such fonts. The result is then in
+`mac-reference/font-fallback.txt`; the script only reads, it needs no permission.
 
 ```sh
 tools/mac-reference/font-fallback.sh
 ```
 
-## Akzentfarbe des Systems
+## System accent color
 
-`AccentColors.swift` gibt die Akzentfarbe aus, wie NewGUI sie von macOS bekommt (`NSColor.controlAccentColor` in
-sRGB, je Kanal auf ein Byte gerundet, wie `CocoaAccent.mm`), dazu die Töne, die macOS daraus ableitet
-(Listenauswahl, Auswahl ohne Fokus, Fokusring, Textauswahl, Link), hell und dunkel als Markdown-Tabelle. Die
-Akzentfarbe stellt man vorher in den Systemeinstellungen unter Erscheinungsbild ein; das Skript liest nur.
+`AccentColors.swift` prints the accent color as NewGUI gets it from macOS (`NSColor.controlAccentColor` in
+sRGB, each channel rounded to a byte, like `CocoaAccent.mm`), plus the shades that macOS derives from it
+(list selection, selection without focus, focus ring, text selection, link), light and dark as a Markdown table.
+Set the accent color beforehand in „Systemeinstellungen“ (System Settings) under „Erscheinungsbild“
+(Appearance); the script only reads.
 
 ```sh
 swift tools/mac-reference/AccentColors.swift
 ```
 
-## Fensterecke, Schatten und Menühintergrund
+## Window corner, shadow and menu background
 
-Diese Teile lassen sich nicht aus der Anwendung heraus rendern
-(`CGWindowListCreateImage` ist ab macOS 15 nicht mehr verfügbar, `screencapture`
-braucht die Bildschirmaufnahme-Freigabe). Dafür gibt es ein Demo-Fenster:
+These parts cannot be rendered from within the application
+(`CGWindowListCreateImage` is no longer available as of macOS 15, `screencapture`
+needs the screen recording permission). For them there is a demo window:
 
 ```sh
 tools/mac-reference/demo.sh
 ```
 
-Im Fenster Hell oder Dunkel wählen, das Popup öffnen und einen Screenshot
-machen (⇧⌘4, dann Leertaste und Fenster anklicken). Ein Rechtsklick auf die
-Streifen des Fensters „Hintergrund“ öffnet ein natives Menü über ihnen, zum
-Vergleich mit dem Material der Menüs von NewGUI. Oben rechts setzt das
-Aufklappmenü „Fokus: …“ den Fokus auf „Abbrechen“, das Textfeld, die Checkbox
-„Option“, den Radio-Button, den Slider oder das Farbfeld, für Screenshots des
-Fokusrings, ohne durch das Fenster zu tabben. Buttons und die übrigen Controls
-nimmt macOS nur mit eingeschalteter Tastaturnavigation (Systemeinstellungen →
-Tastatur); die Zeile darunter zeigt, ob sie an ist. `demo.sh toolbar` zeigt
-statt dessen ein Fenster „Werkzeugleiste“ mit drei Einträgen, für ihr Aussehen
-unter der Maus. Die Bilder nach `build/mac-reference/screenshots/` legen. Sie sind 2x und können mit Pillow
-wie oben ausgemessen werden.
+In the window, choose „Hell“ (Light) or „Dunkel“ (Dark), open the pop-up and take a screenshot
+(⇧⌘4, then Space and click the window). A right-click on the
+stripes of the window „Hintergrund“ (Background) opens a native menu over them, for
+comparison with the material of NewGUI's menus. At the top right, the
+pop-up menu „Fokus: …“ (Focus: …) puts the focus on „Abbrechen“ (Cancel), the text field, the checkbox
+„Option“, the radio button, the slider or the color well, for screenshots of the
+focus ring, without tabbing through the window. macOS gives the focus to buttons and the other controls
+only with keyboard navigation turned on („Systemeinstellungen“ → „Tastatur“ (Keyboard));
+the row below shows whether it is on. `demo.sh toolbar` instead shows a window
+„Werkzeugleiste“ (Toolbar) with three items, for their appearance
+when hovered. Put the images in `build/mac-reference/screenshots/`. They are 2x and can be measured with Pillow
+as above.
 
-### Listen, Gliederungen, Spaltenköpfe, Farbfelder
+### Lists, outlines, column headers, color wells
 
-`MacReference.swift` rendert `table-plain`, `table-inset`, `table-inset-unfocused`, `table-columns`,
-`outline-inset`, `outline-sourcelist` und `colorwell-{default,minimal,expanded}`. Textlagen und Zeilenabstände
-stimmen, die **Auswahl** zeichnet `cacheDisplay` aber anders als das echte Fenster (Inset ohne Einzug und
-Rundung, Source List schwarz). Dafür zeigt `tools/mac-reference/demo.sh lists` das Fenster „Listen“: oben wählt
-„Hell/Dunkel“ den Modus, „Fokus: Tabelle / Gliederung / Source List“ setzt den Fokus. In die Listen nichts
-anklicken. Screenshot mit ⇧⌘4, Leertaste und Klick aufs Fenster; Namen:
+`MacReference.swift` renders `table-plain`, `table-inset`, `table-inset-unfocused`, `table-columns`,
+`outline-inset`, `outline-sourcelist` and `colorwell-{default,minimal,expanded}`. Text positions and row spacing
+are correct, but `cacheDisplay` draws the **selection** differently from the real window (inset without indentation
+and rounding, Source List black). For that, `tools/mac-reference/demo.sh lists` shows the window „Listen“ (Lists):
+at the top, „Hell/Dunkel“ (Light/Dark) chooses the mode, „Fokus: Tabelle / Gliederung / Source List“
+(Focus: Table / Outline / Source List) sets the focus. Do not click anything in the lists. Screenshot with ⇧⌘4,
+Space and a click on the window; names:
 
-- `mac-reference/screenshots/listen-fokus-{tabelle,gliederung,sourcelist}.{light,dark}.png` (vorhanden)
+- `mac-reference/screenshots/listen-fokus-{tabelle,gliederung,sourcelist}.{light,dark}.png` (present)
 
-### Overlay-Scrollbalken ohne Maus
+### Overlay scroll bar without the mouse
 
-`drawKnob` kennt den Zustand „ohne Maus“ nicht, er lässt sich nur im echten Fenster
-fotografieren. Das Demo-Fenster blendet den Overlay-Balken (unten rechts) alle 0,5 s neu ein.
-Mauszeiger weit weg vom Fenster halten, Fenster mit ⇧⌘4, Leertaste fotografieren, Hell und Dunkel
-jeweils; Namen:
+`drawKnob` does not know the state "without the mouse"; it can only be photographed in a real
+window. The demo window shows the overlay bar (bottom right) again every 0.5 s.
+Keep the mouse pointer far away from the window, photograph the window with ⇧⌘4 and Space, light and
+dark each; names:
 
 - `mac-reference/screenshots/overlay-scroller-idle.light.png`, `overlay-scroller-idle.dark.png`
-  (ohne Maus; vorhanden)
+  (without the mouse; present)
 
-### Gedrückte Zustände
+### Pressed states
 
-`MacReference.swift` schickt für Einträge mit `pressAt` ein `leftMouseDown` an das Fenster und
-hält die Maus unten, bis beide Maßstäbe gerendert sind (`switch-pressed`, `switch-off-pressed`,
-`stepper-pressed-up`, `stepper-pressed-down`). Beim gedrückten Switch fehlt der Knopf im Bild
-(eigene Layer, die `cacheDisplay` nicht erfasst); die Spur stimmt.
+For entries with `pressAt`, `MacReference.swift` sends a `leftMouseDown` to the window and
+holds the mouse down until both scales are rendered (`switch-pressed`, `switch-off-pressed`,
+`stepper-pressed-up`, `stepper-pressed-down`). For the pressed switch, the knob is missing from the image
+(a separate layer that `cacheDisplay` does not capture); the track is correct.
 
-`build/` ist git-ignoriert. Der Stand, aus dem `docs/mac-look-masse.md` gemessen ist,
-liegt in `mac-reference/` (Bilder, `metrics*.txt`, `colors.txt`, `screenshots/`); nach einem
-neuen Lauf die Ausgabe dorthin kopieren. Die Bilder sind nur Vergleichsmaterial, keine Assets des
-Looks; die gebauten Programme bleiben draußen (`.gitignore`). Ausmessen des eingecheckten
-Stands: `/tmp/pv/bin/python tools/mac-reference/analyze.py mac-reference`.
+`build/` is ignored by git. The state from which `docs/mac-look-measurements.md` is measured
+is in `mac-reference/` (images, `metrics*.txt`, `colors.txt`, `screenshots/`); after a
+new run, copy the output there. The images are only comparison material, not assets of the
+look; the built programs stay out (`.gitignore`). To measure the checked-in
+state: `/tmp/pv/bin/python tools/mac-reference/analyze.py mac-reference`.

@@ -9,7 +9,7 @@
 // ScrollBarWidth(), DrawScrollBarBackground(), DrawScrollBarThumb(),
 // DrawScrollBarBorder() and DrawScrollViewFrame(), as recorded drawing
 // commands, rendered by Skia against the reference images of mac-reference/
-// (docs/mac-look-masse.md), and as BScrollBar draws them in a window in the
+// (docs/mac-look-measurements.md), and as BScrollBar draws them in a window in the
 // macOS look.
 
 

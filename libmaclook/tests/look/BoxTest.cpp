@@ -8,7 +8,7 @@
 // The group box and the separator in the macOS style: DrawGroupFrame(),
 // GroupBackground(), the frame insets of FrameType::Group and DrawBorder(),
 // as recorded drawing commands, rendered by Skia against the reference
-// images of mac-reference/ (docs/mac-look-masse.md), and as BBox and
+// images of mac-reference/ (docs/mac-look-measurements.md), and as BBox and
 // BSeparatorView draw them in a window in the macOS look.
 
 

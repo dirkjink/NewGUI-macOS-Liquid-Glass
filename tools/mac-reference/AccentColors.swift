@@ -5,7 +5,7 @@
 // The system's accent color and the colors macOS derives from it, light and
 // dark, as NewGUI reads them: NSColor in sRGB, each component rounded to a
 // byte (external/NewGUI/libngui/libngui/platform/sdl3/CocoaAccent.mm). Prints a Markdown
-// table for docs/mac-look-masse.md, section 3.
+// table for docs/mac-look-measurements.md, section 3.
 //
 // Usage: swift tools/mac-reference/AccentColors.swift
 
@@ -28,13 +28,13 @@ func describe(_ color: NSColor) -> String {
 }
 
 let colors: [(String, NSColor)] = [
-	("controlAccentColor (was NewGUI liest)", .controlAccentColor),
-	("selectedContentBackgroundColor (Listenauswahl)", .selectedContentBackgroundColor),
-	("unemphasizedSelectedContentBackgroundColor (Auswahl ohne Fokus)",
+	("controlAccentColor (what NewGUI reads)", .controlAccentColor),
+	("selectedContentBackgroundColor (list selection)", .selectedContentBackgroundColor),
+	("unemphasizedSelectedContentBackgroundColor (selection without focus)",
 		.unemphasizedSelectedContentBackgroundColor),
-	("keyboardFocusIndicatorColor (Fokusring)", .keyboardFocusIndicatorColor),
-	("selectedTextBackgroundColor (Textauswahl)", .selectedTextBackgroundColor),
-	("linkColor (Link)", .linkColor),
+	("keyboardFocusIndicatorColor (focus ring)", .keyboardFocusIndicatorColor),
+	("selectedTextBackgroundColor (text selection)", .selectedTextBackgroundColor),
+	("linkColor (link)", .linkColor),
 ]
 
 func resolved(_ name: NSAppearance.Name) -> [String] {
@@ -46,13 +46,13 @@ func resolved(_ name: NSAppearance.Name) -> [String] {
 }
 
 let setting = UserDefaults.standard.object(forKey: "AppleAccentColor")
-	.map { "\($0)" } ?? "nicht gesetzt (Mehrfarbig)"
+	.map { "\($0)" } ?? "not set (Multicolor)"
 print("AppleAccentColor: \(setting)")
 print("macOS: \(ProcessInfo.processInfo.operatingSystemVersionString)")
 print("")
 let light = resolved(.aqua)
 let dark = resolved(.darkAqua)
-print("| Farbe | Hell | Dunkel |")
+print("| Color | Light | Dark |")
 print("|---|---|---|")
 for (index, entry) in colors.enumerated() {
 	print("| \(entry.0) | \(light[index]) | \(dark[index]) |")

@@ -1,5 +1,5 @@
 # An application that brings NewGUI and adds the macOS look, as README.md
-# ("Benutzen") describes: NewGUI's package libngui with add_subdirectory(),
+# ("Usage") describes: NewGUI's package libngui with add_subdirectory(),
 # then the look's package libmaclook. The
 # look must leave the application's NewGUI as it is, also when CMake
 # configures a second time (the CI job "Embedding" runs it twice).

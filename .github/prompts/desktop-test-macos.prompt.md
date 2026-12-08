@@ -1,188 +1,189 @@
 ---
-description: macOS 26 ausmessen, was noch fehlt - Referenzbilder (gedrückte Checkbox und Radio-Button, deaktivierter Popup-Button, zwei gewählte Zeilen) und Screenshots (Fokusring an Checkbox, Radio, Slider, Farbfeld; Ampel − + und gedrückt; Toolbar unter der Maus)
+description: Measure what is still missing on macOS 26 - reference images (pressed checkbox and radio button, disabled pop-up button, two selected rows) and screenshots (focus ring on checkbox, radio, slider, color well; traffic lights − + and pressed; toolbar hovered)
 mode: agent
 ---
 
-# macOS 26 ausmessen, was noch fehlt
+# Measure what is still missing on macOS 26
 
-## Ziel
+## Goal
 
-In `docs/mac-look-masse.md` („Weiter offen“) sind noch einige Zustände nicht gemessen. Dieser Durchgang liefert die
-Bilder dafür, nur native von macOS. Ausgemessen und in den Look übernommen wird später.
+In `docs/mac-look-measurements.md` ("Still open") a few states are not measured yet. This run supplies the images for
+them, native from macOS only. Measuring them and taking them into the look happens later.
 
-- **Teil R, Referenzbilder** (ohne Klicks, `tools/mac-reference/run.sh`):
-  - gedrückte Checkbox an und aus;
-  - gedrückter Radio-Button;
-  - deaktivierter Popup-Button;
-  - Tabelle mit zwei gewählten Zeilen.
-- **Teil A, Fokusring** an Checkbox, Radio-Button, Slider und Farbfeld, hell und dunkel.
-- **Teil B, Ampel:** die Zeichen − und + (bisher von einem Menü verdeckt) und ein gedrückter Knopf.
-- **Teil C, Werkzeugleiste:** ein Eintrag unter der Maus und gedrückt.
+- **Part R, reference images** (no clicks, `tools/mac-reference/run.sh`):
+  - pressed checkbox on and off;
+  - pressed radio button;
+  - disabled pop-up button;
+  - table with two selected rows.
+- **Part A, focus ring** on checkbox, radio button, slider and color well, light and dark.
+- **Part B, traffic lights:** the symbols − and + (so far covered by a menu) and a pressed button.
+- **Part C, toolbar:** an item hovered and pressed.
 
-Das Ergebnis ist ein kurzer Bericht mit den Bildern, **keine Änderung am Code**.
+The result is a short report with the images, **no change to the code**.
 
-## Mit dem Benutzer reden
+## Talking to the user
 
-Der Benutzer sitzt am Mac und macht Klicks, Mausbewegungen und Screenshots; du baust, startest, legst die Screenshots
-ab und schreibst den Bericht. Er sieht nur deine Nachrichten, nicht diesen Prompt. Deshalb:
+The user sits at the Mac and does the clicks, mouse movements and screenshots; you build, launch, store the screenshots
+and write the report. The user sees only your messages, not this prompt. Therefore:
 
-- **Die Texte unten wörtlich nehmen.** Zu jedem Schritt steht unter „Sag:“ der Text für den Benutzer. Schick ihn so
-  (Platzhalter in `<…>` ersetzen), formuliere ihn nicht um und fasse nicht mehrere Schritte zusammen.
-- **Ein Schritt je Nachricht**, dann auf die Antwort warten.
-- **Programme und Fenster** immer so nennen, wie der Benutzer sie sieht:
+- **Use the texts below word for word.** For each step, the text for the user follows "Say:". Send it as is
+  (replace the placeholders in `<…>`), do not reword it and do not combine several steps.
+- **One step per message**, then wait for the answer.
+- **Programs and windows:** always name them the way the user sees them:
 
-  | Name in den Texten | Was der Benutzer sieht | Was es ist |
+  | Name in the texts | What the user sees | What it is |
   | --- | --- | --- |
-  | **Referenzfenster** | Fenster mit dem Titel „Referenzfenster“: oben links „Hell“ und „Dunkel“, oben rechts ein Aufklappmenü „Fokus: …“, darunter „OK“, „Abbrechen“, eine Checkbox „Option“, ein Slider, ein Radio-Button „Radio“, ein rotes Farbfeld; dahinter ein Fenster „Hintergrund“ mit bunten Streifen | natives Demo, `tools/mac-reference/demo.sh` |
-  | **Werkzeugleiste** | Fenster mit dem Titel „Werkzeugleiste“, oben drei Symbole (Teilen, Papierkorb, Zahnrad), unten „Hell“ und „Dunkel“ | natives Demo, `tools/mac-reference/demo.sh toolbar` |
-  | **Systemeinstellungen** | die App „Systemeinstellungen“ | |
+  | **Referenzfenster** | Window titled „Referenzfenster“ (reference window): at the top left „Hell“ (light) and „Dunkel“ (dark), at the top right a pop-up menu „Fokus: …“ (focus), below them „OK“, „Abbrechen“ (Cancel), a checkbox „Option“, a slider, a radio button „Radio“, a red color well; behind it a window „Hintergrund“ (background) with colored stripes | native demo, `tools/mac-reference/demo.sh` |
+  | **Werkzeugleiste** | Window titled „Werkzeugleiste“ (toolbar), three icons at the top (Share, Trash, gear), „Hell“ and „Dunkel“ at the bottom | native demo, `tools/mac-reference/demo.sh toolbar` |
+  | **Systemeinstellungen** | the app „Systemeinstellungen“ (System Settings) | |
 
-  Läuft ein Programm gerade nicht, das ein Text nennt, starte es vorher (im Hintergrund) und beende das andere Demo.
-  Wo ein Fenster vorne sein muss, beginnt der Text mit einem Klick in seine Titelleiste.
-- **Screenshots:** Jeder Text mit Screenshot nennt unter „Auf dem Bild“, was zu sehen sein muss und was nicht. Er
-  bittet den Benutzer, das vor dem Auslösen zu prüfen. Screenshots speichert macOS unter einem eigenen Namen; **den
-  Namen vergibst du**: Danach die neueste Bilddatei im Ablageort von macOS suchen (`defaults read
-  com.apple.screencapture location`, sonst `~/Desktop`; `ls -t <Ort>/*.png | head -1`), nach
-  `mac-reference/screenshots/<Name>` verschieben und dem Benutzer den Namen sagen. macOS legt die Datei erst ab, wenn
-  das kleine Vorschaubild unten rechts verschwunden ist; deshalb fragt jeder Text, ob es weg ist. Fehlt die Datei:
-  einmal nachfragen, sonst „Screenshot fehlt“.
-- **Prüf jeden Screenshot selbst**, bevor du weitergehst: Öffne die Datei und sieh nach, ob darauf ist, was „Auf dem
-  Bild“ verlangt. Wenn nicht: sag dem Benutzer, was fehlt, und wiederhole den Schritt einmal.
-- **Unklare Antwort:** Antwortet er knapp („passt“, „ok“) auf eine Frage mit mehreren Teilen, frag genau einmal nach,
-  Teil für Teil, mit den Antwortmöglichkeiten aus dem Text. Bleibt es unklar: „nicht prüfbar (Antwort unklar)“.
-- **Versteht er etwas nicht**, erkläre es mit dem, was er auf dem Bildschirm sieht, nicht mit Begriffen aus diesem
-  Prompt.
+  If a program that a text names is not running, start it first (in the background) and quit the other demo.
+  Where a window has to be in front, the text begins with a click into its title bar.
+- **Screenshots:** Every text with a screenshot says under "In the picture" what must be visible and what must not. It
+  asks the user to check that before taking the shot. macOS saves screenshots under a name of its own; **you choose the
+  name**: afterwards, look for the newest image file in macOS's storage location (`defaults read
+  com.apple.screencapture location`, otherwise `~/Desktop`; `ls -t <location>/*.png | head -1`), move it to
+  `mac-reference/screenshots/<Name>` and tell the user the name. macOS only saves the file once the small thumbnail at
+  the bottom right has disappeared; that is why every text asks whether it is gone. If the file is missing: ask once
+  more, otherwise "screenshot missing".
+- **Check every screenshot yourself** before you go on: open the file and see whether it shows what "In the picture"
+  asks for. If not: tell the user what is missing and repeat the step once.
+- **Unclear answer:** If the user answers a question with several parts briefly ("fine", "ok"), ask exactly once more,
+  part by part, with the possible answers from the text. If it stays unclear: "not checkable (answer unclear)".
+- **If the user does not understand something**, explain it with what they see on the screen, not with terms from this
+  prompt.
 
-## Vorbereitung
+## Preparation
 
-- **macOS-Version:** `sw_vers -productVersion` muss mit `26.` beginnen; sonst anhalten und melden.
-- **Repository:** auf `main` (`git pull`).
-- **Ohne Freigaben:** „Bildschirmaufnahme“ und „Bedienungshilfen“ lassen sich auf diesem Mac nicht einschalten. Benutze
-  weder `screencapture` noch simulierte Klicks und frag nicht danach.
-- **Tastaturnavigation** (für Teil A): `defaults read -g AppleKeyboardUIMode` lesen und den Wert merken (fehlt der
-  Schlüssel: „nicht gesetzt“). Ist er nicht 2 oder 3:
+- **macOS version:** `sw_vers -productVersion` must start with `26.`; otherwise stop and report.
+- **Repository:** on `main` (`git pull`).
+- **Without permissions:** „Bildschirmaufnahme“ (Screen Recording) and „Bedienungshilfen“ (Accessibility) cannot be
+  turned on on this Mac. Use neither `screencapture` nor simulated clicks, and do not ask for them.
+- **Keyboard navigation** (for part A): read `defaults read -g AppleKeyboardUIMode` and remember the value (if the key
+  is missing: "not set"). If it is not 2 or 3:
 
-  > Sag: „Bitte öffne die **Systemeinstellungen**, links ‚Tastatur‘, und schalte rechts oben ‚Tastaturnavigation‘ ein.
-  > Damit können auch Checkboxen, Slider und Farbfelder den Tastaturfokus bekommen; ich brauche das für Screenshots.
-  > Am Ende schalten wir es wieder aus. Sag mir ‚erledigt‘, wenn der Schalter an ist.“
+  > Say: "Please open **Systemeinstellungen** (System Settings), click 'Tastatur' (Keyboard) on the left, and turn on
+  > 'Tastaturnavigation' (Keyboard navigation) at the top right. This lets checkboxes, sliders and color wells get the
+  > keyboard focus too; I need that for screenshots. We will turn it off again at the end. Tell me 'done' when the
+  > switch is on."
 
-  Danach erneut lesen; erst bei 2 oder 3 weiter.
+  Then read it again; go on only at 2 or 3.
 
-## R Referenzbilder (ohne Klicks)
+## R Reference images (no clicks)
 
-1. `tools/mac-reference/run.sh` ausführen (baut mit `swiftc`; während des Laufs erscheinen kurz Fenster, der Benutzer
-   soll sie nicht bedienen; sag ihm das vorher in einem Satz). Schlägt der Build fehl: Fehlermeldung in den Bericht,
-   anhalten.
-2. Aus `build/mac-reference/` diese Dateien nach `mac-reference/` kopieren, je `.light` und `.dark`, `1x` und `2x`:
+1. Run `tools/mac-reference/run.sh` (builds with `swiftc`; windows appear briefly during the run, the user should not
+   touch them; tell the user that beforehand in one sentence). If the build fails: put the error message in the
+   report, stop.
+2. Copy these files from `build/mac-reference/` to `mac-reference/`, each `.light` and `.dark`, `1x` and `2x`:
    `checkbox-on-pressed`, `checkbox-off-pressed`, `radio-on-pressed`, `popup-disabled`, `table-inset-multi`.
-   Nur diese; die übrigen Bilder dort nicht anfassen.
-3. **Prüfen:** Unterscheiden sich die gedrückten von den ungedrückten? `cmp` gegen `checkbox-on.light.2x.png`,
-   `checkbox-off.light.2x.png`, `radio-on.light.2x.png` in `mac-reference/`. Sind sie gleich, ist der Druck nicht
-   angekommen: so in den Bericht. Öffne `table-inset-multi.light.2x.png`: Sind zwei Zeilen blau hinterlegt?
+   Only these; do not touch the other images there.
+3. **Check:** Do the pressed ones differ from the unpressed ones? `cmp` against `checkbox-on.light.2x.png`,
+   `checkbox-off.light.2x.png`, `radio-on.light.2x.png` in `mac-reference/`. If they are the same, the press did not
+   take effect: put that in the report. Open `table-inset-multi.light.2x.png`: Do two rows have a blue background?
 
-## A Fokusring (hell, dann dunkel)
+## A Focus ring (light, then dark)
 
-Der Fokusring ist der blaue Rahmen um das Bedienelement, das gerade Tastatureingaben bekommt.
-`tools/mac-reference/demo.sh` im Hintergrund starten.
+The focus ring is the blue frame around the control that currently receives keyboard input.
+Start `tools/mac-reference/demo.sh` in the background.
 
-> Sag: „Es sind zwei Fenster aufgegangen: **‚Hintergrund‘** mit bunten Streifen und davor das **‚Referenzfenster‘**.
-> Klick in die Titelleiste des Referenzfensters, dann darin oben links auf **‚<Hell|Dunkel>‘**. Rechts oben steht ein
-> Aufklappmenü ‚Fokus: …‘ und darunter eine kleine Zeile: Steht dort **‚Tastaturnavigation an‘** oder in Rot
-> **‚Tastaturnavigation aus‘**?“
+> Say: "Two windows have opened: **'Hintergrund'** with colored stripes and in front of it the **'Referenzfenster'**.
+> Click into the title bar of the Referenzfenster, then on **'<Hell|Dunkel>'** at its top left. At the top right there
+> is a pop-up menu 'Fokus: …' and below it a small line: Does it say **'Tastaturnavigation an'** or, in red,
+> **'Tastaturnavigation aus'**?"
 
-Bei „aus“: zurück zur Vorbereitung (Tastaturnavigation), dann das Demo beenden und neu starten.
+If „aus“ (off): go back to the preparation (keyboard navigation), then quit the demo and start it again.
 
-Dann je Control eine Nachricht, `<Eintrag>` / `<Control>` / `<Name>` aus der Tabelle:
+Then one message per control, `<Item>` / `<Control>` / `<Name>` from the table:
 
-| Eintrag | Control (wo im Referenzfenster) | Name |
+| Item | Control (where in the Referenzfenster) | Name |
 | --- | --- | --- |
-| Fokus: Option | die Checkbox „Option“ links unten | `desktop-fokus3-checkbox` |
-| Fokus: Radio | der Radio-Button „Radio“ unten in der Mitte | `desktop-fokus3-radio` |
-| Fokus: Slider | der Slider rechts neben „Option“ | `desktop-fokus3-slider` |
-| Fokus: Farbe | das rote Farbfeld rechts neben „Abbrechen“ | `desktop-fokus3-farbfeld` |
+| Fokus: Option | the checkbox „Option“ at the bottom left | `desktop-fokus3-checkbox` |
+| Fokus: Radio | the radio button „Radio“ at the bottom in the middle | `desktop-fokus3-radio` |
+| Fokus: Slider | the slider to the right of „Option“ | `desktop-fokus3-slider` |
+| Fokus: Farbe | the red color well to the right of „Abbrechen“ | `desktop-fokus3-farbfeld` |
 
-> Sag: „Wähl im **Referenzfenster** oben rechts im Aufklappmenü **‚<Eintrag>‘**. Dann bekommt **<Control>** einen blauen
-> Rahmen.
+> Say: "In the **Referenzfenster**, choose **'<Item>'** in the pop-up menu at the top right. Then **<Control>** gets a
+> blue frame.
 >
-> Auf dem Bild: nur <Control> mit etwas Platz rundherum, mit dem blauen Rahmen. Kein Menü offen.
+> In the picture: only <Control> with a little space around it, with the blue frame. No menu open.
 >
-> Hat es keinen blauen Rahmen: sag es mir, kein Screenshot. Sonst ⇧⌘4 und einen Rahmen darum ziehen; sag ‚erledigt‘,
-> wenn das Vorschaubild unten rechts weg ist.“
+> If it has no blue frame: tell me, no screenshot. Otherwise press ⇧⌘4 and drag a frame around it; say 'done' when
+> the thumbnail at the bottom right is gone."
 
-Datei: `<Name>.<hell|dunkel>.png`.
+File: `<Name>.<hell|dunkel>.png`.
 
-## B Ampel (hell, dann dunkel)
+## B Traffic lights (light, then dark)
 
-Die Ampel sind die drei runden Knöpfe oben links in einem Fenster (rot, gelb, grün).
+The traffic lights are the three round buttons at the top left of a window (red, yellow, green).
 
-**B1 Zeichen unter der Maus:**
+**B1 Symbols under the mouse pointer:**
 
-> Sag: „Bitte kein Menü offen lassen. Halt die Maus über den **gelben Knopf** oben links im **Referenzfenster**, bis in
-> den drei Knöpfen × − + erscheinen, und lass sie dort.
+> Say: "Please do not leave any menu open. Hold the mouse over the **yellow button** at the top left of the
+> **Referenzfenster** until × − + appear in the three buttons, and leave it there.
 >
-> Auf dem Bild: das ganze Referenzfenster, in den drei Knöpfen × − +, nichts davor.
+> In the picture: the whole Referenzfenster, × − + in the three buttons, nothing in front of it.
 >
-> Dann, ohne die Maus zu bewegen: ⇧⌘4, danach die **Leertaste** (der Zeiger wird zur Kamera), dann klicken. Sag
-> ‚erledigt‘, wenn das Vorschaubild weg ist.“
+> Then, without moving the mouse: press ⇧⌘4, then the **space bar** (the pointer turns into a camera), then click.
+> Say 'done' when the thumbnail is gone."
 
-Datei: `desktop-ampel4.<hell|dunkel>.png`. Prüf das Bild: Sind − und + ganz zu sehen?
+File: `desktop-ampel4.<hell|dunkel>.png`. Check the image: Are − and + fully visible?
 
-**B2 Gedrückt** (der ganze Bildschirm, weil die Maus dabei gedrückt bleibt):
+**B2 Pressed** (the whole screen, because the mouse button stays pressed meanwhile):
 
-> Sag: „Jetzt mit gedrückter Maustaste, ohne dass sich das Fenster schließt: Drück die Maustaste auf dem **roten
-> Knopf** des **Referenzfensters** und **halt sie gedrückt**. Drück dann mit der anderen Hand **⇧⌘3** (das nimmt den
-> ganzen Bildschirm auf). Danach, die Taste immer noch gedrückt, zieh die Maus weit weg vom Knopf, mitten ins
-> Fenster, und lass erst dort los. So schließt sich das Fenster nicht.
+> Say: "Now with the mouse button held down, without the window closing: Press the mouse button on the **red
+> button** of the **Referenzfenster** and **keep it pressed**. Then press **⇧⌘3** with your other hand (that captures
+> the whole screen). After that, with the button still pressed, drag the mouse far away from the red button, into the
+> middle of the window, and only let go there. That way the window does not close.
 >
-> Ist es doch zugegangen: sag es mir, ich starte es neu. Sonst sag ‚erledigt‘, wenn das Vorschaubild weg ist.“
+> If it closed anyway: tell me, I will start it again. Otherwise say 'done' when the thumbnail is gone."
 
-Datei: `desktop-ampel4-gedrueckt.<hell|dunkel>.png`. Prüf das Bild: Ist der rote Knopf dunkler als im Bild aus B1?
-Danach das Demo beenden.
+File: `desktop-ampel4-gedrueckt.<hell|dunkel>.png`. Check the image: Is the red button darker than in the image from
+B1? Then quit the demo.
 
-## C Werkzeugleiste (hell, dann dunkel)
+## C Toolbar (light, then dark)
 
-`tools/mac-reference/demo.sh toolbar` im Hintergrund starten.
+Start `tools/mac-reference/demo.sh toolbar` in the background.
 
-> Sag: „Es ist das Fenster **‚Werkzeugleiste‘** aufgegangen, oben mit drei Symbolen (Teilen, Papierkorb, Zahnrad).
-> Klick unten im Fenster auf **‚<Hell|Dunkel>‘**.
+> Say: "The window **'Werkzeugleiste'** has opened, with three icons at the top (Share, Trash, gear).
+> Click **'<Hell|Dunkel>'** at the bottom of the window.
 >
-> Halt dann die Maus über den **Papierkorb** oben, bis er hinterlegt erscheint, und lass sie dort.
+> Then hold the mouse over the **trash can** at the top until it gets a background, and leave it there.
 >
-> Auf dem Bild: das ganze Fenster ‚Werkzeugleiste‘, der Papierkorb hinterlegt.
+> In the picture: the whole window 'Werkzeugleiste', the trash can with a background.
 >
-> Dann, ohne die Maus zu bewegen: ⇧⌘4, **Leertaste**, klicken. Sag mir: Ist der Papierkorb unter der Maus
-> **hinterlegt, ja oder nein**? Und sag ‚erledigt‘, wenn das Vorschaubild weg ist.“
+> Then, without moving the mouse: ⇧⌘4, **space bar**, click. Tell me: Does the trash can under the mouse have a
+> **background, yes or no**? And say 'done' when the thumbnail is gone."
 
-Datei: `desktop-toolbar.<hell|dunkel>.png`.
+File: `desktop-toolbar.<hell|dunkel>.png`.
 
-> Sag: „Jetzt gedrückt: Drück die Maustaste auf dem **Papierkorb** und **halt sie gedrückt**, dann **⇧⌘3**. Danach,
-> die Taste noch gedrückt, zieh die Maus weg vom Papierkorb, mitten ins Fenster, und lass dort los. Sag ‚erledigt‘,
-> wenn das Vorschaubild weg ist.“
+> Say: "Now pressed: Press the mouse button on the **trash can** and **keep it pressed**, then **⇧⌘3**. After that,
+> with the button still pressed, drag the mouse away from the trash can, into the middle of the window, and let go
+> there. Say 'done' when the thumbnail is gone."
 
-Datei: `desktop-toolbar-gedrueckt.<hell|dunkel>.png`. Danach das Demo beenden.
+File: `desktop-toolbar-gedrueckt.<hell|dunkel>.png`. Then quit the demo.
 
-## Zum Schluss
+## Finally
 
-Hatte `AppleKeyboardUIMode` vor dem Durchgang einen anderen Wert:
+If `AppleKeyboardUIMode` had a different value before the run:
 
-> Sag: „Fertig. Bitte schalte in den **Systemeinstellungen** unter ‚Tastatur‘ die ‚Tastaturnavigation‘ wieder aus (so
-> war es vorher).“
+> Say: "Finished. Please turn 'Tastaturnavigation' off again in **Systemeinstellungen** under 'Tastatur' (that is
+> how it was before)."
 
-## Bericht
+## Report
 
-- In `docs/desktop-test-macos.md` oben ein neuer Abschnitt mit Datum. Darin:
-  - macOS-Version;
-  - Stand: `git rev-parse --short HEAD`;
-  - Teil R: welche Dateien kopiert wurden, das Ergebnis von `cmp` (gedrückt gleich oder verschieden), ob zwei Zeilen
-    gewählt sind;
-  - je Schritt in A bis C „gemacht“, „fehlgeschlagen“ oder „nicht prüfbar (Grund)“, die Antworten des Benutzers in
-    seinen Worten, die Namen der Screenshots und was du beim Prüfen darauf gesehen hast.
-- Die Bilder mit in den PR: die Referenzbilder in `mac-reference/`, die Screenshots in `mac-reference/screenshots/`.
-- Ein PR gegen `main` auf einem eigenen Branch, z. B. `docs/mac-messungen-offen`.
+- In `docs/desktop-test-macos.md`, a new section at the top with the date. In it:
+  - macOS version;
+  - revision: `git rev-parse --short HEAD`;
+  - part R: which files were copied, the result of `cmp` (pressed same or different), whether two rows are
+    selected;
+  - for each step in A to C "done", "failed" or "not checkable (reason)", the user's answers in their own words,
+    the names of the screenshots and what you saw on them when checking.
+- The images go into the PR: the reference images in `mac-reference/`, the screenshots in `mac-reference/screenshots/`.
+- A PR against `main` on a branch of its own, e.g. `docs/mac-messungen-offen`.
 
-## Regeln
+## Rules
 
-- **Keine Änderungen** an `src/`, `external/NewGUI`, `tools/`, Tests oder Workflows.
-- **Staging:** Dateien einzeln stagen, kein `git add -A` oder `git add .`.
-- **Sprache:** Bericht, Commit-Message und PR-Text auf Deutsch.
-- **Nicht raten:** Was sich nicht beobachten lässt, ist „nicht prüfbar (Grund)“.
+- **No changes** to `src/`, `external/NewGUI`, `tools/`, tests or workflows.
+- **Staging:** stage files one by one, no `git add -A` or `git add .`.
+- **Language:** report in English (US); commit message and PR text in German.
+- **Do not guess:** What cannot be observed is "not checkable (reason)".
