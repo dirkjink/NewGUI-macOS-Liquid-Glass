@@ -9,7 +9,7 @@
 // and the slider's thumb (NewGUI specification 18.14): SwitchSize(),
 // DrawSwitch(), HasStepper(), DrawStepperButton(), ControlHeight() and
 // SliderThumbSize(), rendered by Skia against the reference images of
-// mac-reference/ (docs/mac-look-masse.md).
+// mac-reference/ (docs/mac-look-measurements.md).
 
 
 #include <libmaclook/MacLook.hpp>

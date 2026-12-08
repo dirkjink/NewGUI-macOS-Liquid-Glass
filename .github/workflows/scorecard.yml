@@ -7,7 +7,7 @@
 # Only while the repository is public: Scorecard publishes its results for
 # public repositories, and the upload to code scanning needs GitHub Advanced
 # Security in a private one. While the repository is private the job is
-# skipped (README.md, "Sichtbarkeit und Einstellungen des Repositorys").
+# skipped (README.md, "Repository visibility and settings").
 
 name: Scorecard
 

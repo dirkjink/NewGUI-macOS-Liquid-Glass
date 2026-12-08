@@ -7,7 +7,7 @@
 
 // The text field in the macOS style: DrawTextControlBorder() and
 // TextControlInsets(), as recorded drawing commands, rendered by Skia against
-// the reference images of mac-reference/ (docs/mac-look-masse.md), and as
+// the reference images of mac-reference/ (docs/mac-look-measurements.md), and as
 // BTextControl draws it in a window in the macOS look.
 
 

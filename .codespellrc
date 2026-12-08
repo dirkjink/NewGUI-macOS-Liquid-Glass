@@ -1,14 +1,12 @@
 [codespell]
-# US English in code, comments and the English documents (NewGUI's
-# CONVENTIONS.md, section 1). The project documents are German (README.md,
-# SECURITY.md, docs/*.md, libmaclook/tests/README.md, the issue forms, the
-# pull request template, Copilot's prompts and the code reference's main
-# page) and skipped: codespell knows no German, every second word would be a
-# finding. The analyses (docs/assessment/) are records, not edited
-# afterwards; mac-reference/ holds measurements, the fuzz corpus inputs,
-# docs/architektur.svg the German labels of the architecture diagram.
+# US English in code, comments and documents (NewGUI's CONVENTIONS.md,
+# section 1). Skipped: the analyses (docs/assessment/) are records, not
+# edited afterwards; mac-reference/ holds measurements, the fuzz corpus
+# inputs, docs/project/ and docs/tests/ are generated.
 # Not misspellings: "AtLeast" in the test helpers (Match::AtLeast()),
-# "lightening" (making lighter), and the German titles of the controls and
-# sections the reference programs show or cite (tools/mac-reference).
-skip = ./build,./site,./.git,./.cache,./.claude,./vcpkg_installed,./external,./README.md,./SECURITY.md,./docs/*.md,./docs/assessment,./docs/project,./docs/tests,./libmaclook/tests/README.md,./libmaclook/docs,./.github/ISSUE_TEMPLATE,./.github/PULL_REQUEST_TEMPLATE.md,./.github/prompts,./mac-reference,./libmaclook/fuzz/corpus,./libmaclook/tests/snapshots,./tools/mac-reference/README.md,./docs/architektur.svg
-ignore-words-list = intoto,atleast,lightening,offen,aktion
+# "lightening" (making lighter), and the German labels the documents quote
+# from the user interface of a German-language Mac: the titles of the
+# controls and windows the reference programs (tools/mac-reference) and
+# NewGUI's examples show, and the names of macOS's settings.
+skip = ./build,./site,./.git,./.cache,./.claude,./vcpkg_installed,./external,./docs/assessment,./docs/project,./docs/tests,./mac-reference,./libmaclook/fuzz/corpus,./libmaclook/tests/snapshots
+ignore-words-list = intoto,atleast,lightening,aktion,klick

@@ -1,129 +1,127 @@
-# Projektstruktur auf einen Blick
+# Project structure at a glance
 
-Ein CMake-Workspace im Layout von P1204R0 (Canonical Project Structure), aufgesetzt nach der Vorlage
-[cmake-canonical](https://github.com/dirkjink/cmake-canonical) wie NewGUI. Er hat ein Paket, den Look
-`libmaclook`, und bringt NewGUI als Submodul mit. Diese Seite ist die Kurzfassung. Die Gründe und Nachweise
-hinter jeder Regel stehen im
-[CMake-Strukturleitfaden der Vorlage](https://github.com/dirkjink/cmake-canonical/blob/main/docs/cmake-project-structure-p1204r0-guide.md).
-Für den Code gelten NewGUIs Regeln
+A CMake workspace in the P1204R0 layout (Canonical Project Structure), set up from the template
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical) like NewGUI. It has one package, the look
+`libmaclook`, and brings NewGUI along as a submodule. This page is the short version. The reasons and evidence
+behind each rule are in the
+[template's CMake structure guide](https://github.com/dirkjink/cmake-canonical/blob/main/docs/cmake-project-structure-p1204r0-guide.md).
+NewGUI's rules apply to the code
 ([`CONVENTIONS.md`](https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md)).
 
-## Aufbau
+## Layout
 
 ```
 NewGUI-macOS-Liquid-Glass/
-├── CMakeLists.txt              # setzt libmaclook mit NewGUIs Paket libngui zusammen, sonst nichts
-├── CMakePresets.json           # die ganze Build-Politik: Warnungen, -Werror, statisch/gemeinsam, Sanitizer
-├── vcpkg.json                  # die Abhängigkeiten (nur die Tests haben welche: Skia, Blend2D, GoogleTest)
-├── vcpkg-configuration.json    # die Baseline der Registry, NewGUIs; NewGUIs Overlay-Ports
-├── libmaclook/                 # das Bibliothekspaket
-│   ├── CMakeLists.txt          # nennt jede Quelle und jeden Header
-│   ├── cmake/                  # Compiler-Optionen, Code-Referenz, Paketkonfiguration
-│   ├── docs/libmaclook.dox     # die Startseite der Code-Referenz
-│   ├── libmaclook/             # Quellen und Header nebeneinander = Include-Präfix
-│   │   ├── MacLook.hpp         # #include <libmaclook/MacLook.hpp>, die öffentliche Schnittstelle
-│   │   ├── Version.hpp.in      # wird zu <libmaclook/Version.hpp>
+├── CMakeLists.txt              # combines libmaclook with NewGUI's package libngui, nothing else
+├── CMakePresets.json           # the whole build policy: warnings, -Werror, static/shared, sanitizers
+├── vcpkg.json                  # the dependencies (only the tests have any: Skia, Blend2D, GoogleTest)
+├── vcpkg-configuration.json    # the registry baseline, NewGUI's; NewGUI's overlay ports
+├── libmaclook/                 # the library package
+│   ├── CMakeLists.txt          # names every source and every header
+│   ├── cmake/                  # compiler options, code reference, package configuration
+│   ├── docs/libmaclook.dox     # the start page of the code reference
+│   ├── libmaclook/             # sources and headers side by side = include prefix
+│   │   ├── MacLook.hpp         # #include <libmaclook/MacLook.hpp>, the public interface
+│   │   ├── Version.hpp.in      # becomes <libmaclook/Version.hpp>
 │   │   ├── MacControlLook.cpp
-│   │   ├── MacControlLook.fuzz.cpp  # Fuzz-Ziel neben dem Code
-│   │   ├── MacLookPlugin.cpp   # nur im Look-Plugin
-│   │   └── private/            # interne Header, nie installiert
-│   ├── fuzz/                   # Gerüst der Fuzz-Ziele und ihre Korpora
-│   └── tests/                  # Funktionstests, ein eigenes Projekt
-│       ├── look/               # der Look gegen die Referenzbilder und Snapshots
-│       ├── blend2d/            # der Look auf beiden Backends
-│       ├── support/            # Hilfen der Tests (Referenzbilder lesen und vergleichen)
-│       ├── snapshots/          # die Referenzen der Snapshots
-│       └── embedding/          # CMake-Projekte: Einbindung neben dem NewGUI einer Anwendung
-├── external/NewGUI/            # git-Submodul: das Toolkit
-├── mac-reference/              # Referenzbilder und Messwerte der nativen macOS-Controls
-├── tools/                      # Programme, die sie unter macOS erzeugen; nicht Teil des Builds
-├── docs/                       # die Doku-Site (mkdocs.yml)
-└── build/<Preset>/             # alles, was ein Build erzeugt; ignoriert
+│   │   ├── MacControlLook.fuzz.cpp  # fuzz target next to the code
+│   │   ├── MacLookPlugin.cpp   # only in the look plugin
+│   │   └── private/            # internal headers, never installed
+│   ├── fuzz/                   # scaffolding of the fuzz targets and their corpora
+│   └── tests/                  # functional tests, a project of their own
+│       ├── look/               # the look against the reference images and snapshots
+│       ├── blend2d/            # the look on both backends
+│       ├── support/            # test helpers (reading and comparing reference images)
+│       ├── snapshots/          # the snapshot references
+│       └── embedding/          # CMake projects: embedding next to an application's NewGUI
+├── external/NewGUI/            # git submodule: the toolkit
+├── mac-reference/              # reference images and measured values of the native macOS controls
+├── tools/                      # programs that generate them on macOS; not part of the build
+├── docs/                       # the documentation site (mkdocs.yml)
+└── build/<Preset>/             # everything a build produces; ignored
 ```
 
-## Die Regeln in Kürze
+## The rules in brief
 
-- **Das Paket ist die Einheit.** `libmaclook` hat ein eigenes `project()` und konfiguriert, baut, testet und
-  installiert für sich, auch gegen ein installiertes NewGUI (Job „Standalone“ im Build-Workflow).
-- **Includes immer mit dem Paketpräfix**, auch im Paket: `#include <libmaclook/private/MacColors.hpp>`.
-- **Dateimengen bestimmen die Sichtbarkeit:**
-  - `FILE_SET HEADERS` enthält nur `MacLook.hpp`;
-  - `generated` enthält `Version.hpp` und den Export-Header `export.hpp`;
-  - `private` enthält die Klassen des Looks (`MacControlLook`, `MacWindowDecorator`) und wird nie
-    installiert.
+- **The package is the unit.** `libmaclook` has its own `project()` and configures, builds, tests and installs on
+  its own, also against an installed NewGUI (job "Standalone" in the build workflow).
+- **Includes always with the package prefix**, also inside the package:
+  `#include <libmaclook/private/MacColors.hpp>`.
+- **File sets determine visibility:**
+  - `FILE_SET HEADERS` contains only `MacLook.hpp`;
+  - `generated` contains `Version.hpp` and the export header `export.hpp`;
+  - `private` contains the look's classes (`MacControlLook`, `MacWindowDecorator`) and is never installed.
 
-  Was nicht installiert wird, ist keine API.
-- **Namen:**
+  What is not installed is not API.
+- **Names:**
 
-  | Was | Name |
+  | What | Name |
   | --- | --- |
-  | Ziel | `libmaclook` |
-  | Datei | `libmaclook.a` |
-  | Export und Alias | `maclook::maclook` |
-  | Makros | `LIBMACLOOK_*` (Export: `LIBMACLOOK_EXPORT`) |
-  | Namensraum | `maclook` |
-  | Look-Plugin: Ziel und Alias | `libmaclook_plugin`, `maclook::plugin` |
-  | Look-Plugin: Datei | `ngui-look-mac-liquid-glass.so` (unter Windows `.dll`) |
-  | Look-Plugin: Export-Makro | `LIBMACLOOK_PLUGIN_EXPORT` |
+  | Target | `libmaclook` |
+  | File | `libmaclook.a` |
+  | Export and alias | `maclook::maclook` |
+  | Macros | `LIBMACLOOK_*` (export: `LIBMACLOOK_EXPORT`) |
+  | Namespace | `maclook` |
+  | Look plugin: target and alias | `libmaclook_plugin`, `maclook::plugin` |
+  | Look plugin: file | `ngui-look-mac-liquid-glass.so` (`.dll` on Windows) |
+  | Look plugin: export macro | `LIBMACLOOK_PLUGIN_EXPORT` |
 
-  Das Plugin kompiliert die Quellen des Looks selbst, denn eine gemeinsame `libmaclook` exportiert nur die
-  öffentliche Schnittstelle.
-- **Export-Makros:** Jede Bibliothek bekommt ein eigenes Makro, das CMake erzeugt (`generate_export_header`):
-  - `LIBMACLOOK_EXPORT` steht in `<libmaclook/export.hpp>` und wird installiert.
-  - Das Plugin hat `LIBMACLOOK_PLUGIN_EXPORT` in `<libmaclook/private/plugin_export.hpp>`, nicht installiert.
-    Mit ihm exportiert es seine drei Funktionen. NewGUIs Makro `NGUI_LOOK_PLUGIN()` bestimmt dabei nur die
-    C-Bindung; den von Hand geschriebenen Export `NGUI_LOOK_PLUGIN_EXPORT` ersetzt das Plugin durch sein
-    eigenes Makro (`MacLookPlugin.cpp`).
-  - Die Klassen hinter der öffentlichen Schnittstelle exportieren nichts (Sichtbarkeit `hidden`).
-  - Das statisch gelinkte NewGUI exportiert das Plugin ebenfalls nicht. NewGUI ist selbst mit `hidden`
-    übersetzt, und ein statischer Build lässt seine Export-Makros leer (NewGUIs ADR-131). Was das Plugin
-    außer seinen drei Funktionen noch exportiert, sind Template-Instanzen der Standardbibliothek: Deren
-    Header geben ihnen Sichtbarkeit `default`.
-- **Pakete kennen einander nur über Exportnamen:**
-  `if(NOT TARGET ngui::ngui) find_package(libngui 0.1 CONFIG REQUIRED)`. Derselbe Code baut dann im Workspace,
-  neben dem NewGUI einer Anwendung und gegen eine Installation.
-- **Die Build-Politik steht in den Presets, nie im `CMakeLists.txt` des Pakets:** keine Warn-Flags, kein
-  `-Werror`, kein `CMAKE_CXX_STANDARD` (stattdessen `target_compile_features`).
+  The plugin compiles the look's sources itself, because a shared `libmaclook` exports only the public
+  interface.
+- **Export macros:** Every library gets its own macro, generated by CMake (`generate_export_header`):
+  - `LIBMACLOOK_EXPORT` is in `<libmaclook/export.hpp>` and is installed.
+  - The plugin has `LIBMACLOOK_PLUGIN_EXPORT` in `<libmaclook/private/plugin_export.hpp>`, not installed. It
+    exports its three functions with it. NewGUI's macro `NGUI_LOOK_PLUGIN()` determines only the C linkage here;
+    the plugin replaces the hand-written export `NGUI_LOOK_PLUGIN_EXPORT` with its own macro
+    (`MacLookPlugin.cpp`).
+  - The classes behind the public interface export nothing (visibility `hidden`).
+  - The plugin does not export the statically linked NewGUI either. NewGUI itself is compiled with `hidden`, and
+    a static build leaves its export macros empty (NewGUI's ADR-131). What the plugin exports besides its three
+    functions are template instances of the standard library: their headers give them visibility `default`.
+- **Packages know each other only by export names:**
+  `if(NOT TARGET ngui::ngui) find_package(libngui 0.1 CONFIG REQUIRED)`. The same code then builds in the
+  workspace, next to an application's NewGUI and against an installation.
+- **The build policy is in the presets, never in the package's `CMakeLists.txt`:** no warning flags, no
+  `-Werror`, no `CMAKE_CXX_STANDARD` (`target_compile_features` instead).
 - **Tests:**
-  - Unit-Tests (`*.test.cpp`) hat der Look keine. Seine Tests sind Funktionstests in `tests/`: Sie benutzen
-    nur die öffentliche Schnittstelle und das Plugin und laufen auch gegen die Installation.
-  - Eine Gruppe ist ein Testprogramm (`libmaclook-tests.look`, `libmaclook-tests.blend2d`).
-  - Die Zeichenmethoden und der Fensterrahmen haben je ein Fuzz-Ziel `*.fuzz.cpp`. Es läuft in jedem Testlauf
-    als Regressionstest über seinen Korpus und nachts mit libFuzzer.
-  - Jeder Test beginnt mit einem Begründungsblock (*Was wird getestet*, *Woran wird Erfolg gemessen*,
-    *Warum ist es wichtig*). Daraus entsteht der Test-Nachweis der Doku-Site.
-- **Abhängigkeiten** kommen aus vcpkg (Manifest im Wurzelverzeichnis, [VCPKG.md](VCPKG.md)) und erreichen das
-  Paket nur über `find_package`.
-- **Das Submodul** `external/NewGUI` bindet nur das Wurzelverzeichnis ein, und zwar ohne Warnungen und
-  clang-tidy, mit seinen Headern als System-Headern. Geprüft wird NewGUI von seiner eigenen CI. In ihm wird
-  nichts geändert; was der Look von NewGUI braucht, kommt als PR in NewGUI.
+  - The look has no unit tests (`*.test.cpp`). Its tests are functional tests in `tests/`: they use only the
+    public interface and the plugin and also run against the installation.
+  - A group is one test program (`libmaclook-tests.look`, `libmaclook-tests.blend2d`).
+  - The drawing methods and the window frame each have a fuzz target `*.fuzz.cpp`. It runs in every test run as
+    a regression test over its corpus and nightly with libFuzzer.
+  - Every test begins with a rationale block (*What is tested*, *Success criteria*, *Why it matters*). The
+    documentation site's test evidence is generated from it.
+- **Dependencies** come from vcpkg (manifest in the root directory, [VCPKG.md](VCPKG.md)) and reach the package
+  only through `find_package`.
+- **The submodule** `external/NewGUI` is embedded only by the root directory, and without warnings and
+  clang-tidy, with its headers as system headers. NewGUI is checked by its own CI. Nothing is changed in it;
+  whatever the look needs from NewGUI comes as a PR in NewGUI.
 
-## Abweichungen von der Vorlage
+## Deviations from the template
 
-- **Das Submodul steht auf einem Commit von NewGUIs `main`, nicht auf einem Release-Tag.** Der Look wird mit
-  NewGUI zusammen entwickelt und folgt dessen Stand: Dependabot schlägt jeden neuen Commit als PR vor, und der
-  Look wird dagegen gebaut und getestet. NewGUI ist trotzdem ein Submodul und kein Paket hier: Es ist ein
-  eigenes Repository mit eigener CI.
-- **Kein Programmpaket, kein `third_party/`.**
-- **Die Fuzz-Ziele findet CMake per `file(GLOB … CONFIGURE_DEPENDS)`**, wie in NewGUI. Quellen und Header
-  stehen einzeln im `CMakeLists.txt`.
-- **Kein clang-format:** Haikus tabellarische Klassendeklarationen kann es nicht erzeugen (NewGUIs
-  `CONVENTIONS.md`, Abschnitt 4.5). `.github/scripts/check-editorconfig.py` prüft Spalten und Leerraum.
+- **The submodule is on a commit of NewGUI's `main`, not on a release tag.** The look is developed together with
+  NewGUI and follows its state: Dependabot proposes every new commit as a PR, and the look is built and tested
+  against it. NewGUI is still a submodule and not a package here: it is a separate repository with its own CI.
+- **No program package, no `third_party/`.**
+- **CMake finds the fuzz targets via `file(GLOB … CONFIGURE_DEPENDS)`**, as in NewGUI. Sources and headers are
+  listed individually in `CMakeLists.txt`.
+- **No clang-format:** it cannot produce Haiku's tabular class declarations (NewGUI's `CONVENTIONS.md`,
+  section 4.5). `.github/scripts/check-editorconfig.py` checks columns and whitespace.
 
 ## Presets
 
-| Preset | Wofür |
+| Preset | What for |
 | --- | --- |
-| `dev` | die tägliche Arbeit, clangd (`.clangd` zeigt hierher) |
-| `ci` | Release, Warnungen als Fehler, als Workflow: `cmake --workflow --preset ci` |
-| `ci-msvc` | dasselbe mit MSVC |
-| `shared` | gemeinsame Bibliotheken: Exporte und RPATH |
-| `multi` | Debug und Release in einem Baum |
-| `tidy` | clang-tidy auf jeder Datei (CMake 3.30+) |
-| `asan` | AddressSanitizer und UndefinedBehaviorSanitizer |
-| `docs` | Coverage, Testbericht und Code-Referenz für die Doku-Site |
-| `fuzz` | die Fuzz-Ziele mit libFuzzer (Clang) |
-| `package` | der Look, wie er ausgeliefert wird (Release, ohne Tests); reproduzierbar |
+| `dev` | everyday work, clangd (`.clangd` points here) |
+| `ci` | Release, warnings as errors, as a workflow: `cmake --workflow --preset ci` |
+| `ci-msvc` | the same with MSVC |
+| `shared` | shared libraries: exports and RPATH |
+| `multi` | Debug and Release in one tree |
+| `tidy` | clang-tidy on every file (CMake 3.30+) |
+| `asan` | AddressSanitizer and UndefinedBehaviorSanitizer |
+| `docs` | coverage, test report and code reference for the documentation site |
+| `fuzz` | the fuzz targets with libFuzzer (Clang) |
+| `package` | the look as it is shipped (Release, without tests); reproducible |
 
 ```sh
 git submodule update --init
@@ -132,16 +130,17 @@ cmake --workflow --preset ci
 cmake --preset tidy && cmake --build --preset tidy
 ```
 
-Die unterstützten Versionen der Werkzeuge stehen in [TOOLSET.md](TOOLSET.md).
+The supported tool versions are listed in [TOOLSET.md](TOOLSET.md).
 
-## Code hinzufügen
+## Adding code
 
-- **Eine Quelle oder ein Header:** in `libmaclook/CMakeLists.txt` eintragen, kein `file(GLOB)`. Eine Quelle
-  des Looks kommt in `libmaclook_sources`, damit auch das Plugin sie kompiliert. Ein interner Header kommt
-  nach `private/` in die Dateimenge `private`.
-- **Ein Test:** in die passende Gruppe unter `libmaclook/tests/` und in deren Liste in
-  `libmaclook/tests/CMakeLists.txt`, mit Begründungsblock ([libmaclook/tests/README.md](../libmaclook/tests/README.md)).
-- **Ein Fuzz-Ziel:** `<Name>.fuzz.cpp` neben den Code, mit `MACLOOK_FUZZ_TARGET(Name)`. Der Korpus kommt nach
+- **A source or a header:** add it to `libmaclook/CMakeLists.txt`, no `file(GLOB)`. A source of the look goes into
+  `libmaclook_sources`, so that the plugin compiles it too. An internal header goes into `private/`, in the file
+  set `private`.
+- **A test:** into the matching group under `libmaclook/tests/` and into its list in
+  `libmaclook/tests/CMakeLists.txt`, with a rationale block
+  ([libmaclook/tests/README.md](../libmaclook/tests/README.md)).
+- **A fuzz target:** `<Name>.fuzz.cpp` next to the code, with `MACLOOK_FUZZ_TARGET(Name)`. The corpus goes into
   `libmaclook/fuzz/corpus/libmaclook.<Name>.fuzz/`.
-- **Ein Unterverzeichnis:** Seine Quellen stehen im `CMakeLists.txt` des Pakets. Es eröffnet einen
-  verschachtelten Namensraum nur, wenn es ein öffentlicher Teil der API ist, und nur eine Ebene tief.
+- **A subdirectory:** its sources are listed in the package's `CMakeLists.txt`. It opens a nested namespace only
+  if it is a public part of the API, and only one level deep.

@@ -1,152 +1,152 @@
-# Desktop-Test des macOS-Looks
+# Desktop test of the macOS look
 
-Prüfung des Looks mit selbst gezeichneten Rahmen auf einem echten macOS-Desktop (Anleitung:
-`.github/prompts/desktop-test-macos.prompt.md`). Bildschirmaktionen und Screenshots machte der Benutzer, Bauen, Starten
-und Bericht der Agent. Am Code wurde nichts geändert.
+Check of the look with self-drawn frames on a real macOS desktop (instructions:
+`.github/prompts/desktop-test-macos.prompt.md`). The user did the on-screen actions and screenshots; the agent did
+building, launching, and the report. No code was changed.
 
-# Durchgang 2026-12-06: offene Messbilder (Referenzbilder, Fokusring, Ampel, Werkzeugleiste)
+# Pass 2026-12-06: open measurement images (reference images, focus ring, traffic lights, toolbar)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-06 |
+| Date | 2026-12-06 |
 | macOS | 26.7.3 |
-| Stand | `a4dbb49` |
-| Programm | natives Demo (`tools/mac-reference/run.sh`, `demo.sh`, `demo.sh toolbar`) |
+| Revision | `a4dbb49` |
+| Program | native demo (`tools/mac-reference/run.sh`, `demo.sh`, `demo.sh toolbar`) |
 
-`AppleKeyboardUIMode` war vorher 2 (Tastaturnavigation an) und blieb unverändert; es war nichts zurückzustellen. Das
-Referenzfenster zeigte „Tastaturnavigation an“. Am Code wurde nichts geändert.
+`AppleKeyboardUIMode` was 2 beforehand (keyboard navigation on) and stayed unchanged; there was nothing to restore. The
+reference window showed „Tastaturnavigation an“ (keyboard navigation on). No code was changed.
 
-**Teil R, Referenzbilder** (`run.sh` ohne Fehler): nach `mac-reference/` kopiert, je `.light`/`.dark`, `1x`/`2x`:
+**Part R, reference images** (`run.sh` without errors): copied to `mac-reference/`, each `.light`/`.dark`, `1x`/`2x`:
 `checkbox-on-pressed`, `checkbox-off-pressed`, `radio-on-pressed`, `popup-disabled`, `table-inset-multi`.
 
-- `cmp` gegen die ungedrückten `.light.2x`-Bilder: `checkbox-on`, `checkbox-off` und `radio-on` sind **verschieden**
-  vom gedrückten Bild; der Druck ist angekommen.
-- `table-inset-multi.light.2x.png`: zwei Zeilen („Zwei“, „Drei“) sind blau hinterlegt.
+- `cmp` against the unpressed `.light.2x` images: `checkbox-on`, `checkbox-off`, and `radio-on` are **different**
+  from the pressed image; the press got through.
+- `table-inset-multi.light.2x.png`: two rows („Zwei“ (Two), „Drei“ (Three)) have a blue background.
 
-| Schritt | hell | dunkel |
+| Step | light | dark |
 | --- | --- | --- |
-| A Fokusring Checkbox | gemacht | gemacht |
-| A Fokusring Radio | gemacht | gemacht |
-| A Fokusring Slider | gemacht | gemacht |
-| A Fokusring Farbfeld | gemacht (zweiter Versuch) | gemacht |
-| B1 Ampel mit × − + | gemacht (zweiter Versuch) | gemacht |
-| B2 Ampel gedrückt (ganzer Bildschirm) | gemacht | gemacht |
-| C Werkzeugleiste, Papierkorb unter der Maus | gemacht | gemacht |
-| C Werkzeugleiste, Papierkorb gedrückt (ganzer Bildschirm) | gemacht | gemacht |
+| A focus ring checkbox | done | done |
+| A focus ring radio | done | done |
+| A focus ring slider | done | done |
+| A focus ring color well | done (second attempt) | done |
+| B1 traffic lights with × − + | done (second attempt) | done |
+| B2 traffic lights pressed (full screen) | done | done |
+| C toolbar, trash hovered | done | done |
+| C toolbar, trash pressed (full screen) | done | done |
 
-Antworten des Benutzers: Tastaturnavigation „es steht an“; Papierkorb unter der Maus hinterlegt: hell „ja“, dunkel „ja“.
-Bei B2 (Ampel gedrückt) ging das Fenster nach dem Loslassen in beiden Durchgängen zu; das Demo wurde neu gestartet.
+The user's answers: keyboard navigation "it says on"; trash highlighted when hovered: light "yes", dark "yes".
+In B2 (traffic lights pressed) the window closed after releasing in both passes; the demo was restarted.
 
-Screenshots (`mac-reference/screenshots/`), geprüft beim Ablegen:
+Screenshots (`mac-reference/screenshots/`), checked when filed:
 
-- `desktop-fokus3-checkbox.{hell,dunkel}.png`, `-radio`, `-slider`: jeweils nur das Control mit blauem Fokusring, kein
-  Menü.
-- `desktop-fokus3-farbfeld.{hell,dunkel}.png`: Farbfeld mit blauem Rahmen. Der erste helle Versuch zeigte nur einen
-  hellgrauen Rand (Fokus lag nicht auf dem Farbfeld) und wurde wiederholt.
-- `desktop-ampel4.{hell,dunkel}.png`: ganzes Referenzfenster, × − + in den drei Knöpfen sichtbar. Der erste helle Versuch
-  zeigte keine Zeichen und wurde wiederholt.
-- `desktop-ampel4-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der rote Knopf ist gedrückt (Zeiger darauf). Im
-  Hintergrund sind Terminal und Demo-Fenster „Hintergrund“ zu sehen. (Nach der Auswertung auf die Ecke des Fensters
-  zugeschnitten.)
-- `desktop-toolbar.{hell,dunkel}.png`: ganzes Fenster „Werkzeugleiste“, Papierkorb hinterlegt.
-- `desktop-toolbar-gedrueckt.{hell,dunkel}.png`: ganzer Bildschirm; der Papierkorb ist gedrückt (Zeiger darauf). Im
-  Hintergrund ist ein Browserfenster mit Anmelde-URL sichtbar; auf Wunsch des Benutzers trotzdem aufgenommen. (Nach
-  der Auswertung auf die Titelleiste des Fensters zugeschnitten; das Browserfenster ist nicht mehr darauf.)
+- `desktop-fokus3-checkbox.{hell,dunkel}.png`, `-radio`, `-slider`: each only the control with a blue focus ring, no
+  menu.
+- `desktop-fokus3-farbfeld.{hell,dunkel}.png`: color well with a blue border. The first light attempt showed only a
+  light gray edge (focus was not on the color well) and was repeated.
+- `desktop-ampel4.{hell,dunkel}.png`: whole reference window, × − + visible in the three buttons. The first light
+  attempt showed no symbols and was repeated.
+- `desktop-ampel4-gedrueckt.{hell,dunkel}.png`: full screen; the red button is pressed (pointer on it). The terminal
+  and the demo window „Hintergrund“ (Background) are visible in the background. (Cropped to the corner of the window
+  after evaluation.)
+- `desktop-toolbar.{hell,dunkel}.png`: whole window „Werkzeugleiste“ (Toolbar), trash highlighted.
+- `desktop-toolbar-gedrueckt.{hell,dunkel}.png`: full screen; the trash is pressed (pointer on it). A browser window
+  with a sign-in URL is visible in the background; captured anyway at the user's request. (Cropped to the window's
+  title bar after evaluation; the browser window is no longer on it.)
 
-Ausgemessen und in den Look übernommen ist noch nichts; das folgt später.
+Nothing has been measured and adopted into the look yet; that follows later.
 
-# Kurzdurchgang 2026-12-05 (7): Menü ohne dunklen Außenrand (nach NewGUI #326), Fokusring, Ampel
+# Short pass 2026-12-05 (7): menu without dark outer edge (after NewGUI #326), focus ring, traffic lights
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `f8c2164` (Repository), `d41fbfc` (Submodul `external/NewGUI`, Merge von #326) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`; natives Demo `tools/mac-reference/demo.sh` |
+| Revision | `f8c2164` (repository), `d41fbfc` (submodule `external/NewGUI`, merge of #326) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`; native demo `tools/mac-reference/demo.sh` |
 
-Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 2 (Tastaturnavigation an) und blieb unverändert; es
-war nichts zurückzustellen. Am Code wurde nichts geändert.
+All builds ran without errors. `AppleKeyboardUIMode` was 2 beforehand (keyboard navigation on) and stayed unchanged;
+there was nothing to restore. No code was changed.
 
-| Schritt | hell | dunkel |
+| Step | light | dark |
 | --- | --- | --- |
-| A Menü: dunkle, scharfe Außenlinie? | bestanden: „nein“ | bestanden: „nein“ |
-| B1 Fokusring Button „Klick mich“ | bestanden (Rahmen am richtigen Button) | bestanden (Rahmen am richtigen Button) |
-| B2 Fokusring Textfeld „Name:“ | Screenshot gemacht | Screenshot gemacht |
-| B3 Button-Rahmen NewGUI vs. nativ | bestanden: „gleich breit“ | bestanden: „gleich breit“ |
-| B3 Textfeld-Rahmen NewGUI vs. nativ | bestanden: „gleich breit“ | bestanden: „gleich breit“ |
-| C1 Ampel mit × − + | bestanden (Zeichen sichtbar) | bestanden (Zeichen sichtbar) |
+| A menu: dark, sharp outer line? | passed: "no" | passed: "no" |
+| B1 focus ring button „Klick mich“ (Click me) | passed (border on the right button) | passed (border on the right button) |
+| B2 focus ring text field "Name:" | screenshot taken | screenshot taken |
+| B3 button border NewGUI vs. native | passed: "same width" | passed: "same width" |
+| B3 text field border NewGUI vs. native | passed: "same width" | passed: "same width" |
+| C1 traffic lights with × − + | passed (symbols visible) | passed (symbols visible) |
 
-Screenshots (`mac-reference/screenshots/`), geprüft beim Ablegen:
+Screenshots (`mac-reference/screenshots/`), checked when filed:
 
-- `desktop-glas4.hell.png`, `desktop-glas4.dunkel.png`: ganzes Menü „Zurücksetzen/Über“ mit Teil des Buttons; keine
-  dunkle Außenlinie erkennbar, nur ein feiner heller Rand (dunkel).
-- `desktop-fokus2-button.hell.png`, `desktop-fokus2-button.dunkel.png`: „Klick mich“ mit breitem blauen Fokusring;
-  kein anderes Element hat den Ring (anders als im letzten Durchgang, wo hell „Option 12“ ihn hatte).
-- `desktop-fokus2-textfeld.hell.png`, `desktop-fokus2-textfeld.dunkel.png`: Feld „Name:“ mit blauem Fokusring.
-- `desktop-fokus2-button-nativ.dunkel.png`: natives „Abbrechen“ mit blauem Fokusring.
-- `desktop-ampel3.hell.png`, `desktop-ampel3.dunkel.png`: die drei Knöpfe mit sichtbaren Zeichen × − +.
+- `desktop-glas4.hell.png`, `desktop-glas4.dunkel.png`: whole menu „Zurücksetzen/Über“ (Reset/About) with part of the
+  button; no dark outer line discernible, only a fine light edge (dark).
+- `desktop-fokus2-button.hell.png`, `desktop-fokus2-button.dunkel.png`: „Klick mich“ with a wide blue focus ring;
+  no other element has the ring (unlike the last pass, where in light "Option 12" had it).
+- `desktop-fokus2-textfeld.hell.png`, `desktop-fokus2-textfeld.dunkel.png`: field "Name:" with a blue focus ring.
+- `desktop-fokus2-button-nativ.dunkel.png`: native „Abbrechen“ (Cancel) with a blue focus ring.
+- `desktop-ampel3.hell.png`, `desktop-ampel3.dunkel.png`: the three buttons with visible symbols × − +.
 
-Der Vergleich der Ringbreiten beruht auf dem Augenmaß des Benutzers, nicht auf einer Pixelmessung.
+The comparison of the ring widths relies on the user's eye, not on a pixel measurement.
 
-# Kurzdurchgang 2026-12-05 (6): Glas-Menüs mit Tönung (nach NewGUI #325), Fokusring, Ampel
+# Short pass 2026-12-05 (6): glass menus with tint (after NewGUI #325), focus ring, traffic lights
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `7f669ba` (Repository), `3c83232` (Submodul `external/NewGUI`, Merge von #325) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, ohne `NGUI_MATERIAL`; natives Demo `tools/mac-reference/demo.sh` (nur hell) |
+| Revision | `7f669ba` (repository), `3c83232` (submodule `external/NewGUI`, merge of #325) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, without `NGUI_MATERIAL`; native demo `tools/mac-reference/demo.sh` (light only) |
 
-Alle Builds liefen ohne Fehler. `AppleKeyboardUIMode` war vorher 0 (aus); der Benutzer schaltete die
-Tastaturnavigation für Teil B an und am Ende wieder aus. Am Code wurde nichts geändert.
+All builds ran without errors. `AppleKeyboardUIMode` was 0 (off) beforehand; the user turned keyboard navigation on
+for part B and off again at the end. No code was changed.
 
-Zeilen „macOS: material …“:
+Lines "macOS: material …":
 
-- hell: `NSGlassEffectView (glass) at 17 14 142 64, radius 13`
-- dunkel: `NSGlassEffectView (glass) at 17 14 142 64, radius 13, dark`
+- light: `NSGlassEffectView (glass) at 17 14 142 64, radius 13`
+- dark: `NSGlassEffectView (glass) at 17 14 142 64, radius 13, dark`
 
-## A Menüs aus Glas
+## A Menus made of glass
 
-| Schritt | hell | dunkel |
+| Step | light | dark |
 | --- | --- | --- |
-| A1 natives Menü | Screenshot gemacht | Screenshot gemacht |
-| A2 NewGUI-Menü | Screenshot gemacht | Screenshot gemacht |
-| Helligkeit | bestanden: „etwa gleich hell, aber das native hat eine etwas leichte Färbung, ist blau“ | bestanden: „gleich“ |
-| Durchscheinen des Blaus | bestanden: „etwa gleich stark, nur das Blau war etwas anders“ | bestanden: „gleich“ |
-| Dunkle scharfe Außenlinie | **fehlgeschlagen**: „ja“ (soll nein sein) | **fehlgeschlagen**: „ja“ (soll nein sein) |
-| Schatten | bestanden: „weich und blass“ | bestanden: „weich und blass“ |
-| Eckige Stellen / dunkler Innenstreifen | bestanden: „nein“ | bestanden: „nein“ |
-| Helle Lichtkante innen | – | bestanden: „ja“ |
-| A4 Bedienen | bestanden: „ja/ja“ | bestanden: „ja/ja“ |
+| A1 native menu | screenshot taken | screenshot taken |
+| A2 NewGUI menu | screenshot taken | screenshot taken |
+| Brightness | passed: "about equally bright, but the native one has a slight tint, is blue" | passed: "same" |
+| Blue showing through | passed: "about equally strong, only the blue was a bit different" | passed: "same" |
+| Dark sharp outer line | **failed**: "yes" (should be no) | **failed**: "yes" (should be no) |
+| Shadow | passed: "soft and faint" | passed: "soft and faint" |
+| Angular spots / dark inner stripe | passed: "no" | passed: "no" |
+| Light highlight edge inside | – | passed: "yes" |
+| A4 operating | passed: "yes/yes" | passed: "yes/yes" |
 
-Befund: In beiden Schemata sieht der Benutzer um das NewGUI-Menü eine dunkle, scharfe Außenlinie, die das native Menü
-nicht hat. Nicht weiter eingegrenzt (Ursache offen; Screenshots `desktop-glas3*.png` vergleichen).
-Hell hat das native Menü eine leicht bläuliche Färbung, die beim NewGUI-Menü anders ausfällt.
+Finding: In both schemes the user sees a dark, sharp outer line around the NewGUI menu that the native menu does not
+have. Not narrowed down further (cause open; compare screenshots `desktop-glas3*.png`).
+In light, the native menu has a slightly bluish tint that comes out differently on the NewGUI menu.
 
-## B Fokusring
+## B Focus ring
 
-| Schritt | Ergebnis |
+| Step | Result |
 | --- | --- |
-| B1 nativ hell: Button „Abbrechen“ | bestanden (Ring sichtbar). Der Benutzer nahm das ganze Referenzfenster statt nur den Button auf. |
-| B1 nativ hell: Textfeld | bestanden (Screenshot gemacht) |
-| B2 hell: Button „Klick mich“ | bestanden: Rahmen ja (Tab-Reihenfolge lief zuvor über den Listeneintrag „Option 12“) |
-| B2 hell: Feld „Name:“ | bestanden: Rahmen ja |
-| B2 dunkel: Button „Klick mich“ | bestanden: Rahmen ja |
-| B2 dunkel: Feld „Name:“ | bestanden: Rahmen ja |
+| B1 native light: button „Abbrechen“ | passed (ring visible). The user captured the whole reference window instead of only the button. |
+| B1 native light: text field | passed (screenshot taken) |
+| B2 light: button „Klick mich“ | passed: border yes (the tab order previously went through the list item "Option 12") |
+| B2 light: field "Name:" | passed: border yes |
+| B2 dark: button „Klick mich“ | passed: border yes |
+| B2 dark: field "Name:" | passed: border yes |
 
-Der Vergleich nativ gegen NewGUI ist anhand der Screenshots noch auszuwerten.
+The native vs. NewGUI comparison still has to be evaluated from the screenshots.
 
-## C Ampel unter der Maus
+## C Traffic lights on hover
 
-| Schritt | hell | dunkel |
+| Step | light | dark |
 | --- | --- | --- |
-| C1 × − + erscheinen | bestanden: „ja“ | bestanden: „ja“ |
-| C1 verschwinden beim Verlassen | bestanden: „ja“ | bestanden: „ja“ |
-| C3 × − + auf dem Screenshot | „ja“ | „ja“ |
+| C1 × − + appear | passed: "yes" | passed: "yes" |
+| C1 disappear on leaving | passed: "yes" | passed: "yes" |
+| C3 × − + on the screenshot | "yes" | "yes" |
 
-Damit fehlen die Symbole live nicht; auch der Fensterscreenshot (Leertaste/Kamera) zeigt sie.
+So the symbols are not missing live; the window screenshot (Space bar/camera) shows them too.
 
-C2 Spur (`grep -E 'hover|window system' | tail -30`): Zeilen „hover …“ sind vorhanden (hell 27, dunkel mehr). Beispiele hell:
+C2 trace (`grep -E 'hover|window system' | tail -30`): lines "hover …" are present (light 27, dark more). Examples, light:
 
 ```
 ngui frame: hover (41.390625, -11.464844): minimize button
@@ -154,7 +154,7 @@ ngui frame: hover (66.39453, -11.214844): zoom button
 ngui frame: hover (18.386719, -22.90625): close button
 ```
 
-Dunkel (letzte Zeilen):
+Dark (last lines):
 
 ```
 ngui frame: hover (44.777344, -11.238281): minimize button
@@ -163,116 +163,117 @@ ngui frame: hover (44.898438, -18.683594): minimize button
 ngui frame: hover (59.703125, 2.3203125): none
 ```
 
-Dunkel meldet die Spur `minimize button` und `zoom button`, aber keine Zeile `close button`, obwohl der Benutzer das
-× im roten Knopf sah. Die Hover-Koordinaten liegen mit y ≈ −11 bis −23 über der Fensterkante, also im Rahmenbereich.
+In dark, the trace reports `minimize button` and `zoom button`, but no line `close button`, although the user saw the
+× in the red button. The hover coordinates, at y ≈ −11 to −23, lie above the window edge, i.e. in the frame area.
 
 ## Screenshots
 
-Alle in `mac-reference/screenshots/`: `desktop-glas3-nativ.{hell,dunkel}.png`, `desktop-glas3.{hell,dunkel}.png`,
+All in `mac-reference/screenshots/`: `desktop-glas3-nativ.{hell,dunkel}.png`, `desktop-glas3.{hell,dunkel}.png`,
 `desktop-fokus-button-nativ.hell.png`, `desktop-fokus-textfeld-nativ.hell.png`,
 `desktop-fokus-button.{hell,dunkel}.png`, `desktop-fokus-textfeld.{hell,dunkel}.png`,
 `desktop-ampel2.{hell,dunkel}.png`.
 
-# Kurzdurchgang 2026-12-05 (5): Glas der Menüs, Ansichten verglichen (nach NewGUI #324), Fokusring, Ampel
+# Short pass 2026-12-05 (5): glass of the menus, views compared (after NewGUI #324), focus ring, traffic lights
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `75b7bc5` (Repository), `d32fa06` (Submodul `external/NewGUI`, Merge von #324) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_MATERIAL` je Ansicht; natives Demo-Fenster `tools/mac-reference/demo.sh` |
+| Revision | `75b7bc5` (repository), `d32fa06` (submodule `external/NewGUI`, merge of #324) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_MATERIAL` per view; native demo window `tools/mac-reference/demo.sh` |
 
-Alle drei Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Abweichungen vom Ablauf: Das
-Kontextmenü öffnete sich nur mit dem Zwei-Finger-Tipp (Rechtsklick mit der Maus öffnete es nicht). Das native Menü war
-nicht „Text“, sondern ein anderes Menü der Menüleiste (der blaue Button war von „Text“ nicht verdeckt). Hell lief nur
-das Menü mit `menu`, dunkel nur `menu` und `glass`, wie vorgesehen.
+All three builds ran without errors. The user did the clicks and screenshots. Deviations from the procedure: the
+context menu opened only with a two-finger tap (right-clicking with the mouse did not open it). The native menu was
+not "Text" but another menu of the menu bar (the blue button was not covered by "Text"). In light, only the menu with
+`menu` ran; in dark, only `menu` and `glass`, as intended.
 
-Zeilen „macOS: material …“ (`/tmp/ngui-<ansicht>.txt`):
+Lines "macOS: material …" (`/tmp/ngui-<ansicht>.txt`):
 
-| Ansicht | Zeile |
+| View | Line |
 | --- | --- |
-| `menu` hell | `NSVisualEffectView (menu)` (Menü 234 × 98 und 125 × 50) |
-| `popover` hell | `NSVisualEffectView (popover) at 0 0 125 50, radius 13` |
-| `hud` hell | `NSVisualEffectView (hud) at 0 0 125 50, radius 13` |
-| `glass` hell | `NSGlassEffectView (glass) at 0 0 125 50, radius 13` |
-| `glass-clear` hell | `NSGlassEffectView (glass-clear) at 0 0 125 50, radius 13` |
-| `menu` dunkel | `NSVisualEffectView (menu) at 0 0 125 50, radius 13, dark` |
-| `glass` dunkel | `NSGlassEffectView (glass) at 0 0 125 50, radius 13, dark` |
+| `menu` light | `NSVisualEffectView (menu)` (menu 234 × 98 and 125 × 50) |
+| `popover` light | `NSVisualEffectView (popover) at 0 0 125 50, radius 13` |
+| `hud` light | `NSVisualEffectView (hud) at 0 0 125 50, radius 13` |
+| `glass` light | `NSGlassEffectView (glass) at 0 0 125 50, radius 13` |
+| `glass-clear` light | `NSGlassEffectView (glass-clear) at 0 0 125 50, radius 13` |
+| `menu` dark | `NSVisualEffectView (menu) at 0 0 125 50, radius 13, dark` |
+| `glass` dark | `NSGlassEffectView (glass) at 0 0 125 50, radius 13, dark` |
 
-## A Glas der Menüs
+## A Glass of the menus
 
-| Punkt | hell | dunkel | Beobachtung |
+| Item | light | dark | Observation |
 | --- | --- | --- | --- |
-| 1 Nativ | bestanden | bestanden | Screenshots `desktop-glas2-nativ.hell.png`, `desktop-glas2-nativ.dunkel.png`. |
-| 2 `menu` | bestanden | fehlgeschlagen (Screenshot fehlt) | Hell: Der Button scheint durch (`desktop-glas2-menu.hell.png`). Dunkel: Benutzer „passt“, der Screenshot `desktop-glas2-menu.dunkel.png` liegt nicht vor. |
-| 2 `popover` | bestanden | nicht geprüft | Hell: kein Unterschied zu `menu` erkennbar (`desktop-glas2-popover.hell.png`). |
-| 2 `hud` | bestanden | nicht geprüft | Live durchscheinend, im Screenshot dagegen deckend (`desktop-glas2-hud.hell.png`); die Ansicht scheint beim Aufnehmen nicht mitzukommen. |
-| 2 `glass` | bestanden | bestanden | Hell und dunkel durchscheinend, auch im Screenshot (`desktop-glas2-glass.hell.png`, `desktop-glas2-glass.dunkel.png`). |
-| 2 `glass-clear` | bestanden | nicht geprüft | Durchscheinend, Screenshot wie live (`desktop-glas2-glass-clear.hell.png`). |
-| 3 Am nächsten | `glass-clear` | `glass` (zu dunkel) | Hell kommt `glass-clear` dem nativen Menü am nächsten. Dunkel ist das Menü dunkler als das native. Zu Verwischung, Ecken, Text und Schatten je Ansicht machte der Benutzer keine Angaben: nicht prüfbar. |
-| 4 Bedienen | bestanden | nicht geprüft | Mit `menu` hell: Eintrag „Reset“ wählbar, Menü schließt; Klick daneben schließt. |
+| 1 Native | passed | passed | Screenshots `desktop-glas2-nativ.hell.png`, `desktop-glas2-nativ.dunkel.png`. |
+| 2 `menu` | passed | failed (screenshot missing) | Light: the button shows through (`desktop-glas2-menu.hell.png`). Dark: user "fine", the screenshot `desktop-glas2-menu.dunkel.png` is not available. |
+| 2 `popover` | passed | not checked | Light: no difference from `menu` discernible (`desktop-glas2-popover.hell.png`). |
+| 2 `hud` | passed | not checked | Translucent live, but opaque in the screenshot (`desktop-glas2-hud.hell.png`); the view does not seem to keep up when capturing. |
+| 2 `glass` | passed | passed | Translucent in light and dark, also in the screenshot (`desktop-glas2-glass.hell.png`, `desktop-glas2-glass.dunkel.png`). |
+| 2 `glass-clear` | passed | not checked | Translucent, screenshot as live (`desktop-glas2-glass-clear.hell.png`). |
+| 3 Closest | `glass-clear` | `glass` (too dark) | In light, `glass-clear` comes closest to the native menu. In dark, the menu is darker than the native one. The user gave no details on blur, corners, text, and shadow per view: not checkable. |
+| 4 Operating | passed | not checked | With `menu` light: item "Reset" selectable, menu closes; a click beside it closes. |
 
-## B Fokusring
+## B Focus ring
 
-| Punkt | hell | dunkel | Beobachtung |
+| Item | light | dark | Observation |
 | --- | --- | --- | --- |
-| 5 Nativ | fehlgeschlagen (Screenshots fehlen) | Button und Textfeld vorhanden | `desktop-fokus-button-nativ.dunkel.png`, `desktop-fokus-textfeld-nativ.dunkel.png`; hell liegen die Screenshots nicht vor. |
-| 6 NewGUI | fehlgeschlagen (Screenshots fehlen) | fehlgeschlagen (Screenshots fehlen) | `desktop-fokus-button.<hell\|dunkel>.png` und `desktop-fokus-textfeld.<hell\|dunkel>.png` liegen nicht vor. Beobachtungen zum Ring machte der Benutzer nicht. |
+| 5 Native | failed (screenshots missing) | button and text field present | `desktop-fokus-button-nativ.dunkel.png`, `desktop-fokus-textfeld-nativ.dunkel.png`; in light the screenshots are not available. |
+| 6 NewGUI | failed (screenshots missing) | failed (screenshots missing) | `desktop-fokus-button.<hell\|dunkel>.png` and `desktop-fokus-textfeld.<hell\|dunkel>.png` are not available. The user made no observations on the ring. |
 
-## C Ampel unter der Maus
+## C Traffic lights on hover
 
-| Punkt | hell | dunkel | Beobachtung |
+| Item | light | dark | Observation |
 | --- | --- | --- | --- |
-| 7 Nativ | bestanden | bestanden | Symbole sichtbar (`desktop-ampel-nativ.hell.png`, `desktop-ampel-nativ.dunkel.png`). |
-| 8 NewGUI | fehlgeschlagen | fehlgeschlagen | Unter der Maus erscheinen keine Symbole × − + (`desktop-ampel.hell.png`, `desktop-ampel.dunkel.png`). Reproduzierbar hell und dunkel: Maus über den roten Knopf des NewGUI-Fensters. |
+| 7 Native | passed | passed | Symbols visible (`desktop-ampel-nativ.hell.png`, `desktop-ampel-nativ.dunkel.png`). |
+| 8 NewGUI | failed | failed | No symbols × − + appear on hover (`desktop-ampel.hell.png`, `desktop-ampel.dunkel.png`). Reproducible in light and dark: mouse over the red button of the NewGUI window. |
 
-# Kurzdurchgang 2026-12-05 (4): Menüs aus macOS' Glasmaterial (nach NewGUI #323)
+# Short pass 2026-12-05 (4): menus made of macOS's glass material (after NewGUI #323)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `b74d6d3` (Repository), `6d47d84` (Submodul `external/NewGUI`, Merge von #323) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
+| Revision | `b74d6d3` (repository), `6d47d84` (submodule `external/NewGUI`, merge of #323) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, once light, once dark |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+Both builds ran without errors. The user did the clicks and screenshots.
 
-| Punkt | hell | dunkel | Beobachtung |
+| Item | light | dark | Observation |
 | --- | --- | --- | --- |
-| 1 Durchscheinend | fehlgeschlagen | fehlgeschlagen | Hell: Das Menü ist nicht (halb) transparent, nichts scheint verwischt durch. Dunkel: nicht durchscheinend, hellgrau mit weißer Schrift. Das Material wirkt nicht (`desktop-glas.hell.png`, `desktop-glas.dunkel.png`). |
-| 2 Form | nicht prüfbar (Material nicht sichtbar) | nicht prüfbar (Material nicht sichtbar) | Benutzer: Hell „wie vorher“, dunkel „ok“; ein Unterschied zum bisherigen deckenden Menü ist nicht erkennbar. |
-| 3 Schatten | nicht prüfbar (Material nicht sichtbar) | nicht prüfbar (Material nicht sichtbar) | Wie Punkt 2: hell „wie vorher“, dunkel „ok“. Ob der Schatten von macOS stammt, ließ sich nicht beobachten. |
-| 4 Vergleich | bestanden (Vergleich) | bestanden (Vergleich) | Das native Menü ist über demselben Hintergrund durchscheinend, das des Looks nicht (`desktop-glas-nativ.hell.png`, `desktop-glas-nativ.dunkel.png`). Helligkeit, Unschärfe, Rand und Schatten ließen sich daher nicht vergleichen. |
-| 5 Bedienen | bestanden | bestanden | Eintrag wählen, Menü schließt, Auswahl ändert sich; Klick daneben schließt. |
+| 1 Translucent | failed | failed | Light: the menu is not (semi-)transparent, nothing shows through blurred. Dark: not translucent, light gray with white text. The material has no effect (`desktop-glas.hell.png`, `desktop-glas.dunkel.png`). |
+| 2 Shape | not checkable (material not visible) | not checkable (material not visible) | User: light "as before", dark "ok"; no difference from the previous opaque menu is discernible. |
+| 3 Shadow | not checkable (material not visible) | not checkable (material not visible) | As item 2: light "as before", dark "ok". Whether the shadow comes from macOS could not be observed. |
+| 4 Comparison | passed (comparison) | passed (comparison) | The native menu is translucent over the same background, the look's is not (`desktop-glas-nativ.hell.png`, `desktop-glas-nativ.dunkel.png`). Brightness, blur, edge, and shadow could therefore not be compared. |
+| 5 Operating | passed | passed | Select an item, menu closes, selection changes; a click beside it closes. |
 
-Fazit: Das Glasmaterial erscheint auf dem Desktop weder hell noch dunkel; das Menü bleibt deckend. Ursache nicht
-untersucht (Code bewusst nicht angefasst). Zu prüfen wäre, ob die `NSVisualEffectView` (`CocoaMaterials.mm`,
-`NSVisualEffectBlendingModeBehindWindow`) hinter dem Menüfenster liegt und ob der Look das Menü noch deckend zeichnet.
+Conclusion: The glass material appears on the desktop neither in light nor in dark; the menu stays opaque. Cause not
+investigated (code deliberately not touched). It would be worth checking whether the `NSVisualEffectView`
+(`CocoaMaterials.mm`, `NSVisualEffectBlendingModeBehindWindow`) lies behind the menu window and whether the look still
+draws the menu opaque.
 
-# Kurzdurchgang 2026-12-05 (3): Menüleiste, Spur beim Vergrößern, Enter im Picker, Referenzbilder (nach NewGUI #320 und #321)
+# Short pass 2026-12-05 (3): menu bar, trace when resizing, Enter in the picker, reference images (after NewGUI #320 and #321)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `64b7221` (Repository), `527085b` (Submodul `external/NewGUI`, Merge von #321; #320 liegt davor) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+| Revision | `64b7221` (repository), `527085b` (submodule `external/NewGUI`, merge of #321; #320 precedes it) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, light with `NGUI_TRACE_FRAME=1`, dark without trace |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+Both builds ran without errors. The user did the clicks and screenshots.
 
-| Punkt | Ergebnis | Beobachtung |
+| Item | Result | Observation |
 | --- | --- | --- |
-| 1 Nach oben ziehen | fehlgeschlagen | Die Titelleiste bleibt 24 pt unter der Menüleiste (Screenshot: Menüleiste endet bei 66 px, Titelleiste beginnt bei 114 px, Differenz 48 px = 24 pt; `desktop-menueleiste.hell.png`). Die Grenze von NewGUI #321 greift nicht. |
-| 2 Spur dazu | fehlgeschlagen | 0 Zeilen „macOS: frame top … limited to …, allowed …“ in `frame-trace.txt` (226 Zeilen). macOS' Ziehen fragt `constrainFrameRect:toScreen:` im Fenster also nicht. |
-| 3 Weiter oben loslassen | fehlgeschlagen | Mit dem Zeiger in der Menüleiste bleibt das Fenster mit Abstand unter der Titelleiste stehen und lässt sich nicht weiter schieben. Es verschwindet nicht unter der Menüleiste. |
-| 4 Zurück | bestanden | Das Fenster folgt der Maus ohne Sprung. |
-| 5 Spur beim Vergrößern | bestanden | Benutzer: funktioniert wie erwartet. `grep -c "ignores the mouse"` = 16, `grep -c "takes the mouse"` = 15, `wc -l` = 226; die Zeilen wechseln sich ab, keine Folge von „takes the mouse“. |
-| 6 Enter im Picker (dunkel) | bestanden | Grün, Rot und Blau: Die Farbe ändert sich jedes Mal sofort, die Beschriftung zeigt den Farbcode, nicht „… geklickt“. |
-| 7 Tastaturnavigation | bestanden | War vorher aus; der Benutzer schaltete sie für Punkt 8 ein und danach wieder aus. |
-| 8 Rendern | bestanden | `tools/mac-reference/run.sh`: 212 Bilder, `metrics.txt`, `colors.txt`. |
-| 9 Übernehmen | bestanden | 48 Bilder nach `mac-reference/` kopiert (`colorwell-{default,minimal,expanded}-{disabled,active}`, `colorwell-default-focused`, `button-default-pressed`, `button-focused`, `textfield-focused`, je hell/dunkel, 1x/2x). |
+| 1 Drag upward | failed | The title bar stays 24 pt below the menu bar (screenshot: menu bar ends at 66 px, title bar begins at 114 px, difference 48 px = 24 pt; `desktop-menueleiste.hell.png`). The limit from NewGUI #321 has no effect. |
+| 2 Trace for it | failed | 0 lines "macOS: frame top … limited to …, allowed …" in `frame-trace.txt` (226 lines). So macOS's dragging does not ask the window `constrainFrameRect:toScreen:`. |
+| 3 Release further up | failed | With the pointer in the menu bar, the window stops at a distance below the title bar and cannot be moved further. It does not disappear under the menu bar. |
+| 4 Back | passed | The window follows the mouse without a jump. |
+| 5 Trace when resizing | passed | User: works as expected. `grep -c "ignores the mouse"` = 16, `grep -c "takes the mouse"` = 15, `wc -l` = 226; the lines alternate, no run of "takes the mouse". |
+| 6 Enter in the picker (dark) | passed | Green, red, and blue: the color changes immediately each time, the label shows the color code, not „… geklickt“ (… clicked). |
+| 7 Keyboard navigation | passed | Was off beforehand; the user turned it on for item 8 and off again afterward. |
+| 8 Rendering | passed | `tools/mac-reference/run.sh`: 212 images, `metrics.txt`, `colors.txt`. |
+| 9 Adopting | passed | 48 images copied to `mac-reference/` (`colorwell-{default,minimal,expanded}-{disabled,active}`, `colorwell-default-focused`, `button-default-pressed`, `button-focused`, `textfield-focused`, each light/dark, 1x/2x). |
 
-Zeilen mit `focused=` aus `metrics.txt`:
+Lines with `focused=` from `metrics.txt`:
 
 ```
 light colorwell-default-focused focused=yes
@@ -283,664 +284,667 @@ dark button-focused focused=yes
 dark textfield-focused focused=yes
 ```
 
-Wichtigstes Ergebnis: Punkt 1 bis 3 schlagen fehl. Die 24 pt bleiben, und die Methode wird beim Ziehen nicht gefragt.
+Most important result: items 1 to 3 fail. The 24 pt remain, and the method is not asked while dragging.
 
-# Kurzdurchgang 2026-12-05 (2): Enter im Picker, Spur der Maus, Menüleiste (nach NewGUI #318 und #319)
+# Short pass 2026-12-05 (2): Enter in the picker, mouse trace, menu bar (after NewGUI #318 and #319)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `286e4ac` (Repository), `c1f64d4` (Submodul `external/NewGUI`, Merge von #318; #319 liegt davor) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell mit `NGUI_TRACE_FRAME=1`, dunkel ohne Spur |
+| Revision | `286e4ac` (repository), `c1f64d4` (submodule `external/NewGUI`, merge of #318; #319 precedes it) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, light with `NGUI_TRACE_FRAME=1`, dark without trace |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer.
+Both builds ran without errors. The user did the clicks and screenshots.
 
-| Punkt | Ergebnis | Beobachtung |
+| Item | Result | Observation |
 | --- | --- | --- |
-| 1 Enter im Picker | hell bestanden; dunkel: Screenshot vorhanden, Ergebnis nicht ausdrücklich bestätigt | Grün = 200 und Enter: Farbe wird sofort übernommen (`desktop-farbfeld-enter.hell.png`, `desktop-farbfeld-enter.dunkel.png`). |
-| 2 Rot und Blau | nicht ausdrücklich bestätigt | Der Benutzer meldete nur das Grün-Feld; im Screenshot stehen Rot 200, Grün 200, Blau 30. |
-| 3 Default-Button | bestanden (hell) | Enter im Farbwähler oben löst „Klick mich“ aus, nicht eine Wertübernahme. Dunkel nicht ausdrücklich bestätigt. |
-| 4 Spur der Maus | bestanden mit Anmerkung | `frame-trace.txt`: 124 Zeilen, 23 „ignores the mouse“, 45 „takes the mouse“ (vorher 814 von 939). Draußen keine Folge von „ignores“-Zeilen. Anmerkung: „takes the mouse“ steht auch mehrfach hintereinander, solange die Maus im Fenster ist (Zeilen 6–41, teils mit gleicher Position). |
-| 5 Klick durch den Schatten | bestanden | 10 pt neben dem Rand wird das Terminal aktiv, 2 pt innerhalb wieder NewGUI. |
-| 6 Nach oben schieben | Fenster lässt sich nicht ganz an die Menüleiste schieben | `desktop-menueleiste.hell.png`, `desktop-menueleiste-terminal.hell.png`. |
-| 7 Messen | siehe unten | |
+| 1 Enter in the picker | light passed; dark: screenshot present, result not explicitly confirmed | Green = 200 and Enter: the color is adopted immediately (`desktop-farbfeld-enter.hell.png`, `desktop-farbfeld-enter.dunkel.png`). |
+| 2 Red and blue | not explicitly confirmed | The user reported only the green field; the screenshot shows red 200, green 200, blue 30. |
+| 3 Default button | passed (light) | Enter in the color picker at the top triggers „Klick mich“, not adopting a value. Dark not explicitly confirmed. |
+| 4 Mouse trace | passed with remark | `frame-trace.txt`: 124 lines, 23 "ignores the mouse", 45 "takes the mouse" (previously 814 of 939). Outside, no run of "ignores" lines. Remark: "takes the mouse" also appears several times in a row while the mouse is in the window (lines 6–41, partly with the same position). |
+| 5 Click through the shadow | passed | 10 pt beside the edge the terminal becomes active, 2 pt inside NewGUI again. |
+| 6 Move upward | window cannot be moved all the way to the menu bar | `desktop-menueleiste.hell.png`, `desktop-menueleiste-terminal.hell.png`. |
+| 7 Measure | see below | |
 
-Messwerte zu 7: Bildschirm `frame` 1512 × 982 pt, `visible` 1512 × 948 pt (Ursprung 0, 0), `scale` 2. Menüleiste also
-982 − 948 = 34 pt (im Screenshot ca. 66 px = 33 pt). Abstand Menüleiste bis sichtbare Oberkante der Titelleiste: NewGUI
-ca. 24 pt (Menüleiste endet bei ca. 66 px, Fensteroberkante bei ca. 114 px, geteilt durch 2); Terminal ca. 0 pt
-(Titelleiste beginnt unmittelbar darunter). Die Werte stammen aus den Screenshots und sind auf wenige Pixel genau. Die
-Zeilen „release: content …“ kamen in der Spur nicht vor; die letzten Zeilen sind „window system at (776, 333): normal“
-(nach Größenänderung). Die Vermutung (Rahmen mit Schatten reicht über die Titelleiste hinaus und wird von macOS unter
-der Menüleiste gehalten) passt zu den ca. 24 pt, ist aber nicht bewiesen.
+Measured values for 7: screen `frame` 1512 × 982 pt, `visible` 1512 × 948 pt (origin 0, 0), `scale` 2. So the menu
+bar is 982 − 948 = 34 pt (approx. 66 px = 33 pt in the screenshot). Distance from the menu bar to the visible top edge
+of the title bar: NewGUI approx. 24 pt (menu bar ends at approx. 66 px, window top edge at approx. 114 px, divided by
+2); Terminal approx. 0 pt (title bar begins immediately below). The values come from the screenshots and are accurate
+to a few pixels. The lines "release: content …" did not appear in the trace; the last lines are "window system at
+(776, 333): normal" (after resizing). The hypothesis (the frame with shadow extends beyond the title bar and is held
+below the menu bar by macOS) fits the approx. 24 pt but is not proven.
 
-# Kurzdurchgang 2026-12-05: Farbfelder `BColorWell` (nach NewGUI #317)
-
-| | |
-| --- | --- |
-| Datum | 2026-12-05 |
-| macOS | 26.7.3 |
-| Stand | `93a152b` (Repository), `6a3ad10` (Submodul `external/NewGUI`, Merge von #317) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
-
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Geprüft wurde die Seite „Colors“ mit den
-drei Farbfeldern (Default, Minimal, Expanded).
-
-| Punkt | hell | dunkel | Beobachtung |
-| --- | --- | --- | --- |
-| 1 Aussehen | bestanden | bestanden | Wie beschrieben (`desktop-farbfeld.hell.png`, `desktop-farbfeld.dunkel.png`). |
-| 2 Öffnen | bestanden | bestanden | Picker direkt unter dem oberen Feld, Ring blau (`desktop-farbfeld-picker.hell.png`, `desktop-farbfeld-picker.dunkel.png`). |
-| 3 Wählen | bestanden | bestanden | Feld, Farbwähler oben und „Color: #…“ folgen sofort. |
-| 4 Tippen | **fehlgeschlagen** | **fehlgeschlagen** | Zahl im Grün-Feld ersetzt und Enter: Die Farbe wird nicht bei Enter übernommen, erst wenn das Feld den Fokus verliert. In beiden Schemata gleich. |
-| 5 Schließen | bestanden | bestanden | Klick daneben, Klick aufs Feld (öffnet nicht erneut), Escape und Programmwechsel schließen den Picker. |
-| 6 Andere Stile | bestanden | bestanden | Mittleres und unteres Feld (auch Knopf mit Farbkreis) öffnen und wählen wie das obere. |
-| 7 Tastatur | bestanden | bestanden | Tab zeigt Fokus, Leertaste öffnet, Escape schließt, an allen drei Feldern. |
-
-Fehler Punkt 4 (nicht repariert): Im Zahlenfeld des Pickers übernimmt Enter den getippten Wert nicht; erst der
-Fokusverlust übernimmt ihn. Reproduzierbar, hell und dunkel; ob nur Grün oder auch Rot/Blau betroffen sind, wurde nicht
-geprüft. Ein Screenshot `desktop-farbfeld-4.<hell|dunkel>.png` liegt nicht vor.
-
-Nicht geprüft: Vergleich mit einem echten macOS-Farbfeld (nicht zur Hand).
-
-# Kurzdurchgang 2026-12-05: Source List und Zeilen der Gliederung (nach NewGUI #315/#316)
+# Short pass 2026-12-05: color wells `BColorWell` (after NewGUI #317)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `edcfa21` (Repository), `522d080` (Submodul `external/NewGUI`, Merge von #316) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, einmal hell, einmal dunkel |
+| Revision | `93a152b` (repository), `6a3ad10` (submodule `external/NewGUI`, merge of #317) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, once light, once dark |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Die Seite heißt im Programm „Listen“.
+Both builds ran without errors. The user did the clicks and screenshots. The page "Colors" with the three color wells
+(Default, Minimal, Expanded) was checked.
 
-| Punkt | hell | dunkel | Beobachtung |
+| Item | light | dark | Observation |
 | --- | --- | --- | --- |
-| 1 Hintergrund | bestanden | bestanden | Rechte Liste über die ganze Fläche grau (hell heller/dunkel dunkler abgesetzt), auch unter der letzten Zeile; linke Liste ohne. |
-| 2 Auswahl mit Fokus | bestanden | bestanden | Zeile blau, gerundet, seitlich eingerückt, Text weiß (hell „BCheckBox“, dunkel „Controls“). |
-| 3 Auswahl ohne Fokus | bestanden | bestanden | Auswahl rechts grau, Text blau (`desktop-2-start.hell.png`, `desktop-sourcelist-3.dunkel.png`). |
-| 4 Winkel | bestanden | bestanden | Winkel zeigen nach unten/rechts, Klick klappt auf und zu. |
-| 5 Zeilen | bestanden | bestanden | Am Screenshot (2×) gemessen, hell: Chevron ≈ 19 pt, Text oberste Ebene ≈ 27,5 pt, je Ebene +12 pt. Klick auf Chevron klappt, Klick auf Text wählt. |
-| 6 Vergleich Finder | bestanden | bestanden | Nach Angabe des Benutzers keine sichtbare Abweichung. |
+| 1 Appearance | passed | passed | As described (`desktop-farbfeld.hell.png`, `desktop-farbfeld.dunkel.png`). |
+| 2 Opening | passed | passed | Picker directly below the top well, ring blue (`desktop-farbfeld-picker.hell.png`, `desktop-farbfeld-picker.dunkel.png`). |
+| 3 Choosing | passed | passed | Well, color picker at the top, and "Color: #…" follow immediately. |
+| 4 Typing | **failed** | **failed** | Number in the green field replaced and Enter: the color is not adopted on Enter, only when the field loses focus. Same in both schemes. |
+| 5 Closing | passed | passed | A click beside it, a click on the well (does not reopen), Escape, and switching applications close the picker. |
+| 6 Other styles | passed | passed | Middle and bottom well (also the button with the color wheel) open and choose like the top one. |
+| 7 Keyboard | passed | passed | Tab shows focus, Space opens, Escape closes, on all three wells. |
 
-Beobachtung ohne Wertung: In `desktop-sourcelist.dunkel.png` ist an der linken (einfachen) Liste keine graue Auswahl
-für „Storage Kit“ sichtbar, obwohl das Programm „Gewählt: Storage Kit“ zeigt; hell ist sie sichtbar. Nicht Teil der
-Source List und nicht weiter untersucht.
+Bug in item 4 (not fixed): in the picker's number field, Enter does not adopt the typed value; only the loss of focus
+adopts it. Reproducible, light and dark; whether only green or also red/blue are affected was not checked. A
+screenshot `desktop-farbfeld-4.<hell|dunkel>.png` is not available.
+
+Not checked: comparison with a real macOS color well (not at hand).
+
+# Short pass 2026-12-05: source list and outline rows (after NewGUI #315/#316)
+
+| | |
+| --- | --- |
+| Date | 2026-12-05 |
+| macOS | 26.7.3 |
+| Revision | `edcfa21` (repository), `522d080` (submodule `external/NewGUI`, merge of #316) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, once light, once dark |
+
+Both builds ran without errors. The user did the clicks and screenshots. The page is called „Listen“ (Lists) in the
+program.
+
+| Item | light | dark | Observation |
+| --- | --- | --- | --- |
+| 1 Background | passed | passed | Right list gray over the whole surface (set off lighter in light, darker in dark), also below the last row; left list without. |
+| 2 Selection with focus | passed | passed | Row blue, rounded, inset at the sides, text white (light "BCheckBox", dark "Controls"). |
+| 3 Selection without focus | passed | passed | Selection on the right gray, text blue (`desktop-2-start.hell.png`, `desktop-sourcelist-3.dunkel.png`). |
+| 4 Carets | passed | passed | Carets point down/right, a click expands and collapses. |
+| 5 Rows | passed | passed | Measured on the screenshot (2×), light: chevron ≈ 19 pt, top-level text ≈ 27.5 pt, +12 pt per level. A click on the chevron toggles, a click on the text selects. |
+| 6 Comparison with Finder | passed | passed | According to the user, no visible deviation. |
+
+Observation without judgment: in `desktop-sourcelist.dunkel.png`, no gray selection for "Storage Kit" is visible on
+the left (simple) list, although the program shows „Gewählt: Storage Kit“ (Chosen: Storage Kit); in light it is
+visible. Not part of the source list and not investigated further.
 
 Screenshots: `desktop-sourcelist.hell.png`, `desktop-sourcelist.dunkel.png`, `desktop-sourcelist-3.dunkel.png`,
-`desktop-2-start.hell.png` (alle in `mac-reference/screenshots/`).
+`desktop-2-start.hell.png` (all in `mac-reference/screenshots/`).
 
-# Kurzdurchgang 2026-12-05, zweiter Durchlauf (nach Look #48 und NewGUI #314: Ecke innen, Größen-Cursor)
+# Short pass 2026-12-05, second run (after look #48 and NewGUI #314: inner corner, resize cursor)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `ddca62e` (Repository), `fd5aafe` (Submodul `external/NewGUI`, Merge von #314) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell, `NGUI_TRACE_FRAME=1` |
+| Revision | `ddca62e` (repository), `fd5aafe` (submodule `external/NewGUI`, merge of #314) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, light, `NGUI_TRACE_FRAME=1` |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
+Both builds ran without errors. The user did the clicks and screenshots. Trace: `mac-reference/frame-trace.txt`.
 
-| Punkt | Ergebnis | Beobachtung |
+| Item | Result | Observation |
 | --- | --- | --- |
-| 1 Vergrößern, Ecke innen | bestanden | Rechte und linke untere Ecke lassen sich auf der ganzen sichtbaren Rundung vergrößern. Der Benutzer hat zur Dokumentation einen Screenshot aufgenommen (`desktop-kurz-1.png`). |
-| 2 Vergrößern, Ecke außen und Kante | bestanden | Ecke im Schatten und rechte Kante vergrößern wie erwartet. |
-| 3 Klick durch den Schatten | bestanden | Das Fenster dahinter wird aktiv, Ampel grau; Klick 2 pt innerhalb macht NewGUI wieder aktiv. |
-| 4 Verschieben | bestanden | Fenster folgt der Maus, keine Reste, kein Flackern. |
-| 5 Größen-Cursor | bestanden | Cursor wie erwartet über Kanten und Ecken, Pfeil im Fenster und im Schatten. |
+| 1 Resizing, inner corner | passed | The right and left bottom corners can be resized along the whole visible rounding. The user captured a screenshot for documentation (`desktop-kurz-1.png`). |
+| 2 Resizing, outer corner and edge | passed | Corner in the shadow and right edge resize as expected. |
+| 3 Click through the shadow | passed | The window behind becomes active, traffic lights gray; a click 2 pt inside makes NewGUI active again. |
+| 4 Moving | passed | Window follows the mouse, no leftovers, no flicker. |
+| 5 Resize cursor | passed | Cursor as expected over edges and corners, arrow in the window and in the shadow. |
 
-Die beiden früheren Fehler (Ecke innen, fehlender Größen-Cursor) sind behoben. Derselbe Auftrag wie im Abschnitt darunter, ein zweites Mal ausgeführt, mit demselben Ergebnis; `frame-trace.txt` stammt aus diesem Durchlauf.
+The two earlier bugs (inner corner, missing resize cursor) are fixed. The same task as in the section below, run a second time, with the same result; `frame-trace.txt` comes from this run.
 
-# Kurzdurchgang 2026-12-05 (nach Look #48 und NewGUI #314: Ecke innen, Größen-Cursor)
+# Short pass 2026-12-05 (after look #48 and NewGUI #314: inner corner, resize cursor)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | Look `ddca62e`, NewGUI `fd5aafe` |
-| Start | hell, `NGUI_WINDOW_FRAMES=look`, `NGUI_TRACE_FRAME=1` (`mac-reference/frame-trace.txt`) |
+| Revision | look `ddca62e`, NewGUI `fd5aafe` |
+| Launch | light, `NGUI_WINDOW_FRAMES=look`, `NGUI_TRACE_FRAME=1` (`mac-reference/frame-trace.txt`) |
 
-| Nr. | Punkt | Ergebnis | Beobachtung |
+| No. | Item | Result | Observation |
 | --- | --- | --- | --- |
-| 1 | Vergrößern an der Ecke innen (rechts und links unten) | bestanden | Fenster wird größer und kleiner wie erwartet, Größen-Cursor bleibt beim Ziehen |
-| 2 | Vergrößern an der Ecke außen und an der rechten Kante | bestanden | wie erwartet |
-| 3 | Klick durch den Schatten und Gegenprobe innen | bestanden | Fenster dahinter aktiv, Ampel grau; Klick innen aktiviert wieder |
-| 4 | Verschieben an der Titelleiste | bestanden | folgt der Maus, keine Reste, kein Flackern |
-| 5 | Größen-Cursor an Rändern und Ecken | bestanden | wie erwartet |
+| 1 | Resizing at the inner corner (bottom right and left) | passed | Window grows and shrinks as expected, resize cursor stays while dragging |
+| 2 | Resizing at the outer corner and at the right edge | passed | as expected |
+| 3 | Click through the shadow and cross-check inside | passed | Window behind active, traffic lights gray; a click inside activates again |
+| 4 | Moving at the title bar | passed | follows the mouse, no leftovers, no flicker |
+| 5 | Resize cursor at edges and corners | passed | as expected |
 
-Es gab keine Fehler und keine Screenshots. Am Code wurde nichts geändert.
+There were no bugs and no screenshots. No code was changed.
 
-# Kurzdurchgang 2026-12-05 (nach NewGUI #313: Vergrößern, Schatten, Verschieben)
+# Short pass 2026-12-05 (after NewGUI #313: resizing, shadow, moving)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
-| Stand | `43a849f` (Repository), `e78dd0c` (Submodul `external/NewGUI`, Merge von #313) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, hell, `NGUI_TRACE_FRAME=1` |
+| Revision | `43a849f` (repository), `e78dd0c` (submodule `external/NewGUI`, merge of #313) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, light, `NGUI_TRACE_FRAME=1` |
 
-Beide Builds liefen ohne Fehler. Klicks und Screenshots machte der Benutzer. Spur: `mac-reference/frame-trace.txt`.
+Both builds ran without errors. The user did the clicks and screenshots. Trace: `mac-reference/frame-trace.txt`.
 
-| Punkt | Ergebnis | Beobachtung |
+| Item | Result | Observation |
 | --- | --- | --- |
-| 1 Vergrößern, Ecke innen | **fehlgeschlagen (teilweise)** | Von innen wie von außen lässt sich das Fenster vergrößern, solange die Maus nur wenige Pixel innerhalb der Rundung steht (`desktop-fenster-vergrößern.png`). Ein paar Pixel weiter in der Rundung lässt es sich nicht mehr vergrößern (`desktop-fenster-nicht-vergrößern.png`). Der Fehler ist also kleiner geworden, aber nicht behoben. |
-| 2 Vergrößern, Ecke außen und Kante | bestanden | Ecke im Schatten und rechte Kante (bis 4 pt außerhalb) vergrößern; die Grenze zeigt `desktop-fenster-vergrößern-außen.png`. |
-| 3 Klick durch den Schatten | bestanden | Klick 10 pt neben das Fenster aktiviert das Fenster dahinter, Ampel grau; Klick 2 pt innerhalb des Rands macht NewGUI wieder aktiv. |
-| 4 Verschieben | bestanden | Fenster folgt der Maus an der Titelleiste, keine Reste, kein Flackern. |
+| 1 Resizing, inner corner | **failed (partially)** | The window can be resized from inside as from outside as long as the mouse is only a few pixels inside the rounding (`desktop-fenster-vergrößern.png`). A few pixels further into the rounding it can no longer be resized (`desktop-fenster-nicht-vergrößern.png`). So the bug has become smaller but is not fixed. |
+| 2 Resizing, outer corner and edge | passed | Corner in the shadow and right edge (up to 4 pt outside) resize; the limit is shown in `desktop-fenster-vergrößern-außen.png`. |
+| 3 Click through the shadow | passed | A click 10 pt beside the window activates the window behind, traffic lights gray; a click 2 pt inside the edge makes NewGUI active again. |
+| 4 Moving | passed | Window follows the mouse at the title bar, no leftovers, no flicker. |
 
-Zu Punkt 1: In der Spur steht für Drücke in diesem Bereich „macOS: ignores the mouse“, d. h. macOS gibt dem Fenster die
-Maus dort nicht; nur an der Stelle, wo es sie nimmt, erscheint „resize right bottom“. Die genaue Uhrzeit des
-Fehlschlags wurde nicht notiert; ein eigener Screenshot `desktop-kurz-1.png` wurde nicht aufgenommen.
+On item 1: for presses in this area the trace says "macOS: ignores the mouse", i.e. macOS does not give the window the
+mouse there; only at the spot where it takes it does "resize right bottom" appear. The exact time of the failure was
+not noted; a separate screenshot `desktop-kurz-1.png` was not captured.
 
-# Durchgang 2026-12-05 (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
+# Pass 2026-12-05 (after "Menu: column for the check mark" and NewGUI #305 to #311)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-05 |
-| macOS | 26.7.3 |
-| Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
-| Stand | `2b0c936` (Repository), `cfc0325` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
-
-Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
-enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
-aktionen und Screenshots machte der Benutzer, Bauen, Starten und Bericht der Agent. Farben wurden nicht aus den
-Screenshots gemessen. Neu aufgenommen sind die Screenshots zu den Punkten 1, 3, 5 und 6 (hell und dunkel); die zu
-Punkt 7 und 8 sind die des vorigen Laufs (auf Wunsch des Benutzers übernommen), `desktop-7-auswahl.hell.png` und
-`desktop-8.hell.png` gibt es in diesem Lauf nicht neu. Für Punkt 2 und 4 gibt es keinen Screenshot.
-
-## Ergebnis
-
-| Punkt | Hell | Dunkel |
-| --- | --- | --- |
-| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
-| 2 Klick durch den Schatten | bestanden | bestanden |
-| 3 Menü | bestanden | bestanden |
-| 4 Overlay-Scrollbalken | bestanden | bestanden |
-| 5 Listen | bestanden | bestanden |
-| 6 Spaltenköpfe | bestanden | bestanden |
-| 7 Behobene Fehler | bestanden (Screenshots alt, `auswahl` ohne Screenshot) | bestanden (Screenshots alt) |
-| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern **teilweise fehlgeschlagen** | bestanden (ohne neuen Screenshot) |
-| 9 Sonst Auffälliges | bestanden | bestanden |
-
-### 1 Fenster
-
-**Hell und dunkel: bestanden.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
-- Ecken oben und unten rund, außerhalb der Rundung durchsichtig; Schatten rundum, ohne Abbruch an geraden Kanten,
-  ohne schwarzen oder weißen Rand. Dunkel ist der Schatten auf dem Hintergrund schwächer sichtbar, aber vorhanden.
-- Inaktiv: Ampel und Titel grau, Schatten weiter vorhanden.
-- Die Tableiste ist rechts bei „Ic…“ abgeschnitten (Fenster zu schmal für alle Tabs); nicht Gegenstand dieser Prüfung.
-
-### 2 Klick durch den Schatten
-
-**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben das Fenster machte das Fenster dahinter aktiv und das
-NewGUI-Fenster inaktiv. Die Gegenprobe (2 pt innerhalb des Rands) machte NewGUI aktiv (Angabe des Benutzers; dunkel
-zuerst mit „nein“ beantwortet, auf Rückfrage als erwartetes Verhalten bestätigt).
-
-### 3 Menü
-
-**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
-- Ecken rund; der Schatten ist im Screenshot nur als dezenter Rand erkennbar (hell wie dunkel).
-- Öffnet sich beim Klick ganz rechts beim Doppelpfeil; die Beschriftung „Skalenstriche:“ bleibt unverändert ohne blaue
-  Fläche; Haken, Text und Zeilenhöhe wie erwartet, der Text des gewählten Eintrags steht über dem des Buttons;
-  Hervorhebung nur unter der Maus, ohne Versatz an oberer und unterer Kante; Klick löst den Eintrag aus (Angaben des
-  Benutzers).
-
-### 4 Overlay-Scrollbalken
-
-**Hell und dunkel: bestanden.** Der Balken erscheint beim Scrollen, schmal, blendet nach etwa 1 s aus und wird mit Spur
-breiter, wenn die Maus darauf steht (Angabe des Benutzers, ohne Screenshot).
-
-### 5 Listen
-
-**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. „Interface Kit“ links blau, eingerückt,
-mit runden Ecken; in der Gliederung rechts blau über die ganze Breite, eckig, Text weiß; die Auswahl links dann grau
-mit dunklem (dunkel: hellem) Text. Bei inaktivem Fenster beide grau, beim Zurückklicken wieder blau; Chevrons grau,
-Auf- und Zuklappen per Klick (Angabe des Benutzers).
-
-### 6 Spaltenköpfe
-
-**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Linien vor „Name“, „Größe“ und
-„Geändert“, keine nach der letzten Spalte, Linie darunter; „Name“ fett mit Winkel nach oben; Zeilen ohne Linien.
-Sortierung, Winkel, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl laut Benutzer wie erwartet; zum gedrückten
-Kopf liegt keine genauere Beschreibung vor. Im dunklen Screenshot ist das Fenster inaktiv (graue Ampel).
-
-### 7 Behobene Fehler
-
-**Hell und dunkel: bestanden (Angaben des Benutzers).** Screenshots sind die des vorigen Laufs:
-`desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`, `desktop-7-auswahl.dunkel.png`. Zu
-`auswahl` hell gibt es keinen Screenshot. `textfeld` und `teiler` hell sowie `auswahl` und `fortschritt` dunkel sind
-teils byte-gleiche Dateien und belegen nur eines der Themen.
-
-### 8 Verschieben und Vergrößern
-
-- **Verschieben (hell und dunkel): bestanden**, ohne Reste, Flackern oder schwarze Flächen.
-- **Vergrößern hell: teilweise fehlgeschlagen.** Auf die erste Frage antwortete der Benutzer „vergrößern geht nicht
-  mehr“ (Ecke und Ränder „nein“). Bei der genaueren Prüfung ließ sich das Fenster an der **rechten unteren Ecke
-  knapp außerhalb** (3 pt im Schatten) und an der **rechten Kante** (2 pt außerhalb) vergrößern, an der **Ecke knapp
-  innerhalb der Rundung (3 pt) aber nicht**. Erwartet ist laut Anleitung, dass die Ecke 8 pt ins Fenster reicht.
-  Genauere Reproduktion (Position, ob das Fenster stattdessen verschoben wird oder nichts geschieht) liegt nicht vor;
-  ob es nach einem Neustart ebenso ist, weiß der Benutzer nicht.
-- **Vergrößern dunkel: bestanden**: Ecke innen und außen, übrige Ränder und Ecken; ohne Einzelangaben zu
-  links/oben. Hell und dunkel verhalten sich beim Innenbereich der Ecke also unterschiedlich; nicht geklärt, ob das am
-  Zustand des Fensters (zuvor schon verschoben oder vergrößert) liegt.
-- Screenshots: `desktop-8.hell.png` und `desktop-8.dunkel.png` sind die des vorigen Laufs, nicht neu aufgenommen.
-- Der Mauszeiger über den Rändern wurde nicht geprüft (bekannt, wie im Prompt beschrieben).
-
-### 9 Sonst Auffälliges
-
-Hell und dunkel: nichts gemeldet.
-
-# Durchgang 2026-12-04, dritter Lauf (nach „Menü: Spalte für den Haken“ und NewGUI #305 bis #311)
-
-| | |
-| --- | --- |
-| Datum | 2026-12-04 |
+| Date | 2026-12-05 |
 | macOS | 26.7.3 |
 | Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
-| Stand | `8809202` (Repository), `28217a6` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
+| Revision | `2b0c936` (repository), `cfc0325` (submodule `external/NewGUI`) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
-Der Commit „Menü: Spalte für den Haken und Zeilen wie macOS“ und die Merges von NewGUI #305 bis #311 waren im Stand
-enthalten. Beide Builds liefen ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirm-
-aktionen und Screenshots machte der Benutzer, Bauen, Starten und Bericht der Agent. Farben wurden nicht aus den
-Screenshots gemessen. Die gleichnamigen Screenshots der früheren Durchgänge in `mac-reference/screenshots/` sind
-ersetzt. Für Punkt 2 gibt es keinen Screenshot (der Klick ist am Bildschirm zu beobachten).
+The commit "Menu: column for the check mark and rows like macOS" and the merges of NewGUI #305 to #311 were included
+in the revision. Both builds ran without errors; the program printed no message about the look in either light or
+dark. The user did the on-screen actions and screenshots; the agent did building, launching, and the report. Colors
+were not measured from the screenshots. The screenshots for items 1, 3, 5, and 6 (light and dark) are newly captured;
+those for items 7 and 8 are from the previous run (kept at the user's request); there are no new
+`desktop-7-auswahl.hell.png` and `desktop-8.hell.png` in this run. There is no screenshot for items 2 and 4.
 
-## Ergebnis
+## Result
 
-| Punkt | Hell | Dunkel |
+| Item | Light | Dark |
 | --- | --- | --- |
-| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
-| 2 Klick durch den Schatten | bestanden | bestanden |
-| 3 Menü | bestanden | bestanden |
-| 4 Overlay-Scrollbalken | bestanden | bestanden |
-| 5 Listen | bestanden | bestanden |
-| 6 Spaltenköpfe | bestanden | bestanden |
-| 7 Behobene Fehler | bestanden | bestanden (Auswahlfarbe siehe 9) |
-| 8 Verschieben und Vergrößern | bestanden (Zeiger siehe unten) | bestanden (Zeiger siehe unten) |
-| 9 Sonst Auffälliges | 2 Auffälligkeiten | 2 Auffälligkeiten |
+| 1 Window (corners, shadow) | passed | passed |
+| 2 Click through the shadow | passed | passed |
+| 3 Menu | passed | passed |
+| 4 Overlay scroll bar | passed | passed |
+| 5 Lists | passed | passed |
+| 6 Column headers | passed | passed |
+| 7 Fixed bugs | passed (screenshots old, `auswahl` without screenshot) | passed (screenshots old) |
+| 8 Moving and resizing | moving passed, resizing **partially failed** | passed (without new screenshot) |
+| 9 Anything else noticeable | passed | passed |
 
-### 1 Fenster
+### 1 Window
 
-**Hell und dunkel: bestanden.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
-- Ecken oben und unten rund, außerhalb der Rundung durchsichtig, kein eckiges Rechteck.
-- Schatten rundum (oben, unten, links, rechts), ohne Abbruch an geraden Kanten, ohne schwarzen oder weißen Rand. Im
-  Screenshot mit dem Menü (`desktop-3`) reicht er unten am weitesten.
-- Inaktiv: Ampel und Titel grau, Schatten weiter vorhanden. Im dunklen Lauf zeigte die Menüleiste danach „Finder“; der
-  Klick ging also an den Finder statt ans Streifenfenster.
+**Light and dark: passed.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
+- Corners at top and bottom round, transparent outside the rounding; shadow all around, without a break at straight
+  edges, without a black or white border. In dark, the shadow is less visible against the background, but present.
+- Inactive: traffic lights and title gray, shadow still present.
+- The tab bar is cut off on the right at "Ic…" (window too narrow for all tabs); not the subject of this check.
 
-### 2 Klick durch den Schatten
+### 2 Click through the shadow
 
-**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben das Fenster ging an das Fenster dahinter, das
-NewGUI-Fenster wurde inaktiv. Die Gegenprobe (2 pt innerhalb des Rands) machte es aktiv (Angabe des Benutzers).
+**Light and dark: passed.** A click about 10 pt to the left of the window made the window behind active and the
+NewGUI window inactive. The cross-check (2 pt inside the edge) made NewGUI active (the user's statement; in dark first
+answered with "no", confirmed as expected behavior when asked again).
 
-### 3 Menü
+### 3 Menu
 
-**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
-- Ecken rund; hell weicher Schatten nur schwach erkennbar, dunkel nicht erkennbar (Randlinie sichtbar).
-- Zeilen im Screenshot 48 px = 24 pt hoch; Haken etwa 15 pt vom linken Rand, Text etwa 26 pt; der Text des gewählten
-  Eintrags („Unten“) steht auf der Höhe des Button-Textes. Laut Benutzer liegt der Haken jetzt weiter vom Rand, „das
-  passt jetzt so“.
-- Hervorhebung unter der Maus an oberer und unterer Kante richtig, Klick löst den Eintrag aus (Angabe des Benutzers).
-  Das Öffnen ganz rechts beim Doppelpfeil wurde nicht gesondert gemeldet; das Menü öffnete sich bei den Tests.
+**Light and dark: passed.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Corners round; the shadow is discernible in the screenshot only as a subtle edge (light and dark alike).
+- Opens when clicking at the far right by the double arrow; the label „Skalenstriche:“ (Hash marks:) stays unchanged
+  without a blue fill; check mark, text, and row height as expected, the text of the selected item sits over that of
+  the button; highlight only when hovered, without offset at the top and bottom edges; a click triggers the item (the
+  user's statements).
 
-### 4 Overlay-Scrollbalken
+### 4 Overlay scroll bar
 
-**Hell und dunkel: bestanden.** Der Balken erscheint beim Scrollen, schmal, blendet nach etwa 1 s aus und wird mit
-Spur breiter, wenn die Maus darauf steht (Angabe des Benutzers, ohne Screenshot).
+**Light and dark: passed.** The bar appears when scrolling, narrow, fades out after about 1 s, and widens with its
+track when the mouse is on it (the user's statement, without screenshot).
 
-### 5 Listen
+### 5 Lists
 
-**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Links ohne Fokus grau, eingerückt, runde
-Ecken, 24 pt hoch; rechts blau über die ganze Breite, eckig; Chevrons grau. Bei inaktivem Fenster beide Auswahlen grau,
-beim Zurückklicken blau, Klick auf Chevrons klappt auf und zu (Angabe des Benutzers).
+**Light and dark: passed.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. "Interface Kit" on the left blue, inset,
+with round corners; in the outline on the right blue across the full width, square, text white; the selection on the
+left then gray with dark (in dark: light) text. With an inactive window both gray, blue again when clicking back;
+chevrons gray, expanding and collapsing by click (the user's statement).
 
-### 6 Spaltenköpfe
+### 6 Column headers
 
-**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Leiste 56 px = 28 pt, Linien vor „Name“,
-„Größe“ und „Geändert“, keine nach der letzten Spalte, Linie darunter; „Name“ fett mit Winkel nach oben; Zeilen 24 pt
-ohne Linien. Sortierung, Wechsel des Winkels, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl laut Benutzer „wie
-beschrieben“. Zum gedrückten Kopf liegt keine genauere Beschreibung vor.
+**Light and dark: passed.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Lines before "Name", „Größe“ (Size), and
+„Geändert“ (Modified), none after the last column, line below; "Name" bold with a caret pointing up; rows without
+lines. Sorting, caret, pressed header, changing the column width, and row selection as expected according to the user;
+there is no more detailed description of the pressed header. In the dark screenshot the window is inactive (gray
+traffic lights).
 
-### 7 Behobene Fehler
+### 7 Fixed bugs
 
-**Hell und dunkel: bestanden.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`,
-dunkel zusätzlich `desktop-7-auswahl.dunkel.png`.
-- `textfeld`: Unterlängen ganz zu sehen (hell „gjpqy“, dunkel „gpqjy“ getippt).
-- `teiler`: dünne graue Linie, dunkel kein weißer Balken.
-- `fortschritt`: keine weiße Fläche hinter dem Balken.
-- `notizen`: 日本語, 한국어, ไทย, Ελληνικά, Arabisch und Hebräisch erscheinen als Schrift, keine Kästchen.
-- `dateien`: Zeilen reichen bis an den rechten Rand, „Geändert“ ganz lesbar.
-- `textfeld`/`teiler` hell sind dieselbe Datei.
+**Light and dark: passed (the user's statements).** The screenshots are those of the previous run:
+`desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`, `desktop-7-auswahl.dunkel.png`. There is
+no screenshot for `auswahl` light. `textfeld` and `teiler` light as well as `auswahl` and `fortschritt` dark are partly
+byte-identical files and document only one of the topics.
 
-### 8 Verschieben und Vergrößern
+### 8 Moving and resizing
 
-**Hell und dunkel: bestanden.** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
-- Verschieben an der Titelleiste: Rahmen, Ecken und Schatten folgen ohne Reste, Flackern oder schwarze Flächen.
-- Vergrößern an der rechten unteren Ecke funktioniert (die Breite ist nicht mehr begrenzt); die Screenshots zeigen
-  das vergrößerte Fenster mit richtigen Ecken und Schatten. Ränder und Ecken verhalten sich wie erwartet: links und oben
-  bewegt sich die Kante, die gegenüberliegende bleibt stehen (Angabe des Benutzers, hell). Dunkel: „alles fertig“, ohne
-  Einzelangaben.
-- Bekannt, wie im Prompt beschrieben: Der Mauszeiger ändert sich über den Rändern nicht.
-- Die Unterscheidung „knapp innerhalb“ und „knapp außerhalb“ der Rundung wurde nicht einzeln gemeldet.
+- **Moving (light and dark): passed**, without leftovers, flicker, or black areas.
+- **Resizing light: partially failed.** To the first question the user answered "resizing doesn't work anymore"
+  (corner and edges "no"). On closer checking, the window could be resized at the **bottom right corner just
+  outside** (3 pt in the shadow) and at the **right edge** (2 pt outside), **but not at the corner just inside the
+  rounding (3 pt)**. According to the instructions, the corner is expected to reach 8 pt into the window.
+  A more precise reproduction (position, whether the window is moved instead or nothing happens) is not available;
+  the user does not know whether it is the same after a restart.
+- **Resizing dark: passed**: inner and outer corner, the other edges and corners; without individual details on
+  left/top. So light and dark behave differently in the inner area of the corner; not clarified whether this is due
+  to the window's state (already moved or resized before).
+- Screenshots: `desktop-8.hell.png` and `desktop-8.dunkel.png` are those of the previous run, not newly captured.
+- The mouse pointer over the edges was not checked (known, as described in the prompt).
 
-### 9 Sonst Auffälliges
+### 9 Anything else noticeable
 
-Keine Fehler beim Zeichnen, Flackern oder falsche Farben gemeldet. Zwei Auffälligkeiten, nicht repariert:
-- **Textauswahl im Feld „Name“:** Der markierte Text hat hell einen **schwarzen** Hintergrund mit weißem Text
-  (`desktop-7-fortschritt.hell.png`), dunkel einen **hellgrauen** mit dunklem Text (`desktop-7-auswahl.dunkel.png`).
-  Bei macOS wäre die Auswahl eines Felds mit Fokus blau. Wie der Text markiert wurde (Doppelklick, ⌘A), ist nicht
-  bekannt. Reproduzierbar auf diesem Mac.
-- **Label „Skalenstriche:“ blau hinterlegt**, solange das Menü offen ist (`desktop-3.hell.png`,
-  `desktop-3.dunkel.png`). Hell wie dunkel reproduzierbar. Nicht geklärt, ob es vor dem Öffnen schon so war (die
-  Rückfrage blieb unbeantwortet).
+Light and dark: nothing reported.
 
-# Durchgang 2026-12-04, zweiter Lauf (nach Korrekturen #35 und NewGUI #304)
+# Pass 2026-12-04, third run (after "Menu: column for the check mark" and NewGUI #305 to #311)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-04 |
+| Date | 2026-12-04 |
 | macOS | 26.7.3 |
-| Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
-| Stand | `dc12544` (Repository), `4724de3` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
+| Mac | MacBook Pro, Apple M1 Pro (Apple Silicon, arm64) |
+| Revision | `8809202` (repository), `28217a6` (submodule `external/NewGUI`) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
-Die Merges von #30, #31, #35 (Look) und #297, #298, #300, #304 (NewGUI) waren im Stand enthalten. Beide Builds liefen
-ohne Fehler; das Programm gab hell wie dunkel keine Meldung zum Look aus. Bildschirmaktionen und Screenshots machte der
-Benutzer. Farben wurden nicht aus den Screenshots gemessen. Die gleichnamigen Screenshots des früheren Durchgangs in
-`mac-reference/screenshots/` sind ersetzt.
+The commit "Menu: column for the check mark and rows like macOS" and the merges of NewGUI #305 to #311 were included
+in the revision. Both builds ran without errors; the program printed no message about the look in either light or
+dark. The user did the on-screen actions and screenshots; the agent did building, launching, and the report. Colors
+were not measured from the screenshots. The screenshots of the same name from earlier passes in
+`mac-reference/screenshots/` have been replaced. There is no screenshot for item 2 (the click can be observed on
+screen).
 
-## Ergebnis
+## Result
 
-| Punkt | Hell | Dunkel |
+| Item | Light | Dark |
 | --- | --- | --- |
-| 1 Fenster (Ecken, Schatten) | bestanden | bestanden |
-| 2 Klick durch den Schatten | bestanden | bestanden |
-| 3 Menü | bestanden (Anmerkungen) | bestanden (Anmerkung) |
-| 4 Overlay-Scrollbalken | bestanden | bestanden |
-| 5 Listen | bestanden | bestanden |
-| 6 Spaltenköpfe | bestanden | bestanden |
-| 7 Behobene Fehler | bestanden (Anmerkung zu `notizen`) | bestanden (Anmerkungen) |
-| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern **fehlgeschlagen** | Vergrößern **fehlgeschlagen** |
-| 9 Sonst Auffälliges | bestanden | bestanden |
+| 1 Window (corners, shadow) | passed | passed |
+| 2 Click through the shadow | passed | passed |
+| 3 Menu | passed | passed |
+| 4 Overlay scroll bar | passed | passed |
+| 5 Lists | passed | passed |
+| 6 Column headers | passed | passed |
+| 7 Fixed bugs | passed | passed (selection color see 9) |
+| 8 Moving and resizing | passed (pointer see below) | passed (pointer see below) |
+| 9 Anything else noticeable | 2 findings | 2 findings |
 
-### 1 Fenster
+### 1 Window
 
-**Hell und dunkel: bestanden.** `desktop-1-start` und `desktop-1-inaktiv` (je `.hell.png` und `.dunkel.png`).
-Die Ecken oben und unten sind rund, der Schatten läuft rundum ohne Unterbrechung und bricht an keiner geraden Kante ab,
-im aktiven wie im inaktiven Zustand (inaktiv: Ampel grau, Schatten schwächer). Kein eckiger Rand, kein schwarzer oder
-weißer Rahmen. Damit ist der Fehler des ersten Laufs (kein Schatten, eckige Ränder) behoben.
+**Light and dark: passed.** `desktop-1-start.{hell,dunkel}.png`, `desktop-1-inaktiv.{hell,dunkel}.png`.
+- Corners at top and bottom round, transparent outside the rounding, no square rectangle.
+- Shadow all around (top, bottom, left, right), without a break at straight edges, without a black or white border. In
+  the screenshot with the menu (`desktop-3`) it extends furthest at the bottom.
+- Inactive: traffic lights and title gray, shadow still present. In the dark run the menu bar then showed "Finder"; so
+  the click went to the Finder instead of the striped window.
 
-### 2 Klick durch den Schatten
+### 2 Click through the shadow
 
-**Hell und dunkel: bestanden.** `desktop-2.hell.png`, `desktop-2.dunkel.png`. Ein Klick etwa 10 pt neben das Fenster
-in den Schatten ging an das Fenster dahinter, das NewGUI-Fenster wurde inaktiv. Die Gegenprobe (2 pt innerhalb des
-Rands) machte es aktiv. Im dunklen Lauf stand danach „Terminal“ in der Menüleiste, unter dem Klick lag also ein
-anderes Fenster als das Streifenfenster; für den Test ohne Belang.
+**Light and dark: passed.** A click about 10 pt to the left of the window went to the window behind, the NewGUI window
+became inactive. The cross-check (2 pt inside the edge) made it active (the user's statement).
 
-### 3 Menü
+### 3 Menu
 
-**Hell und dunkel: bestanden.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
-- Runde Ecken und weicher Schatten, kein schwarzes Rechteck mehr (behoben mit NewGUI #304).
-- Hell: Um das Menü liegt eine feine graue Linie an allen vier Seiten. Der Menüschatten ist im Screenshot kaum vom
-  Fensterschatten zu trennen. Der Haken beim gewählten Eintrag sitzt sehr dicht am linken Rand.
-- Dunkel: Ob Schatten und feine Linie vorhanden sind, ist auf dem dunklen Hintergrund nicht erkennbar (nicht prüfbar).
-- Ein Eintrag hebt sich genau dann hervor, wenn die Maus darauf steht; keine Verschiebung an oberer oder unterer Kante.
-  Ein Klick auf einen Eintrag löst ihn aus.
+**Light and dark: passed.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Corners round; in light a soft shadow only faintly discernible, in dark not discernible (border line visible).
+- Rows 48 px = 24 pt high in the screenshot; check mark about 15 pt from the left edge, text about 26 pt; the text of
+  the selected item („Unten“ (Bottom)) is at the height of the button text. According to the user, the check mark is
+  now further from the edge, "that's right now".
+- Highlight when hovered correct at the top and bottom edges, a click triggers the item (the user's statement).
+  Opening at the far right by the double arrow was not reported separately; the menu opened during the tests.
 
-### 4 Overlay-Scrollbalken
+### 4 Overlay scroll bar
 
-**Hell und dunkel: bestanden.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. Der Balken erscheint beim Scrollen,
-verschwindet etwa 1 s danach und wird mit Spur breiter, wenn die Maus darauf steht.
+**Light and dark: passed.** The bar appears when scrolling, narrow, fades out after about 1 s, and widens with its
+track when the mouse is on it (the user's statement, without screenshot).
 
-### 5 Listen
+### 5 Lists
 
-**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Auswahl links mit Fokus blau, eingerückt
-und mit runden Ecken, ohne Fokus grau; rechts blau über die ganze Breite, eckig; bei inaktivem Fenster beide grau;
-Chevrons grau, Klick klappt auf und zu.
+**Light and dark: passed.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Left without focus gray, inset, round
+corners, 24 pt high; right blue across the full width, square; chevrons gray. With an inactive window both selections
+gray, blue when clicking back, a click on chevrons expands and collapses (the user's statement).
 
-### 6 Spaltenköpfe
+### 6 Column headers
 
-**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Leiste, Trennlinien, Winkel,
-Sortierung, gedrückter Kopf, Spaltenbreite ändern und Zeilenauswahl wie erwartet (Beobachtungen vom Benutzer
-gemeldet: „alles wie erwartet“). Im dunklen Screenshot ist die Spalte „Geändert“ rechts abgeschnitten, siehe Punkt 7.
+**Light and dark: passed.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Bar 56 px = 28 pt, lines before "Name",
+„Größe“, and „Geändert“, none after the last column, line below; "Name" bold with a caret pointing up; rows 24 pt
+without lines. Sorting, change of the caret, pressed header, changing the column width, and row selection "as
+described" according to the user. There is no more detailed description of the pressed header.
 
-### 7 Behobene Fehler
+### 7 Fixed bugs
 
-**Hell und dunkel: bestanden, mit Anmerkungen.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`.
-Der Benutzer meldete alle fünf als behoben.
-- `notizen`: Auf beiden Screenshots fehlen chinesische und japanische Zeichen (Lücke hinter „→“). Am Bildschirm war
-  die Schrift laut Benutzer sichtbar (hell). Die Abweichung zwischen Bildschirm und Screenshot ist ungeklärt.
-- `dateien` dunkel: Auf dem Screenshot ist „Geändert“ rechts abgeschnitten (hell vollständig), obwohl der Benutzer
-  „wie erwartet“ meldete. Nicht weiter geprüft, da sich das Fenster nicht vergrößern lässt (Punkt 8).
-- `teiler` und `fortschritt` (dunkel) sowie `textfeld` und `teiler` (hell) sind jeweils dieselbe Datei.
+**Light and dark: passed.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`,
+in dark additionally `desktop-7-auswahl.dunkel.png`.
+- `textfeld`: descenders fully visible ("gjpqy" typed in light, "gpqjy" in dark).
+- `teiler`: thin gray line, in dark no white bar.
+- `fortschritt`: no white area behind the bar.
+- `notizen`: 日本語, 한국어, ไทย, Ελληνικά, Arabic, and Hebrew appear as text, no boxes.
+- `dateien`: rows reach the right edge, „Geändert“ fully readable.
+- `textfeld`/`teiler` light are the same file.
 
-### 8 Verschieben und Vergrößern
+### 8 Moving and resizing
 
-**Hell und dunkel: fehlgeschlagen (Vergrößern).** `desktop-8.hell.png`, `desktop-8.dunkel.png` (Fenster in
-Originalgröße, da es sich nicht vergrößern ließ).
-- Verschieben an der Titelleiste: ohne Fehler; Rahmen, Ecken und Schatten folgen ohne Reste, Flackern oder schwarze
-  Flächen.
-- Vergrößern an der rechten unteren Ecke, sowohl knapp innerhalb der Rundung als auch knapp außerhalb im Schatten:
-  das Fenster wird **nicht** größer, der Mauszeiger ändert sich nicht (hell gemeldet; dunkel: Fenster lässt sich nicht
-  vergrößern). Die Ecke aus Look #35 (8 pt hinein, 5 pt hinaus) greift auf diesem Mac also nicht.
-- Grüner Knopf (hell): vergrößert nur vertikal und verschiebt das Fenster in die Mitte.
-- Nicht ermittelt: Ursache (nicht geprüft, nicht geändert).
+**Light and dark: passed.** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
+- Moving at the title bar: frame, corners, and shadow follow without leftovers, flicker, or black areas.
+- Resizing at the bottom right corner works (the width is no longer limited); the screenshots show the enlarged
+  window with correct corners and shadow. Edges and corners behave as expected: on the left and top the edge moves,
+  the opposite one stays put (the user's statement, light). Dark: "all done", without individual details.
+- Known, as described in the prompt: the mouse pointer does not change over the edges.
+- The distinction "just inside" and "just outside" the rounding was not reported separately.
 
-### 9 Sonst Auffälliges
+### 9 Anything else noticeable
 
-Hell und dunkel hat der Benutzer ausdrücklich bestätigt: kein Flackern, keine falschen Farben, keine falsch gezeichneten Rahmen.
+No drawing errors, flicker, or wrong colors reported. Two findings, not fixed:
+- **Text selection in the field "Name":** In light the selected text has a **black** background with white text
+  (`desktop-7-fortschritt.hell.png`), in dark a **light gray** one with dark text (`desktop-7-auswahl.dunkel.png`).
+  On macOS the selection of a field with focus would be blue. How the text was selected (double-click, ⌘A) is not
+  known. Reproducible on this Mac.
+- **Label „Skalenstriche:“ highlighted blue** while the menu is open (`desktop-3.hell.png`,
+  `desktop-3.dunkel.png`). Reproducible in light and dark. Not clarified whether it was already like that before
+  opening (the follow-up question went unanswered).
 
-# Durchgang 2026-12-04 (nach Korrekturen #30, #31 und NewGUI #297, #298, #300)
+# Pass 2026-12-04, second run (after fixes #35 and NewGUI #304)
 
 | | |
 | --- | --- |
-| Datum | 2026-12-04 |
+| Date | 2026-12-04 |
 | macOS | 26.7.3 |
 | Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
-| Stand | `648438e` (Repository), `492be2b` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
+| Revision | `dc12544` (repository), `4724de3` (submodule `external/NewGUI`) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
-Das Programm gab hell wie dunkel (auch mit `SDL_RENDER_DRIVER=opengl`) keine Meldung zum Look aus. Beide Builds liefen
-ohne Fehler. Die Screenshots liegen in `mac-reference/screenshots/`; die gleichnamigen Dateien des früheren Durchgangs
-(`desktop-3` bis `desktop-6`) sind damit ersetzt. Farben wurden nicht aus den Screenshots gemessen.
+The merges of #30, #31, #35 (look) and #297, #298, #300, #304 (NewGUI) were included in the revision. Both builds ran
+without errors; the program printed no message about the look in either light or dark. The user did the on-screen
+actions and screenshots. Colors were not measured from the screenshots. The screenshots of the same name from the
+earlier pass in `mac-reference/screenshots/` have been replaced.
 
-## Ergebnis
+## Result
 
-| Punkt | Hell | Dunkel |
+| Item | Light | Dark |
 | --- | --- | --- |
-| 1 Fenster (Ecken, Schatten) | fehlgeschlagen (kein Schatten, eckige Ränder) | fehlgeschlagen (kein Schatten, eckige Ränder) |
-| 2 Klick durch den Schatten | bestanden | bestanden |
-| 3 Menü | fehlgeschlagen (schwarzes Rechteck statt Schatten) | fehlgeschlagen (schwarzes Rechteck statt Schatten) |
-| 4 Overlay-Scrollbalken | bestanden | bestanden |
-| 5 Listen | bestanden | bestanden |
-| 6 Spaltenköpfe | bestanden | bestanden |
-| 7 Behobene Fehler | alle behoben | alle behoben |
-| 8 Verschieben und Vergrößern | Verschieben bestanden, Vergrößern fehlgeschlagen | Vergrößern fehlgeschlagen |
-| 9 Sonst Auffälliges | siehe unten | siehe unten |
+| 1 Window (corners, shadow) | passed | passed |
+| 2 Click through the shadow | passed | passed |
+| 3 Menu | passed (remarks) | passed (remark) |
+| 4 Overlay scroll bar | passed | passed |
+| 5 Lists | passed | passed |
+| 6 Column headers | passed | passed |
+| 7 Fixed bugs | passed (remark on `notizen`) | passed (remarks) |
+| 8 Moving and resizing | moving passed, resizing **failed** | resizing **failed** |
+| 9 Anything else noticeable | passed | passed |
 
-### 1 Fenster
+### 1 Window
 
-**Hell und dunkel: fehlgeschlagen.** `desktop-1-start`, `desktop-1-inaktiv`, `desktop-1-opengl` (je `.hell.png` und
+**Light and dark: passed.** `desktop-1-start` and `desktop-1-inaktiv` (each `.hell.png` and `.dunkel.png`).
+The corners at top and bottom are round, the shadow runs all around without interruption and breaks off at no straight
+edge, in the active as in the inactive state (inactive: traffic lights gray, shadow weaker). No square edge, no black
+or white frame. This fixes the bug of the first run (no shadow, square edges).
+
+### 2 Click through the shadow
+
+**Light and dark: passed.** `desktop-2.hell.png`, `desktop-2.dunkel.png`. A click about 10 pt beside the window into
+the shadow went to the window behind, the NewGUI window became inactive. The cross-check (2 pt inside the edge) made it
+active. In the dark run "Terminal" then appeared in the menu bar, so a window other than the striped window lay under
+the click; irrelevant for the test.
+
+### 3 Menu
+
+**Light and dark: passed.** `desktop-3.hell.png`, `desktop-3.dunkel.png`.
+- Round corners and a soft shadow, no more black rectangle (fixed with NewGUI #304).
+- Light: a fine gray line runs around the menu on all four sides. The menu shadow can hardly be told apart from the
+  window shadow in the screenshot. The check mark at the selected item sits very close to the left edge.
+- Dark: whether the shadow and the fine line are present cannot be discerned against the dark background (not
+  checkable).
+- An item is highlighted exactly when the mouse is on it; no shift at the top or bottom edge. A click on an item
+  triggers it.
+
+### 4 Overlay scroll bar
+
+**Light and dark: passed.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. The bar appears when scrolling, disappears
+about 1 s afterward, and widens with its track when the mouse is on it.
+
+### 5 Lists
+
+**Light and dark: passed.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Selection on the left blue with focus, inset
+and with round corners, gray without focus; on the right blue across the full width, square; with an inactive window
+both gray; chevrons gray, a click expands and collapses.
+
+### 6 Column headers
+
+**Light and dark: passed.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Bar, separators, carets, sorting, pressed
+header, changing the column width, and row selection as expected (observations reported by the user: "everything as
+expected"). In the dark screenshot the column „Geändert“ is cut off on the right, see item 7.
+
+### 7 Fixed bugs
+
+**Light and dark: passed, with remarks.** `desktop-7-{textfeld,teiler,fortschritt,notizen,dateien}.{hell,dunkel}.png`.
+The user reported all five as fixed.
+- `notizen`: Chinese and Japanese characters are missing on both screenshots (gap after "→"). According to the user,
+  the text was visible on screen (light). The discrepancy between screen and screenshot is unexplained.
+- `dateien` dark: on the screenshot „Geändert“ is cut off on the right (complete in light), although the user reported
+  "as expected". Not checked further, since the window cannot be resized (item 8).
+- `teiler` and `fortschritt` (dark) as well as `textfeld` and `teiler` (light) are each the same file.
+
+### 8 Moving and resizing
+
+**Light and dark: failed (resizing).** `desktop-8.hell.png`, `desktop-8.dunkel.png` (window at its original size,
+since it could not be resized).
+- Moving at the title bar: without errors; frame, corners, and shadow follow without leftovers, flicker, or black
+  areas.
+- Resizing at the bottom right corner, both just inside the rounding and just outside in the shadow: the window does
+  **not** get larger, the mouse pointer does not change (reported in light; dark: the window cannot be resized). So
+  the corner from look #35 (8 pt in, 5 pt out) has no effect on this Mac.
+- Green button (light): enlarges only vertically and moves the window to the center.
+- Not determined: cause (not checked, not changed).
+
+### 9 Anything else noticeable
+
+In light and dark the user explicitly confirmed: no flicker, no wrong colors, no incorrectly drawn frames.
+
+# Pass 2026-12-04 (after fixes #30, #31 and NewGUI #297, #298, #300)
+
+| | |
+| --- | --- |
+| Date | 2026-12-04 |
+| macOS | 26.7.3 |
+| Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
+| Revision | `648438e` (repository), `492be2b` (submodule `external/NewGUI`) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
+
+The program printed no message about the look in either light or dark (also with `SDL_RENDER_DRIVER=opengl`). Both
+builds ran without errors. The screenshots are in `mac-reference/screenshots/`; the files of the same name from the
+earlier pass (`desktop-3` to `desktop-6`) have thus been replaced. Colors were not measured from the screenshots.
+
+## Result
+
+| Item | Light | Dark |
+| --- | --- | --- |
+| 1 Window (corners, shadow) | failed (no shadow, square edges) | failed (no shadow, square edges) |
+| 2 Click through the shadow | passed | passed |
+| 3 Menu | failed (black rectangle instead of shadow) | failed (black rectangle instead of shadow) |
+| 4 Overlay scroll bar | passed | passed |
+| 5 Lists | passed | passed |
+| 6 Column headers | passed | passed |
+| 7 Fixed bugs | all fixed | all fixed |
+| 8 Moving and resizing | moving passed, resizing failed | resizing failed |
+| 9 Anything else noticeable | see below | see below |
+
+### 1 Window
+
+**Light and dark: failed.** `desktop-1-start`, `desktop-1-inaktiv`, `desktop-1-opengl` (each `.hell.png` and
 `.dunkel.png`).
 
-| Variante | Schatten | Beobachtung |
+| Variant | Shadow | Observation |
 | --- | --- | --- |
-| start (aktiv) | keiner (oben, unten, links, rechts) | Ecken oben und unten rund |
-| inaktiv | keiner | Ampel grau |
-| OpenGL | keiner | wie `start` |
+| start (active) | none (top, bottom, left, right) | corners at top and bottom round |
+| inactive | none | traffic lights gray |
+| OpenGL | none | like `start` |
 
-- Um die Fensterfläche liegt ein dünnes, leicht getöntes Rechteck mit eckigen Ecken (hell grau, dunkel auf den Streifen
-  violett getönt). Die Fläche außerhalb der runden Ecken ist also nicht durchsichtig. Ein schwarzer oder weißer Rand
-  wurde nicht gesehen.
-- Der Schatten fehlt in allen Varianten, auch beim ersten Start. Der Renderer ändert daran nichts.
+- Around the window surface lies a thin, slightly tinted rectangle with square corners (gray in light, tinted violet on
+  the stripes in dark). So the area outside the round corners is not transparent. A black or white border was not
+  seen.
+- The shadow is missing in all variants, even at the first launch. The renderer makes no difference.
 
-### 2 Klick durch den Schatten
+### 2 Click through the shadow
 
-**Hell und dunkel: bestanden.** Ein Klick etwa 10 pt links neben dem Fenster aktiviert das Streifenfenster, die Ampel
-von NewGUI wird grau. Die Gegenprobe (2 pt innerhalb des Rands) aktiviert NewGUI wieder. Kein eigener Screenshot.
+**Light and dark: passed.** A click about 10 pt to the left of the window activates the striped window, NewGUI's
+traffic lights turn gray. The cross-check (2 pt inside the edge) activates NewGUI again. No separate screenshot.
 
-### 3 Menü
+### 3 Menu
 
-**Hell und dunkel: fehlgeschlagen.** `desktop-3.hell.png`, `desktop-3.dunkel.png` (Popup „Skalenstriche“).
+**Light and dark: failed.** `desktop-3.hell.png`, `desktop-3.dunkel.png` (pop-up „Skalenstriche“).
 
-- Die Ecken des Menüs sind rund, aber um das Menü liegt ein **schwarzer, rechteckiger Rahmen** statt eines Schattens
-  (die Fläche für den Schatten wird undurchsichtig schwarz gezeichnet). Hell fällt das stark auf, dunkel schwächer.
-- Die Hervorhebung steht auf dem Eintrag unter der Maus („Oben“), ohne sichtbaren Versatz an der oberen und unteren
-  Kante. Ein Klick auf einen Eintrag löst ihn aus.
-- **Zusatzbefund:** Das Popup öffnet sich nur, wenn man in die Nähe des Textes klickt, nicht auf der ganzen Fläche des
-  Elements.
+- The menu's corners are round, but around the menu lies a **black, rectangular frame** instead of a shadow (the area
+  for the shadow is drawn opaque black). In light this is very noticeable, in dark less so.
+- The highlight is on the item under the mouse („Oben“ (Top)), without visible offset at the top and bottom edges. A
+  click on an item triggers it.
+- **Additional finding:** The pop-up opens only when clicking near the text, not on the whole area of the element.
 
-### 4 Overlay-Scrollbalken
+### 4 Overlay scroll bar
 
-**Hell und dunkel: bestanden.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. Der Balken erscheint beim Scrollen,
-schmal, blendet nach etwa 1 s aus und wird breiter mit Spur, wenn die Maus darauf steht.
+**Light and dark: passed.** `desktop-4.hell.png`, `desktop-4.dunkel.png`. The bar appears when scrolling, narrow,
+fades out after about 1 s, and widens with its track when the mouse is on it.
 
-### 5 Listen
+### 5 Lists
 
-**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Alles wie erwartet: „Interface Kit“
-blau, eingerückt, rund, weißer Text; die Gliederung blau über die ganze Breite und eckig, die Auswahl links dann grau;
-bei inaktivem Fenster beide grau, nach Rückklick wieder blau; graue Chevrons, die auf- und zuklappen.
+**Light and dark: passed.** `desktop-5.hell.png`, `desktop-5.dunkel.png`. Everything as expected: "Interface Kit"
+blue, inset, round, white text; the outline blue across the full width and square, the selection on the left then
+gray; with an inactive window both gray, blue again after clicking back; gray chevrons that expand and collapse.
 
-### 6 Spaltenköpfe
+### 6 Column headers
 
-**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Alles wie beschrieben: schlichte Leiste,
-„Name“ fett mit Winkel, Klick auf „Name“ und „Size“ wechselt Winkel und Reihenfolge, gedrückter Kopf und Spaltenziehen
-wie erwartet (die Abdunklung ist ungemessen), Zeilenauswahl blau, eckig, mit weißem Text.
+**Light and dark: passed.** `desktop-6.hell.png`, `desktop-6.dunkel.png`. Everything as described: plain bar,
+"Name" bold with a caret, a click on "Name" and "Size" switches caret and order, pressed header and column dragging
+as expected (the darkening is unmeasured), row selection blue, square, with white text.
 
-### 7 Behobene Fehler des letzten Durchgangs
+### 7 Fixed bugs of the last pass
 
-**Hell und dunkel: alle behoben.** `desktop-7-<zusatz>.<hell|dunkel>.png`.
+**Light and dark: all fixed.** `desktop-7-<zusatz>.<hell|dunkel>.png`.
 
-- `textfeld`: Unterlängen von „gjpqy“ ganz zu sehen.
-- `teiler`: dünne graue Linie, dunkel kein weißer Balken.
-- `fortschritt`: hinter dem Balken liegt nur die graue Spur (hell grau, dunkel etwas heller grau), keine weiße Fläche.
-- `notizen`: arabische, chinesische, japanische, koreanische, thailändische, griechische und hebräische Zeichen
-  erscheinen als Schrift, keine Kästchen.
-- `dateien`: Zeilen reichen bis an den rechten Rand, ohne grauen Streifen; „Geändert“ ist hell wie dunkel ganz lesbar.
+- `textfeld`: descenders of "gjpqy" fully visible.
+- `teiler`: thin gray line, in dark no white bar.
+- `fortschritt`: behind the bar lies only the gray track (gray in light, slightly lighter gray in dark), no white
+  area.
+- `notizen`: Arabic, Chinese, Japanese, Korean, Thai, Greek, and Hebrew characters appear as text, no boxes.
+- `dateien`: rows reach the right edge, without a gray stripe; „Geändert“ is fully readable in light and dark.
 
-### 8 Verschieben und Vergrößern
+### 8 Moving and resizing
 
-**Fehlgeschlagen (Vergrößern).** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
+**Failed (resizing).** `desktop-8.hell.png`, `desktop-8.dunkel.png`.
 
-- Verschieben an der Titelleiste: ohne Artefakte (hell bestätigt; dunkel nicht ausdrücklich gemeldet).
-- Vergrößern an der rechten unteren Ecke: das Fenster lässt sich **nicht** vergrößern. Der grüne Knopf der Ampel
-  vergrößert nur in der Höhe, nicht in der Breite. Mögliche Ursache (nicht geprüft, nicht geändert): Die Fläche zum
-  Vergrößern ist im Look nur 3 pt groß (`libmaclook/libmaclook/MacWindowDecorator.cpp`, `kResizeCorner`).
+- Moving at the title bar: without artifacts (confirmed in light; not explicitly reported in dark).
+- Resizing at the bottom right corner: the window can **not** be resized. The green traffic-light button enlarges
+  only in height, not in width. Possible cause (not checked, not changed): the resize area in the look is only 3 pt
+  (`libmaclook/libmaclook/MacWindowDecorator.cpp`, `kResizeCorner`).
 
-### 9 Sonst Auffälliges
+### 9 Anything else noticeable
 
-- **Abstand zur Menüleiste:** Das NewGUI-Fenster lässt sich nicht bis an die Menüleiste nach oben schieben, es bleibt
-  ein Abstand (zu sehen auf `desktop-1-start.dunkel.png`).
-- **Menü:** schwarzer Rahmen und Klickfläche des Popups, siehe Punkt 3.
-- **Dateinamen:** Drei Screenshots wurden nach dem Anlegen umbenannt, damit sie dem Schema folgen
+- **Distance to the menu bar:** The NewGUI window cannot be moved up to the menu bar; a gap remains (visible on
+  `desktop-1-start.dunkel.png`).
+- **Menu:** black frame and click area of the pop-up, see item 3.
+- **File names:** Three screenshots were renamed after creation so that they follow the scheme
   (`desktop-7-notizen.hell.png`, `desktop-8.hell.png`, `desktop-7-dateien.dunkel.png`).
-- **Offen:** `desktop-2` hat keinen Screenshot (laut Anleitung optional).
+- **Open:** `desktop-2` has no screenshot (optional according to the instructions).
 
 ---
 
-# Früherer Durchgang 2026-12-04
+# Earlier pass 2026-12-04
 
 | | |
 | --- | --- |
-| Datum | 2026-12-04 |
+| Date | 2026-12-04 |
 | macOS | 26.7.3 |
 | Mac | MacBookPro18,3, Apple M1 Pro (Apple Silicon, arm64) |
-| Stand | `580dabd` (Repository), `5cfcc7a` (Submodul `external/NewGUI`) |
-| Programm | `ngui_example_button` (Skia-Preset) mit `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
+| Revision | `580dabd` (repository), `5cfcc7a` (submodule `external/NewGUI`) |
+| Program | `ngui_example_button` (Skia preset) with `ngui-look-mac-liquid-glass.so`, `NGUI_CONTROL_LOOK=mac-liquid-glass NGUI_WINDOW_FRAMES=look` |
 
-Das Programm gab weder hell noch dunkel eine Meldung zum Look-Plugin aus. Die Screenshots liegen in
-`mac-reference/screenshots/`. Farben wurden nicht aus den Screenshots gemessen.
+The program printed no message about the look plugin in either light or dark. The screenshots are in
+`mac-reference/screenshots/`. Colors were not measured from the screenshots.
 
-## Ergebnis
+## Result
 
-| Punkt | Hell | Dunkel |
+| Item | Light | Dark |
 | --- | --- | --- |
-| 1 Fenster (Ecken, Schatten) | fehlgeschlagen | fehlgeschlagen |
-| 2 Klick durch den Schatten | bestanden | bestanden |
-| 3 Menü | bestanden (nur macOS-Menüleiste) | bestanden (nur macOS-Menüleiste) |
-| 4 Overlay-Scrollbalken | bestanden | bestanden (Verhalten nicht bestätigt) |
-| 5 Listen | bestanden | bestanden |
-| 6 Spaltenköpfe | bestanden | bestanden |
-| 7 Sonst Auffälliges | siehe unten | siehe unten |
+| 1 Window (corners, shadow) | failed | failed |
+| 2 Click through the shadow | passed | passed |
+| 3 Menu | passed (macOS menu bar only) | passed (macOS menu bar only) |
+| 4 Overlay scroll bar | passed | passed (behavior not confirmed) |
+| 5 Lists | passed | passed |
+| 6 Column headers | passed | passed |
+| 7 Anything else noticeable | see below | see below |
 
-## 1 Fenster
+## 1 Window
 
-**Hell: fehlgeschlagen.**
+**Light: failed.**
 `desktop-1-hell.png`, `desktop-1b.hell.png`, `desktop-1c.hell.png`, `desktop-1d.hell.png`.
 
-- Die Fensterfläche hat runde Ecken, um das Fenster liegt aber eine dünne graue Linie mit eckigen Ecken (auch unten).
-- Der Schatten fehlt nach dem Start. Er erscheint erst, wenn man den Look umschaltet und zurückschaltet, und dann nicht
-  immer.
-- Er verschwindet, sobald das Fenster inaktiv ist.
-- Wenn er erscheint, liegt er manchmal nur rechts (`desktop-1b.hell.png`), manchmal rundum, aber oben mit einer
-  rechteckigen Unterbrechung (`desktop-1c.hell.png`, `desktop-1d.hell.png`: senkrechte Kante am oberen Rand).
+- The window surface has round corners, but around the window lies a thin gray line with square corners (also at the
+  bottom).
+- The shadow is missing after launch. It appears only when you switch the look and switch back, and not always
+  then.
+- It disappears as soon as the window is inactive.
+- When it appears, it is sometimes only on the right (`desktop-1b.hell.png`), sometimes all around, but with a
+  rectangular break at the top (`desktop-1c.hell.png`, `desktop-1d.hell.png`: vertical edge at the top border).
 
-**Dunkel: fehlgeschlagen.** `desktop-1.dunkel.png`, `desktop-2.dunkel.png`.
+**Dark: failed.** `desktop-1.dunkel.png`, `desktop-2.dunkel.png`.
 
-- Runde Ecken und dieselbe graue eckige Linie um das Fenster. Ohne Streifenfenster dahinter und ohne Schatten (erster
-  Screenshot).
-- Auf `desktop-2.dunkel.png` liegt der Schatten nur rechts und unten, oben und links fehlt er. Dort lag Text der Konsole
-  hinter dem Fenster, nicht das Streifenfenster.
+- Round corners and the same gray square line around the window. Without a striped window behind it and without a
+  shadow (first screenshot).
+- On `desktop-2.dunkel.png` the shadow is only on the right and bottom; it is missing at the top and left. There,
+  console text lay behind the window, not the striped window.
 
-## 2 Klick durch den Schatten
+## 2 Click through the shadow
 
-**Hell und dunkel: bestanden.** Ein Klick in den Schatten aktiviert das Fenster dahinter. Die Gegenprobe (2 pt innerhalb
-des Rands) aktiviert das NewGUI-Fenster. Im Hellen greift die Gegenprobe schon auf der grauen Randlinie, also etwas
-außerhalb der Fensterfläche. Screenshots: `desktop-2.dunkel.png`; für hell gibt es keinen eigenen Screenshot
-(`desktop-1c.hell.png` zeigt den Schatten).
+**Light and dark: passed.** A click into the shadow activates the window behind. The cross-check (2 pt inside the
+edge) activates the NewGUI window. In light, the cross-check already takes effect on the gray border line, i.e.
+slightly outside the window surface. Screenshots: `desktop-2.dunkel.png`; for light there is no separate screenshot
+(`desktop-1c.hell.png` shows the shadow).
 
-## 3 Menü
+## 3 Menu
 
-**Hell und dunkel: bestanden, eingeschränkt.** `desktop-1d.hell.png`, `desktop-3.dunkel.png`.
+**Light and dark: passed, with limitations.** `desktop-1d.hell.png`, `desktop-3.dunkel.png`.
 
-- Das Fenster hat kein eigenes Menü. Das Menü kommt aus macOS' Menüleiste oben am Bildschirm („Text“: Normal, Fett,
-  Groß, Rot).
-- Es hat runde Ecken und einen Schatten, ist durchscheinend, und die Einträge reagieren auf die Maus und lassen sich
-  auslösen.
-- Im Dunkelmodus bleibt das Menü hell, weil macOS' Menüleiste dem Systemdesign folgt und nicht `NGUI_COLOR_SCHEME`.
-- Die Prüfung der Hover-Kanten gegen eine Schattenverschiebung bei NewGUIs eigenem Menü ist **nicht prüfbar** (kein Menü
-  im Fenster).
+- The window has no menu of its own. The menu comes from macOS's menu bar at the top of the screen ("Text": „Normal“
+  (Plain), „Fett“ (Bold), „Groß“ (Large), „Rot“ (Red)).
+- It has round corners and a shadow, is translucent, and the items react to the mouse and can be triggered.
+- In Dark Mode the menu stays light because macOS's menu bar follows the system appearance, not `NGUI_COLOR_SCHEME`.
+- Checking the hover edges against a shadow offset in NewGUI's own menu is **not checkable** (no menu in the
+  window).
 
-## 4 Overlay-Scrollbalken
+## 4 Overlay scroll bar
 
-- **Hell: bestanden.** `desktop-4.hell.png` (Maus über dem Balken). Der Balken erscheint beim Scrollen, blendet nach etwa
-  1 s aus und wird breiter, wenn die Maus darauf steht. Die Spur ist kaum zu sehen, weil der Listenhintergrund ebenfalls
-  grau ist. `mouse-over-scrollbar-track.png` zeigt einen Ausschnitt mit breitem Balken und heller Spur bei
-  Mausberührung (vom Benutzer ergänzt).
-- **Dunkel: bestanden.** `desktop-4.dunkel.png`. Balken und Spur sind sichtbar.
+- **Light: passed.** `desktop-4.hell.png` (mouse over the bar). The bar appears when scrolling, fades out after about
+  1 s, and widens when the mouse is on it. The track is barely visible because the list background is also gray.
+  `mouse-over-scrollbar-track.png` shows a detail with a wide bar and a light track on mouse contact (added by the
+  user).
+- **Dark: passed.** `desktop-4.dunkel.png`. Bar and track are visible.
 
-## 5 Listen
+## 5 Lists
 
-**Hell und dunkel: bestanden.** `desktop-5.hell.png`, `desktop-5.dunkel.png`.
+**Light and dark: passed.** `desktop-5.hell.png`, `desktop-5.dunkel.png`.
 
-- Links ist „Interface Kit“ eingerückt, rund und grau, rechts ist die Zeile über die ganze Breite blau und eckig.
-- Der Chevron zeigt nach rechts (zu) beziehungsweise nach unten (auf) und klappt auf und zu.
-- Bei inaktivem Fenster sind beide Auswahlen grau (`desktop-5.dunkel.png` zeigt diesen Zustand). Beim Zurückklicken
-  wird die Auswahl der Liste mit Fokus wieder blau (Beobachtung des Benutzers, nicht als Screenshot belegt).
+- On the left "Interface Kit" is inset, round, and gray; on the right the row is blue across the full width and
+  square.
+- The chevron points right (collapsed) or down (expanded) and expands and collapses.
+- With an inactive window both selections are gray (`desktop-5.dunkel.png` shows this state). When clicking back, the
+  selection of the list with focus turns blue again (the user's observation, not documented by a screenshot).
 
-## 6 Spaltenköpfe
+## 6 Column headers
 
-**Hell und dunkel: bestanden.** `desktop-6.hell.png`, `desktop-6.dunkel.png`.
+**Light and dark: passed.** `desktop-6.hell.png`, `desktop-6.dunkel.png`.
 
-- Die Kopfleiste ist schlicht, mit kurzen Trennlinien und einer Linie darunter. „Name“ ist fett, rechts steht ein
-  Winkel nach oben.
-- Klick auf „Name“ und „Size“ wechselt Winkel, Fettschrift und Reihenfolge wie erwartet. Gedrückt gehaltener Kopf und
-  Spaltenziehen verhalten sich wie erwartet (die Abdunklung ist ungemessen).
-- Die ausgewählte Zeile ist über die ganze Breite blau, eckig, mit weißem Text.
+- The header bar is plain, with short separators and a line below. "Name" is bold, with a caret pointing up on the
+  right.
+- A click on "Name" and "Size" switches caret, bold type, and order as expected. A header held pressed and column
+  dragging behave as expected (the darkening is unmeasured).
+- The selected row is blue across the full width, square, with white text.
 
-## 7 Sonst Auffälliges
+## 7 Anything else noticeable
 
-- **Dunkel, Zeichenfehler:** Der senkrechte Trenner zwischen den Spalten der Seite „Bedienelemente“ ist weiß
-  (`desktop-1.dunkel.png`, `desktop-4.dunkel.png`), ebenso in „Listen“ (`desktop-5.dunkel.png`). Hinter dem
-  Fortschrittsbalken liegt eine weiße Fläche.
-- **Schrift:** Auf der Seite „Notizen“ zeigt der Text Kästchen statt der arabischen und asiatischen Zeichen
-  (`desktop-2-hell-notizen.png`): Systemfonts greifen nicht.
-- **Textfeld, Unterlängen** (vom Benutzer nachgetragen): Im Feld „Name“ ist die Unterlänge des „g“ von „Otto Gugenheim“
-  abgeschnitten (`desktop-1b.hell.png`). Die Text-View war für die Zeile von Noto Sans zu niedrig; behoben, siehe
-  `mac-look-masse.md` (Textfeld).
-- **Tabelle „Dateien“:** Die Spalte „Geändert“ ist rechts abgeschnitten („Mo. 24 Nov. 202“, siehe
+- **Dark, drawing error:** The vertical divider between the columns of the page „Bedienelemente“ (Panels) is white
+  (`desktop-1.dunkel.png`, `desktop-4.dunkel.png`), likewise in „Listen“ (`desktop-5.dunkel.png`). Behind the
+  progress bar lies a white area.
+- **Font:** On the page „Notizen“ (Notes) the text shows boxes instead of the Arabic and Asian characters
+  (`desktop-2-hell-notizen.png`): system fonts do not take effect.
+- **Text field, descenders** (added later by the user): In the field "Name", the descender of the "g" in "Otto
+  Gugenheim" is cut off (`desktop-1b.hell.png`). The text view was too short for the line of Noto Sans; fixed, see
+  `mac-look-measurements.md` (text field).
+- **Table „Dateien“ (Files):** The column „Geändert“ is cut off on the right („Mo. 24 Nov. 202“, see
   `desktop-6.hell.png`).
-- **Abweichende Dateinamen:** `desktop-1-hell.png` und `desktop-2-hell-notizen.png` folgen nicht dem Schema
+- **Deviating file names:** `desktop-1-hell.png` and `desktop-2-hell-notizen.png` do not follow the scheme
   `desktop-<punkt>.<hell|dunkel>.png`.
-- Nicht getestet: Verschieben und Vergrößern des Fensters.
+- Not tested: moving and resizing the window.

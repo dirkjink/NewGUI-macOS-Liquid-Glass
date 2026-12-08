@@ -13,8 +13,8 @@
 # While the repository is private, the job "Provenance" stops: the SLSA
 # generator refuses to write the name of a private repository into the
 # public transparency log (Rekor) unless its input private-repository is
-# true. The repository is public (README.md, "Sichtbarkeit und Einstellungen
-# des Repositorys").
+# true. The repository is public (README.md, "Repository visibility and
+# settings").
 
 name: Release
 

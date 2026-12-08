@@ -8,7 +8,7 @@
 // The popup button (BMenuField) in the macOS style: DrawMenuFieldFrame() and
 // DrawMenuFieldBackground(), as recorded drawing commands and rendered by
 // Skia against the reference images of mac-reference/
-// (docs/mac-look-masse.md).
+// (docs/mac-look-measurements.md).
 
 
 #include <libmaclook/MacLook.hpp>

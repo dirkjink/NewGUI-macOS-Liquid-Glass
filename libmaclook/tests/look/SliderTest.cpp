@@ -7,7 +7,7 @@
 
 // The slider and the progress bar in the macOS style: DrawSliderBar(),
 // DrawSliderThumb(), SliderBarColor() and DrawStatusBar(), rendered by Skia
-// against the reference images of mac-reference/ (docs/mac-look-masse.md).
+// against the reference images of mac-reference/ (docs/mac-look-measurements.md).
 
 
 #include <libmaclook/MacLook.hpp>

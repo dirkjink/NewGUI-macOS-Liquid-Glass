@@ -77,7 +77,7 @@ printf '%s\n' \
 	"$newgui" \
 	"(the submodule external/NewGUI of this release). NewGUI's loader checks only" \
 	"NewGUI's version and the compiler; with another NewGUI commit, build the" \
-	"plugin from the sources instead (README.md, \"Benutzen\")." \
+	"plugin from the sources instead (README.md, \"Usage\")." \
 	> "$stage/README.txt"
 (cd "$stage" && find . -mindepth 1 -printf '%P\0') \
 	| (cd "$stage" && pack "$name-linux-x86_64" "$out/$name-linux-x86_64.tar.gz")

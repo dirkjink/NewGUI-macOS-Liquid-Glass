@@ -6,9 +6,9 @@
 #
 # Every run keeps the site as the artifact "github-pages". It is deployed to
 # GitHub Pages only from "main" and only while the repository is public:
-# Pages of a private repository need a paid plan (README.md, "Sichtbarkeit
-# und Einstellungen des Repositorys"). Pull requests build the site without deploying it, so a
-# change that breaks the docs (a failing --strict build, a Doxygen warning)
+# Pages of a private repository need a paid plan (README.md, "Repository
+# visibility and settings"). Pull requests build the site without deploying
+# it, so a change that breaks the docs (a failing --strict build, a Doxygen warning)
 # shows up before the merge.
 
 name: Docs
@@ -125,7 +125,7 @@ jobs:
       # A README.md becomes the index page of its folder.
       - name: Assert the generated pages made it into the site
         run: |
-          for page in tests/test-evidence project project/SECURITY project/libmaclook/tests project/tools/mac-reference mac-look-masse; do
+          for page in tests/test-evidence project project/SECURITY project/libmaclook/tests project/tools/mac-reference mac-look-measurements; do
             test -f "site/$page/index.html" || { echo "::error::missing page: $page"; exit 1; }
           done
 

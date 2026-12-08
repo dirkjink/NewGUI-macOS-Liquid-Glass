@@ -1,15 +1,15 @@
-## Was
+## What
 
-<!-- Was ändert dieser PR? -->
+<!-- What does this PR change? -->
 
-## Warum
+## Why
 
-<!-- Warum ist die Änderung nötig? Issue verlinken, falls vorhanden: Fixes #... -->
+<!-- Why is the change needed? Link the issue, if there is one: Fixes #... -->
 
-## Checkliste
+## Checklist
 
-- [ ] `cmake --workflow --preset ci` läuft lokal durch (Bauen und Tests, Warnungen als Fehler)
-- [ ] `cmake --build --preset asan` und `ctest --preset asan` laufen durch
-- [ ] Verhaltensänderungen sind durch Tests abgedeckt, geänderte Controls durch Referenzbilder
-- [ ] Neue Maße stehen in `docs/mac-look-masse.md`, mit ihrer Quelle
-- [ ] README ist angepasst, wo nötig
+- [ ] `cmake --workflow --preset ci` passes locally (build and tests, warnings as errors)
+- [ ] `cmake --build --preset asan` and `ctest --preset asan` pass
+- [ ] Behavior changes are covered by tests, changed controls by reference images
+- [ ] New measurements are in `docs/mac-look-measurements.md`, with their source
+- [ ] README is updated where needed

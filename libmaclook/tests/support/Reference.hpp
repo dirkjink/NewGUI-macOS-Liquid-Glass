@@ -6,7 +6,7 @@
 #pragma once
 
 
-// The reference images of macOS (mac-reference/, docs/mac-look-masse.md) for
+// The reference images of macOS (mac-reference/, docs/mac-look-measurements.md) for
 // the tests of the controls: reading one, finding the control in it, and
 // comparing a rendering with it.
 

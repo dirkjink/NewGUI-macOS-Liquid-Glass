@@ -335,7 +335,7 @@ let items: [Item] = [
 	Item(name: "colorwell-default") { colorWell(.default) },
 	Item(name: "colorwell-minimal") { colorWell(.minimal) },
 	Item(name: "colorwell-expanded") { colorWell(.expanded) },
-	// states the look draws by estimate (docs/mac-look-masse.md, "Farbfeld")
+	// states the look draws by estimate (docs/mac-look-measurements.md, "Color well")
 	Item(name: "colorwell-default-disabled") {
 		let w = colorWell(.default)
 		w.isEnabled = false
@@ -355,7 +355,7 @@ let items: [Item] = [
 	Item(name: "colorwell-minimal-active", active: true) { colorWell(.minimal) },
 	Item(name: "colorwell-expanded-active", active: true) { colorWell(.expanded) },
 	Item(name: "colorwell-default-focused", focusControl: true) { colorWell(.default) },
-	// the default button pressed and the focus ring (docs/mac-look-masse.md)
+	// the default button pressed and the focus ring (docs/mac-look-measurements.md)
 	Item(name: "button-default-pressed") {
 		let b = button("Default")
 		b.keyEquivalent = "\r"
@@ -368,7 +368,7 @@ let items: [Item] = [
 		t.frame.size = NSSize(width: 140, height: 22)
 		return t
 	},
-	// states not measured yet (docs/mac-look-masse.md, "Weiter offen"): check
+	// states not measured yet (docs/mac-look-measurements.md, "Still open"): check
 	// box and radio button pressed (the mouse held down on them), the popup
 	// button disabled, an inset table with two adjacent rows selected
 	Item(name: "checkbox-on-pressed", pressAt: NSPoint(x: 0.5, y: 0.5)) { checkbox(.on) },

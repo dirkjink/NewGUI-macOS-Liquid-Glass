@@ -21,7 +21,7 @@ namespace maclook {
 namespace {
 
 
-// A role and its color in light and dark mode (docs/mac-look-masse.md,
+// A role and its color in light and dark mode (docs/mac-look-measurements.md,
 // section 3 and 4). Text colors with opacity are given as they look on
 // the window's background, since Haiku's drawing code takes palette colors
 // as opaque.

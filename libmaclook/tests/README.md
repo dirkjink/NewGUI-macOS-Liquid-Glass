@@ -1,51 +1,51 @@
-# Die Tests des macOS-Looks
+# The tests of the macOS look
 
-Funktionstests über die öffentliche Schnittstelle, das Plugin und NewGUIs Test-Kit
-(`ngui::testkit_main`), gerendert mit Skia, zum Vergleich auch mit Blend2D (vcpkg-Feature
-`tests`). Ein Testprogramm je Gruppe (`libmaclook-tests.<Gruppe>`): `look/` für den Look selbst,
-`blend2d/` für den Vergleich der Backends. Sie bauen im Workspace und für sich gegen ein
-installiertes NewGUI und einen installierten Look (`CMakeLists.txt`, Job „Standalone“).
+Functional tests through the public interface, the plugin and NewGUI's test kit
+(`ngui::testkit_main`), rendered with Skia, and for comparison with Blend2D as well (vcpkg feature
+`tests`). One test program per group (`libmaclook-tests.<group>`): `look/` for the look itself,
+`blend2d/` for the comparison of the backends. They build in the workspace and on their own against
+an installed NewGUI and an installed look (`CMakeLists.txt`, job "Standalone").
 
-| Datei | Inhalt |
+| File | Contents |
 |---|---|
-| `look/MacLookTest.cpp` | wer der Look ist, dass er sich registrieren und als Plugin laden lässt, und dass er zeichnet und misst, was noch nicht in macOS-Gestalt gezeichnet wird, wie NewGUIs flacher Look |
-| `blend2d/CrossBackendTest.cpp` | der Look auf NewGUIs beiden Backends: jede Zeichenmethode in jedem Zustand, auch NewGUIs Erweiterungen (Switch, Stepper, Farbfeld, Listenzeilen, Menüschatten …), und der Fensterrahmen, hell und dunkel, mit Skalierung 1 und 2, mit Skia und Blend2D gerendert; beide müssen gleich aussehen (`CompareRasterizers()`) |
-| `look/AccentTest.cpp` | die Controls in der Akzentfarbe des Systems: Default-Button, Checkbox und Radio-Button an, gedrückt und deaktiviert, Fokusring, mit Skia gerendert |
-| `look/ButtonTest.cpp` | der Push-Button: Rahmen, Fläche, Fokusring, Beschriftung des Default-Buttons; mit Skia gegen die Referenzbilder in `mac-reference/` und gegen seinen Snapshot |
-| `look/WindowFrameTest.cpp` | der Fensterrahmen (`MacWindowDecorator`): Geometrie mit Schatten und runden Ecken des Inhalts, Flags, schmale Fenster, Symbole unter der Maus; mit Skia gegen `window-plain-*.2x.png` und gegen seinen Snapshot; ein Fenster im macOS-Look auf NewGUIs Headless-Plattform |
-| `look/CheckBoxTest.cpp` | Checkbox und Radio-Button: Kästchen, Markierung je Wert, Fokusring; mit Skia gegen die Referenzbilder und gegen ihren Snapshot |
-| `look/PaletteTest.cpp` | die Systemfarben (`MacPalette()`): gemessene Rollen hell und dunkel, die Akzentfarbe, der Look bringt sie der Anwendung |
-| `look/SliderTest.cpp` | Slider und Fortschrittsbalken: Füllung in der Akzentfarbe oder der Farbe der Anwendung, Teilstriche als Punkte, der Dreieck-Knopf als Knopf; mit Skia gegen `slider.*`, `slider-ticks.*` und `progress.*.2x.png` und gegen ihren Snapshot |
-| `look/BoxTest.cpp` | Gruppenbox und Trennlinie: Fläche, Linie, Ränder, Abstand des Inhalts; mit Skia gegen `box.*` und `separator.*.2x.png`; eine `BBox` mit Controls in einem Fenster im macOS-Look, die auf der Fläche liegen, und ihr Snapshot |
-| `look/TabTest.cpp` | die Tab-Leiste als Segmented Control und die Seiten darunter: Segmente mit geteiltem Pixel, gewähltes Segment, weiße Beschriftung nur am Tab; mit Skia gegen `tabs.*.2x.png`; eine `BTabView` in einem Fenster im macOS-Look als Snapshot |
-| `look/PopUpTest.cpp` | der Popup-Button (`BMenuField`): Rahmen mit Fokus, Fläche mit und ohne Doppelpfeil; mit Skia gegen `popup.*.2x.png` und gegen seinen Snapshot; der Pull-down-Button (`BButton` mit Menü) |
-| `look/TextFieldTest.cpp` | das Textfeld: Ring, Fokusring, Abstand der Text-View, ein `BTextControl` im Fenster; mit Skia gegen `textfield.*.2x.png` und gegen seinen Snapshot |
-| `look/ScrollBarTest.cpp` | der Scrollbalken: Schlitz, Knopf, keine Pfeile, Rahmen der Scroll-View; mit Skia gegen `scroller-*-legacy.*.1x.png`; über dem Inhalt ohne und unter der Maus, gegen Ausschnitte von `screenshots/overlay-scroller-idle.*.png` und `menu*.png`, Ausblenden; `BScrollBar` im Fenster in beiden Stilen als Snapshot |
-| `look/SwitchStepperTest.cpp` | Switch, Stepper und die Maße von Checkbox, Radio-Button und Slider-Knopf; mit Skia gegen `switch-*` und `stepper*.2x.png` (an, aus, gedrückt, deaktiviert) und gegen ihren Snapshot |
-| `look/ListTest.cpp` | die Zeilen von Listen nach Art der Liste und Fokus, ihre Höhe, Textlage und Textfarbe, der Chevron, die Spaltenköpfe; mit Skia gegen `outline-inset.*`, `table-inset-unfocused.*` und `table-columns.*.2x.png`, die Form der Auswahl gegen `screenshots/listen-fokus-tabelle.*.png`; Liste, Gliederung und Spaltenliste im Fenster als Snapshot |
-| `look/MenuTest.cpp` | das Menü: runde Ecken, Fläche mit Rand (Linie und Lichtkante), über macOS' Glas die Tönung und der Schatten nur neben dem Menü, gewählte Zeile, Schatten; mit Skia gegen `menu.*.2x.png`, Schatten und Rand gegen `screenshots/menu*.png`, und gegen seinen Snapshot |
-| `look/MetricsTest.cpp` | die Höhen von Button, Popup-Button, Textfeld und Tabs (`ControlHeight()`) und die Controls zusammen in einem Fenster im macOS-Look als Snapshot |
-| `support/Reference.hpp` | Lesen der Referenzbilder, das Control darin finden, eine Darstellung damit vergleichen |
-| `snapshots/` | die Referenzen der Snapshots (unten) |
-| `embedding/` | kein Testprogramm, sondern ein CMake-Projekt: eine Anwendung, die NewGUI selbst einbindet und das Paket `libmaclook` dazu; es prüft beim Konfigurieren, dass der Look NewGUIs Einstellungen der Anwendung unverändert lässt; `embedding/look-only/` dasselbe für eine Anwendung ohne eigenes NewGUI, die den Workspace einbindet und mit ihm NewGUI (CI-Job „Embedding“) |
+| `look/MacLookTest.cpp` | who the look is, that it can be registered and loaded as a plugin, and that it draws and measures what is not yet drawn in macOS form the way NewGUI's flat look does |
+| `blend2d/CrossBackendTest.cpp` | the look on both of NewGUI's backends: every drawing method in every state, NewGUI's extensions included (switch, stepper, color well, list rows, menu shadow …), and the window frame, light and dark, at scale 1 and 2, rendered with Skia and Blend2D; both must look the same (`CompareRasterizers()`) |
+| `look/AccentTest.cpp` | the controls in the system's accent color: default button, checkbox and radio button on, pressed and disabled, focus ring, rendered with Skia |
+| `look/ButtonTest.cpp` | the push button: frame, fill, focus ring, label of the default button; with Skia against the reference images in `mac-reference/` and against its snapshot |
+| `look/WindowFrameTest.cpp` | the window frame (`MacWindowDecorator`): geometry with shadow and the content's rounded corners, flags, narrow windows, buttons under the mouse pointer; with Skia against `window-plain-*.2x.png` and against its snapshot; a window in the macOS look on NewGUI's headless platform |
+| `look/CheckBoxTest.cpp` | checkbox and radio button: box, mark per value, focus ring; with Skia against the reference images and against their snapshot |
+| `look/PaletteTest.cpp` | the system colors (`MacPalette()`): measured roles light and dark, the accent color, the look brings them to the application |
+| `look/SliderTest.cpp` | slider and progress bar: fill in the accent color or the application's color, tick marks as dots, the triangle knob as a round knob; with Skia against `slider.*`, `slider-ticks.*` and `progress.*.2x.png` and against their snapshot |
+| `look/BoxTest.cpp` | group box and separator: fill, line, insets, spacing of the content; with Skia against `box.*` and `separator.*.2x.png`; a `BBox` with controls lying on its fill in a window in the macOS look, and its snapshot |
+| `look/TabTest.cpp` | the tab bar as a segmented control and the pages below it: segments with a shared pixel, selected segment, white label only on the tab; with Skia against `tabs.*.2x.png`; a `BTabView` in a window in the macOS look as a snapshot |
+| `look/PopUpTest.cpp` | the pop-up button (`BMenuField`): frame with focus, fill with and without the double arrow; with Skia against `popup.*.2x.png` and against its snapshot; the pull-down button (`BButton` with a menu) |
+| `look/TextFieldTest.cpp` | the text field: ring, focus ring, inset of the text view, a `BTextControl` in a window; with Skia against `textfield.*.2x.png` and against its snapshot |
+| `look/ScrollBarTest.cpp` | the scroll bar: track, knob, no arrows, frame of the scroll view; with Skia against `scroller-*-legacy.*.1x.png`; over the content, idle and under the mouse pointer, against crops of `screenshots/overlay-scroller-idle.*.png` and `menu*.png`, fading out; `BScrollBar` in a window in both styles as a snapshot |
+| `look/SwitchStepperTest.cpp` | switch, stepper and the measurements of checkbox, radio button and slider knob; with Skia against `switch-*` and `stepper*.2x.png` (on, off, pressed, disabled) and against their snapshot |
+| `look/ListTest.cpp` | the rows of lists by kind of list and focus, their height, text position and text color, the chevron, the column headers; with Skia against `outline-inset.*`, `table-inset-unfocused.*` and `table-columns.*.2x.png`, the shape of the selection against `screenshots/listen-fokus-tabelle.*.png`; list, outline and column list in a window as a snapshot |
+| `look/MenuTest.cpp` | the menu: rounded corners, fill with a border (line and highlight edge), over macOS's glass the tint and the shadow only beside the menu, selected row, shadow; with Skia against `menu.*.2x.png`, shadow and border against `screenshots/menu*.png`, and against its snapshot |
+| `look/MetricsTest.cpp` | the heights of button, pop-up button, text field and tabs (`ControlHeight()`) and the controls together in a window in the macOS look as a snapshot |
+| `support/Reference.hpp` | reading the reference images, finding the control in them, comparing a rendering with it |
+| `snapshots/` | the references of the snapshots (below) |
+| `embedding/` | not a test program but a CMake project: an application that embeds NewGUI itself and the package `libmaclook` with it; while configuring, it checks that the look leaves NewGUI's settings of the application unchanged; `embedding/look-only/` does the same for an application without a NewGUI of its own, which embeds the workspace and NewGUI with it (CI job "Embedding") |
 
-Ein Control in macOS-Gestalt bekommt eine eigene Testdatei, und seine Methoden kommen in
-`kMacStyle` in `look/MacLookTest.cpp`: Von da an vergleicht der Test sie nicht mehr mit dem flachen
-Look. Wo es ein Referenzbild gibt, prüft der Test die Pixel außerhalb der Beschriftung dagegen
-(die Beschriftung ist bei macOS SF, bei NewGUI eine andere Schrift).
+A control in macOS form gets a test file of its own, and its methods go into
+`kMacStyle` in `look/MacLookTest.cpp`: from then on the test no longer compares them with the flat
+look. Where there is a reference image, the test checks the pixels outside the label against it
+(macOS sets the label in SF, NewGUI in a different font).
 
-Snapshots vergleicht `EXPECT_IMAGE_SNAPSHOT` aus dem Test-Kit: Referenzen liegen unter
-`libmaclook/tests/snapshots/`, neue oder geänderte entstehen mit `--update-snapshots` beim Aufruf
-des Testprogramms (oder `NGUI_UPDATE_SNAPSHOTS=1 ctest --preset <Preset>`); ein fehlgeschlagener
-Vergleich legt seinen Bericht in `build/<Preset>/snapshot-report/`, in der CI als Artefakt
-`snapshot-report-<Job>`. Ein neuer Snapshot wird vor dem Einchecken angesehen.
+`EXPECT_IMAGE_SNAPSHOT` from the test kit compares snapshots: the references lie under
+`libmaclook/tests/snapshots/`; new or changed ones are written with `--update-snapshots` when the
+test program is run (or `NGUI_UPDATE_SNAPSHOTS=1 ctest --preset <preset>`); a failed comparison
+puts its report into `build/<preset>/snapshot-report/`, in CI into the artifact
+`snapshot-report-<job>`. A new snapshot is looked at before it is checked in.
 
-## Begründungsblock
+## Rationale block
 
-Jeder Test beginnt, wie in NewGUI, mit drei Kommentaren in genau dieser Reihenfolge:
-`What is tested:`, `Success criteria:`, `Why it matters:`. Ein Label darf über mehrere Zeilen
-gehen, ein viertes gibt es nicht. Folgen Given/When/Then-Kommentare, steht davor eine Zeile, die
-nur `//` enthält.
+As in NewGUI, every test begins with three comments in exactly this order:
+`What is tested:`, `Success criteria:`, `Why it matters:`. A label may span several lines; there
+is no fourth one. If Given/When/Then comments follow, a line containing only `//` comes before
+them.
 
 ```cpp
 TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
@@ -59,35 +59,34 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 }
 ```
 
-Aus den Blöcken und dem Testlauf erzeugt `.github/scripts/generate-test-catalog.py` die Seite
-**Test-Nachweis** der Doku-Site; der Build-Workflow prüft die Form der Blöcke bei jedem PR
-(`--check`). Die erzeugte Seite wird nicht eingecheckt.
+From the blocks and the test run, `.github/scripts/generate-test-catalog.py` generates the page
+**Test evidence** of the docs site; the Build workflow checks the form of the blocks in every PR
+(`--check`). The generated page is not checked in.
 
 ## Fuzzing
 
-Code, der Daten von außen verarbeitet, bekommt ein Fuzz-Ziel `<Name>.fuzz.cpp` neben dem Code,
-z. B. `libmaclook/libmaclook/MacControlLook.fuzz.cpp`, mit `MACLOOK_FUZZ_TARGET(Name) { … }` aus
-`libmaclook/fuzz/FuzzTarget.hpp` (aus NewGUI übernommen). Das Ziel heißt wie die Datei mit Pfad,
-`libmaclook.MacControlLook.fuzz`. Der
-Rumpf prüft seine Invarianten mit `MACLOOK_FUZZ_CHECK` und trägt denselben Begründungsblock wie
-ein Test. Beim Look sind das seine Zeichenmethoden: Views geben ihm ihre Grenzen, ihren Zustand
-und ihre Beschriftungen, wie sie sind. `MacControlLook.fuzz` liest seine Eingabe als Folge von Aufrufen: ein
-Byte wählt die Methode (sein oberstes Bit die dunkle Palette), die folgenden Bytes ihre Argumente;
-es erreicht alle Zeichenmethoden und Maße, die der Look überschreibt. Der Korpus hat je Methode
-eine Eingabe, hell und dunkel (`method-NN`, `method-NN-dark`). `MacWindowDecorator.fuzz` gibt dem Fensterrahmen
-einen Zustand (Fenster-Look, Flags, Größe, Fokus, Titel, gedrückter Button, Hover) und fragt ihn
-dann nach beliebigen Punkten. Ein Ziel läuft auf zwei Arten:
+Code that processes data from outside gets a fuzz target `<Name>.fuzz.cpp` next to the code,
+e.g. `libmaclook/libmaclook/MacControlLook.fuzz.cpp`, with `MACLOOK_FUZZ_TARGET(Name) { … }` from
+`libmaclook/fuzz/FuzzTarget.hpp` (taken from NewGUI). The target is named like the file with its
+path, `libmaclook.MacControlLook.fuzz`. The
+body checks its invariants with `MACLOOK_FUZZ_CHECK` and carries the same rationale block as a
+test. For the look, these are its drawing methods: views hand it their bounds, their state and
+their labels as they are. `MacControlLook.fuzz` reads its input as a sequence of calls: one
+byte picks the method (its top bit the dark palette), the following bytes its arguments; it
+reaches every drawing method and measurement the look overrides. The corpus has one input per
+method, light and dark (`method-NN`, `method-NN-dark`). `MacWindowDecorator.fuzz` gives the window
+frame a state (window look, flags, size, focus, title, pressed button, hover) and then asks it
+about arbitrary points. A target runs in two ways:
 
-- **Regression, in jedem Testlauf** und mit jedem Compiler als Test mit dem Namen des Ziels: mit
-  `libmaclook/fuzz/regression_main.cpp` gelinkt, spielt es die leere Eingabe und alle Dateien in
-  `libmaclook/fuzz/corpus/<Ziel>/` ab. Andere Eingaben, etwa die Funde eines Laufs, nimmt das
-  Programm als Argumente: `build/<Preset>/libmaclook/<Ziel> <Datei oder Verzeichnis>…`.
-- **Fuzzing, nachts** im Workflow `fuzz.yml`: libFuzzer mit AddressSanitizer und
-  UndefinedBehaviorSanitizer (Preset `fuzz`, nur Clang, `CC=clang CXX=clang++`), je Ziel ein
-  eigener Job, NewGUIs Code eingeschlossen; PRs, die die Ziele oder den Look ändern, fuzzen eine
-  Minute je Ziel. Lokal: `cmake --preset fuzz && cmake --build --preset fuzz`, dann
-  `build/fuzz/libmaclook/<Ziel> <Arbeitsverzeichnis> libmaclook/fuzz/corpus/<Ziel>`.
+- **Regression, in every test run** and with every compiler, as a test named after the target:
+  linked with `libmaclook/fuzz/regression_main.cpp`, it replays the empty input and all files in
+  `libmaclook/fuzz/corpus/<target>/`. The program takes other inputs, such as the findings of a
+  run, as arguments: `build/<preset>/libmaclook/<target> <file or directory>…`.
+- **Fuzzing, nightly** in the workflow `fuzz.yml`: libFuzzer with AddressSanitizer and
+  UndefinedBehaviorSanitizer (preset `fuzz`, Clang only, `CC=clang CXX=clang++`), one job per
+  target, NewGUI's code included; PRs that change the targets or the look fuzz for one minute per
+  target. Locally: `cmake --preset fuzz && cmake --build --preset fuzz`, then
+  `build/fuzz/libmaclook/<target> <working directory> libmaclook/fuzz/corpus/<target>`.
 
-Ein Fund (Artefakt `fuzz-finding-<Ziel>`) kommt nach `libmaclook/fuzz/corpus/<Ziel>/` und ist damit
-dauerhaft eine Regressionseingabe. Danach wird der Code korrigiert; liegt der Fehler in NewGUI,
-dort.
+A finding (artifact `fuzz-finding-<target>`) goes into `libmaclook/fuzz/corpus/<target>/` and is
+thereby a permanent regression input. Then the code is fixed; if the bug lies in NewGUI, there.

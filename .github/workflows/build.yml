@@ -1,4 +1,4 @@
-# Runs every check of README, "Bauen": the workflow preset "ci" with warnings
+# Runs every check of README, "Building": the workflow preset "ci" with warnings
 # as errors on Linux with the supported compilers (docs/TOOLSET.md), on
 # Windows (MSVC, "ci-msvc") and on macOS (Apple Clang), the presets "multi",
 # "shared", "asan" and "tidy", the standalone build against an installation,
@@ -228,7 +228,7 @@ jobs:
           path: build/ci/snapshot-report
           if-no-files-found: ignore
 
-  # The remaining presets of README, "Bauen", with the default compiler of
+  # The remaining presets of README, "Building", with the default compiler of
   # docs/TOOLSET.md (GCC 13), whose vcpkg packages they share with the job
   # "linux". "asan" runs all tests with AddressSanitizer and
   # UndefinedBehaviorSanitizer, NewGUI's code included (the flags of the
@@ -300,7 +300,7 @@ jobs:
           path: build/${{ matrix.preset }}/snapshot-report
           if-no-files-found: ignore
 
-  # The package on its own (README, "Benutzen"): NewGUI's package libngui from
+  # The package on its own (README, "Usage"): NewGUI's package libngui from
   # the submodule is installed first, with the test kit, Skia and Blend2D the
   # look's tests need; then libmaclook is built, tested and installed against
   # it, and its functional tests are built against both installations. Only
@@ -538,7 +538,7 @@ jobs:
         run: python3 .github/scripts/check-comment-references.py
 
   # The look as an application adds it: its package next to the
-  # application's own NewGUI (README, "Benutzen"), where the look must leave
+  # application's own NewGUI (README, "Usage"), where the look must leave
   # the application's NewGUI settings as they are (libmaclook/tests/embedding),
   # and the workspace alone, where it brings NewGUI and the application's
   # choices of its options must hold (libmaclook/tests/embedding/look-only);

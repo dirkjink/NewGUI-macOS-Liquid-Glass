@@ -6,7 +6,7 @@
 #pragma once
 
 
-// The colors of docs/mac-look-masse.md, light and dark, for the look and its
+// The colors of docs/mac-look-measurements.md, light and dark, for the look and its
 // window frame.
 
 
@@ -45,8 +45,8 @@ Hex(std::uint32_t rgb, float alpha = 1.0f)
 
 
 /*!	One of macOS's accent colors as macOS 26 reports it, and the tones it
-	derives from it (docs/mac-look-masse.md section 3, "Akzentfarbe des
-	Systems"; mac-reference/accent-colors.txt, measured on macOS 26.7.3 with
+	derives from it (docs/mac-look-measurements.md section 3, "System accent
+	color"; mac-reference/accent-colors.txt, measured on macOS 26.7.3 with
 	tools/mac-reference/AccentColors.swift, sRGB as NewGUI reads it). */
 struct SystemAccent {
 	Shade	accent;			/*!< NSColor.controlAccentColor, what NewGUI hands

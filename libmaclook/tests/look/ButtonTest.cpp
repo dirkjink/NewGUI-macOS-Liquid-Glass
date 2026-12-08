@@ -8,7 +8,7 @@
 // The push button in the macOS style: DrawButtonFrame(), DrawButtonBackground(),
 // the frame insets of FrameType::Button and the label of the default button,
 // as recorded drawing commands and rendered by Skia against the reference
-// images of mac-reference/ (docs/mac-look-masse.md).
+// images of mac-reference/ (docs/mac-look-measurements.md).
 
 
 #include <libmaclook/MacLook.hpp>
@@ -127,7 +127,7 @@ TEST(ButtonTest, TheFrameHoldsOnlyTheFocusRing)
 	//   focused, and focused but disabled.
 	// Success criteria: Nothing without the focus and when disabled; with the
 	//   focus of an enabled button a ring.
-	// Why it matters: A macOS button has no outline (docs/mac-look-masse.md,
+	// Why it matters: A macOS button has no outline (docs/mac-look-measurements.md,
 	//   section 2); the only thing around it is the keyboard focus, and a
 	//   disabled button cannot take the keyboard.
 	const auto look = maclook::CreateMacLook();
