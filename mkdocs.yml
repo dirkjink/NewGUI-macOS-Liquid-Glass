@@ -45,7 +45,7 @@ nav:
   - Project structure: project-structure.md
   - Measurements of the macOS look: mac-look-measurements.md
   - Desktop test of the macOS look: desktop-test-macos.md
-  - Tools: TOOLSET.md
+  - Toolset: TOOLSET.md
   - vcpkg: VCPKG.md
   # The README files and the security policy stay where GitHub and the
   # sources expect them; .github/scripts/generate-doc-pages.py copies them to

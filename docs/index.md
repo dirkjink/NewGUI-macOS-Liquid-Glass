@@ -12,7 +12,7 @@ it is structured and how to build it is described in [The macOS look](../README.
 - **Project structure:** how the workspace is organized and where new code goes, in brief.
 - **Measurements of the macOS look:** the measurements and colors of the native AppKit controls that the look
   follows.
-- **Tools** and **vcpkg:** the supported versions of the tools and how the look obtains its
+- **Toolset** and **vcpkg:** the supported and tested versions of the tools and how the look obtains its
   dependencies.
 - **Project documents:** the repository's README files and the
   [security policy](../SECURITY.md).
