@@ -1,0 +1,6 @@
+# The copies of NewGUI's tools (hey, replay) are outside the build and keep
+# NewGUI's formatting, as code from elsewhere does (CONVENTION.md of the
+# cmake-canonical template, section 1).
+---
+DisableFormat: true
+...
