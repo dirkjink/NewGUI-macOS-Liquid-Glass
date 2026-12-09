@@ -17,8 +17,7 @@ project(libmaclook-tests LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
     include(CTest)
-    list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
-    include(MacLookCompilerOptions)
+    include(../cmake/libmaclook-compiler-options.cmake)
 endif()
 # In-tree the aliases already exist; standalone they come from the package.
 if(NOT TARGET maclook::maclook)
@@ -65,29 +64,29 @@ endfunction()
 # in the macOS style against the reference images and its snapshots.
 libmaclook_tests_add(look
     SOURCES
-        look/AccentTest.cpp
-        look/BoxTest.cpp
-        look/ButtonTest.cpp
-        look/CheckBoxTest.cpp
-        look/ColorWellTest.cpp
-        look/ListTest.cpp
-        look/MacLookTest.cpp
-        look/MenuTest.cpp
-        look/MetricsTest.cpp
-        look/PaletteTest.cpp
-        look/PopUpTest.cpp
-        look/ScrollBarTest.cpp
-        look/SliderTest.cpp
-        look/SwitchStepperTest.cpp
-        look/TabTest.cpp
-        look/TextFieldTest.cpp
-        look/WindowFrameTest.cpp
-        support/Reference.hpp)
+        look/accent_test.cpp
+        look/box_test.cpp
+        look/button_test.cpp
+        look/check_box_test.cpp
+        look/color_well_test.cpp
+        look/list_test.cpp
+        look/mac_look_test.cpp
+        look/menu_test.cpp
+        look/metrics_test.cpp
+        look/palette_test.cpp
+        look/pop_up_test.cpp
+        look/scroll_bar_test.cpp
+        look/slider_test.cpp
+        look/switch_stepper_test.cpp
+        look/tab_test.cpp
+        look/text_field_test.cpp
+        look/window_frame_test.cpp
+        support/reference.hpp)
 
 # The look on NewGUI's second backend: every drawing method rendered with
 # Skia and with Blend2D.
 libmaclook_tests_add(blend2d
     SOURCES
-        blend2d/CrossBackendTest.cpp
+        blend2d/cross_backend_test.cpp
     LIBRARIES
         ngui::blend2d)

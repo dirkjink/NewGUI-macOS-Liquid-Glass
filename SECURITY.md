@@ -45,9 +45,9 @@ Measures already in place:
   rationale and an expiry date in `osv-scanner.toml`. The SBOM is attached to every run as an artifact.
   Dependabot proposes updates of the vcpkg baseline, the NewGUI submodule, the SHA-pinned
   actions, and the Python packages of the docs.
-- **The drawing methods and the window frame are fuzzed.** The fuzz target `libmaclook.MacControlLook.fuzz` calls
+- **The drawing methods and the window frame are fuzzed.** The fuzz target `libmaclook.mac_control_look.fuzz` calls
   the drawing methods in any order with arbitrary rectangles, states, colors, and
-  labels; `libmaclook.MacWindowDecorator.fuzz` gives the window frame an arbitrary state (size, title,
+  labels; `libmaclook.mac_window_decorator.fuzz` gives the window frame an arbitrary state (size, title,
   flags, buttons) and checks its geometry (`libmaclook/libmaclook/*.fuzz.cpp`, `libmaclook/tests/README.md`). The workflow Fuzz
   examines both every night with AddressSanitizer and
   UndefinedBehaviorSanitizer, NewGUI's code included; every test run replays the

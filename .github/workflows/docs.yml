@@ -151,7 +151,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    # One deployment at a time, and a running one is never cancelled.
+    # One deployment at a time, and a running one is never canceled.
     concurrency:
       group: pages
       cancel-in-progress: false

@@ -43,10 +43,10 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
   implementation" with the "Not measured" places).
 - `tools/mac-reference/README.md`, `MacReference.swift` (controls), `MacReferenceWindow.swift` (scroll bars, menu),
   `demo.sh` (demo window for screenshots), `analyze.py`.
-- Existing reference comparisons as a model: `libmaclook/tests/look/SwitchStepperTest.cpp`,
-  `libmaclook/tests/look/MenuTest.cpp`, `libmaclook/tests/look/ScrollBarTest.cpp` (`OverOtherContentOnlyTheThumbShows`),
-  helpers in `libmaclook/tests/support/Reference.hpp`.
-- The look: `libmaclook/libmaclook/MacControlLook.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
+- Existing reference comparisons as a model: `libmaclook/tests/look/switch_stepper_test.cpp`,
+  `libmaclook/tests/look/menu_test.cpp`, `libmaclook/tests/look/scroll_bar_test.cpp` (`OverOtherContentOnlyTheThumbShows`),
+  helpers in `libmaclook/tests/support/reference.hpp`.
+- The look: `libmaclook/libmaclook/mac_control_look.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
   `DrawMenuBackground()`).
 - `external/NewGUI` is a submodule (the toolkit). **Do not change it.** If the look needs something there, describe it
   in the PR and stop.
@@ -84,11 +84,11 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
 6. **One reference comparison per state** in the existing test files, following the pattern of the existing ones:
    - Skia, scale 2 (overlay scroll bar: 1).
    - `Compare(..., 6, region)`.
-   - **Set the threshold:** first measure with `AtLeast(101)`, then put the threshold below the measured value; put the
+   - **Set the threshold:** first measure with `at_least(101)`, then put the threshold below the measured value; put the
      measured value and the reason for the remainder in the comment "Success criteria".
    - Every test has the blocks "What is tested / Success criteria / Why it matters".
 7. **Adjust the look only where the measurement deviates.**
-   - New constants at the top of `MacControlLook.cpp`, with a comment on the source (image file, value).
+   - New constants at the top of `mac_control_look.cpp`, with a comment on the source (image file, value).
    - Goal: the same match as with the existing comparisons, at least about 90 %.
 8. **Snapshots** (`libmaclook/tests/snapshots/`):
    - Renew only if the look changes visibly: `--snapshot-dir=libmaclook/tests/snapshots --update-snapshots`.
@@ -103,8 +103,9 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
 - **Branch and PR:**
   - Work on a branch of its own from `main`, e.g. `look/measured-states`; PR against `main`.
   - Stage files one by one, no `git add -A` or `git add .`: local notes are not meant to come along.
-- **Language and style:** commit messages and PR text in German, code comments in English, in the style of the file
-  (tabs, Haiku style).
+- **Language and style:** commit messages and PR text in German, code comments in English. Swift in the style of
+  the file (tabs); C++ after the cmake-canonical template's `CONVENTION.md`, formatted with `clang-format`
+  (`.clang-format`) and free of clang-tidy findings (preset `tidy`).
 - **Warning-free build:** fix warnings, do not suppress them.
 - **No private AppKit API.**
 - **Limits:** no changes to `external/NewGUI`, `vcpkg.json` or the workflows.

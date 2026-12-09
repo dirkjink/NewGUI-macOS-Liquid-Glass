@@ -1,18 +1,24 @@
-/*!
-	\mainpage macOS look for NewGUI – code reference
+/// \mainpage libmaclook API reference
+///
+/// A look for the toolkit
+/// <a href="https://github.com/dirkjink/NewGUI">NewGUI</a> that draws the
+/// controls like macOS 26 (Liquid Glass): maclook::create_mac_look(),
+/// maclook::register_mac_look() and maclook::mac_palette(), for applications
+/// that link the library `maclook::maclook`. The look plugin
+/// `ngui-look-mac-liquid-glass` offers the same look to
+/// ngui::LookRegistry::LoadPlugin() and has no API of its own.
+///
+/// Include the headers with the package prefix, as listed on each file's
+/// page: `#include <libmaclook/mac_look.hpp>`. In CMake:
+///
+/// \code{.cmake}
+/// find_package(libmaclook 0.1 CONFIG REQUIRED)
+/// target_link_libraries(app PRIVATE maclook::maclook)
+/// \endcode
+///
+/// What is not yet drawn in macOS form is drawn by NewGUI's flat look; its
+/// documentation is in NewGUI's code reference. The layout, the conventions
+/// and the test evidence are on the <a href="../../">documentation site</a>.
 
-	A look for the toolkit
-	<a href="https://github.com/dirkjink/NewGUI">NewGUI</a> that draws the
-	controls like macOS 26 (Liquid Glass). This reference covers all of its
-	code:
-
-	- <b>libmaclook/MacLook.hpp</b>: maclook::CreateMacLook(),
-	  maclook::RegisterMacLook() and maclook::MacPalette(), for applications
-	  that link the library <code>maclook::maclook</code>, and
-	  <b>libmaclook/Version.hpp</b>, the version of the look;
-	- <b>libmaclook/</b>: the look (maclook::MacControlLook), the window frame
-	  and the look plugin <code>ngui-look-mac-liquid-glass</code>.
-
-	What is not yet drawn in macOS form is drawn by NewGUI's flat look; its
-	documentation is in NewGUI's code reference.
-*/
+/// \namespace maclook
+/// \brief Everything libmaclook declares.

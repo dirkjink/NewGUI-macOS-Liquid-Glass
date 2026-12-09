@@ -6,11 +6,11 @@ configures, builds, tests and passes every check with that version. The
 December 2026: locally on Ubuntu 24.04.5 LTS, and in CI on the GitHub runner
 images named under [Platforms](#platforms) (`.github/workflows/build.yml`).
 A lower bound is given with the reason a test showed for it, or with where it
-comes from when it was not tested here. NewGUI's rules on language and
-compilers apply to the code
-([`CONVENTIONS.md`](https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md),
-section 1); the look builds NewGUI along with it, so NewGUI's lower bounds are
-the look's as well.
+comes from when it was not tested here. The rules on language and compilers
+of the cmake-canonical template apply to the code
+([`CONVENTION.md`](https://github.com/dirkjink/cmake-canonical/blob/main/CONVENTION.md), section 2); the look
+builds NewGUI along with it, so NewGUI's lower bounds are the look's as well:
+NewGUI's public headers need C++23 (`std::expected`).
 
 ## Build tools
 
@@ -59,15 +59,16 @@ Ubuntu, the tested platform ([Platforms](#platforms)), ships both.
 
 | Tool | Supported | Tested | Lower bound because |
 | --- | --- | --- | --- |
-| clang-tidy | 20 | 20.1.2 (locally and CI, preset `tidy`); no findings | The version with which the look has no findings; the configuration is NewGUI's (`.clang-tidy`); others were not tested |
+| clang-format | 20 | 20.1.2 (locally and CI, job "Format, spelling and submodules"); no changes | The version CI checks with; the template supports 15 or newer (14 does not know `InsertBraces`), not re-tested here |
+| clang-tidy | 20 | 20.1.2 (locally and CI, preset `tidy`); no findings | The version with which the look has no findings; the configuration is the template's (`.clang-tidy`); others were not tested |
 | codespell | 2.3 or newer | 2.4.3 (locally and CI, pinned in `.github/requirements.txt`) | 2.2.6 does not know the inline `codespell:ignore` comment (found in the cmake-canonical template) |
 | libFuzzer (preset `fuzz`) | Clang 20 | 20.1.2 (Ubuntu: `libclang-rt-20-dev`) | The version the Fuzz workflow uses; GCC has no libFuzzer, its test runs replay the corpus instead |
 | Python (scripts in `.github/scripts`) | 3.12 | 3.12.3 (locally and CI) | The version of Ubuntu 24.04; older versions were not tested |
 
-Formatting is not done with clang-format: as in NewGUI, it cannot produce the
-tabular class declarations of Haiku's style (NewGUI's `CONVENTIONS.md`,
-section 4.5). `.github/scripts/check-editorconfig.py` checks column count and
-whitespace instead.
+Formatting is clang-format's (`.clang-format`, the template's); CI fails on
+any difference. The copies of NewGUI's tools in `tools/hey` and
+`tools/replay` keep NewGUI's formatting (`tools/.clang-format` turns it
+off).
 
 ## Documentation tools
 

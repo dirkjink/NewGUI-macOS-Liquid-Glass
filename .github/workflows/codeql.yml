@@ -16,7 +16,7 @@ on:
   pull_request:
     branches: [main]
     # Documentation only, as the job "Changes" of build.yml classifies it:
-    # nothing to analyse.
+    # nothing to analyze.
     paths-ignore:
       - "**.md"
       - mkdocs.yml
@@ -73,8 +73,8 @@ jobs:
           cache-key: gcc-13
 
       # Configured before CodeQL starts tracing: vcpkg's packages are not
-      # ours to analyse. The look as it ships, without the tests.
-      - name: Configure (dependencies, not analysed)
+      # ours to analyze. The look as it ships, without the tests.
+      - name: Configure (dependencies, not analyzed)
         if: matrix.build-mode == 'manual'
         run: cmake --preset package
 

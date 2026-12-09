@@ -829,7 +829,7 @@ as expected (the darkening is unmeasured), row selection blue, square, with whit
 - Moving at the title bar: without artifacts (confirmed in light; not explicitly reported in dark).
 - Resizing at the bottom right corner: the window can **not** be resized. The green traffic-light button enlarges
   only in height, not in width. Possible cause (not checked, not changed): the resize area in the look is only 3 pt
-  (`libmaclook/libmaclook/MacWindowDecorator.cpp`, `kResizeCorner`).
+  (`libmaclook/libmaclook/mac_window_decorator.cpp`, `kResizeCorner`).
 
 ### 9 Anything else noticeable
 

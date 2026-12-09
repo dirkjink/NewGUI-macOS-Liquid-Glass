@@ -1,12 +1,15 @@
 [codespell]
-# US English in code, comments and documents (NewGUI's CONVENTIONS.md,
-# section 1). Skipped: the analyses (docs/assessment/) are records, not
-# edited afterwards; mac-reference/ holds measurements, the fuzz corpus
+# The template's settings (CONVENTION.md of the cmake-canonical template,
+# Appendix D): US English in code, comments and documents, dot files
+# included. Skipped besides: the analyses (docs/assessment/) are records,
+# not edited afterwards; mac-reference/ holds measurements, the fuzz corpus
 # inputs, docs/project/ and docs/tests/ are generated.
-# Not misspellings: "AtLeast" in the test helpers (Match::AtLeast()),
-# "lightening" (making lighter), and the German labels the documents quote
-# from the user interface of a German-language Mac: the titles of the
-# controls and windows the reference programs (tools/mac-reference) and
-# NewGUI's examples show, and the names of macOS's settings.
+# Not misspellings: "lightening" (making lighter), and the German labels
+# the documents quote from the user interface of a German-language Mac: the
+# titles of the controls and windows the reference programs
+# (tools/mac-reference) and NewGUI's examples show, and the names of
+# macOS's settings.
+builtin = clear,rare,en-GB_to_en-US
+check-hidden = true
 skip = ./build,./site,./.git,./.cache,./.claude,./vcpkg_installed,./external,./docs/assessment,./docs/project,./docs/tests,./mac-reference,./libmaclook/fuzz/corpus,./libmaclook/tests/snapshots
-ignore-words-list = intoto,atleast,lightening,aktion,klick
+ignore-words-list = intoto,lightening,aktion,klick
