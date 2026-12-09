@@ -283,7 +283,8 @@ ctest --preset dev
 
 **CI:** The workflow `Build` builds and tests every change on Linux with GCC 13 and 14 and
 Clang 19 and 20, on Windows with MSVC 2022, and on macOS with Apple Clang (presets `ci` and
-`ci-msvc`), plus with the presets `multi`, `shared`, `asan`, and `tidy`, builds the package on its own
+`ci-msvc`; the macOS job is optional: it does not block a merge, because GitHub's macOS runners
+are often short), plus with the presets `multi`, `shared`, `asan`, and `tidy`, builds the package on its own
 against an installed NewGUI and its tests against the installation (job "Standalone"), checks
 the spelling (codespell) and the submodules, and checks that two builds at different
 paths are byte-identical and
