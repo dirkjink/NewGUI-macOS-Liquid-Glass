@@ -11,7 +11,7 @@ Next, the macOS look is to draw lists (NewGUI's `BListView`), outlines (`BOutlin
 (`BColumnListView`) and color selection (`BColorControl`). Reference images for them are missing. Create them on this
 Mac with the reference tool `tools/mac-reference/` and measure them.
 
-**Images and measurements only:** no changes to the look (`src/`), to the tests or to `external/NewGUI`. The
+**Images and measurements only:** no changes to the look and its tests (`libmaclook/`) or to `external/NewGUI`. The
 implementation follows in a PR of its own.
 
 ## Preparation
@@ -88,7 +88,7 @@ Light and dark, in points, with colors as hex:
 ## Rules
 
 - **No private AppKit API.**
-- **Limits:** no changes to `src/`, `tests/`, `external/NewGUI`, `vcpkg.json` or the workflows.
+- **Limits:** no changes to `libmaclook/` (the look and its tests), `external/NewGUI`, `vcpkg.json` or the workflows.
 - **Staging:** stage files one by one, no `git add -A` or `git add .`; do not check in built programs.
 - **Language:** commit message and PR text in German, comments in the Swift code in English, in the style of the file
   (tabs).

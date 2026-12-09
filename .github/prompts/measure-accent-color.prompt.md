@@ -83,6 +83,6 @@ The user sees only your messages, not this prompt. Therefore:
 
 ## Do not
 
-- Do not change `src/`, `include/`, `tests/` and `external/NewGUI`.
+- Do not change `libmaclook/` (the look, its public header and its tests) and `external/NewGUI`.
 - Change the script only if it does not run; then give the reason for the change in the PR.
 - Do not estimate or round any values that the script does not print.

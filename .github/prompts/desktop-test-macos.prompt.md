@@ -183,7 +183,7 @@ If `AppleKeyboardUIMode` had a different value before the run:
 
 ## Rules
 
-- **No changes** to `src/`, `external/NewGUI`, `tools/`, tests or workflows.
+- **No changes** to `libmaclook/` (the look and its tests), `external/NewGUI`, `tools/` or workflows.
 - **Staging:** stage files one by one, no `git add -A` or `git add .`.
 - **Language:** report in English (US); commit message and PR text in German.
 - **Do not guess:** What cannot be observed is "not checkable (reason)".
