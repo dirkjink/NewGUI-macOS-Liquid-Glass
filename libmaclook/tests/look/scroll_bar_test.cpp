@@ -211,8 +211,12 @@ class ScopedStyle {
     info.style = style;
     EXPECT_TRUE(SetScrollBarInfo(info).has_value());
   }
+  ScopedStyle(const ScopedStyle&) = delete;
+  ScopedStyle(ScopedStyle&&) = delete;
+  ~ScopedStyle() { EXPECT_TRUE(SetScrollBarInfo(saved_).has_value()); }
 
-  ~ScopedStyle() { (void)SetScrollBarInfo(saved_); }
+  ScopedStyle& operator=(const ScopedStyle&) = delete;
+  ScopedStyle& operator=(ScopedStyle&&) = delete;
 
  private:
   BScrollBarInfo saved_;
@@ -242,8 +246,8 @@ TEST(ScrollBarTest, MatchesItsSnapshot) {
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const auto add = [&](gfx::Rect frame, BOrientation orientation,
                          bool scrolls) {
-      auto* bar =
-          static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
+      auto* bar = dynamic_cast<BScrollBar*>(
+          window.AddChild(std::make_unique<BScrollBar>(
               gfx::Rect{.x0 = left + frame.x0,
                         .y0 = frame.y0,
                         .x1 = left + frame.x1,
@@ -426,8 +430,8 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot) {
     canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 130},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const auto add = [&](gfx::Rect frame, int how) {
-      auto* bar =
-          static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
+      auto* bar = dynamic_cast<BScrollBar*>(
+          window.AddChild(std::make_unique<BScrollBar>(
               gfx::Rect{.x0 = left + frame.x0,
                         .y0 = frame.y0,
                         .x1 = left + frame.x1,

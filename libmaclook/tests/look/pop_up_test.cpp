@@ -27,6 +27,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -227,13 +228,15 @@ TEST(PopUpTest, MatchesItsSnapshot) {
   //   snapshot pins the focus ring, the disabled arrow and the field
   //   without marker.
   const auto look = maclook::create_mac_look();
-  const struct {
+  struct PopUpRow {
     ControlStateFlags flags;
-    bool marker;
-  } states[] = {{.flags = {}, .marker = true},
-                {.flags = ControlState::Focused, .marker = true},
-                {.flags = ControlState::Disabled, .marker = true},
-                {.flags = {}, .marker = false}};
+    bool marker = false;
+  };
+  const auto states = std::to_array<PopUpRow>(
+      {{.flags = {}, .marker = true},
+       {.flags = ControlState::Focused, .marker = true},
+       {.flags = ControlState::Disabled, .marker = true},
+       {.flags = {}, .marker = false}});
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 130, .y1 = 4 * 36});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
@@ -251,9 +254,9 @@ TEST(PopUpTest, MatchesItsSnapshot) {
       const float top = static_cast<float>(row) * 36.0F;
       gfx::Rect rect{
           .x0 = left + 16, .y0 = top + 4, .x1 = left + 114, .y1 = top + 32};
-      look->DrawMenuFieldFrame(context, rect, base, base, states[row].flags);
-      look->DrawMenuFieldBackground(context, rect, base, states[row].marker,
-                                    states[row].flags);
+      look->DrawMenuFieldFrame(context, rect, base, base, states.at(row).flags);
+      look->DrawMenuFieldBackground(context, rect, base, states.at(row).marker,
+                                    states.at(row).flags);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

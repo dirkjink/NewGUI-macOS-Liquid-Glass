@@ -223,7 +223,7 @@ struct Panel {
         gfx::Rect{.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 150}, "panel",
         kFollowLeftTop, BViewFlag::WillDraw));
     view->SetViewUIColor(BColorWhich::PanelBackground);
-    box = static_cast<BBox*>(view->AddChild(std::make_unique<BBox>("box")));
+    box = dynamic_cast<BBox*>(view->AddChild(std::make_unique<BBox>("box")));
     box->SetLabel("Options");
     auto group = std::make_unique<BGroupView>(BOrientation::Vertical);
     check =

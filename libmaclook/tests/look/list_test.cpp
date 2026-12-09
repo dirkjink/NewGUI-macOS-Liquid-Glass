@@ -426,13 +426,12 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron) {
     ASSERT_TRUE(image.has_value()) << image.error().message;
     const Agreement agreement = compare(
         *image, *expected, 16, [&chevrons](std::int32_t x, std::int32_t y) {
-          for (const Chevron& chevron : chevrons) {
-            if (to_points(x) >= chevron.x - 9 && to_points(x) < chevron.x + 9 &&
-                to_points(y) >= chevron.y - 9 && to_points(y) < chevron.y + 9) {
-              return true;
-            }
-          }
-          return false;
+          return std::ranges::any_of(chevrons, [x, y](const Chevron& chevron) {
+            return to_points(x) >= chevron.x - 9 &&
+                   to_points(x) < chevron.x + 9 &&
+                   to_points(y) >= chevron.y - 9 &&
+                   to_points(y) < chevron.y + 9;
+          });
         });
     EXPECT_TRUE(agreement.at_least(94))
         << agreement.matching << " of " << agreement.compared;
@@ -497,13 +496,12 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches) {
         });
     const Agreement latches = compare(
         *image, *expected, 16, [&chevrons](std::int32_t x, std::int32_t y) {
-          for (const Chevron& chevron : chevrons) {
-            if (to_points(x) >= chevron.x - 9 && to_points(x) < chevron.x + 9 &&
-                to_points(y) >= chevron.y - 9 && to_points(y) < chevron.y + 9) {
-              return true;
-            }
-          }
-          return false;
+          return std::ranges::any_of(chevrons, [x, y](const Chevron& chevron) {
+            return to_points(x) >= chevron.x - 9 &&
+                   to_points(x) < chevron.x + 9 &&
+                   to_points(y) >= chevron.y - 9 &&
+                   to_points(y) < chevron.y + 9;
+          });
         });
     EXPECT_TRUE(background.at_least(99))
         << background.matching << " of " << background.compared;
@@ -829,6 +827,52 @@ class EdgeItem : public BStringItem {
 };
 
 // \a window in the macOS look.
+// The chevrons of "Eins" and "Zwei" in the outline lists of
+// screenshots/listen-fokus-tabelle.light.png (2x), up to 12 points from the
+// list's left edge, in their rows: of the pixels where either image has ink
+// (60 darker than the screenshot's background), how many have it in both.
+struct InkAgreement {
+  int either = 0;
+  int both = 0;
+};
+InkAgreement chevron_ink(const test::Image& drawn, const test::Image& shot) {
+  const test::Rgba8 background = shot.At(80, 4);
+  const auto ink = [&background](const test::Rgba8& pixel) {
+    return background.r + background.g + background.b -
+               (pixel.r + pixel.g + pixel.b) >
+           60;
+  };
+  InkAgreement agreement;
+  for (const std::int32_t top : {0, 144}) {
+    for (std::int32_t y = top; y < top + 48; y++) {
+      for (std::int32_t x = 0; x < 48; x++) {
+        const bool in_drawn = ink(drawn.At(x, y));
+        const bool in_shot = ink(shot.At(x, y));
+        agreement.either += in_drawn || in_shot ? 1 : 0;
+        agreement.both += in_drawn && in_shot ? 1 : 0;
+      }
+    }
+  }
+  return agreement;
+}
+
+// Where the ink of the text begins in \a row (48 pixels high) of the same
+// outline list, in points: right of the chevrons; -1 if the row has none.
+float ink_from(const test::Image& picture, std::int32_t row) {
+  const test::Rgba8 background = picture.At(350, (row * 48) + 4);
+  for (std::int32_t x = 46; x < 300; x++) {
+    for (std::int32_t y = (row * 48) + 8; y < row * 48 + 40; y++) {
+      const test::Rgba8 pixel = picture.At(x, y);
+      if (std::abs(pixel.r - background.r) + std::abs(pixel.g - background.g) +
+              std::abs(pixel.b - background.b) >
+          200) {
+        return static_cast<float>(x) / 2.0F;
+      }
+    }
+  }
+  return -1.0F;
+}
+
 void use_mac_look(BWindow& window) {
   static const bool registered =
       maclook::register_mac_look(LookRegistry::Default());
@@ -873,7 +917,7 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
 
     BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 200}, "outline");
     use_mac_look(window);
-    auto* outline = static_cast<BOutlineListView*>(
+    auto* outline = dynamic_cast<BOutlineListView*>(
         window.AddChild(std::make_unique<BOutlineListView>(
             gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 180, .y1 = 120}, "outline")));
     outline->SetSidebar(example.sidebar);
@@ -907,51 +951,16 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
                                            background_of(expected));
     ASSERT_TRUE(image.has_value()) << image.error().message;
 
-    // the chevrons of "Eins" and "Zwei", up to 12 points from the list's
-    // left edge, in their rows: of the pixels where either image has
-    // ink (60 darker than the background), those where both have
-    const test::Rgba8 background = expected.At(80, 4);
-    const auto ink = [&background](const test::Rgba8& pixel) {
-      return background.r + background.g + background.b -
-                 (pixel.r + pixel.g + pixel.b) >
-             60;
-    };
-    int either = 0;
-    int both = 0;
-    for (const std::int32_t top : {0, 144}) {
-      for (std::int32_t y = top; y < top + 48; y++) {
-        for (std::int32_t x = 0; x < 48; x++) {
-          const bool drawn = ink(image->At(x, y));
-          const bool shot = ink(expected.At(x, y));
-          either += drawn || shot ? 1 : 0;
-          both += drawn && shot ? 1 : 0;
-        }
-      }
-    }
+    const auto [either, both] = chevron_ink(*image, expected);
     EXPECT_GE(both * 100, either * 50) << both << " of " << either;
 
     // where the ink of the text begins in rows 0 ("Eins"), 2 ("Eins B"),
     // 3 ("Zwei") and 4 ("Drei"), right of the chevrons
-    const EdgeItem* const shown[] = {items[0], items[1], items[2], items[3],
-                                     items[5]};
-    const auto ink_from = [](const test::Image& picture, std::int32_t row) {
-      const test::Rgba8 background = picture.At(350, (row * 48) + 4);
-      for (std::int32_t x = 46; x < 300; x++) {
-        for (std::int32_t y = (row * 48) + 8; y < row * 48 + 40; y++) {
-          const test::Rgba8 pixel = picture.At(x, y);
-          if (std::abs(pixel.r - background.r) +
-                  std::abs(pixel.g - background.g) +
-                  std::abs(pixel.b - background.b) >
-              200) {
-            return static_cast<float>(x) / 2.0F;
-          }
-        }
-      }
-      return -1.0F;
-    };
+    const std::array<const EdgeItem*, 5> shown{items[0], items[1], items[2],
+                                               items[3], items[5]};
     for (const std::int32_t row : {0, 2, 3, 4}) {
       SCOPED_TRACE(row);
-      EXPECT_NEAR(shown[row]->left, ink_from(expected, row) - 1, 0.5F);
+      EXPECT_NEAR(shown.at(row)->left, ink_from(expected, row) - 1, 0.5F);
     }
   }
 }
@@ -970,7 +979,7 @@ TEST(ListTest, MatchesItsSnapshot) {
   BWindow window({.x0 = 0, .y0 = 0, .x1 = 640, .y1 = 200}, "lists");
   use_mac_look(window);
   BMessage activated(kWindowActivated);
-  (void)activated.AddBool("active", true);
+  EXPECT_TRUE(activated.AddBool("active", true));
   window.DispatchMessage(&activated, &window);
   const gfx::Caps caps;
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 640, .y1 = 200});
@@ -990,7 +999,7 @@ TEST(ListTest, MatchesItsSnapshot) {
     for (const bool focus : {false, true}) {
       const float x = left + (focus ? 110.0F : 10.0F);
       auto* list =
-          static_cast<BListView*>(window.AddChild(std::make_unique<BListView>(
+          dynamic_cast<BListView*>(window.AddChild(std::make_unique<BListView>(
               gfx::Rect{.x0 = x, .y0 = 10, .x1 = x + 100, .y1 = 90}, "list")));
       for (const char* name : {"Eins", "Zwei", "Drei", "Vier"}) {
         (void)list->AddItem(std::make_unique<BStringItem>(name));
@@ -1004,7 +1013,7 @@ TEST(ListTest, MatchesItsSnapshot) {
         list->MakeFocus(false);
       }
     }
-    auto* outline = static_cast<BOutlineListView*>(
+    auto* outline = dynamic_cast<BOutlineListView*>(
         window.AddChild(std::make_unique<BOutlineListView>(
             gfx::Rect{.x0 = left + 210, .y0 = 10, .x1 = left + 310, .y1 = 90},
             "outline")));
@@ -1021,7 +1030,7 @@ TEST(ListTest, MatchesItsSnapshot) {
     outline->MakeFocus(true);
     record(outline);
     outline->MakeFocus(false);
-    auto* columns = static_cast<BColumnListView*>(
+    auto* columns = dynamic_cast<BColumnListView*>(
         window.AddChild(std::make_unique<BColumnListView>(
             gfx::Rect{.x0 = left + 10, .y0 = 100, .x1 = left + 310, .y1 = 190},
             "columns", kFollowLeftTop, BViewFlag::Navigable)));

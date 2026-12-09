@@ -102,7 +102,7 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText) {
 
   BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "field");
   use_mac_look(window);
-  auto* field = static_cast<BTextControl*>(window.AddChild(
+  auto* field = dynamic_cast<BTextControl*>(window.AddChild(
       std::make_unique<BTextControl>("text", "", "Text", nullptr)));
   field->ResizeTo(200, field->PreferredSize().h);
   field->Layout(true);
@@ -132,27 +132,27 @@ class TallTextSystem final : public TextSystem {
   explicit TallTextSystem(FontHeight height) : height_(height) {}
 
   [[nodiscard]] float FontSize(FontRole role) const override {
-    return inner_.FontSize(role);
+    return inner_->FontSize(role);
   }
   [[nodiscard]] FontHeight Height(FontRole /*role*/) const override {
     return height_;
   }
   [[nodiscard]] float StringWidth(std::string_view text,
                                   FontRole role) const override {
-    return inner_.StringWidth(text, role);
+    return inner_->StringWidth(text, role);
   }
   [[nodiscard]] std::string Truncate(std::string_view text, float width,
                                      TruncationMode mode,
                                      FontRole role) const override {
-    return inner_.Truncate(text, width, mode, role);
+    return inner_->Truncate(text, width, mode, role);
   }
   [[nodiscard]] ShapedText Shape(std::string_view text,
                                  FontRole role) const override {
-    return inner_.Shape(text, role);
+    return inner_->Shape(text, role);
   }
 
  private:
-  const TextSystem& inner_ = TextSystem::Default();
+  const TextSystem* inner_ = &TextSystem::Default();
   FontHeight height_;
 };
 
@@ -191,7 +191,7 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField) {
     {
       BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "field");
       use_mac_look(window);
-      auto* field = static_cast<BTextControl*>(
+      auto* field = dynamic_cast<BTextControl*>(
           window.AddChild(std::make_unique<BTextControl>(
               "text", "", "Otto Gugenheim", nullptr)));
       field->ResizeTo(200, field->PreferredSize().h);
@@ -247,13 +247,13 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue) {
   BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "selection");
   use_mac_look(window);
   auto* view =
-      static_cast<BTextView*>(window.AddChild(std::make_unique<BTextView>(
+      dynamic_cast<BTextView*>(window.AddChild(std::make_unique<BTextView>(
           gfx::Rect{.x0 = 10, .y0 = 10, .x1 = 210, .y1 = 40}, "text",
           gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 30})));
   view->SetText("Hello");
   view->MakeFocus(true);
   BMessage activated(kWindowActivated);
-  (void)activated.AddBool("active", true);
+  EXPECT_TRUE(activated.AddBool("active", true));
   window.DispatchMessage(&activated, &window);
   view->Select(0, 5);
   const gfx::Caps caps;
@@ -347,7 +347,7 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
           .x0 = left + 15, .y0 = top + 6, .x1 = left + 155, .y1 = top + 28};
       look->DrawTextControlBorder(context, rect,
                                   palette.Get(BColorWhich::PanelBackground),
-                                  states[row], kAllBorders);
+                                  states.at(row), kAllBorders);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

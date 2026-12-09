@@ -174,8 +174,8 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook) {
           ControlStateFlags{ControlState::Activated},
           ControlStateFlags{ControlState::Disabled}}) {
       SCOPED_TRACE(flags.Raw());
-      gfx::Rect mac_rect;
-      gfx::Rect flat_rect;
+      gfx::Rect mac_rect{};
+      gfx::Rect flat_rect{};
       EXPECT_EQ(recorded(mac_calls[i], flags, mac_rect),
                 recorded(flat_calls[i], flags, flat_rect));
       EXPECT_EQ(mac_rect, flat_rect);

@@ -117,9 +117,9 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages) {
   //   wheel); the reference images are the only source of their sizes,
   //   colors and the wheel (docs/mac-look-measurements.md section 6).
   struct Case {
-    ColorWellStyle style;
-    const char* file;
-    float width;
+    ColorWellStyle style{};
+    const char* file = nullptr;
+    float width = 0;
   };
   const auto look = maclook::create_mac_look();
   EXPECT_EQ(look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Default),
@@ -187,9 +187,9 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages) {
   //   lightens (dark) an open expanded well's button and leaves an open
   //   minimal well as it is; the look drew these by estimate before.
   struct Case {
-    ColorWellStyle style;
-    const char* file;
-    float width;
+    ColorWellStyle style{};
+    const char* file = nullptr;
+    float width = 0;
     ControlStateFlags flags;
   };
   for (const Case& example : {Case{.style = ColorWellStyle::Default,
@@ -324,9 +324,9 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
                                       .scale = 1};
     for (int index = 0; index < 4; index++) {
       auto made =
-          std::make_unique<BColorWell>("well", nullptr, styles[index % 3]);
-      made->SetColor(colors[index % 3]);
-      auto* well = static_cast<BColorWell*>(window.AddChild(std::move(made)));
+          std::make_unique<BColorWell>("well", nullptr, styles.at(index % 3));
+      made->SetColor(colors.at(index % 3));
+      auto* well = dynamic_cast<BColorWell*>(window.AddChild(std::move(made)));
       const gfx::Size size = well->PreferredSize();
       EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0F : 48.0F, 24}));
       const float x = left + 10 + (static_cast<float>(index % 2) * 90);

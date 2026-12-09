@@ -432,8 +432,8 @@ TEST(ButtonTest, MatchesItsSnapshot) {
       const float left = static_cast<float>(column) * 80.0F;
       gfx::Rect rect{
           .x0 = left + 6, .y0 = top + 4, .x1 = left + 74, .y1 = top + 32};
-      look->DrawButtonFrame(context, rect, base, window, states[column]);
-      look->DrawButtonBackground(context, rect, base, states[column]);
+      look->DrawButtonFrame(context, rect, base, window, states.at(column));
+      look->DrawButtonBackground(context, rect, base, states.at(column));
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

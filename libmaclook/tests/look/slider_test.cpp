@@ -349,23 +349,25 @@ TEST(SliderTest, MatchesItsSnapshot) {
     canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 220},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const gfx::Color track = look->SliderBarColor(palette, {});
-    const struct {
-      float value;
+    struct SliderRow {
+      float value = 0;
       ControlStateFlags flags;
-    } sliders[] = {{.value = 0, .flags = {}},
-                   {.value = 0.5F, .flags = {}},
-                   {.value = 1, .flags = {}},
-                   {.value = 0.3F, .flags = ControlState::Focused},
-                   {.value = 0.7F, .flags = ControlState::Disabled}};
+    };
+    const auto sliders = std::to_array<SliderRow>(
+        {{.value = 0, .flags = {}},
+         {.value = 0.5F, .flags = {}},
+         {.value = 1, .flags = {}},
+         {.value = 0.3F, .flags = ControlState::Focused},
+         {.value = 0.7F, .flags = ControlState::Disabled}});
     for (int row = 0; row < 5; row++) {
       const float y = 10 + (static_cast<float>(row) * 24.0F);
       const gfx::Rect bar{
           .x0 = left + 20, .y0 = y + 9, .x1 = left + 150, .y1 = y + 15};
-      look->DrawSliderBar(context, bar, {}, track, track, sliders[row].value,
-                          sliders[row].flags, BOrientation::Horizontal);
-      const float x = bar.x0 + ((bar.x1 - bar.x0) * sliders[row].value);
+      look->DrawSliderBar(context, bar, {}, track, track, sliders.at(row).value,
+                          sliders.at(row).flags, BOrientation::Horizontal);
+      const float x = bar.x0 + ((bar.x1 - bar.x0) * sliders.at(row).value);
       gfx::Rect thumb{.x0 = x - 9, .y0 = y + 5, .x1 = x + 9, .y1 = y + 19};
-      look->DrawSliderThumb(context, thumb, {}, sliders[row].flags,
+      look->DrawSliderThumb(context, thumb, {}, sliders.at(row).flags,
                             BOrientation::Horizontal);
     }
     look->DrawSliderBar(
@@ -377,9 +379,9 @@ TEST(SliderTest, MatchesItsSnapshot) {
     for (int row = 0; row < 4; row++) {
       const float y = 136 + (static_cast<float>(row) * 20.0F);
       gfx::Rect rect{.x0 = left + 20, .y0 = y, .x1 = left + 180, .y1 = y + 12};
-      const float end = row == 1
-                            ? rect.x0 + positions[row]
-                            : rect.x0 + ((rect.x1 - rect.x0) * positions[row]);
+      const float end =
+          row == 1 ? rect.x0 + positions.at(row)
+                   : rect.x0 + ((rect.x1 - rect.x0) * positions.at(row));
       look->DrawStatusBar(context, rect, {},
                           palette.Get(BColorWhich::StatusBar), end);
     }

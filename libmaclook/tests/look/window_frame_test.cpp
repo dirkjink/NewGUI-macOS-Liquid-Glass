@@ -405,7 +405,7 @@ RedButton find_red_button(const test::Image& image, std::int32_t width,
   if (greens.empty()) {
     return {};
   }
-  std::sort(greens.begin(), greens.end());
+  std::ranges::sort(greens);
   return {.x = to_points(x0 + x1 + 1),
           .y = to_points(y0 + y1 + 1),
           .green = greens[greens.size() / 2]};
@@ -536,7 +536,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
                       ? gfx::Color{.r = 0.9F, .g = 0.9F, .b = 0.9F, .a = 1}
                       : gfx::Color{.r = 0.1F, .g = 0.1F, .b = 0.1F, .a = 1}});
     for (int row = 0; row < 6; row++) {
-      const State& state = states[row];
+      const State& state = states.at(row);
       auto frame = maclook::create_mac_look()->CreateWindowDecorator(
           TextSystem::Default());
       frame->SetWindowLook(state.look);
@@ -602,19 +602,20 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame) {
   BApplication::SetWindowFrames(BWindowFrames::Look);
 
   struct Result {
-    gfx::Point offset;
+    gfx::Point offset{};
     int buttons = 0;
     bool minimized = false;
   };
   const auto run = [](BWindowFlags flags) {
     const test::TestEnvironment environment;
     BApplication app("application/x-vnd.maclook-window-frame-test");
-    (void)app.UsePlatform(std::make_unique<platform::HeadlessPlatform>());
+    EXPECT_TRUE(
+        app.UsePlatform(std::make_unique<platform::HeadlessPlatform>()));
     test::Driver driver(app);
     auto window = std::make_unique<FramedWindow>(flags);
     window->Show();
     const BMessenger messenger = *BLooper::Run(std::move(window));
-    (void)driver.WaitForIdle();
+    EXPECT_TRUE(driver.WaitForIdle());
     Result result;
     platform::HeadlessWindow* platform_window =
         driver.Window("Frame").PlatformWindow();
@@ -626,12 +627,12 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame) {
           result.buttons++;
         }
       }
-      (void)driver.ClickAt(driver.Window("Frame"), {.x = 39, .y = -16});
-      (void)driver.WaitForIdle();
+      EXPECT_TRUE(driver.ClickAt(driver.Window("Frame"), {.x = 39, .y = -16}));
+      EXPECT_TRUE(driver.WaitForIdle());
       result.minimized = platform_window->IsMinimized();
     }
-    (void)messenger.SendMessage(kQuitRequested);
-    (void)messenger.WaitForLooperQuit(5s);
+    EXPECT_TRUE(messenger.SendMessage(kQuitRequested));
+    EXPECT_TRUE(messenger.WaitForLooperQuit(5s));
     return result;
   };
 
@@ -639,7 +640,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame) {
   const Result minimizable = run({});
   const Result fixed = run(BWindowFlag::NotMinimizable);
   BApplication::SetWindowFrames(BWindowFrames::System);
-  (void)LookRegistry::Default().SetCurrent(previous);
+  EXPECT_TRUE(LookRegistry::Default().SetCurrent(previous));
 
   // Then
   EXPECT_EQ(minimizable.offset, (gfx::Point{32, 55}));
@@ -690,27 +691,28 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge) {
   ASSERT_TRUE(
       LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
   BApplication::SetWindowFrames(BWindowFrames::Look);
-  gfx::Rect before;
-  gfx::Rect after;
+  gfx::Rect before{};
+  gfx::Rect after{};
   {
     const test::TestEnvironment environment;
     BApplication app("application/x-vnd.maclook-window-frame-test");
-    (void)app.UsePlatform(std::make_unique<platform::HeadlessPlatform>());
+    EXPECT_TRUE(
+        app.UsePlatform(std::make_unique<platform::HeadlessPlatform>()));
     test::Driver driver(app);
     auto window = std::make_unique<FramedWindow>(BWindowFlags{});
     window->Show();
     const BMessenger messenger = *BLooper::Run(std::move(window));
-    (void)driver.WaitForIdle();
+    EXPECT_TRUE(driver.WaitForIdle());
     before = driver.Window("Frame").Frame();
-    (void)driver.Drag(driver.Window("Frame"), {.x = -4, .y = 80},
-                      {.x = -24, .y = 80}, 1);
-    (void)driver.WaitForIdle();
+    EXPECT_TRUE(driver.Drag(driver.Window("Frame"), {.x = -4, .y = 80},
+                            {.x = -24, .y = 80}, 1));
+    EXPECT_TRUE(driver.WaitForIdle());
     after = driver.Window("Frame").Frame();
-    (void)messenger.SendMessage(kQuitRequested);
-    (void)messenger.WaitForLooperQuit(5s);
+    EXPECT_TRUE(messenger.SendMessage(kQuitRequested));
+    EXPECT_TRUE(messenger.WaitForLooperQuit(5s));
   }
   BApplication::SetWindowFrames(BWindowFrames::System);
-  (void)LookRegistry::Default().SetCurrent(previous);
+  EXPECT_TRUE(LookRegistry::Default().SetCurrent(previous));
   EXPECT_EQ(after,
             (gfx::Rect{before.x0 - 20, before.y0, before.x1, before.y1}));
 }

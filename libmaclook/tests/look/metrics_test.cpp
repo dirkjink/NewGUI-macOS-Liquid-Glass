@@ -84,14 +84,14 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights) {
 
   BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 300}, "metrics");
   use_mac_look(window);
-  auto* push_button = static_cast<BButton*>(
+  auto* push_button = dynamic_cast<BButton*>(
       window.AddChild(std::make_unique<BButton>("button", "OK", nullptr)));
-  auto* pop_up = static_cast<BMenuField*>(
+  auto* pop_up = dynamic_cast<BMenuField*>(
       window.AddChild(std::make_unique<BMenuField>("popup", "", menu())));
-  auto* text_control = static_cast<BTextControl*>(window.AddChild(
+  auto* text_control = dynamic_cast<BTextControl*>(window.AddChild(
       std::make_unique<BTextControl>("text", "", "Text", nullptr)));
   auto* tabs =
-      static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
+      dynamic_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
           gfx::Rect{.x0 = 0, .y0 = 100, .x1 = 300, .y1 = 250}, "tabs")));
   tabs->AddTab(std::make_unique<BView>("page", BViewFlag::WillDraw));
 

@@ -246,7 +246,7 @@ TEST(TabTest, MatchesTheReferenceImages) {
 // selected, at \a left in \a window.
 BTabView* add_tabs(BWindow& window, float left) {
   auto* tabs =
-      static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
+      dynamic_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
           gfx::Rect{.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 110}, "tabs",
           BButtonWidth::FromWidest)));
   for (const char* label : {"One", "Two", "Three"}) {

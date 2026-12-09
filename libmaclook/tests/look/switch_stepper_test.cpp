@@ -149,8 +149,8 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
 // A reference image of mac-reference/ for a state of the switch or the
 // stepper, what the look draws for it, and which pixels to compare.
 struct State {
-  const char* name;
-  bool stepper;
+  const char* name = nullptr;
+  bool stepper = false;
   ControlStateFlags flags;
   // the stepper: which half is pressed (the other one is not)
   bool up_pressed = false;
@@ -158,6 +158,51 @@ struct State {
   // beyond it is compared, the end away from the knob
   bool track_only = false;
 };
+
+// Draws \a state as its reference image shows it: the switch 54 x 24, the
+// stepper 20 x 26, at (12, 12).
+void draw_state(const State& state, const ControlLook& look,
+                DrawContext& context) {
+  if (!state.stepper) {
+    gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
+    look.DrawSwitch(context, rect, {}, state.flags);
+    return;
+  }
+  const bool pressed = state.flags.Has(ControlState::Activated);
+  const ControlStateFlags rest =
+      state.flags & ~ControlStateFlags(ControlState::Activated);
+  gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
+  gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
+  look.DrawStepperButton(context, up, {},
+                         pressed && state.up_pressed ? state.flags : rest,
+                         ArrowDirection::Up);
+  look.DrawStepperButton(context, down, {},
+                         pressed && !state.up_pressed ? state.flags : rest,
+                         ArrowDirection::Down);
+}
+
+// Whether the pixel (\a x, \a y) of the 2x image of \a state is compared:
+// the control and 2 points around it; of the pressed switch only the end of
+// the track beyond the knob and its shadow, 2 pt in from the capsule's
+// rounding.
+bool is_compared(const State& state, std::int32_t x, std::int32_t y) {
+  if (state.stepper) {
+    return x >= 20 && x < 68 && y >= 20 && y < 80;
+  }
+  if (state.track_only) {
+    const bool on = state.flags.Has(ControlState::Activated);
+    return y >= 32 && y < 64 && (on ? x >= 36 && x < 58 : x >= 98 && x < 120);
+  }
+  return x >= 20 && x < 136 && y >= 20 && y < 76;
+}
+
+// The share of the compared pixels of \a state that must match, in percent.
+int required_percent(const State& state) {
+  if (state.stepper) {
+    return 90;
+  }
+  return state.track_only ? 99 : 95;
+}
 
 TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
   // What is tested: The switch off, disabled on and off, pressed on and off
@@ -219,46 +264,17 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
       SCOPED_TRACE(file);
       const auto expected = read_reference(file);
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
-      const auto image = rendered(
-          *expected, palette,
-          [&state](const ControlLook& look, DrawContext& context) {
-            if (!state.stepper) {
-              gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
-              look.DrawSwitch(context, rect, {}, state.flags);
-              return;
-            }
-            const bool pressed = state.flags.Has(ControlState::Activated);
-            const ControlStateFlags rest =
-                state.flags & ~ControlStateFlags(ControlState::Activated);
-            gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
-            gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
-            look.DrawStepperButton(
-                context, up, {},
-                pressed && state.up_pressed ? state.flags : rest,
-                ArrowDirection::Up);
-            look.DrawStepperButton(
-                context, down, {},
-                pressed && !state.up_pressed ? state.flags : rest,
-                ArrowDirection::Down);
-          });
+      const auto image =
+          rendered(*expected, palette,
+                   [&state](const ControlLook& look, DrawContext& context) {
+                     draw_state(state, look, context);
+                   });
       ASSERT_TRUE(image.has_value()) << image.error().message;
-      const bool on = state.flags.Has(ControlState::Activated);
       const Agreement agreement = compare(
-          *image, *expected, 6, [&state, on](std::int32_t x, std::int32_t y) {
-            if (state.stepper) {
-              return x >= 20 && x < 68 && y >= 20 && y < 80;
-            }
-            if (state.track_only) {
-              // the end beyond the knob and its shadow, 2 pt in
-              // from the capsule's rounding
-              return y >= 32 && y < 64 &&
-                     (on ? x >= 36 && x < 58 : x >= 98 && x < 120);
-            }
-            return x >= 20 && x < 136 && y >= 20 && y < 76;
+          *image, *expected, 6, [&state](std::int32_t x, std::int32_t y) {
+            return is_compared(state, x, y);
           });
-      EXPECT_TRUE(agreement.at_least(state.stepper      ? 90
-                                     : state.track_only ? 99
-                                                        : 95))
+      EXPECT_TRUE(agreement.at_least(required_percent(state)))
           << agreement.matching << " of " << agreement.compared;
     }
   }
@@ -296,18 +312,18 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
       const float top = static_cast<float>(row) * 34.0F;
       gfx::Rect rect{
           .x0 = left + 10, .y0 = top + 5, .x1 = left + 64, .y1 = top + 29};
-      look->DrawSwitch(context, rect, {}, switches[row]);
+      look->DrawSwitch(context, rect, {}, switches.at(row));
     }
     for (int row = 0; row < 3; row++) {
       const float x = left + 90;
       const float y = (static_cast<float>(row) * 34.0F) + 4;
       gfx::Rect up{.x0 = x, .y0 = y, .x1 = x + 20, .y1 = y + 13};
       gfx::Rect down{.x0 = x, .y0 = y + 13, .x1 = x + 20, .y1 = y + 26};
-      look->DrawStepperButton(context, up, {}, steppers[row],
+      look->DrawStepperButton(context, up, {}, steppers.at(row),
                               ArrowDirection::Up);
       look->DrawStepperButton(
           context, down, {},
-          steppers[row] & ~ControlStateFlags(ControlState::Activated),
+          steppers.at(row) & ~ControlStateFlags(ControlState::Activated),
           ArrowDirection::Down);
     }
   }

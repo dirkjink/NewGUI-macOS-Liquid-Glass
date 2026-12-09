@@ -290,8 +290,8 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
                        .y0 = row_top + 4,
                        .x1 = left + 20,
                        .y1 = row_top + 20};
-        (*columns[column].draw)(*look, context, rect,
-                                columns[column].value | states[row]);
+        (*columns.at(column).draw)(*look, context, rect,
+                                   columns.at(column).value | states.at(row));
       }
     }
   }
