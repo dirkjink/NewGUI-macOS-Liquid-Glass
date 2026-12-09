@@ -49,11 +49,11 @@ using namespace maclook_test;
 // What \a draw records on a canvas of 200 x 60 with the light macOS palette.
 template<typename Draw>
 std::string
-Recorded(Draw draw)
+recorded(Draw draw)
 {
 	gfx::Canvas canvas({0, 0, 200, 60});
 	const gfx::Caps caps;
-	const Palette palette = maclook::MacPalette(false);
+	const Palette palette = maclook::mac_palette(false);
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 	draw(context);
 	return gfx::DumpText(*canvas.Finish());
@@ -77,11 +77,11 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl)
 	// Why it matters: macOS draws the tabs as one segmented control; a
 	//   track drawn twice where tabs meet would show as a darker line, as it
 	//   is translucent. The label is white on the accent only for the tab.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto flat = CreateFlatLook();
-	const gfx::Color base = maclook::MacPalette(false).Get(BColorWhich::PanelBackground);
+	const gfx::Color base = maclook::mac_palette(false).Get(BColorWhich::PanelBackground);
 	const auto tab = [&](std::int32_t index) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			const float left = static_cast<float>(index) * 50.0f;
 			gfx::Rect rect{left, 0, left + 51, 24};
 			if (index == 1) {
@@ -93,7 +93,7 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl)
 			}
 		});
 	};
-	const std::string strip = Recorded([&](DrawContext& context) {
+	const std::string strip = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 200, 24};
 		look->DrawTabFrame(context, rect, base, {}, kAllBorders, BBorderStyle::Fancy,
 			Border::Top);
@@ -103,7 +103,7 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl)
 	const BAlignment center{BHorizontalAlignment::Center, BVerticalAlignment::Middle};
 	const auto label = [&](const ControlLook& drawing, ControlStateFlags flags,
 			const gfx::Color& color) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			drawing.DrawLabel(context, "Two", {50, 0, 101, 24}, base, flags, center, &color);
 		});
 	};
@@ -126,15 +126,15 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl)
 
 
 // \a expected, with its translucent pixels (the track, which macOS leaves
-// transparent in the reference) over \a background above \a surfaceTop and
+// transparent in the reference) over \a background above \a surface_top and
 // over \a surface below it, opaque.
 test::Image
-Opaque(const test::Image& expected, const gfx::Color& background, const gfx::Color& surface,
-	std::int32_t surfaceTop)
+opaque(const test::Image& expected, const gfx::Color& background, const gfx::Color& surface,
+	std::int32_t surface_top)
 {
 	test::Image image = expected;
 	for (std::int32_t y = 0; y < image.Height(); y++) {
-		const gfx::Color& under = y < surfaceTop ? background : surface;
+		const gfx::Color& under = y < surface_top ? background : surface;
 		for (std::int32_t x = 0; x < image.Width(); x++) {
 			const test::Rgba8 pixel = image.At(x, y);
 			const float alpha = static_cast<float>(pixel.a) / 255.0f;
@@ -169,19 +169,19 @@ TEST(TabTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the track's translucency, the accent, the radii and the pages'
 	//   edge to them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string("tabs") + (dark ? ".dark" : ".light") + ".2x.png";
 		SCOPED_TRACE(file);
-		const auto read = ReadReference(file);
+		const auto read = read_reference(file);
 		ASSERT_TRUE(read.has_value()) << read.error().message;
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const std::optional<gfx::Color> group = look->GroupBackground(palette);
 		ASSERT_TRUE(group.has_value());
 		// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
 		const gfx::Color surface = *group;
-		const test::Image expected = Opaque(*read, BackgroundOf(*read), surface, 56);
-		gfx::Canvas canvas({0, 0, ToPoints(expected.Width()), ToPoints(expected.Height())});
+		const test::Image expected = opaque(*read, background_of(*read), surface, 56);
+		gfx::Canvas canvas({0, 0, to_points(expected.Width()), to_points(expected.Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
@@ -196,25 +196,25 @@ TEST(TabTest, MatchesTheReferenceImages)
 		look->DrawInactiveTab(context, three, base, {}, kAllBorders, Border::Top, 2, 1, 0, 2);
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-			BackgroundOf(*read));
+			background_of(*read));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
 		// the bar and 2 points around it, without the labels
-		const Agreement agreement = Compare(*image, expected, 6,
+		const Agreement agreement = compare(*image, expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool labels = y >= 44 && y < 72
 					&& ((x >= 106 && x < 160) || (x >= 207 && x < 260) || (x >= 306 && x < 382));
 				return x >= 80 && x < 408 && y >= 30 && y < 86 && !labels;
 			});
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 
 		// the pages' frame below the bar and 2 points around it
-		const Agreement pages = Compare(*image, expected, 6,
+		const Agreement pages = compare(*image, expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				return x >= 34 && x < 453 && y >= 86 && y < 207;
 			});
-		EXPECT_TRUE(pages.AtLeast(97)) << pages.matching << " of " << pages.compared;
+		EXPECT_TRUE(pages.at_least(97)) << pages.matching << " of " << pages.compared;
 	}
 }
 
@@ -223,7 +223,7 @@ TEST(TabTest, MatchesTheReferenceImages)
 // wide as the widest (as a tab view for a layout has them), the second
 // selected, at \a left in \a window.
 BTabView*
-AddTabs(BWindow& window, float left)
+add_tabs(BWindow& window, float left)
 {
 	auto* tabs = static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
 		gfx::Rect{left, 0, left + 220, 110}, "tabs", BButtonWidth::FromWidest)));
@@ -239,9 +239,9 @@ AddTabs(BWindow& window, float left)
 
 // The macOS look for \a window.
 void
-UseMacLook(BWindow& window)
+use_mac_look(BWindow& window)
 {
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
@@ -258,17 +258,17 @@ TEST(TabTest, MatchesItsSnapshot)
 	//   segments centered on the top edge of the content's surface, which
 	//   runs through their middle.
 	BWindow window({0, 0, 440, 110}, "tabs");
-	UseMacLook(window);
-	BTabView* light = AddTabs(window, 0);
-	BTabView* dark = AddTabs(window, 220);
+	use_mac_look(window);
+	BTabView* light = add_tabs(window, 0);
+	BTabView* dark = add_tabs(window, 220);
 	const gfx::Caps caps;
-	const Palette lightColors = maclook::MacPalette(false);
-	const Palette darkColors = maclook::MacPalette(true);
+	const Palette light_colors = maclook::mac_palette(false);
+	const Palette dark_colors = maclook::mac_palette(true);
 	gfx::Canvas canvas({0, 0, 440, 110});
-	canvas.FillRect({0, 0, 220, 110}, {.color = lightColors.Get(BColorWhich::PanelBackground)});
-	canvas.FillRect({220, 0, 440, 110}, {.color = darkColors.Get(BColorWhich::PanelBackground)});
-	canvas.DrawList(light->RecordTree({caps, lightColors, TextSystem::Default(), 1}), {0, 0});
-	canvas.DrawList(dark->RecordTree({caps, darkColors, TextSystem::Default(), 1}), {220, 0});
+	canvas.FillRect({0, 0, 220, 110}, {.color = light_colors.Get(BColorWhich::PanelBackground)});
+	canvas.FillRect({220, 0, 440, 110}, {.color = dark_colors.Get(BColorWhich::PanelBackground)});
+	canvas.DrawList(light->RecordTree({caps, light_colors, TextSystem::Default(), 1}), {0, 0});
+	canvas.DrawList(dark->RecordTree({caps, dark_colors, TextSystem::Default(), 1}), {220, 0});
 	const gfx::DisplayListRef list = canvas.Finish();
 
 	for (const float scale : {1.0f, 2.0f}) {

@@ -35,7 +35,7 @@ using namespace ngui;
 // What \a call records on a canvas of 100 x 40 with the default palette, as
 // text, and the rectangle it leaves.
 std::string
-Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
+recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 {
 	gfx::Canvas canvas({0, 0, 100, 40});
 	const gfx::Caps caps;
@@ -59,7 +59,7 @@ const std::set<std::string, std::less<>> mac_style = {"DrawButtonFrame",
 
 
 bool
-Contains(const std::vector<std::string>& ids, std::string_view id)
+contains(const std::vector<std::string>& ids, std::string_view id)
 {
 	return std::ranges::find(ids, id) != ids.end();
 }
@@ -67,7 +67,7 @@ Contains(const std::vector<std::string>& ids, std::string_view id)
 
 TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 {
-	// What is tested: Info() of the look CreateMacLook() makes.
+	// What is tested: Info() of the look create_mac_look() makes.
 	// Success criteria: id "mac-liquid-glass" (mac_look_id), the name "macOS
 	//   Liquid Glass", version 1 and conformance level C2.
 	// Why it matters: The id is what the setting ngui.controlLook and
@@ -75,7 +75,7 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 	//   that a later design can be a look of its own. The level decides on which backends
 	//   the registry offers the look (rule L9); C2 because the flat look draws
 	//   the parts not yet drawn in the macOS style, with linear gradients.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	ASSERT_NE(look, nullptr);
 
 	const LookInfo info = look->Info();
@@ -90,7 +90,7 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 
 TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
 {
-	// What is tested: RegisterMacLook() in an empty registry, twice, and
+	// What is tested: register_mac_look() in an empty registry, twice, and
 	//   Find() of the look for a backend with the core profile.
 	// Success criteria: The first registration succeeds and lists
 	//   "mac-liquid-glass", the second is refused; Find() gives a look with
@@ -101,10 +101,10 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
 	//   fallback look without notice.
 	LookRegistry registry;
 
-	EXPECT_TRUE(maclook::RegisterMacLook(registry));
-	EXPECT_FALSE(maclook::RegisterMacLook(registry));
+	EXPECT_TRUE(maclook::register_mac_look(registry));
+	EXPECT_FALSE(maclook::register_mac_look(registry));
 
-	EXPECT_TRUE(Contains(registry.Ids(), "mac-liquid-glass"));
+	EXPECT_TRUE(contains(registry.Ids(), "mac-liquid-glass"));
 	const auto found = registry.Find(maclook::mac_look_id, gfx::Caps{});
 	ASSERT_TRUE(found.has_value());
 	EXPECT_EQ((*found)->Info().id, "mac-liquid-glass");
@@ -117,7 +117,7 @@ TEST(MacLookTest, LoadsAsLookPlugin)
 	//   builds (ngui-look-mac-liquid-glass).
 	// Success criteria: The plugin loads with the id "mac-liquid-glass", and the registry
 	//   then finds the look under that id with the same info as
-	//   CreateMacLook()'s.
+	//   create_mac_look()'s.
 	// Why it matters: The plugin is how an application takes the look
 	//   without linking it; a plugin with another build key, interface
 	//   version or missing export is refused by the loader, and that must be
@@ -130,7 +130,7 @@ TEST(MacLookTest, LoadsAsLookPlugin)
 	EXPECT_EQ(*id, "mac-liquid-glass");
 	const auto found = registry.Find("mac-liquid-glass", gfx::Caps{});
 	ASSERT_TRUE(found.has_value());
-	EXPECT_EQ((*found)->Info().displayName, maclook::CreateMacLook()->Info().displayName);
+	EXPECT_EQ((*found)->Info().displayName, maclook::create_mac_look()->Info().displayName);
 }
 
 
@@ -147,26 +147,26 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 	//   color, a lost border flag) would draw a control unlike either look.
 	//   When a method is drawn in the macOS style, it leaves this test for one
 	//   of its own.
-	const auto mac = maclook::CreateMacLook();
+	const auto mac = maclook::create_mac_look();
 	const auto flat = CreateFlatLook();
-	const std::vector<test::LookCall> macCalls = test::EveryLookCall(*mac);
-	const std::vector<test::LookCall> flatCalls = test::EveryLookCall(*flat);
-	ASSERT_EQ(macCalls.size(), flatCalls.size());
+	const std::vector<test::LookCall> mac_calls = test::EveryLookCall(*mac);
+	const std::vector<test::LookCall> flat_calls = test::EveryLookCall(*flat);
+	ASSERT_EQ(mac_calls.size(), flat_calls.size());
 
-	for (std::size_t i = 0; i < macCalls.size(); i++) {
-		if (mac_style.contains(macCalls[i].name))
+	for (std::size_t i = 0; i < mac_calls.size(); i++) {
+		if (mac_style.contains(mac_calls[i].name))
 			continue;
-		SCOPED_TRACE(macCalls[i].name);
+		SCOPED_TRACE(mac_calls[i].name);
 		for (const ControlStateFlags flags : {ControlStateFlags{},
 				ControlStateFlags{ControlState::Clicked}, ControlStateFlags{ControlState::Focused},
 				ControlStateFlags{ControlState::Activated},
 				ControlStateFlags{ControlState::Disabled}}) {
 			SCOPED_TRACE(flags.Raw());
-			gfx::Rect macRect;
-			gfx::Rect flatRect;
-			EXPECT_EQ(Recorded(macCalls[i], flags, macRect),
-				Recorded(flatCalls[i], flags, flatRect));
-			EXPECT_EQ(macRect, flatRect);
+			gfx::Rect mac_rect;
+			gfx::Rect flat_rect;
+			EXPECT_EQ(recorded(mac_calls[i], flags, mac_rect),
+				recorded(flat_calls[i], flags, flat_rect));
+			EXPECT_EQ(mac_rect, flat_rect);
 		}
 	}
 }
@@ -184,7 +184,7 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,
 	//   before any control is drawn in the macOS style.
-	const auto mac = maclook::CreateMacLook();
+	const auto mac = maclook::create_mac_look();
 	const auto flat = CreateFlatLook();
 	const TextSystem& text = TextSystem::Default();
 
@@ -223,13 +223,13 @@ TEST(MacLookTest, ANonFiniteRectangleDrawsNothing)
 	//   2026-12-06, code-style analysis, open question 13); a NaN edge
 	//   would otherwise pass a comparison like x0 >= x1 and the method would
 	//   go on drawing operations the canvas drops one by one.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const gfx::Caps caps;
 	std::vector<test::LookCall> calls = test::EveryLookCall(*look);
 	for (test::LookCall& call : test::EveryAddedLookCall(*look))
 		calls.push_back(std::move(call));
 	for (const bool dark : {false, true}) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		for (const test::LookCall& call : calls) {
 			if (std::string_view(call.name) == "DrawArrowShape"
 					|| std::string_view(call.name) == "DrawRaisedBorder") {

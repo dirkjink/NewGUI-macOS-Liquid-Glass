@@ -44,11 +44,11 @@ using namespace maclook_test;
 // look's size, on \a background, with the macOS palette (\a dark or not),
 // rendered by Skia at scale 2 on a canvas of \a width x 48 points.
 std::expected<test::Image, Error>
-RenderedWell(ColorWellStyle style, bool dark, float width, const gfx::Color& background,
+rendered_well(ColorWellStyle style, bool dark, float width, const gfx::Color& background,
 	ControlStateFlags flags = {})
 {
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(dark);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(dark);
 	gfx::Canvas canvas({0, 0, width, 48});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -62,10 +62,10 @@ RenderedWell(ColorWellStyle style, bool dark, float width, const gfx::Color& bac
 
 // What DrawColorWell() records of a red well in \a style with \a flags, light.
 std::string
-RecordedWell(ColorWellStyle style, ControlStateFlags flags)
+recorded_well(ColorWellStyle style, ControlStateFlags flags)
 {
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
 	gfx::Canvas canvas({0, 0, 100, 40});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
@@ -78,7 +78,7 @@ RecordedWell(ColorWellStyle style, ControlStateFlags flags)
 
 // How a display list dump writes the opaque color \a rgb ("color=(...)").
 std::string
-DumpedColor(std::uint32_t rgb)
+dumped_color(std::uint32_t rgb)
 {
 	const gfx::Color color = gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
 		static_cast<std::uint8_t>(rgb >> 8), static_cast<std::uint8_t>(rgb), 255);
@@ -114,7 +114,7 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages)
 		const char*		file;
 		float			width;
 	};
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	EXPECT_EQ(look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Default),
 		(gfx::Size{48, 24}));
 	EXPECT_EQ(look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Minimal),
@@ -128,22 +128,22 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages)
 			const std::string file = std::string(example.file) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
-			const auto expected = ReadReference(file);
+			const auto expected = read_reference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto image = RenderedWell(example.style, dark, example.width,
-				BackgroundOf(*expected));
+			const auto image = rendered_well(example.style, dark, example.width,
+				background_of(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the wheel: 8 points around (72, 24)
-			const auto inWheel = [](std::int32_t x, std::int32_t y) {
+			const auto in_wheel = [](std::int32_t x, std::int32_t y) {
 				return x >= 128 && x < 160 && y >= 32 && y < 64;
 			};
 			const bool expanded = example.style == ColorWellStyle::Expanded;
-			const Agreement outside = Compare(*image, *expected, 8,
-				[&](std::int32_t x, std::int32_t y) { return !expanded || !inWheel(x, y); });
-			EXPECT_TRUE(outside.AtLeast(97)) << outside.matching << " of " << outside.compared;
+			const Agreement outside = compare(*image, *expected, 8,
+				[&](std::int32_t x, std::int32_t y) { return !expanded || !in_wheel(x, y); });
+			EXPECT_TRUE(outside.at_least(97)) << outside.matching << " of " << outside.compared;
 			if (expanded) {
-				const Agreement wheel = Compare(*image, *expected, 48, inWheel);
-				EXPECT_TRUE(wheel.AtLeast(85)) << wheel.matching << " of " << wheel.compared;
+				const Agreement wheel = compare(*image, *expected, 48, in_wheel);
+				EXPECT_TRUE(wheel.at_least(85)) << wheel.matching << " of " << wheel.compared;
 			}
 		}
 	}
@@ -193,26 +193,26 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages)
 			const std::string file = std::string(example.file) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
-			const auto expected = ReadReference(file);
+			const auto expected = read_reference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto image = RenderedWell(example.style, dark, example.width,
-				BackgroundOf(*expected), example.flags);
+			const auto image = rendered_well(example.style, dark, example.width,
+				background_of(*expected), example.flags);
 			ASSERT_TRUE(image.has_value()) << image.error().message;
-			const auto inWheel = [](std::int32_t x, std::int32_t y) {
+			const auto in_wheel = [](std::int32_t x, std::int32_t y) {
 				return x >= 128 && x < 160 && y >= 32 && y < 64;
 			};
 			const bool expanded = example.style == ColorWellStyle::Expanded;
-			const Agreement outside = Compare(*image, *expected, 8,
-				[&](std::int32_t x, std::int32_t y) { return !expanded || !inWheel(x, y); });
-			EXPECT_TRUE(outside.AtLeast(97)) << outside.matching << " of " << outside.compared;
+			const Agreement outside = compare(*image, *expected, 8,
+				[&](std::int32_t x, std::int32_t y) { return !expanded || !in_wheel(x, y); });
+			EXPECT_TRUE(outside.at_least(97)) << outside.matching << " of " << outside.compared;
 			if (expanded) {
-				const Agreement wheel = Compare(*image, *expected, 48, inWheel);
-				EXPECT_TRUE(wheel.AtLeast(85)) << wheel.matching << " of " << wheel.compared;
+				const Agreement wheel = compare(*image, *expected, 48, in_wheel);
+				EXPECT_TRUE(wheel.at_least(85)) << wheel.matching << " of " << wheel.compared;
 			}
 		}
 	}
-	const std::string open = RecordedWell(ColorWellStyle::Default, ControlState::Activated);
-	EXPECT_NE(open.find(DumpedColor(0x0077F9)), std::string::npos) << open;
+	const std::string open = recorded_well(ColorWellStyle::Default, ControlState::Activated);
+	EXPECT_NE(open.find(dumped_color(0x0077F9)), std::string::npos) << open;
 }
 
 
@@ -234,26 +234,26 @@ TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton)
 	const auto has = [](const std::string& dump, const char* color) {
 		return dump.find(color) != std::string::npos;
 	};
-	const std::string released = RecordedWell(ColorWellStyle::Default, {});
-	const std::string pressed = RecordedWell(ColorWellStyle::Default, ControlState::Clicked);
-	const std::string focused = RecordedWell(ColorWellStyle::Default, ControlState::Focused);
-	const std::string expanded = RecordedWell(ColorWellStyle::Expanded, {});
-	const std::string expandedPressed = RecordedWell(ColorWellStyle::Expanded,
+	const std::string released = recorded_well(ColorWellStyle::Default, {});
+	const std::string pressed = recorded_well(ColorWellStyle::Default, ControlState::Clicked);
+	const std::string focused = recorded_well(ColorWellStyle::Default, ControlState::Focused);
+	const std::string expanded = recorded_well(ColorWellStyle::Expanded, {});
+	const std::string expanded_pressed = recorded_well(ColorWellStyle::Expanded,
 		ControlState::Clicked);
-	const std::string minimal = RecordedWell(ColorWellStyle::Minimal, {});
-	const std::string minimalFocused = RecordedWell(ColorWellStyle::Minimal,
+	const std::string minimal = recorded_well(ColorWellStyle::Minimal, {});
+	const std::string minimal_focused = recorded_well(ColorWellStyle::Minimal,
 		ControlState::Focused);
 
-	const std::string ring = DumpedColor(0xE6E6E6);
-	const std::string pressedButton = DumpedColor(0xD4D4D4);
+	const std::string ring = dumped_color(0xE6E6E6);
+	const std::string pressed_button = dumped_color(0xD4D4D4);
 	EXPECT_TRUE(has(released, ring.c_str())) << released;
-	EXPECT_TRUE(has(pressed, pressedButton.c_str())) << pressed;
+	EXPECT_TRUE(has(pressed, pressed_button.c_str())) << pressed;
 	EXPECT_FALSE(has(focused, ring.c_str())) << focused;
-	EXPECT_TRUE(has(focused, DumpedColor(0x0077F9).c_str())) << focused;
+	EXPECT_TRUE(has(focused, dumped_color(0x0077F9).c_str())) << focused;
 	EXPECT_NE(focused, released);
-	EXPECT_TRUE(has(expanded, DumpedColor(0xEBEBEB).c_str())) << expanded;
-	EXPECT_TRUE(has(expandedPressed, pressedButton.c_str())) << expandedPressed;
-	EXPECT_NE(minimalFocused, minimal);
+	EXPECT_TRUE(has(expanded, dumped_color(0xEBEBEB).c_str())) << expanded;
+	EXPECT_TRUE(has(expanded_pressed, pressed_button.c_str())) << expanded_pressed;
+	EXPECT_NE(minimal_focused, minimal);
 }
 
 
@@ -268,7 +268,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 	//   is the look's size.
 	// Why it matters: The snapshot pins the wells as the macOS look draws
 	//   them through NewGUI's BColorWell.
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	BWindow window({0, 0, 400, 80}, "wells");
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
@@ -279,7 +279,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 	const gfx::Color colors[] = {gfx::Color::FromRgba8(0x33, 0x66, 0xCC, 255),
 		gfx::Color::FromRgba8(0xFF, 0x95, 0x00, 255), gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)};
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 80},
 			{.color = palette.Get(BColorWhich::PanelBackground)});

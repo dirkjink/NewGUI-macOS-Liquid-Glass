@@ -46,9 +46,9 @@ using namespace ngui;
 
 // The macOS look for \a window.
 void
-UseMacLook(BWindow& window)
+use_mac_look(BWindow& window)
 {
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
@@ -56,7 +56,7 @@ UseMacLook(BWindow& window)
 
 // A menu with the item "First", marked.
 std::unique_ptr<BMenu>
-Menu()
+menu()
 {
 	auto menu = std::make_unique<BMenu>("menu");
 	menu->SetLabelFromMarked(true);
@@ -82,7 +82,7 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 	// Why it matters: Haiku's controls compute their heights from the font
 	//   (a button 1.8 times the text); macOS's are fixed per size, and a
 	//   layout of the macOS look should be as tall as macOS's.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const TextSystem& text = TextSystem::Default();
 	const float scale = text.FontSize(FontRole::Plain) / 13;
 	const float frame = 2 * std::ceil(3 * text.FontSize(FontRole::Plain) / 13);
@@ -90,12 +90,12 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 	const float field = std::round(24 * scale) + 2 * 2;
 
 	BWindow window({0, 0, 400, 300}, "metrics");
-	UseMacLook(window);
-	auto* pushButton = static_cast<BButton*>(window.AddChild(
+	use_mac_look(window);
+	auto* push_button = static_cast<BButton*>(window.AddChild(
 		std::make_unique<BButton>("button", "OK", nullptr)));
-	auto* popUp = static_cast<BMenuField*>(window.AddChild(
-		std::make_unique<BMenuField>("popup", "", Menu())));
-	auto* textControl = static_cast<BTextControl*>(window.AddChild(
+	auto* pop_up = static_cast<BMenuField*>(window.AddChild(
+		std::make_unique<BMenuField>("popup", "", menu())));
+	auto* text_control = static_cast<BTextControl*>(window.AddChild(
 		std::make_unique<BTextControl>("text", "", "Text", nullptr)));
 	auto* tabs = static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
 		gfx::Rect{0, 100, 300, 250}, "tabs")));
@@ -105,9 +105,9 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights)
 	EXPECT_EQ(look->ControlHeight(ControlKind::MenuField, text), button);
 	EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), field);
 	EXPECT_EQ(look->ControlHeight(ControlKind::TabBar, text), std::round(24 * scale));
-	EXPECT_EQ(pushButton->PreferredSize().h, button);
-	EXPECT_EQ(popUp->PreferredSize().h, button);
-	EXPECT_EQ(textControl->PreferredSize().h, field);
+	EXPECT_EQ(push_button->PreferredSize().h, button);
+	EXPECT_EQ(pop_up->PreferredSize().h, button);
+	EXPECT_EQ(text_control->PreferredSize().h, field);
 	EXPECT_EQ(tabs->TabHeight(), std::round(24 * scale) - 1);
 }
 
@@ -129,10 +129,10 @@ TEST(MetricsTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 440, 230});
 	const Palette previous = Palette::Current();
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		Palette::SetCurrent(palette);
 		BWindow window({0, 0, 440, 230}, "controls");
-		UseMacLook(window);
+		use_mac_look(window);
 		const float left = static_cast<float>(scheme) * 220.0f;
 		canvas.FillRect({left, 0, left + 220, 230},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
@@ -147,10 +147,10 @@ TEST(MetricsTest, MatchesItsSnapshot)
 			top += view->Frame().Height() + 6;
 		};
 		place(std::make_unique<BButton>("button", "OK", nullptr), 90);
-		auto pullDown = std::make_unique<BButton>("pull-down", "Actions", nullptr);
-		pullDown->SetBehavior(BButton::BBehavior::PopUp);
-		place(std::move(pullDown), 120);
-		place(std::make_unique<BMenuField>("popup", "", Menu()), 120);
+		auto pull_down = std::make_unique<BButton>("pull-down", "Actions", nullptr);
+		pull_down->SetBehavior(BButton::BBehavior::PopUp);
+		place(std::move(pull_down), 120);
+		place(std::make_unique<BMenuField>("popup", "", menu()), 120);
 		place(std::make_unique<BTextControl>("text", "", "Text", nullptr), 180);
 		place(std::make_unique<BCheckBox>("check", "Check", nullptr), 120);
 		auto slider = std::make_unique<BSlider>("slider", "", nullptr, 0, 10,
@@ -165,11 +165,11 @@ TEST(MetricsTest, MatchesItsSnapshot)
 			BOrientation::Horizontal);
 		made->SetProportion(0.3f);
 		BScrollBar* bar = made.get();
-		const float barTop = top;
+		const float bar_top = top;
 		place(std::move(made), 180);
 		bar->SetValue(40.0f);
 		canvas.DrawList(bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
-			{bar->Frame().x0, barTop});
+			{bar->Frame().x0, bar_top});
 	}
 	Palette::SetCurrent(previous);
 	const gfx::DisplayListRef list = canvas.Finish();

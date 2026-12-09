@@ -55,10 +55,10 @@ using Region = WindowDecorator::Region;
 // The macOS look's frame for a content of 320 x 160, as the reference
 // images have it, in \a look with \a flags.
 std::unique_ptr<WindowDecorator>
-Frame(BWindowLook look = BWindowLook::Titled, BWindowFlags flags = {})
+make_frame(BWindowLook look = BWindowLook::Titled, BWindowFlags flags = {})
 {
 	std::unique_ptr<WindowDecorator> frame
-		= maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+		= maclook::create_mac_look()->CreateWindowDecorator(TextSystem::Default());
 	frame->SetWindowLook(look);
 	frame->SetFlags(flags);
 	frame->SetContentSize({320, 160});
@@ -67,7 +67,7 @@ Frame(BWindowLook look = BWindowLook::Titled, BWindowFlags flags = {})
 
 
 bool
-IsEmpty(const gfx::Rect& rect)
+is_empty(const gfx::Rect& rect)
 {
 	return !(rect.x0 < rect.x1 && rect.y0 < rect.y1);
 }
@@ -93,7 +93,7 @@ TEST(WindowFrameTest, TheTitleBarHasTheMeasuredGeometry)
 	// Why it matters: The window system places the content and passes on
 	//   the clicks by this geometry; the numbers are the ones measured on
 	//   macOS 26 (mac-reference/window-plain-*.2x.png).
-	const auto frame = Frame();
+	const auto frame = make_frame();
 
 	EXPECT_EQ(frame->Bounds(), (gfx::Rect{-32, -55, 352, 211}));
 	EXPECT_EQ(frame->ContentShape(), (gfx::RRect{{0, 0, 320, 160}, {0, 0, 17, 17}}));
@@ -133,25 +133,25 @@ TEST(WindowFrameTest, TheWindowsLookAndFlagsShapeTheFrame)
 	//   window does without it would close or zoom a window that must not.
 	//   (Bordered windows have the shadow around the outline too:
 	//   {-32, -23, 352, 211}.)
-	const auto fixed = Frame(BWindowLook::Titled,
+	const auto fixed = make_frame(BWindowLook::Titled,
 		BWindowFlag::NotZoomable | BWindowFlag::NotResizable);
-	const auto resizable = Frame();
+	const auto resizable = make_frame();
 
-	EXPECT_TRUE(IsEmpty(fixed->ButtonRect(Region::ZoomButton)));
+	EXPECT_TRUE(is_empty(fixed->ButtonRect(Region::ZoomButton)));
 	EXPECT_EQ(fixed->RegionAt({62, -16}), Region::TitleBar);
-	EXPECT_TRUE(IsEmpty(fixed->ResizeRect()));
+	EXPECT_TRUE(is_empty(fixed->ResizeRect()));
 	EXPECT_EQ(resizable->ResizeRect(), (gfx::Rect{302, 142, 326, 166}));
 	EXPECT_EQ(resizable->RegionAt({304, 150}), Region::RightBottomCorner);
 	EXPECT_EQ(resizable->RegionAt({313, 153}), Region::RightBottomCorner);
 	EXPECT_EQ(resizable->RegionAt({325, 165}), Region::RightBottomCorner);
 	EXPECT_EQ(fixed->Footprint().size(), 4u);
 	for (const BWindowLook look : {BWindowLook::Bordered, BWindowLook::Modal}) {
-		const auto bordered = Frame(look);
+		const auto bordered = make_frame(look);
 		EXPECT_EQ(bordered->Bounds(), (gfx::Rect{-32, -23, 352, 211}));
-		EXPECT_TRUE(IsEmpty(bordered->TitleBarRect()));
-		EXPECT_TRUE(IsEmpty(bordered->ButtonRect(Region::CloseButton)));
+		EXPECT_TRUE(is_empty(bordered->TitleBarRect()));
+		EXPECT_TRUE(is_empty(bordered->ButtonRect(Region::CloseButton)));
 	}
-	const auto bare = Frame(BWindowLook::NoBorder);
+	const auto bare = make_frame(BWindowLook::NoBorder);
 	EXPECT_EQ(bare->Bounds(), (gfx::Rect{0, 0, 320, 160}));
 	EXPECT_TRUE(bare->Footprint().empty());
 	EXPECT_EQ(bare->RegionAt({-0.5f, 80}), Region::None);
@@ -172,9 +172,9 @@ TEST(WindowFrameTest, ANarrowWindowKeepsRoomForItsButtons)
 	// Why it matters: A window can be made narrower than its buttons, or
 	//   empty (NewGUI keeps the content size at 0 then); buttons outside the
 	//   frame could not be drawn or clicked, as fuzzing found.
-	const auto narrow = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	const auto narrow = maclook::create_mac_look()->CreateWindowDecorator(TextSystem::Default());
 	narrow->SetContentSize({40, 20});
-	const auto empty = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	const auto empty = maclook::create_mac_look()->CreateWindowDecorator(TextSystem::Default());
 
 	EXPECT_EQ(narrow->TitleBarRect(), (gfx::Rect{-1, -33, 79, 0}));
 	EXPECT_EQ(narrow->Bounds(), (gfx::Rect{-32, -55, 110, 71}));
@@ -202,12 +202,12 @@ TEST(WindowFrameTest, ANarrowWindowsOutlineFollowsItsContent)
 	//   shadow and the resize areas followed the title bar, leaving a strip
 	//   beside the content inside the outline that RegionAt() does not count
 	//   as the window's (docs/assessment, finding 3).
-	auto frame = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+	auto frame = maclook::create_mac_look()->CreateWindowDecorator(TextSystem::Default());
 	frame->SetContentSize({40, 20});
 	frame->SetFocus(true);
 	gfx::Canvas canvas({0, 0, 200, 150});
 	const gfx::Caps caps;
-	const Palette light = maclook::MacPalette(false);
+	const Palette light = maclook::mac_palette(false);
 	DrawContext context{canvas, caps, light, TextSystem::Default(), 2};
 	canvas.Save();
 	canvas.Translate(40, 60);
@@ -238,7 +238,7 @@ TEST(WindowFrameTest, ANarrowWindowsOutlineFollowsItsContent)
 // The frame rendered by Skia at scale 2 on a window of the reference's size:
 // the title bar (32) over a content of 320 x 160 in the window's background.
 std::expected<test::Image, Error>
-Rendered(WindowDecorator& frame, const Palette& palette)
+rendered(WindowDecorator& frame, const Palette& palette)
 {
 	const gfx::Color window = palette.IsDark() ? gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255)
 		: gfx::Color{1, 1, 1, 1};
@@ -279,24 +279,24 @@ TEST(WindowFrameTest, MatchesTheReferenceImages)
 			const std::string file = std::string("window-plain-")
 				+ (active ? "active" : "inactive") + (dark ? ".dark" : ".light") + ".2x.png";
 			SCOPED_TRACE(file);
-			const auto expected = ReadReference(file);
+			const auto expected = read_reference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto frame = Frame();
+			const auto frame = make_frame();
 			frame->SetTitle("Window");
 			frame->SetFocus(active);
 
-			const auto image = Rendered(*frame, dark ? Palette::Dark() : Palette::Default());
+			const auto image = rendered(*frame, dark ? Palette::Dark() : Palette::Default());
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			ASSERT_EQ(image->Width(), expected->Width());
 			ASSERT_EQ(image->Height(), expected->Height());
 
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t x, std::int32_t y) {
 					const bool title = x >= 160 && x < 320 && y < 62;
 					const bool corner = y < 40 && (x < 40 || x >= 600);
 					return y < 64 && !title && !corner;
 				});
-			EXPECT_TRUE(agreement.AtLeast(97))
+			EXPECT_TRUE(agreement.at_least(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -327,17 +327,17 @@ TEST(WindowFrameTest, TheButtonsShowTheirSymbolsUnderTheMouse)
 		}
 		return count;
 	};
-	const auto frame = Frame();
+	const auto frame = make_frame();
 	frame->SetFocus(true);
 	const int idle = strokes(*frame);
 	frame->SetHover(Region::MinimizeButton);
 	const int hovered = strokes(*frame);
-	const auto noZoom = Frame(BWindowLook::Titled, BWindowFlag::NotZoomable);
-	noZoom->SetHover(Region::CloseButton);
+	const auto no_zoom = make_frame(BWindowLook::Titled, BWindowFlag::NotZoomable);
+	no_zoom->SetHover(Region::CloseButton);
 
 	EXPECT_EQ(idle, 0);
 	EXPECT_EQ(hovered, 5);
-	EXPECT_EQ(strokes(*noZoom), 3);
+	EXPECT_EQ(strokes(*no_zoom), 3);
 }
 
 
@@ -350,7 +350,7 @@ struct RedButton {
 };
 
 RedButton
-FindRedButton(const test::Image& image, std::int32_t width, std::int32_t height)
+find_red_button(const test::Image& image, std::int32_t width, std::int32_t height)
 {
 	std::int32_t x0 = width, y0 = height, x1 = -1, y1 = -1;
 	std::vector<int> greens;
@@ -369,7 +369,7 @@ FindRedButton(const test::Image& image, std::int32_t width, std::int32_t height)
 	if (greens.empty())
 		return {};
 	std::sort(greens.begin(), greens.end());
-	return {ToPoints(x0 + x1 + 1), ToPoints(y0 + y1 + 1), greens[greens.size() / 2]};
+	return {to_points(x0 + x1 + 1), to_points(y0 + y1 + 1), greens[greens.size() / 2]};
 }
 
 
@@ -391,18 +391,18 @@ TEST(WindowFrameTest, TheCloseSymbolMatchesTheScreenshots)
 		const std::string file = std::string("screenshots/desktop-ampel-nativ.")
 			+ (dark ? "dunkel" : "hell") + ".png";
 		SCOPED_TRACE(file);
-		const auto native = ReadReference(file);
+		const auto native = read_reference(file);
 		ASSERT_TRUE(native.has_value()) << native.error().message;
-		const auto frame = Frame();
+		const auto frame = make_frame();
 		frame->SetFocus(true);
 		frame->SetHover(Region::CloseButton);
-		const Palette palette = maclook::MacPalette(dark);
-		const auto image = Rendered(*frame, palette);
+		const Palette palette = maclook::mac_palette(dark);
+		const auto image = rendered(*frame, palette);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
 		// the close buttons lie in the windows' corners, left of the others
-		const RedButton theirs = FindRedButton(*native, 60, 160);
-		const RedButton ours = FindRedButton(*image, 60, 64);
+		const RedButton theirs = find_red_button(*native, 60, 160);
+		const RedButton ours = find_red_button(*image, 60, 64);
 		ASSERT_GT(theirs.green, 0);
 		ASSERT_GT(ours.green, 0);
 		int compared = 0;
@@ -467,7 +467,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot)
 			? gfx::Color{0.9f, 0.9f, 0.9f, 1} : gfx::Color{0.1f, 0.1f, 0.1f, 1}});
 		for (int row = 0; row < 6; row++) {
 			const State& state = states[row];
-			auto frame = maclook::CreateMacLook()->CreateWindowDecorator(TextSystem::Default());
+			auto frame = maclook::create_mac_look()->CreateWindowDecorator(TextSystem::Default());
 			frame->SetWindowLook(state.look);
 			frame->SetFlags(state.flags);
 			frame->SetContentSize({200, 24});
@@ -522,7 +522,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 	//   it and carries out its buttons.
 	//
 	// Given
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	const std::string previous(LookRegistry::Default().Current()->Info().id);
 	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
@@ -543,16 +543,16 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 		const BMessenger messenger = *BLooper::Run(std::move(window));
 		(void)driver.WaitForIdle();
 		Result result;
-		platform::HeadlessWindow* platformWindow = driver.Window("Frame").PlatformWindow();
-		if (platformWindow != nullptr) {
-			result.offset = platformWindow->FrameLayout().contentOffset;
-			for (const platform::WindowFrameArea& area : platformWindow->FrameLayout().areas) {
+		platform::HeadlessWindow* platform_window = driver.Window("Frame").PlatformWindow();
+		if (platform_window != nullptr) {
+			result.offset = platform_window->FrameLayout().contentOffset;
+			for (const platform::WindowFrameArea& area : platform_window->FrameLayout().areas) {
 				if (area.hit == platform::WindowFrameHit::Normal)
 					result.buttons++;
 			}
 			(void)driver.ClickAt(driver.Window("Frame"), {39, -16});
 			(void)driver.WaitForIdle();
-			result.minimized = platformWindow->IsMinimized();
+			result.minimized = platform_window->IsMinimized();
 		}
 		(void)messenger.SendMessage(kQuitRequested);
 		(void)messenger.WaitForLooperQuit(5s);
@@ -592,8 +592,8 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
 	//   names it (NewGUI specification 18.9), also under macOS, where SDL
 	//   only moves (docs/desktop-test-macos.md).
 	using Area = WindowDecorator::ResizeArea;
-	const auto frame = Frame();
-	const auto fixed = Frame(BWindowLook::Titled, BWindowFlag::NotResizable);
+	const auto frame = make_frame();
+	const auto fixed = make_frame(BWindowLook::Titled, BWindowFlag::NotResizable);
 	const auto same = [](const std::vector<Area>& a, const std::vector<Area>& b) {
 		return a.size() == b.size() && std::ranges::equal(a, b,
 			[](const Area& x, const Area& y) { return x.rect == y.rect && x.region == y.region; });
@@ -605,7 +605,7 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
 		{{-5, 143, 17, 165}, Region::LeftBottomCorner}}));
 	EXPECT_TRUE(fixed->ResizeAreas().empty());
 
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	const std::string previous(LookRegistry::Default().Current()->Info().id);
 	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());

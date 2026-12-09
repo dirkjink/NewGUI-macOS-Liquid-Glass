@@ -30,16 +30,16 @@ namespace {
 // mac-reference/window-plain-*.2x.png): 32 pt over the content, its last
 // point the separator; the window's background, unified with the content.
 constexpr float title_bar_height = 32;
-constexpr Shade title_bar{Hex(0xFFFFFF), Hex(0x1E1E1E)};
-constexpr Shade separator_shade{Hex(0xE6E6E6), Hex(0x232323)};
+constexpr Shade title_bar{hex(0xFFFFFF), hex(0x1E1E1E)};
+constexpr Shade separator_shade{hex(0xE6E6E6), hex(0x232323)};
 // In dark mode a lighter edge along the top: 0.5 pt each
-constexpr gfx::Color dark_top_edge = Hex(0x4B4B4B);
-constexpr gfx::Color dark_top_edge_inner = Hex(0x353535);
+constexpr gfx::Color dark_top_edge = hex(0x4B4B4B);
+constexpr gfx::Color dark_top_edge_inner = hex(0x353535);
 
 // The outline around the window (screenshots/window-*.png): 1 pt, in light
 // mode black at 20 %, in dark mode a gray line
 constexpr float border = 1;
-constexpr Shade outline_shade{Hex(0x000000, 0.2f), Hex(0x525554)};
+constexpr Shade outline_shade{hex(0x000000, 0.2f), hex(0x525554)};
 
 // The corners, top and bottom alike (handmade screenshot, 2x): about 18 pt
 // (a circle fits 17 to the continuous curve)
@@ -73,11 +73,11 @@ struct ButtonColors {
 	Shade	fill;
 	Shade	ring;
 };
-constexpr ButtonColors close_colors{{Hex(0xFF5C5F), Hex(0xFF5C5F)}, {Hex(0xFF2025), Hex(0xEF1015)}};
-constexpr ButtonColors minimize_colors{{Hex(0xFAC800), Hex(0xFAC800)}, {Hex(0xF8B300), Hex(0xE8A400)}};
-constexpr ButtonColors zoom_colors{{Hex(0x34C759), Hex(0x34C759)}, {Hex(0x00B21C), Hex(0x00A30C)}};
+constexpr ButtonColors close_colors{{hex(0xFF5C5F), hex(0xFF5C5F)}, {hex(0xFF2025), hex(0xEF1015)}};
+constexpr ButtonColors minimize_colors{{hex(0xFAC800), hex(0xFAC800)}, {hex(0xF8B300), hex(0xE8A400)}};
+constexpr ButtonColors zoom_colors{{hex(0x34C759), hex(0x34C759)}, {hex(0x00B21C), hex(0x00A30C)}};
 // An inactive window's buttons, and a button the window does without
-constexpr ButtonColors gray_colors{{Hex(0xDCDCDC), Hex(0x414141)}, {Hex(0xCFCFCF), Hex(0x4D4D4D)}};
+constexpr ButtonColors gray_colors{{hex(0xDCDCDC), hex(0x414141)}, {hex(0xCFCFCF), hex(0x4D4D4D)}};
 // The symbols under the mouse (mac-reference/screenshots/desktop-ampel-
 // nativ.*.png, desktop-ampel4.*.png, 2x): the button's color darkened by
 // half, evenly where the strokes cross (light and dark alike), strokes 2 pt
@@ -91,15 +91,15 @@ constexpr float symbol_width = 2;
 constexpr float cross_half = 2.5f;
 constexpr float bar_half = 3;
 constexpr float pressed_darken = 0.17f;
-constexpr gfx::Color pressed_shade = Hex(0x000000, pressed_darken);
+constexpr gfx::Color pressed_shade = hex(0x000000, pressed_darken);
 
 // The title: bold, starting at x = 84.5, its baseline 16 + 0.42 of the font
 // size below the title bar's top (21.5 at 13 pt, as measured)
 constexpr float title_x = 84.5f;
 constexpr float title_right_margin = 8;
 constexpr float title_baseline = 0.42f;
-constexpr Shade title_shade{Hex(0x1F1F1F), Hex(0x9A9A9A)};
-constexpr Shade title_inactive{Hex(0x858585), Hex(0x5F5F5F)};
+constexpr Shade title_shade{hex(0x1F1F1F), hex(0x9A9A9A)};
+constexpr Shade title_inactive{hex(0x858585), hex(0x5F5F5F)};
 
 // Where the window resizes: its right bottom corner over the whole rounding
 // (the corner's radius into the content: one takes the visible curve
@@ -117,7 +117,7 @@ constexpr float top_corner = 8;
 
 
 bool
-IsButton(WindowDecorator::Region region)
+is_button(WindowDecorator::Region region)
 {
 	return region == WindowDecorator::Region::CloseButton
 		|| region == WindowDecorator::Region::MinimizeButton
@@ -183,11 +183,11 @@ MacWindowDecorator::ResizeAreas() const
 	const float out = edge_outside;
 	const float top = std::min(top_corner, std::min(frame.Width(), frame.Height()) / 3);
 	const float bottom = std::min(corner_radius, std::min(body.Width(), body.Height()) / 3);
-	const float rightTop = body.x1 < frame.x1 ? 0 : frame.y0 + top;
+	const float right_top = body.x1 < frame.x1 ? 0 : frame.y0 + top;
 	return {
 		{{frame.x0 - out, frame.y0 + top, frame.x0 + border, frame.y1 - bottom},
 			Region::LeftBorder},
-		{{body.x1 - border, rightTop, body.x1 + out, body.y1 - bottom}, Region::RightBorder},
+		{{body.x1 - border, right_top, body.x1 + out, body.y1 - bottom}, Region::RightBorder},
 		{{frame.x0 + top, frame.y0 - out, frame.x1 - top, frame.y0 + border},
 			Region::TopBorder},
 		{{body.x0 + bottom, body.y1 - border, body.x1 - bottom, body.y1 + out},
@@ -306,9 +306,9 @@ MacWindowDecorator::ResizeRect() const
 		return {0, 0, 0, 0};
 	const gfx::Size size = ContentSize();
 	// at most a third of a small content, which keeps its middle
-	const float insideX = std::min(resize_inside, size.w / 3);
-	const float insideY = std::min(resize_inside, size.h / 3);
-	return {size.w - insideX, size.h - insideY, size.w + border + resize_outside,
+	const float inside_x = std::min(resize_inside, size.w / 3);
+	const float inside_y = std::min(resize_inside, size.h / 3);
+	return {size.w - inside_x, size.h - inside_y, size.w + border + resize_outside,
 		size.h + border + resize_outside};
 }
 
@@ -328,7 +328,7 @@ MacWindowDecorator::Draw(DrawContext& context)
 	// the outline around the whole window, a ring rounded at every corner;
 	// the content lies inside, cut to its rounded bottom corners
 	// (ContentShape())
-	const gfx::Paint outline{.color = outline_shade.For(palette)};
+	const gfx::Paint outline{.color = outline_shade.for_palette(palette)};
 	const gfx::Rect body = body_frame();
 	if (body.x1 >= bounds.x1) {
 		canvas.FillRing({bounds, gfx::Radii::Uniform(radius)},
@@ -362,11 +362,11 @@ MacWindowDecorator::Draw(DrawContext& context)
 		canvas.FillRRect({{bar.x0, bar.y0 + 0.5f, bar.x1, bar.y1}, {inner, inner, 0, 0}},
 			{.color = dark_top_edge_inner});
 		canvas.FillRRect({{bar.x0, bar.y0 + 1, bar.x1, bar.y1}, {inner, inner, 0, 0}},
-			{.color = title_bar.For(palette)});
+			{.color = title_bar.for_palette(palette)});
 	} else {
-		canvas.FillRRect({bar, {inner, inner, 0, 0}}, {.color = title_bar.For(palette)});
+		canvas.FillRRect({bar, {inner, inner, 0, 0}}, {.color = title_bar.for_palette(palette)});
 	}
-	canvas.FillRect({0, -1, bar_width(), 0}, {.color = separator_shade.For(palette)});
+	canvas.FillRect({0, -1, bar_width(), 0}, {.color = separator_shade.for_palette(palette)});
 
 	for (const Region button : {Region::CloseButton, Region::MinimizeButton,
 			Region::ZoomButton}) {
@@ -451,23 +451,23 @@ MacWindowDecorator::is_enabled(Region button) const
 gfx::Rect
 MacWindowDecorator::button_circle(Region button) const
 {
-	float centerX = 0;
+	float center_x = 0;
 	switch (button) {
 		case Region::CloseButton:
-			centerX = close_center_x;
+			center_x = close_center_x;
 			break;
 		case Region::MinimizeButton:
-			centerX = minimize_center_x;
+			center_x = minimize_center_x;
 			break;
 		case Region::ZoomButton:
-			centerX = zoom_center_x;
+			center_x = zoom_center_x;
 			break;
 		default:
 			return {0, 0, 0, 0};
 	}
-	const float centerY = -title_bar_height + button_center_y;
+	const float center_y = -title_bar_height + button_center_y;
 	const float half = button_size / 2;
-	return {centerX - half, centerY - half, centerX + half, centerY + half};
+	return {center_x - half, center_y - half, center_x + half, center_y + half};
 }
 
 
@@ -479,7 +479,7 @@ MacWindowDecorator::draw_button(DrawContext& context, Region button) const
 		return;
 	// colored in the active window, or in any while the mouse is over the
 	// buttons; gray otherwise, and where the window does without the button
-	const bool hover = IsButton(Hover());
+	const bool hover = is_button(Hover());
 	const bool enabled = is_enabled(button);
 	ButtonColors colors = gray_colors;
 	if (enabled && (IsFocus() || hover)) {
@@ -491,8 +491,8 @@ MacWindowDecorator::draw_button(DrawContext& context, Region button) const
 	const float half = button_size / 2;
 	const gfx::Rect fill = circle.InsetByCopy(button_ring, button_ring);
 	canvas.FillRing({circle, gfx::Radii::Uniform(half)},
-		{fill, gfx::Radii::Uniform(half - button_ring)}, {.color = colors.ring.For(palette)});
-	canvas.FillEllipse(fill, {.color = colors.fill.For(palette)});
+		{fill, gfx::Radii::Uniform(half - button_ring)}, {.color = colors.ring.for_palette(palette)});
+	canvas.FillEllipse(fill, {.color = colors.fill.for_palette(palette)});
 	if (IsPressed(button))
 		canvas.FillEllipse(circle, {.color = pressed_shade});
 
@@ -501,7 +501,7 @@ MacWindowDecorator::draw_button(DrawContext& context, Region button) const
 	const float x = (circle.x0 + circle.x1) / 2;
 	const float y = (circle.y0 + circle.y1) / 2;
 	// opaque, so that the crossing strokes are no darker than the rest
-	const gfx::Color color = colors.fill.For(palette);
+	const gfx::Color color = colors.fill.for_palette(palette);
 	const float keep = (1 - symbol_darken) * (IsPressed(button) ? 1 - pressed_darken : 1);
 	const gfx::Paint symbol{.color = {color.r * keep, color.g * keep, color.b * keep, color.a},
 		.strokeWidth = symbol_width, .cap = gfx::Paint::Cap::Round};
@@ -551,7 +551,7 @@ MacWindowDecorator::draw_title(DrawContext& context) const
 		+ title_baseline * text.FontSize(FontRole::Bold);
 	const Shade& color = IsFocus() ? title_shade : title_inactive;
 	text.Shape(title, FontRole::Bold).Draw(context.canvas, {title_x, baseline},
-		{.color = color.For(context.palette)});
+		{.color = color.for_palette(context.palette)});
 }
 
 

@@ -7,7 +7,7 @@
 
 // The controls of the macOS look in the system's accent color: the default
 // button, the check box and radio button on, pressed and disabled, and the
-// keyboard focus take their colors from the palette (MacPalette() with an
+// keyboard focus take their colors from the palette (mac_palette() with an
 // accent), rendered by Skia.
 
 
@@ -40,10 +40,10 @@ const gfx::Color green_accent = gfx::Color::FromRgba8(52, 199, 89, 255);
 // 40 x 40 with the light macOS palette in the green accent, rendered by Skia
 // at scale 1.
 test::Rgba8
-PixelOf(const std::function<void(const ControlLook&, DrawContext&)>& draw, int x, int y)
+pixel_of(const std::function<void(const ControlLook&, DrawContext&)>& draw, int x, int y)
 {
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false, green_accent);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false, green_accent);
 	gfx::Canvas canvas({0, 0, 40, 40});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
@@ -58,7 +58,7 @@ PixelOf(const std::function<void(const ControlLook&, DrawContext&)>& draw, int x
 
 // Whether \a pixel is \a red, \a green, \a blue within 2.
 bool
-Near(test::Rgba8 pixel, int red, int green, int blue)
+near(test::Rgba8 pixel, int red, int green, int blue)
 {
 	return std::abs(pixel.r - red) <= 2 && std::abs(pixel.g - green) <= 2
 		&& std::abs(pixel.b - blue) <= 2;
@@ -79,7 +79,7 @@ TEST(AccentTest, TheControlsTakeTheSystemsAccentColor)
 	//   user chose; NewGUI hands it to the look through the palette while the
 	//   application follows the system (specification 18.10). Before, the
 	//   look drew them in macOS's fixed blue whatever the accent.
-	const gfx::Color base = maclook::MacPalette(false).Get(BColorWhich::ControlBackground);
+	const gfx::Color base = maclook::mac_palette(false).Get(BColorWhich::ControlBackground);
 	const auto button = [&base](ControlStateFlags flags) {
 		return [base, flags](const ControlLook& look, DrawContext& context) {
 			gfx::Rect rect{0, 0, 40, 24};
@@ -87,13 +87,13 @@ TEST(AccentTest, TheControlsTakeTheSystemsAccentColor)
 			look.DrawButtonBackground(context, rect, base, flags);
 		};
 	};
-	const auto checkBox = [&base](ControlStateFlags flags) {
+	const auto check_box = [&base](ControlStateFlags flags) {
 		return [base, flags](const ControlLook& look, DrawContext& context) {
 			gfx::Rect rect{0, 0, 16, 16};
 			look.DrawCheckBox(context, rect, base, flags);
 		};
 	};
-	const auto radioButton = [&base](const ControlLook& look, DrawContext& context) {
+	const auto radio_button = [&base](const ControlLook& look, DrawContext& context) {
 		gfx::Rect rect{0, 0, 16, 16};
 		look.DrawRadioButton(context, rect, base, ControlState::Activated);
 	};
@@ -101,24 +101,24 @@ TEST(AccentTest, TheControlsTakeTheSystemsAccentColor)
 	// the default button in its middle; the boxes beside the mark (x 3,
 	// y 3); the radio button at its edge (x 8, y 2); the focus ring in the
 	// frame's 2 points (x 20, y 1)
-	const test::Rgba8 defaultButton = PixelOf(button(ControlState::DefaultButton), 20, 12);
-	const test::Rgba8 defaultPressed = PixelOf(
+	const test::Rgba8 default_button = pixel_of(button(ControlState::DefaultButton), 20, 12);
+	const test::Rgba8 default_pressed = pixel_of(
 		button(ControlState::DefaultButton | ControlState::Clicked), 20, 12);
-	const test::Rgba8 on = PixelOf(checkBox(ControlState::Activated), 3, 3);
-	const test::Rgba8 onPressed = PixelOf(
-		checkBox(ControlState::Activated | ControlState::Clicked), 3, 3);
-	const test::Rgba8 onDisabled = PixelOf(
-		checkBox(ControlState::Activated | ControlState::Disabled), 3, 3);
-	const test::Rgba8 radio = PixelOf(radioButton, 8, 2);
-	const test::Rgba8 focus = PixelOf(button(ControlState::Focused), 20, 1);
+	const test::Rgba8 on = pixel_of(check_box(ControlState::Activated), 3, 3);
+	const test::Rgba8 on_pressed = pixel_of(
+		check_box(ControlState::Activated | ControlState::Clicked), 3, 3);
+	const test::Rgba8 on_disabled = pixel_of(
+		check_box(ControlState::Activated | ControlState::Disabled), 3, 3);
+	const test::Rgba8 radio = pixel_of(radio_button, 8, 2);
+	const test::Rgba8 focus = pixel_of(button(ControlState::Focused), 20, 1);
 
-	EXPECT_TRUE(Near(defaultButton, 52, 199, 89));
-	EXPECT_TRUE(Near(defaultPressed, 47, 179, 80));
-	EXPECT_TRUE(Near(on, 52, 199, 89));
-	EXPECT_TRUE(Near(onPressed, 47, 179, 80));
-	EXPECT_TRUE(Near(onDisabled, 165, 230, 182));
-	EXPECT_TRUE(Near(radio, 52, 199, 89));
-	EXPECT_TRUE(Near(focus, 154, 227, 172));
+	EXPECT_TRUE(near(default_button, 52, 199, 89));
+	EXPECT_TRUE(near(default_pressed, 47, 179, 80));
+	EXPECT_TRUE(near(on, 52, 199, 89));
+	EXPECT_TRUE(near(on_pressed, 47, 179, 80));
+	EXPECT_TRUE(near(on_disabled, 165, 230, 182));
+	EXPECT_TRUE(near(radio, 52, 199, 89));
+	EXPECT_TRUE(near(focus, 154, 227, 172));
 }
 
 

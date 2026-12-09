@@ -44,7 +44,7 @@ const gfx::Color base = Palette::Default().Get(BColorWhich::ControlBackground);
 // The drawing commands \a draw records on a canvas of 100 x 40, as text.
 template<typename Draw>
 std::string
-Recorded(Draw draw, const Palette& palette = maclook::MacPalette(false))
+recorded(Draw draw, const Palette& palette = maclook::mac_palette(false))
 {
 	gfx::Canvas canvas({0, 0, 100, 40});
 	const gfx::Caps caps;
@@ -54,7 +54,7 @@ Recorded(Draw draw, const Palette& palette = maclook::MacPalette(false))
 }
 
 
-const std::string nothing_drawn = Recorded([](DrawContext&) {});
+const std::string nothing_drawn = recorded([](DrawContext&) {});
 
 
 TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
@@ -70,22 +70,22 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 	//   would make it smaller than its neighbors. A frame that shrinks the
 	//   rectangle by other amounts than its insets would put the label off
 	//   the place BButton measured for it (rule L6).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const TextSystem& text = TextSystem::Default();
 	ASSERT_EQ(text.FontSize(FontRole::Plain), 12.0f);
 
 	const Insets normal = look->FrameInsets(text, FrameType::Button, {});
-	const Insets defaultButton = look->FrameInsets(text, FrameType::Button,
+	const Insets default_button = look->FrameInsets(text, FrameType::Button,
 		ControlState::DefaultButton);
 
 	EXPECT_EQ(normal, (Insets{3, 3, 3, 3}));
-	EXPECT_EQ(defaultButton, normal);
+	EXPECT_EQ(default_button, normal);
 	for (const ControlStateFlags flags : {ControlStateFlags{},
 			ControlStateFlags{ControlState::DefaultButton},
 			ControlStateFlags{ControlState::Focused}}) {
 		SCOPED_TRACE(flags.Raw());
 		gfx::Rect rect{0, 0, 80, 30};
-		(void)Recorded([&](DrawContext& context) {
+		(void)recorded([&](DrawContext& context) {
 			look->DrawButtonFrame(context, rect, base, base, flags);
 		});
 		EXPECT_EQ(rect, (gfx::Rect{3, 3, 77, 27}));
@@ -103,9 +103,9 @@ TEST(ButtonTest, TheFocusRingReachesOverTheBezel)
 	// Why it matters: macOS's focus ring is 3.5 wide: 3 outside the bezel
 	//   (the frame, DrawButtonFrame()) and 0.5 over it
 	//   (desktop-fokus-button-nativ.hell.png).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto background = [&look](ControlStateFlags flags) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			gfx::Rect rect{3, 3, 77, 27};
 			look->DrawButtonBackground(context, rect, base, flags);
 		});
@@ -130,9 +130,9 @@ TEST(ButtonTest, TheFrameHoldsOnlyTheFocusRing)
 	// Why it matters: A macOS button has no outline (docs/mac-look-measurements.md,
 	//   section 2); the only thing around it is the keyboard focus, and a
 	//   disabled button cannot take the keyboard.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto frame = [&look](ControlStateFlags flags) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
 			look->DrawButtonFrame(context, rect, base, base, flags);
 		});
@@ -161,24 +161,24 @@ TEST(ButtonTest, GivenRadiiRoundOnlyTheCornersOfDrawnSides)
 	//   button groups) leave out the sides where their buttons meet and pass
 	//   the radii of their outer corners; a rounded inner corner would leave
 	//   a notch between two buttons.
-	const auto look = maclook::CreateMacLook();
-	const BorderFlags leftTop = Border::Left | Border::Top;
-	const BorderFlags leftTopRight = leftTop | Border::Right;
+	const auto look = maclook::create_mac_look();
+	const BorderFlags left_top = Border::Left | Border::Top;
+	const BorderFlags left_top_right = left_top | Border::Right;
 
-	const std::string standard = Recorded([&](DrawContext& context) {
+	const std::string standard = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 80, 30};
 		look->DrawButtonBackground(context, rect, base, {});
 	});
-	const std::string one = Recorded([&](DrawContext& context) {
+	const std::string one = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 80, 30};
 		look->DrawButtonFrame(context, rect, 4, base, base, ControlState::Focused);
 		look->DrawButtonBackground(context, rect, 4, base, {});
 	});
 	gfx::Rect left{0, 0, 80, 30};
-	const std::string four = Recorded([&](DrawContext& context) {
+	const std::string four = recorded([&](DrawContext& context) {
 		look->DrawButtonFrame(context, left, 1, 2, 3, 4, base, base, ControlState::Focused,
-			leftTop);
-		look->DrawButtonBackground(context, left, 1, 2, 3, 4, base, {}, leftTopRight);
+			left_top);
+		look->DrawButtonBackground(context, left, 1, 2, 3, 4, base, {}, left_top_right);
 	});
 
 	EXPECT_NE(standard.find("radii=(6 6 6 6)"), std::string::npos) << standard;
@@ -208,19 +208,19 @@ TEST(ButtonTest, AFlatButtonShowsItsSurfaceOnlyWhenTouched)
 	// Why it matters: Toolbar buttons on a Mac are bare symbols until the
 	//   mouse is on them; a surface on every one would turn a toolbar into a
 	//   row of push buttons.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto background = [&look](ControlStateFlags flags) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
 			look->DrawButtonBackground(context, rect, base, flags | ControlState::Flat);
 		});
 	};
 
 	const auto dark = [&look](ControlStateFlags flags) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
 			look->DrawButtonBackground(context, rect, base, flags | ControlState::Flat);
-		}, maclook::MacPalette(true));
+		}, maclook::mac_palette(true));
 	};
 	const std::string capsule = "FillRRect rrect=[0 0 80 30] radii=(15 15 15 15) ";
 
@@ -251,14 +251,14 @@ TEST(ButtonTest, TheDefaultButtonsLabelIsWhite)
 	//   (#007AFF); a black label on it would be hard to read, and macOS draws
 	//   it white. A disabled default button is gray like any other and keeps
 	//   the dark label.
-	const auto mac = maclook::CreateMacLook();
+	const auto mac = maclook::create_mac_look();
 	const auto flat = CreateFlatLook();
 	const gfx::Color black{0, 0, 0, 1};
 	const gfx::Color white{1, 1, 1, 1};
 	const BAlignment center{BHorizontalAlignment::Center, BVerticalAlignment::Middle};
 	const auto label = [&](const ControlLook& look, ControlStateFlags flags,
 			const gfx::Color& color) {
-		return Recorded([&](DrawContext& context) {
+		return recorded([&](DrawContext& context) {
 			look.DrawLabel(context, "OK", gfx::ImageHandle{}, {0, 0, 80, 30}, base, flags,
 				center, &color);
 			look.DrawLabel(context, "OK", {0, 0, 80, 30}, base, flags, &color);
@@ -294,7 +294,7 @@ const ReferenceButton reference_buttons[] = {
 // background, in a canvas of \a width x \a height points whose bezel covers
 // \a bezel, rendered by Skia at \a scale on \a clear.
 std::expected<test::Image, Error>
-RenderedBezel(const ControlLook& look, const Palette& palette, ControlStateFlags flags,
+rendered_bezel(const ControlLook& look, const Palette& palette, ControlStateFlags flags,
 	gfx::Rect bezel, float width, float height, float scale, const gfx::Color& clear)
 {
 	gfx::Canvas canvas({0, 0, width, height});
@@ -327,34 +327,34 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the colors, the radius and the absence of an outline to them
 	//   rather than to numbers copied from them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 
 	for (const bool dark : {false, true}) {
 		// the colors an application in the macOS look has
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		for (const ReferenceButton& button : reference_buttons) {
 			const std::string file = std::string(button.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
-			const auto reference = ReadReference(file);
+			const auto reference = read_reference(file);
 			ASSERT_TRUE(reference.has_value()) << reference.error().message;
-			const PixelBox bezel = ControlBox(*reference);
-			ASSERT_FALSE(bezel.IsEmpty());
+			const PixelBox bezel = control_box(*reference);
+			ASSERT_FALSE(bezel.is_empty());
 
-			const auto image = RenderedBezel(*look, palette, button.flags,
-				{ToPoints(bezel.x0), ToPoints(bezel.y0), ToPoints(bezel.x1), ToPoints(bezel.y1)},
-				ToPoints(reference->Width()), ToPoints(reference->Height()), 2,
-				BackgroundOf(*reference));
+			const auto image = rendered_bezel(*look, palette, button.flags,
+				{to_points(bezel.x0), to_points(bezel.y0), to_points(bezel.x1), to_points(bezel.y1)},
+				to_points(reference->Width()), to_points(reference->Height()), 2,
+				background_of(*reference));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			ASSERT_EQ(image->Width(), reference->Width());
 			ASSERT_EQ(image->Height(), reference->Height());
 
 			// Outside the label, the middle of the bezel 10 points from each end
-			const Agreement agreement = Compare(*image, *reference, 6,
+			const Agreement agreement = compare(*image, *reference, 6,
 				[&bezel](std::int32_t x, std::int32_t) {
 					return x < bezel.x0 + 20 || x >= bezel.x1 - 20;
 				});
-			EXPECT_TRUE(agreement.AtLeast(98))
+			EXPECT_TRUE(agreement.at_least(98))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -371,7 +371,7 @@ TEST(ButtonTest, MatchesItsSnapshot)
 	// Why it matters: The reference images cover four states and no focus;
 	//   the snapshot pins all six, the focus ring included, in every change
 	//   to the look, to NewGUI or to Skia.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const ControlStateFlags states[] = {{}, ControlState::DefaultButton, ControlState::Clicked,
 		ControlState::Disabled, ControlState::Focused,
 		ControlState::Focused | ControlState::DefaultButton};
@@ -379,7 +379,7 @@ TEST(ButtonTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 6 * 80, 2 * 36});
 	const gfx::Caps caps;
 	for (int row = 0; row < 2; row++) {
-		const Palette palette = maclook::MacPalette(row != 0);
+		const Palette palette = maclook::mac_palette(row != 0);
 		const gfx::Color window = row == 0 ? gfx::Color{1, 1, 1, 1}
 			: gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};

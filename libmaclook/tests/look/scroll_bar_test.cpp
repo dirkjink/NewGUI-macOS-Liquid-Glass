@@ -46,7 +46,7 @@ using namespace maclook_test;
 
 // How often \a what occurs in \a text.
 int
-Count(const std::string& text, const std::string& what)
+count(const std::string& text, const std::string& what)
 {
 	int count = 0;
 	for (std::size_t at = text.find(what); at != std::string::npos;
@@ -60,11 +60,11 @@ Count(const std::string& text, const std::string& what)
 // What \a draw records on a canvas of 200 x 200 with the light macOS palette.
 template<typename Draw>
 std::string
-Recorded(Draw draw)
+recorded(Draw draw)
 {
 	gfx::Canvas canvas({0, 0, 200, 200});
 	const gfx::Caps caps;
-	const Palette palette = maclook::MacPalette(false);
+	const Palette palette = maclook::mac_palette(false);
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 	draw(context);
 	return gfx::DumpText(*canvas.Finish());
@@ -86,42 +86,42 @@ TEST(ScrollBarTest, TheBarHasASlotAndAThumbButNoArrows)
 	// Why it matters: macOS's scroll bars have no arrows and no border, a
 	//   thin slot and a thumb of gray; BScrollBar leaves the arrows out when
 	//   the look has none (NewGUI specification 18.13).
-	const auto look = maclook::CreateMacLook();
-	const gfx::Color base = maclook::MacPalette(false).Get(BColorWhich::PanelBackground);
-	const std::string slot = Recorded([&](DrawContext& context) {
+	const auto look = maclook::create_mac_look();
+	const gfx::Color base = maclook::mac_palette(false).Get(BColorWhich::PanelBackground);
+	const std::string slot = recorded([&](DrawContext& context) {
 		gfx::Rect before{1, 1, 1, 16};
 		gfx::Rect after{42, 1, 134, 16};
 		look->DrawScrollBarBackground(context, before, after, base, {},
 			BOrientation::Horizontal);
 	});
-	const std::string thumb = Recorded([&](DrawContext& context) {
+	const std::string thumb = recorded([&](DrawContext& context) {
 		gfx::Rect rect{1, 1, 42, 16};
 		look->DrawScrollBarThumb(context, rect, base, {}, BOrientation::Horizontal,
 			KnobStyle::None);
 	});
-	const std::string disabled = Recorded([&](DrawContext& context) {
+	const std::string disabled = recorded([&](DrawContext& context) {
 		gfx::Rect rect{1, 1, 42, 16};
 		look->DrawScrollBarThumb(context, rect, base, ControlState::Disabled,
 			BOrientation::Horizontal, KnobStyle::None);
 	});
-	const std::string border = Recorded([&](DrawContext& context) {
+	const std::string border = recorded([&](DrawContext& context) {
 		look->DrawScrollBarBorder(context, {0, 0, 135, 17}, base, {}, BOrientation::Horizontal);
 	});
-	gfx::Rect viewRect{0, 0, 100, 100};
-	const std::string view = Recorded([&](DrawContext& context) {
-		look->DrawScrollViewFrame(context, viewRect, {}, {}, base, BBorderStyle::Fancy, {},
+	gfx::Rect view_rect{0, 0, 100, 100};
+	const std::string view = recorded([&](DrawContext& context) {
+		look->DrawScrollViewFrame(context, view_rect, {}, {}, base, BBorderStyle::Fancy, {},
 			kAllBorders);
 	});
 
 	EXPECT_FALSE(look->HasScrollBarArrows());
 	EXPECT_EQ(look->ScrollBarWidth(TextSystem::Default(), BOrientation::Vertical), 16);
-	EXPECT_EQ(Count(slot, "FillRect rect=[3 "), 3) << slot;
-	EXPECT_EQ(Count(slot, " 132 "), 3) << slot;
-	EXPECT_EQ(Count(thumb, "FillRRect rrect=[4 4 39 12]"), 1) << thumb;
-	EXPECT_EQ(Count(disabled, "Fill"), 0) << disabled;
-	EXPECT_EQ(Count(border, "Fill"), 0) << border;
-	EXPECT_EQ(Count(view, "FillRect"), 4) << view;
-	EXPECT_EQ(viewRect, (gfx::Rect{1, 1, 99, 99}));
+	EXPECT_EQ(count(slot, "FillRect rect=[3 "), 3) << slot;
+	EXPECT_EQ(count(slot, " 132 "), 3) << slot;
+	EXPECT_EQ(count(thumb, "FillRRect rrect=[4 4 39 12]"), 1) << thumb;
+	EXPECT_EQ(count(disabled, "Fill"), 0) << disabled;
+	EXPECT_EQ(count(border, "Fill"), 0) << border;
+	EXPECT_EQ(count(view, "FillRect"), 4) << view;
+	EXPECT_EQ(view_rect, (gfx::Rect{1, 1, 99, 99}));
 }
 
 
@@ -142,15 +142,15 @@ TEST(ScrollBarTest, MatchesTheReferenceImages)
 	//   ties the slot's and the thumb's place, thickness and colors to them.
 	//   The images are drawn by hand at 1x (macOS does not capture a
 	//   scroller's layer), so the measure is coarse.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		for (const bool horizontal : {true, false}) {
 			const std::string file = std::string("scroller-") + (horizontal ? "h" : "v")
 				+ "-legacy" + (dark ? ".dark" : ".light") + ".1x.png";
 			SCOPED_TRACE(file);
-			const auto expected = ReadReference(file);
+			const auto expected = read_reference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const Palette palette = maclook::MacPalette(dark);
+			const Palette palette = maclook::mac_palette(dark);
 			const float length = static_cast<float>(
 				horizontal ? expected->Width() : expected->Height());
 			const BOrientation orientation = horizontal ? BOrientation::Horizontal
@@ -165,20 +165,20 @@ TEST(ScrollBarTest, MatchesTheReferenceImages)
 			const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
 			gfx::Rect before = along(1, 1);
 			// the thumb where macOS has it: from 4 to 39 and from 32 to 69
-			const float thumbStart = horizontal ? 1.0f : 29.0f;
-			const float thumbEnd = horizontal ? 42.0f : 72.0f;
-			gfx::Rect after = along(thumbEnd, length - 1);
+			const float thumb_start = horizontal ? 1.0f : 29.0f;
+			const float thumb_end = horizontal ? 42.0f : 72.0f;
+			gfx::Rect after = along(thumb_end, length - 1);
 			look->DrawScrollBarBackground(context, before, after, base, {}, orientation);
-			gfx::Rect thumb = along(thumbStart, thumbEnd);
+			gfx::Rect thumb = along(thumb_start, thumb_end);
 			look->DrawScrollBarThumb(context, thumb, base, {}, orientation, KnobStyle::None);
 			gfx::SkiaBackend backend;
 			const auto image = test::RenderToImage(backend, *canvas.Finish(), 1,
-				BackgroundOf(*expected));
+				background_of(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t, std::int32_t) { return true; });
-			EXPECT_TRUE(agreement.AtLeast(95))
+			EXPECT_TRUE(agreement.at_least(95))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -187,9 +187,9 @@ TEST(ScrollBarTest, MatchesTheReferenceImages)
 
 // The macOS look for \a window.
 void
-UseMacLook(BWindow& window)
+use_mac_look(BWindow& window)
 {
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
@@ -233,11 +233,11 @@ TEST(ScrollBarTest, MatchesItsSnapshot)
 	//   when there is nothing to scroll.
 	const ScopedStyle legacy(BScrollBarStyle::Legacy);
 	BWindow window({0, 0, 400, 130}, "bars");
-	UseMacLook(window);
+	use_mac_look(window);
 	const gfx::Caps caps;
 	gfx::Canvas canvas({0, 0, 400, 130});
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 130},
 			{.color = palette.Get(BColorWhich::PanelBackground)});
@@ -282,7 +282,7 @@ struct OverlayShot {
 
 // The pixels of \a image from (\a x, \a y), \a width x \a height.
 test::Image
-Cropped(const test::Image& image, std::int32_t x, std::int32_t y, std::int32_t width,
+cropped(const test::Image& image, std::int32_t x, std::int32_t y, std::int32_t width,
 	std::int32_t height)
 {
 	test::Image part(width, height);
@@ -312,7 +312,7 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
 	// Why it matters: macOS's default scroll bars are a thin thumb over the
 	//   content, which widens with its track under the mouse and fades out;
 	//   NewGUI shows and fades it (specification 18.15), the look draws it.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	EXPECT_TRUE(look->ScrollBarsOverlay());
 	// the scroll views' right edges at x = 855 (idle light), 833 (idle
 	// dark), 1095 (under the mouse), the window's edge 800 pixels to the left
@@ -324,14 +324,14 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
 	};
 	for (const OverlayShot& shot : shots) {
 		SCOPED_TRACE(shot.file);
-		const auto screenshot = ReadReference(std::string("screenshots/") + shot.file);
+		const auto screenshot = read_reference(std::string("screenshots/") + shot.file);
 		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
-		const test::Image expected = Cropped(*screenshot, shot.x, shot.y, shot.width,
+		const test::Image expected = cropped(*screenshot, shot.x, shot.y, shot.width,
 			shot.height);
 		const bool dark = std::string_view(shot.file).find("dark") != std::string_view::npos;
-		const Palette palette = maclook::MacPalette(dark);
-		const float width = ToPoints(shot.width);
-		const float height = ToPoints(shot.height);
+		const Palette palette = maclook::mac_palette(dark);
+		const float width = to_points(shot.width);
+		const float height = to_points(shot.height);
 		gfx::Canvas canvas({0, 0, width, height});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -340,17 +340,17 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows)
 			BOrientation::Vertical, 1);
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-			BackgroundOf(expected));
+			background_of(expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		const Agreement agreement = Compare(*image, expected, 6,
+		const Agreement agreement = compare(*image, expected, 6,
 			[](std::int32_t, std::int32_t) { return true; });
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 	const auto recorded = [&](float opacity) {
 		gfx::Canvas canvas({0, 0, 17, 152});
 		const gfx::Caps caps;
-		const Palette palette = maclook::MacPalette(false);
+		const Palette palette = maclook::mac_palette(false);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		look->DrawOverlayScrollBar(context, {0, 0, 17, 152}, {1, 32, 16, 80}, {}, {},
 			BOrientation::Vertical, opacity);
@@ -371,13 +371,13 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot)
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The snapshot pins the overlay scroll bars as
 	//   BScrollBar shows them in the macOS look.
-	const ScopedStyle fromLook(BScrollBarStyle::FromLook);
+	const ScopedStyle from_look(BScrollBarStyle::FromLook);
 	BWindow window({0, 0, 400, 130}, "overlay");
-	UseMacLook(window);
+	use_mac_look(window);
 	const gfx::Caps caps;
 	gfx::Canvas canvas({0, 0, 400, 130});
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 130},
 			{.color = palette.Get(BColorWhich::PanelBackground)});

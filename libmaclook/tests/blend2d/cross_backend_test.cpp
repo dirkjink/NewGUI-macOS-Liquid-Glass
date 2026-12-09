@@ -41,7 +41,7 @@ using namespace ngui;
 
 // \a list rendered by Skia (first) and by Blend2D (second) at \a scale.
 std::pair<test::Image, test::Image>
-RenderBoth(const gfx::DisplayList& list, float scale)
+render_both(const gfx::DisplayList& list, float scale)
 {
 	gfx::SkiaBackend skia;
 	gfx::Blend2DBackend blend2d;
@@ -57,14 +57,14 @@ RenderBoth(const gfx::DisplayList& list, float scale)
 // state of test::LookStates(), at scale 1 and 2: Skia's and Blend2D's
 // drawings look alike. Gives the number of pairs compared.
 int
-ExpectAlike(const std::string& name,
+expect_alike(const std::string& name,
 	const std::function<void(DrawContext&, gfx::Rect&, ControlStateFlags)>& draw)
 {
 	const TextSystem& text = TextSystem::Default();
 	const gfx::Caps caps;
 	int compared = 0;
 	for (const bool dark : {false, true}) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		for (const ControlStateFlags state : test::LookStates()) {
 			gfx::Canvas canvas({0, 0, 100, 40});
 			canvas.FillRect({0, 0, 100, 40},
@@ -74,7 +74,7 @@ ExpectAlike(const std::string& name,
 			draw(context, rect, state);
 			const gfx::DisplayListRef list = canvas.Finish();
 			for (const float scale : {1.0f, 2.0f}) {
-				const auto [reference, actual] = RenderBoth(*list, scale);
+				const auto [reference, actual] = render_both(*list, scale);
 				EXPECT_FALSE(reference.IsEmpty() || actual.IsEmpty()) << name;
 				const test::RasterizerComparison alike = test::CompareRasterizers(reference,
 					actual);
@@ -106,12 +106,12 @@ TEST(CrossBackendTest, EveryDrawingMethodLooksTheSame)
 	//   so an application may run it on Blend2D (NGUI_BACKEND=blend2d); its
 	//   measurements were checked with Skia only, and the two rasterizers may
 	//   differ only where they antialias.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	int compared = 0;
 	for (const test::LookCall& call : test::EveryLookCall(*look))
-		compared += ExpectAlike(call.name, call.draw);
+		compared += expect_alike(call.name, call.draw);
 	for (const test::LookCall& call : test::EveryAddedLookCall(*look))
-		compared += ExpectAlike(call.name, call.draw);
+		compared += expect_alike(call.name, call.draw);
 	EXPECT_GT(compared, 0);
 }
 
@@ -129,14 +129,14 @@ TEST(CrossBackendTest, TheWindowFrameLooksTheSame)
 	const gfx::Caps caps;
 	for (const bool dark : {false, true}) {
 		for (const bool active : {true, false}) {
-			auto frame = maclook::CreateMacLook()->CreateWindowDecorator(text);
+			auto frame = maclook::create_mac_look()->CreateWindowDecorator(text);
 			ASSERT_NE(frame, nullptr);
 			frame->SetContentSize({200, 100});
 			frame->SetTitle("Window");
 			frame->SetFocus(active);
 			const gfx::Rect bounds = frame->Bounds();
 			const gfx::Rect area{0, 0, bounds.Width(), bounds.Height()};
-			const Palette palette = maclook::MacPalette(dark);
+			const Palette palette = maclook::mac_palette(dark);
 			gfx::Canvas canvas(area);
 			canvas.FillRect(area, {.color = palette.Get(BColorWhich::PanelBackground)});
 			DrawContext context{canvas, caps, palette, text, 1};
@@ -146,7 +146,7 @@ TEST(CrossBackendTest, TheWindowFrameLooksTheSame)
 			canvas.Restore();
 			const gfx::DisplayListRef list = canvas.Finish();
 			for (const float scale : {1.0f, 2.0f}) {
-				const auto [reference, actual] = RenderBoth(*list, scale);
+				const auto [reference, actual] = render_both(*list, scale);
 				ASSERT_FALSE(reference.IsEmpty() || actual.IsEmpty());
 				const test::RasterizerComparison alike = test::CompareRasterizers(reference,
 					actual);

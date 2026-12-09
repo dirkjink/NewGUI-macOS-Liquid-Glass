@@ -38,7 +38,7 @@ using namespace maclook_test;
 
 // How often \a what occurs in \a text.
 int
-Count(const std::string& text, const std::string& what)
+count(const std::string& text, const std::string& what)
 {
 	int count = 0;
 	for (std::size_t at = text.find(what); at != std::string::npos;
@@ -62,8 +62,8 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 	// Why it matters: BMenuField draws the frame around its menu bar and the
 	//   bar its background; the double arrow says that a click opens a list
 	//   to choose from, which a bar without marker must not claim.
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
 	const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
 	const auto recorded = [&](auto draw) {
 		gfx::Canvas canvas({0, 0, 120, 40});
@@ -74,10 +74,10 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 	};
 
 	gfx::Rect framed{0, 0, 100, 28};
-	const std::string plainFrame = recorded([&](DrawContext& context) {
+	const std::string plain_frame = recorded([&](DrawContext& context) {
 		look->DrawMenuFieldFrame(context, framed, base, base, {});
 	});
-	const std::string focusedFrame = recorded([&](DrawContext& context) {
+	const std::string focused_frame = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 100, 28};
 		look->DrawMenuFieldFrame(context, rect, base, base, ControlState::Focused);
 	});
@@ -89,18 +89,18 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow)
 		gfx::Rect rect{0, 0, 94, 24};
 		look->DrawMenuFieldBackground(context, rect, base, false, {});
 	});
-	const std::string barField = recorded([&](DrawContext& context) {
+	const std::string bar_field = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 94, 24};
 		look->DrawMenuFieldBackground(context, rect, base, {}, kAllBorders);
 	});
 
-	EXPECT_EQ(Count(plainFrame, "Fill"), 0) << plainFrame;
-	EXPECT_EQ(Count(focusedFrame, "FillRing"), 1) << focusedFrame;
+	EXPECT_EQ(count(plain_frame, "Fill"), 0) << plain_frame;
+	EXPECT_EQ(count(focused_frame, "FillRing"), 1) << focused_frame;
 	EXPECT_EQ(framed, (gfx::Rect{3, 3, 97, 25}));
-	EXPECT_EQ(Count(marked, "FillRRect"), 1) << marked;
-	EXPECT_EQ(Count(marked, "StrokePolyline"), 2) << marked;
-	EXPECT_EQ(Count(unmarked, "StrokePolyline"), 0) << unmarked;
-	EXPECT_EQ(Count(barField, "StrokePolyline"), 0) << barField;
+	EXPECT_EQ(count(marked, "FillRRect"), 1) << marked;
+	EXPECT_EQ(count(marked, "StrokePolyline"), 2) << marked;
+	EXPECT_EQ(count(unmarked, "StrokePolyline"), 0) << unmarked;
+	EXPECT_EQ(count(bar_field, "StrokePolyline"), 0) << bar_field;
 }
 
 
@@ -116,8 +116,8 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 	// Why it matters: macOS's pull-down button is a push button with one
 	//   chevron; the double arrow belongs to the popup button, which shows
 	//   its choice.
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
 	const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
 	const auto recorded = [&](auto draw) {
 		gfx::Canvas canvas({0, 0, 120, 40});
@@ -126,16 +126,16 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 		draw(context);
 		return gfx::DumpText(*canvas.Finish());
 	};
-	const auto pullDown = [&](ControlStateFlags flags) {
+	const auto pull_down = [&](ControlStateFlags flags) {
 		return recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 94, 24};
 			look->DrawButtonWithPopUpBackground(context, rect, base, flags, kAllBorders,
 				BOrientation::Horizontal);
 		});
 	};
-	const std::string normal = pullDown({});
-	const std::string defaultButton = pullDown(ControlState::DefaultButton);
-	const std::string disabled = pullDown(ControlState::Disabled);
+	const std::string normal = pull_down({});
+	const std::string default_button = pull_down(ControlState::DefaultButton);
+	const std::string disabled = pull_down(ControlState::Disabled);
 	const std::string radius = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 94, 24};
 		look->DrawButtonWithPopUpBackground(context, rect, 4, base, {}, kAllBorders,
@@ -147,13 +147,13 @@ TEST(PopUpTest, APullDownButtonHasOneChevron)
 			BOrientation::Horizontal);
 	});
 
-	EXPECT_EQ(Count(normal, "FillRRect rrect=[0 0 94 24] radii=(6 6 6 6)"), 1) << normal;
-	EXPECT_EQ(Count(normal, "StrokePolyline"), 1) << normal;
-	EXPECT_EQ(Count(defaultButton, "closed=0 color=(1 1 1 1)"), 1)
-		<< defaultButton;
-	EXPECT_EQ(Count(disabled, " 0.3)"), 1) << disabled;
-	EXPECT_EQ(Count(radius, "radii=(6 6 6 6)"), 1) << radius;
-	EXPECT_EQ(Count(corners, "radii=(6 0 0 6)"), 1) << corners;
+	EXPECT_EQ(count(normal, "FillRRect rrect=[0 0 94 24] radii=(6 6 6 6)"), 1) << normal;
+	EXPECT_EQ(count(normal, "StrokePolyline"), 1) << normal;
+	EXPECT_EQ(count(default_button, "closed=0 color=(1 1 1 1)"), 1)
+		<< default_button;
+	EXPECT_EQ(count(disabled, " 0.3)"), 1) << disabled;
+	EXPECT_EQ(count(radius, "radii=(6 6 6 6)"), 1) << radius;
+	EXPECT_EQ(count(corners, "radii=(6 0 0 6)"), 1) << corners;
 }
 
 
@@ -173,16 +173,16 @@ TEST(PopUpTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the bezel's color and radius and the arrow's place, size and
 	//   color to them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool disabled : {false, true})
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string(disabled ? "popup-disabled" : "popup")
 			+ (dark ? ".dark" : ".light") + ".2x.png";
 		SCOPED_TRACE(file);
-		const auto expected = ReadReference(file);
+		const auto expected = read_reference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
+		const Palette palette = maclook::mac_palette(dark);
+		gfx::Canvas canvas({0, 0, to_points(expected->Width()), to_points(expected->Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		gfx::Rect rect{12, 12, 106, 36};
@@ -191,16 +191,16 @@ TEST(PopUpTest, MatchesTheReferenceImages)
 			disabled ? ControlStateFlags{ControlState::Disabled} : ControlStateFlags{});
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-			BackgroundOf(*expected));
+			background_of(*expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
 		// the bezel and 2 points around it, without the label
-		const Agreement agreement = Compare(*image, *expected, 6,
+		const Agreement agreement = compare(*image, *expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool label = x >= 40 && x < 112;
 				return x >= 20 && x < 216 && y >= 20 && y < 76 && !label;
 			});
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -216,7 +216,7 @@ TEST(PopUpTest, MatchesItsSnapshot)
 	// Why it matters: The reference images show one popup button; the
 	//   snapshot pins the focus ring, the disabled arrow and the field
 	//   without marker.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const struct {
 		ControlStateFlags	flags;
 		bool				marker;
@@ -225,7 +225,7 @@ TEST(PopUpTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 2 * 130, 4 * 36});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float left = static_cast<float>(scheme) * 130.0f;
 		const gfx::Color base = palette.Get(BColorWhich::ControlBackground);

@@ -45,9 +45,9 @@ public:
 	{
 	}
 
-	bool AtEnd() const { return data_.empty(); }
+	bool at_end() const { return data_.empty(); }
 
-	std::uint8_t Byte()
+	std::uint8_t byte()
 	{
 		if (data_.empty())
 			return 0;
@@ -56,42 +56,42 @@ public:
 		return byte;
 	}
 
-	std::uint32_t Bits()
+	std::uint32_t bits()
 	{
 		std::uint32_t bits = 0;
 		for (int i = 0; i < 4; i++)
-			bits = (bits << 8) | Byte();
+			bits = (bits << 8) | byte();
 		return bits;
 	}
 
 	// 0 to 1, in steps of 1/255.
-	float Unit() { return static_cast<float>(Byte()) / 255.0f; }
+	float unit() { return static_cast<float>(byte()) / 255.0f; }
 
 	// A coordinate in quarter points, -4096 to +4096: views have any size,
 	// also an empty or inverted one.
-	float Coordinate()
+	float coordinate()
 	{
-		const auto raw = static_cast<std::int16_t>((Byte() << 8) | Byte());
+		const auto raw = static_cast<std::int16_t>((byte() << 8) | byte());
 		return static_cast<float>(raw) / 8.0f;
 	}
 
-	gfx::Rect Rect() { return {Coordinate(), Coordinate(), Coordinate(), Coordinate()}; }
+	gfx::Rect rect() { return {coordinate(), coordinate(), coordinate(), coordinate()}; }
 
-	gfx::Color Color()
+	gfx::Color color()
 	{
-		return {Unit(), Unit(), Unit(), Unit()};
+		return {unit(), unit(), unit(), unit()};
 	}
 
-	BOrientation Orientation()
+	BOrientation orientation()
 	{
-		return Byte() % 2 == 0 ? BOrientation::Horizontal : BOrientation::Vertical;
+		return byte() % 2 == 0 ? BOrientation::Horizontal : BOrientation::Vertical;
 	}
 
 	// Up to 32 bytes as they come: labels are UTF-8 from anywhere, valid
 	// or not.
-	std::string_view Label()
+	std::string_view label()
 	{
-		const std::size_t length = std::min<std::size_t>(Byte() % 33, data_.size());
+		const std::size_t length = std::min<std::size_t>(byte() % 33, data_.size());
 		const std::string_view label(reinterpret_cast<const char*>(data_.data()), length);
 		data_ = data_.subspan(length);
 		return label;
@@ -103,7 +103,7 @@ private:
 
 
 bool
-IsFinite(const gfx::Rect& rect)
+is_finite(const gfx::Rect& rect)
 {
 	return std::isfinite(rect.x0) && std::isfinite(rect.y0) && std::isfinite(rect.x1)
 		&& std::isfinite(rect.y1);
@@ -113,7 +113,7 @@ IsFinite(const gfx::Rect& rect)
 // Ends the run when an invariant of the code under test breaks: an abort is
 // a finding for libFuzzer and a failed test in the regression run.
 void
-Check(bool holds)
+check(bool holds)
 {
 	if (!holds)
 		std::abort();
@@ -125,8 +125,7 @@ Check(bool holds)
 
 // libFuzzer's entry point; the name is fixed by libFuzzer.
 // NOLINTNEXTLINE(readability-identifier-naming)
-extern "C" int
-LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 {
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
@@ -148,39 +147,39 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 	//   draws in every window of an application, so one bad rectangle must
 	//   not take the application down.
 	const std::span<const std::uint8_t> data(bytes, byte_count);
-	static const auto look = maclook::CreateMacLook();
+	static const auto look = maclook::create_mac_look();
 
 	FuzzInput input(data);
 	gfx::Canvas canvas({0, 0, 256, 256});
 	const gfx::Caps caps;
-	static const Palette light = maclook::MacPalette(false);
-	static const Palette dark = maclook::MacPalette(true);
-	DrawContext lightContext{canvas, caps, light, TextSystem::Default(), 1};
-	DrawContext darkContext{canvas, caps, dark, TextSystem::Default(), 1};
+	static const Palette light = maclook::mac_palette(false);
+	static const Palette dark = maclook::mac_palette(true);
+	DrawContext light_context{canvas, caps, light, TextSystem::Default(), 1};
+	DrawContext dark_context{canvas, caps, dark, TextSystem::Default(), 1};
 
-	while (!input.AtEnd()) {
-		const std::uint8_t method = input.Byte();
-		DrawContext& context = (method & 0x80) != 0 ? darkContext : lightContext;
-		gfx::Rect rect = input.Rect();
-		const gfx::Color base = input.Color();
-		const auto flags = ControlStateFlags::FromRaw(input.Bits());
-		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.Byte() & 0x0f));
-		const BOrientation orientation = input.Orientation();
+	while (!input.at_end()) {
+		const std::uint8_t method = input.byte();
+		DrawContext& context = (method & 0x80) != 0 ? dark_context : light_context;
+		gfx::Rect rect = input.rect();
+		const gfx::Color base = input.color();
+		const auto flags = ControlStateFlags::FromRaw(input.bits());
+		const auto borders = BorderFlags::FromRaw(static_cast<std::uint8_t>(input.byte() & 0x0f));
+		const BOrientation orientation = input.orientation();
 		switch ((method & 0x7f) % 49) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 1:
-				look->DrawButtonBackground(context, rect, input.Coordinate(), base, flags,
+				look->DrawButtonBackground(context, rect, input.coordinate(), base, flags,
 					borders, orientation);
 				break;
 			case 2:
 				look->DrawMenuFieldFrame(context, rect, base, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 3:
-				look->DrawMenuFieldBackground(context, rect, base, input.Byte() % 2 == 0,
+				look->DrawMenuFieldBackground(context, rect, base, input.byte() % 2 == 0,
 					flags);
 				break;
 			case 4:
@@ -191,45 +190,45 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				break;
 			case 6:
 				look->DrawScrollBarThumb(context, rect, base, flags, orientation,
-					static_cast<KnobStyle>(input.Byte() % 3));
+					static_cast<KnobStyle>(input.byte() % 3));
 				break;
 			case 7:
-				look->DrawSliderBar(context, rect, base, input.Color(), input.Color(),
-					input.Unit(), flags, orientation);
+				look->DrawSliderBar(context, rect, base, input.color(), input.color(),
+					input.unit(), flags, orientation);
 				break;
 			case 8:
 				look->DrawSliderThumb(context, rect, base, flags, orientation);
 				break;
 			case 9:
 				look->DrawActiveTab(context, rect, base, flags, borders,
-					static_cast<Border>(1u << (input.Byte() % 4)));
+					static_cast<Border>(1u << (input.byte() % 4)));
 				break;
 			case 10:
 				look->DrawTextControlBorder(context, rect, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 11:
-				look->DrawStatusBar(context, rect, base, input.Color(),
-					input.Coordinate());
+				look->DrawStatusBar(context, rect, base, input.color(),
+					input.coordinate());
 				break;
 			case 12:
-				look->DrawLabel(context, input.Label(), rect, base, flags);
+				look->DrawLabel(context, input.label(), rect, base, flags);
 				break;
 			case 13:
 				look->DrawSwitch(context, rect, base, flags);
 				break;
 			case 14:
 				look->DrawStepperButton(context, rect, base, flags,
-					static_cast<ArrowDirection>(input.Byte() % 8));
+					static_cast<ArrowDirection>(input.byte() % 8));
 				break;
 			case 15:
 				// opacities from -0.5 to 1.5: NewGUI gives 0 to 1
-				look->DrawOverlayScrollBar(context, rect, input.Rect(), base, flags, orientation,
-					static_cast<float>(input.Byte()) / 127.5f - 0.5f);
+				look->DrawOverlayScrollBar(context, rect, input.rect(), base, flags, orientation,
+					static_cast<float>(input.byte()) / 127.5f - 0.5f);
 				break;
 			case 16:
 				look->DrawMenuBackground(context, rect, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 17:
 				look->DrawMenuItemBackground(context, rect, base, flags, borders);
@@ -239,41 +238,41 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				break;
 			case 19:
 				look->DrawMenuBarBackground(context, rect, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 20:
 				look->DrawTabContentFrame(context, rect, base, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 21:
 				look->DrawGroupFrame(context, rect, base, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 22:
 				look->DrawButtonWithPopUpBackground(context, rect, base, flags, borders);
 				break;
 			case 23:
 			{
-				gfx::Rect second = input.Rect();
+				gfx::Rect second = input.rect();
 				look->DrawScrollBarBackground(context, rect, second, base, flags, orientation);
 				look->DrawScrollBarBorder(context, rect, base, flags, orientation);
 				break;
 			}
 			case 24:
 				look->DrawRaisedBorder(context, rect, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 25:
-				look->DrawSliderTriangle(context, rect, base, input.Color(), flags, orientation);
+				look->DrawSliderTriangle(context, rect, base, input.color(), flags, orientation);
 				break;
 			case 26:
 			{
 				const Insets shadow = look->MenuShadowInsets();
-				Check(std::isfinite(shadow.left) && shadow.left >= 0
+				check(std::isfinite(shadow.left) && shadow.left >= 0
 					&& std::isfinite(shadow.top) && shadow.top >= 0
 					&& std::isfinite(shadow.right) && shadow.right >= 0
 					&& std::isfinite(shadow.bottom) && shadow.bottom >= 0);
-				(void)look->ControlHeight(static_cast<ControlKind>(input.Byte() % 6),
+				(void)look->ControlHeight(static_cast<ControlKind>(input.byte() % 6),
 					context.text);
 				(void)look->SliderThumbSize(context.text, orientation);
 				(void)look->SwitchSize(context.text);
@@ -285,10 +284,10 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 			}
 			case 27:
 				look->DrawListRow(context, rect, base, flags,
-					static_cast<ListKind>(input.Byte() % 5));
+					static_cast<ListKind>(input.byte() % 5));
 				break;
 			case 28:
-				look->DrawDisclosure(context, rect, base, input.Byte() % 2 == 0, flags);
+				look->DrawDisclosure(context, rect, base, input.byte() % 2 == 0, flags);
 				break;
 			case 29:
 				look->DrawListRowBackground(context, rect, base, flags);
@@ -297,7 +296,7 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				break;
 			case 30:
 				look->DrawColumnTitleBackground(context, rect, base, flags);
-				Check(std::isfinite(look->ColumnTitleHeight(input.Coordinate())));
+				check(std::isfinite(look->ColumnTitleHeight(input.coordinate())));
 				break;
 			case 31:
 				look->DrawColumnTitleSeparator(context, rect, base, base, orientation);
@@ -305,24 +304,24 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 			case 32:
 			{
 				const gfx::Rect indicator = look->SortIndicatorFrame(rect);
-				Check(indicator.IsEmpty() || IsFinite(indicator));
-				look->DrawSortIndicator(context, indicator, base, input.Byte() % 2 == 0,
-					input.Byte() % 2 == 0);
+				check(indicator.IsEmpty() || is_finite(indicator));
+				look->DrawSortIndicator(context, indicator, base, input.byte() % 2 == 0,
+					input.byte() % 2 == 0);
 				look->DrawSortIndicator(context, rect, base, true, true);
 				break;
 			}
 			case 33:
-				Check(std::isfinite(look->ListRowHeight(input.Coordinate())));
-				Check(std::isfinite(look->ListRowTextInset(context.text,
-					static_cast<ListKind>(input.Byte() % 5))));
+				check(std::isfinite(look->ListRowHeight(input.coordinate())));
+				check(std::isfinite(look->ListRowTextInset(context.text,
+					static_cast<ListKind>(input.byte() % 5))));
 				(void)look->BoldSortedColumnTitle();
 				(void)look->ColumnRowDividers();
 				{
 					const OutlineRowLayout row = look->OutlineRow(context.text, rect,
-						static_cast<std::int32_t>(input.Byte()) - 8,
-						static_cast<ListKind>(input.Byte() % 5));
-					Check(!IsFinite(rect)
-						|| (IsFinite(row.latch) && std::isfinite(row.contentLeft)));
+						static_cast<std::int32_t>(input.byte()) - 8,
+						static_cast<ListKind>(input.byte() % 5));
+					check(!is_finite(rect)
+						|| (is_finite(row.latch) && std::isfinite(row.contentLeft)));
 				}
 				break;
 			case 35:
@@ -330,12 +329,12 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				const Insets margins = look->MenuItemMargins(context.text);
 				for (const float margin : {margins.left, margins.top, margins.right,
 						margins.bottom}) {
-					Check(std::isfinite(margin) && margin >= 0);
+					check(std::isfinite(margin) && margin >= 0);
 				}
 				look->DrawMenuItemMark(context, rect, base, flags);
 				if (const std::optional<gfx::Color> selection = look->TextSelectionBackground(
 						context.palette, flags)) {
-					Check(std::isfinite(selection->r) && std::isfinite(selection->g)
+					check(std::isfinite(selection->r) && std::isfinite(selection->g)
 						&& std::isfinite(selection->b) && std::isfinite(selection->a));
 				}
 				(void)look->HighlightsMenuFieldLabel();
@@ -343,26 +342,26 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 			}
 			case 36:
 			{
-				const auto kind = static_cast<ListKind>(input.Byte() % 5);
+				const auto kind = static_cast<ListKind>(input.byte() % 5);
 				if (const std::optional<gfx::Color> background = look->ListBackground(
 						context.palette, kind)) {
-					Check(std::isfinite(background->r)
+					check(std::isfinite(background->r)
 						&& std::isfinite(background->g) && std::isfinite(background->b)
 						&& std::isfinite(background->a));
 				}
 				const gfx::Color text = look->ListItemTextColor(context.palette, flags, kind);
-				Check(std::isfinite(text.r) && std::isfinite(text.g)
+				check(std::isfinite(text.r) && std::isfinite(text.g)
 					&& std::isfinite(text.b) && std::isfinite(text.a));
-				look->DrawListLatch(context, rect, base, input.Byte() % 2 == 0, flags, kind);
+				look->DrawListLatch(context, rect, base, input.byte() % 2 == 0, flags, kind);
 				break;
 			}
 			case 37:
 			{
-				const auto style = static_cast<ColorWellStyle>(input.Byte() % 3);
+				const auto style = static_cast<ColorWellStyle>(input.byte() % 3);
 				const gfx::Size size = look->ColorWellSize(context.text, style);
-				Check(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
+				check(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
 					&& size.h > 0);
-				look->DrawColorWell(context, rect, base, input.Color(), style, flags);
+				look->DrawColorWell(context, rect, base, input.color(), style, flags);
 				break;
 			}
 			case 38:
@@ -370,12 +369,12 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				// a menu over a material (NewGUI specification 18.20)
 				const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
 					context.palette);
-				Check(!tint.has_value() || tint->IsValid());
+				check(!tint.has_value() || tint->IsValid());
 				DrawContext glass{context.canvas, context.caps, context.palette, context.text,
 					context.scale, nullptr, true};
 				look->DrawMenuShadow(glass, rect);
 				look->DrawMenuBackground(glass, rect, base, flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			}
 			case 39:
@@ -384,52 +383,52 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 				// at most as many dots as fit a dot's width apart along the bar,
 				// on each side (docs/assessment, finding 1)
 				gfx::Canvas marks({-1024, -1024, 1024, 1024});
-				DrawContext markContext{marks, context.caps, context.palette, context.text, 1};
-				const auto count = static_cast<std::int32_t>(input.Bits());
-				look->DrawSliderHashMarks(markContext, rect, base, count,
-					static_cast<BHashMarkLocation>(input.Byte() % 4), flags, orientation);
+				DrawContext mark_context{marks, context.caps, context.palette, context.text, 1};
+				const auto count = static_cast<std::int32_t>(input.bits());
+				look->DrawSliderHashMarks(mark_context, rect, base, count,
+					static_cast<BHashMarkLocation>(input.byte() % 4), flags, orientation);
 				const float length = orientation == BOrientation::Horizontal
 					? rect.x1 - rect.x0 : rect.y1 - rect.y0;
 				const gfx::DisplayListRef list = marks.Finish();
-				Check(list != nullptr);
-				Check(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
+				check(list != nullptr);
+				check(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
 				break;
 			}
 			case 40:
 				look->DrawSplitter(context, rect, base, orientation, flags, borders);
 				break;
 			case 41:
-				look->DrawBorder(context, rect, base, static_cast<BBorderStyle>(input.Byte() % 3),
+				look->DrawBorder(context, rect, base, static_cast<BBorderStyle>(input.byte() % 3),
 					flags, borders);
-				Check(IsFinite(rect));
+				check(is_finite(rect));
 				break;
 			case 42:
-				look->DrawScrollViewFrame(context, rect, input.Rect(), input.Rect(), base,
-					static_cast<BBorderStyle>(input.Byte() % 3), flags, borders);
-				Check(IsFinite(rect));
+				look->DrawScrollViewFrame(context, rect, input.rect(), input.rect(), base,
+					static_cast<BBorderStyle>(input.byte() % 3), flags, borders);
+				check(is_finite(rect));
 				break;
 			case 43:
 			{
-				const auto side = static_cast<Border>(1u << (input.Byte() % 4));
-				const auto index = static_cast<std::int32_t>(input.Byte() % 4);
+				const auto side = static_cast<Border>(1u << (input.byte() % 4));
+				const auto index = static_cast<std::int32_t>(input.byte() % 4);
 				look->DrawInactiveTab(context, rect, base, flags, borders, side, index, -1, 0,
-					static_cast<std::int32_t>(input.Byte() % 4));
+					static_cast<std::int32_t>(input.byte() % 4));
 				break;
 			}
 			case 44:
 				look->DrawTabFrame(context, rect, base, flags, borders,
-					static_cast<BBorderStyle>(input.Byte() % 3),
-					static_cast<Border>(1u << (input.Byte() % 4)));
+					static_cast<BBorderStyle>(input.byte() % 3),
+					static_cast<Border>(1u << (input.byte() % 4)));
 				break;
 			case 45:
 				look->DrawArrowShape(context, rect, base,
-					static_cast<ArrowDirection>(input.Byte() % 8), flags,
-					static_cast<float>(input.Byte()) / 127.5f);
+					static_cast<ArrowDirection>(input.byte() % 8), flags,
+					static_cast<float>(input.byte()) / 127.5f);
 				break;
 			case 46:
 			{
 				const Insets room = look->MarkFocusInsets(context.text);
-				Check(std::isfinite(room.left) && std::isfinite(room.top)
+				check(std::isfinite(room.left) && std::isfinite(room.top)
 					&& std::isfinite(room.right) && std::isfinite(room.bottom)
 					&& room.left >= 0 && room.top >= 0 && room.right >= 0 && room.bottom >= 0);
 				break;
@@ -444,19 +443,19 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 						all.push_back(std::move(call));
 					return all;
 				}();
-				calls[input.Byte() % calls.size()].draw(context, rect, flags);
+				calls[input.byte() % calls.size()].draw(context, rect, flags);
 				break;
 			}
 			default:
 				(void)look->FrameInsets(context.text,
-					static_cast<FrameType>(input.Byte() % 5), flags);
+					static_cast<FrameType>(input.byte() % 5), flags);
 				(void)look->BackgroundInsets(context.text,
-					static_cast<BackgroundType>(input.Byte() % 8), flags);
+					static_cast<BackgroundType>(input.byte() % 8), flags);
 				(void)look->ScrollBarWidth(context.text, orientation);
 				break;
 		}
 	}
 
-	Check(canvas.Finish() != nullptr);
+	check(canvas.Finish() != nullptr);
 	return 0;
 }

@@ -42,10 +42,10 @@ using namespace maclook_test;
 // macOS palette, rendered by Skia at scale 2 on \a clear.
 template<typename Draw>
 std::expected<test::Image, Error>
-Rendered(Draw draw, float width, float height, const Palette& palette,
+rendered(Draw draw, float width, float height, const Palette& palette,
 	const gfx::Color& clear)
 {
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	gfx::Canvas canvas({0, 0, width, height});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -67,13 +67,13 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb)
 	// Why it matters: BSlider fills the bar only on request, macOS always
 	//   does, in the accent; a fill color the application chose must still
 	//   win.
-	const auto look = maclook::CreateMacLook();
-	const Palette light = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette light = maclook::mac_palette(false);
 	const gfx::Color track = look->SliderBarColor(light, {});
 	const gfx::Color red{1, 0, 0, 1};
 	// the bar from 0 to 100 at 0.5: a pixel before the middle and one after
 	const auto bar = [&](const gfx::Color& left) {
-		const auto image = Rendered([&](const ControlLook& slider, DrawContext& context) {
+		const auto image = rendered([&](const ControlLook& slider, DrawContext& context) {
 			slider.DrawSliderBar(context, {0, 7, 100, 13}, {}, left, track, 0.5f, {},
 				BOrientation::Horizontal);
 		}, 100, 20, light, {1, 1, 1, 1});
@@ -92,7 +92,7 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb)
 	const auto [filledBefore, filledAfter] = bar(red);
 
 	EXPECT_EQ(track, gfx::Color::FromRgba8(0xE6, 0xE6, 0xE6, 255));
-	EXPECT_EQ(look->SliderBarColor(maclook::MacPalette(true), {}),
+	EXPECT_EQ(look->SliderBarColor(maclook::mac_palette(true), {}),
 		gfx::Color::FromRgba8(0x34, 0x34, 0x34, 255));
 	EXPECT_EQ(plainBefore, rgb(light.Get(BColorWhich::ControlMark)));
 	EXPECT_EQ(plainAfter, rgb(track));
@@ -119,46 +119,46 @@ TEST(SliderTest, MatchesTheReferenceImages)
 	//   ties the thickness of track and bar, their colors and the thumb to
 	//   them.
 	for (const bool dark : {false, true}) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const std::string scheme = dark ? ".dark" : ".light";
 		{
 			SCOPED_TRACE("progress" + scheme);
-			const auto expected = ReadReference("progress" + scheme + ".2x.png");
+			const auto expected = read_reference("progress" + scheme + ".2x.png");
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto image = Rendered([](const ControlLook& look, DrawContext& context) {
+			const auto image = rendered([](const ControlLook& look, DrawContext& context) {
 				gfx::Rect rect{12, 12, 172, 24};
 				look.DrawStatusBar(context, rect, {},
 					context.palette.Get(BColorWhich::StatusBar), 107);
-			}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
-				BackgroundOf(*expected));
+			}, to_points(expected->Width()), to_points(expected->Height()), palette,
+				background_of(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the bar and 2 points around it
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t x, std::int32_t y) {
 					return x >= 20 && x < 348 && y >= 24 && y < 48;
 				});
-			EXPECT_TRUE(agreement.AtLeast(97))
+			EXPECT_TRUE(agreement.at_least(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 		{
 			SCOPED_TRACE("slider" + scheme);
-			const auto expected = ReadReference("slider" + scheme + ".2x.png");
+			const auto expected = read_reference("slider" + scheme + ".2x.png");
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const auto image = Rendered([](const ControlLook& look, DrawContext& context) {
+			const auto image = rendered([](const ControlLook& look, DrawContext& context) {
 				const gfx::Color track = look.SliderBarColor(context.palette, {});
 				look.DrawSliderBar(context, {12, 21, 172, 27}, {}, track, track,
 					(77.0f - 12) / 160, {}, BOrientation::Horizontal);
 				gfx::Rect thumb{67, 16, 87, 32};
 				look.DrawSliderThumb(context, thumb, {}, {}, BOrientation::Horizontal);
-			}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
-				BackgroundOf(*expected));
+			}, to_points(expected->Width()), to_points(expected->Height()), palette,
+				background_of(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the slider and 2 points around it
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t x, std::int32_t y) {
 					return x >= 20 && x < 348 && y >= 22 && y < 70;
 				});
-			EXPECT_TRUE(agreement.AtLeast(97))
+			EXPECT_TRUE(agreement.at_least(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -181,8 +181,8 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb)
 	//   the flat look's. The count comes unbounded from the application:
 	//   10 million marks took 2.7 s and 5.5 GB per redraw, the largest count
 	//   ended in std::bad_alloc (docs/assessment, finding 1).
-	const auto look = maclook::CreateMacLook();
-	const Palette light = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette light = maclook::mac_palette(false);
 	const auto recorded = [&](auto draw) {
 		gfx::Canvas canvas({0, 0, 200, 60});
 		const gfx::Caps caps;
@@ -243,28 +243,28 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages)
 	//   the rest are the dots' corners.
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the dots' size, color and place to them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const std::string file = std::string("slider-ticks") + (dark ? ".dark" : ".light")
 			+ ".2x.png";
 		SCOPED_TRACE(file);
-		const auto expected = ReadReference(file);
+		const auto expected = read_reference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const auto image = Rendered([](const ControlLook& slider, DrawContext& context) {
+		const auto image = rendered([](const ControlLook& slider, DrawContext& context) {
 			gfx::Rect rect{20, 19, 163, 37};
 			slider.DrawSliderHashMarks(context, rect, {}, 11,
 				BHashMarkLocation::BottomOrRight, {}, BOrientation::Horizontal);
-		}, ToPoints(expected->Width()), ToPoints(expected->Height()), palette,
-			BackgroundOf(*expected));
+		}, to_points(expected->Width()), to_points(expected->Height()), palette,
+			background_of(*expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 		// the row of the dots, without the thumb
-		const Agreement agreement = Compare(*image, *expected, 6,
+		const Agreement agreement = compare(*image, *expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool thumb = x >= 134 && x < 178;
 				return x >= 30 && x < 340 && y >= 66 && y < 74 && !thumb;
 			});
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -280,11 +280,11 @@ TEST(SliderTest, TheFocusRingLiesAroundTheThumb)
 	// Why it matters: macOS's focus ring lies 3.5 outside the slider's knob
 	//   (desktop-fokus3-slider.*.png); a ring over the knob's edge made it
 	//   look smaller.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto recorded = [&look](ControlStateFlags flags) {
 		gfx::Canvas canvas({0, 0, 60, 40});
 		const gfx::Caps caps;
-		DrawContext context{canvas, caps, maclook::MacPalette(false), TextSystem::Default(), 1};
+		DrawContext context{canvas, caps, maclook::mac_palette(false), TextSystem::Default(), 1};
 		gfx::Rect thumb{20, 13, 38, 27};
 		look->DrawSliderThumb(context, thumb, {}, flags, BOrientation::Horizontal);
 		return gfx::DumpText(*canvas.Finish());
@@ -311,11 +311,11 @@ TEST(SliderTest, MatchesItsSnapshot)
 	// Why it matters: The reference images show one slider and one progress
 	//   bar; the snapshot pins the ends, the focus, the disabled and vertical
 	//   slider and a fill narrower than the bar is high.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	gfx::Canvas canvas({0, 0, 2 * 200, 220});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float left = static_cast<float>(scheme) * 200.0f;
 		canvas.FillRect({left, 0, left + 200, 220},

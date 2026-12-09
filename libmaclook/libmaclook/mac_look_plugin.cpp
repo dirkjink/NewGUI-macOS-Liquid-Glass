@@ -6,7 +6,7 @@
 
 
 // The macOS look as a look plugin (NewGUI specification 18.6), for
-// ngui::LookRegistry::LoadPlugin(): the same look as CreateMacLook(), made
+// ngui::LookRegistry::LoadPlugin(): the same look as create_mac_look(), made
 // with new, as NGUI_LOOK_PLUGIN() asks.
 
 
@@ -29,7 +29,7 @@ namespace {
 
 
 ngui::ControlLook*
-CreatePluginLook()
+create_plugin_look()
 {
 	return new maclook::MacControlLook();
 }
@@ -38,4 +38,4 @@ CreatePluginLook()
 } // namespace
 
 
-NGUI_LOOK_PLUGIN(CreatePluginLook)
+NGUI_LOOK_PLUGIN(create_plugin_look)

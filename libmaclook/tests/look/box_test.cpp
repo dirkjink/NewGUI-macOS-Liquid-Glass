@@ -49,7 +49,7 @@ using namespace maclook_test;
 
 // How often \a what occurs in \a text.
 int
-Count(const std::string& text, const std::string& what)
+count(const std::string& text, const std::string& what)
 {
 	int count = 0;
 	for (std::size_t at = text.find(what); at != std::string::npos;
@@ -62,7 +62,7 @@ Count(const std::string& text, const std::string& what)
 
 // \a color in eight bits, opaque.
 test::Rgba8
-Rgb(const gfx::Color& color)
+rgb(const gfx::Color& color)
 {
 	const auto byte = [](float value) {
 		return static_cast<std::uint8_t>(std::lround(value * 255));
@@ -88,8 +88,8 @@ TEST(BoxTest, ABoxIsASurfaceAndASeparatorALine)
 	//   NewGUI hands their views (specification 18.11); a box one pixel high
 	//   is a separator and must stay a line, and BSeparatorView, the menu bar
 	//   and a plain tab view draw their lines with DrawBorder().
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
 	const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
 	const auto recorded = [&](auto draw) {
 		gfx::Canvas canvas({0, 0, 120, 60});
@@ -99,21 +99,21 @@ TEST(BoxTest, ABoxIsASurfaceAndASeparatorALine)
 		return gfx::DumpText(*canvas.Finish());
 	};
 
-	gfx::Rect boxRect{0, 0, 100, 50};
+	gfx::Rect box_rect{0, 0, 100, 50};
 	const std::string box = recorded([&](DrawContext& context) {
-		look->DrawGroupFrame(context, boxRect, base, kAllBorders);
+		look->DrawGroupFrame(context, box_rect, base, kAllBorders);
 	});
-	const std::string tabContent = recorded([&](DrawContext& context) {
+	const std::string tab_content = recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 100, 50};
 		look->DrawGroupFrame(context, rect, base, kAllBorders & ~BorderFlags(Border::Top));
 	});
-	gfx::Rect separatorRect{0, 10, 100, 12};
+	gfx::Rect separator_rect{0, 10, 100, 12};
 	const std::string separator = recorded([&](DrawContext& context) {
-		look->DrawGroupFrame(context, separatorRect, base, Border::Top);
+		look->DrawGroupFrame(context, separator_rect, base, Border::Top);
 	});
-	gfx::Rect borderRect{0, 0, 100, 20};
+	gfx::Rect border_rect{0, 0, 100, 20};
 	const std::string border = recorded([&](DrawContext& context) {
-		look->DrawBorder(context, borderRect, base, BBorderStyle::Plain, {},
+		look->DrawBorder(context, border_rect, base, BBorderStyle::Plain, {},
 			BorderFlags(Border::Top) | Border::Bottom);
 	});
 	const std::string none = recorded([&](DrawContext& context) {
@@ -122,16 +122,16 @@ TEST(BoxTest, ABoxIsASurfaceAndASeparatorALine)
 	});
 
 	EXPECT_EQ(look->GroupBackground(palette), gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255));
-	EXPECT_EQ(look->GroupBackground(maclook::MacPalette(true)),
+	EXPECT_EQ(look->GroupBackground(maclook::mac_palette(true)),
 		gfx::Color::FromRgba8(0x25, 0x25, 0x25, 255));
-	EXPECT_EQ(Count(box, "FillRRect"), 1) << box;
-	EXPECT_EQ(boxRect, (gfx::Rect{0, 0, 100, 50}));
-	EXPECT_EQ(Count(tabContent, "FillRRect"), 1) << tabContent;
-	EXPECT_EQ(Count(separator, "FillRect rect=[0 10 100 11]"), 1) << separator;
-	EXPECT_EQ(separatorRect, (gfx::Rect{0, 11, 100, 12}));
-	EXPECT_EQ(Count(border, "FillRect"), 2) << border;
-	EXPECT_EQ(borderRect, (gfx::Rect{0, 1, 100, 19}));
-	EXPECT_EQ(Count(none, "Fill"), 0) << none;
+	EXPECT_EQ(count(box, "FillRRect"), 1) << box;
+	EXPECT_EQ(box_rect, (gfx::Rect{0, 0, 100, 50}));
+	EXPECT_EQ(count(tab_content, "FillRRect"), 1) << tab_content;
+	EXPECT_EQ(count(separator, "FillRect rect=[0 10 100 11]"), 1) << separator;
+	EXPECT_EQ(separator_rect, (gfx::Rect{0, 11, 100, 12}));
+	EXPECT_EQ(count(border, "FillRect"), 2) << border;
+	EXPECT_EQ(border_rect, (gfx::Rect{0, 1, 100, 19}));
+	EXPECT_EQ(count(none, "Fill"), 0) << none;
 	EXPECT_EQ(look->FrameInsets(TextSystem::Default(), FrameType::Group, {}),
 		(Insets{6, 6, 6, 6}));
 }
@@ -154,21 +154,21 @@ TEST(BoxTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the surface's color and radius and the line's color and width
 	//   to them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const std::string scheme = dark ? ".dark" : ".light";
 		const auto render = [&](const test::Image& expected, auto draw) {
-			gfx::Canvas canvas({0, 0, ToPoints(expected.Width()), ToPoints(expected.Height())});
+			gfx::Canvas canvas({0, 0, to_points(expected.Width()), to_points(expected.Height())});
 			const gfx::Caps caps;
 			DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 			draw(context);
 			gfx::SkiaBackend backend;
-			return test::RenderToImage(backend, *canvas.Finish(), 2, BackgroundOf(expected));
+			return test::RenderToImage(backend, *canvas.Finish(), 2, background_of(expected));
 		};
 		{
 			SCOPED_TRACE("box" + scheme);
-			const auto expected = ReadReference("box" + scheme + ".2x.png");
+			const auto expected = read_reference("box" + scheme + ".2x.png");
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
 			const auto image = render(*expected, [&](DrawContext& context) {
 				gfx::Rect rect{12, 24, 172, 92};
@@ -177,17 +177,17 @@ TEST(BoxTest, MatchesTheReferenceImages)
 			});
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the surface and 2 points around it, without the title
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t x, std::int32_t y) {
 					const bool title = y < 48 && x >= 44 && x < 112;
 					return x >= 20 && x < 348 && y >= 44 && y < 188 && !title;
 				});
-			EXPECT_TRUE(agreement.AtLeast(97))
+			EXPECT_TRUE(agreement.at_least(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 		{
 			SCOPED_TRACE("separator" + scheme);
-			const auto expected = ReadReference("separator" + scheme + ".2x.png");
+			const auto expected = read_reference("separator" + scheme + ".2x.png");
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
 			const auto image = render(*expected, [&](DrawContext& context) {
 				gfx::Rect rect{12, 11.5f, 132, 12.5f};
@@ -196,11 +196,11 @@ TEST(BoxTest, MatchesTheReferenceImages)
 			});
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 			// the line and 2 points around it
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[](std::int32_t x, std::int32_t y) {
 					return x >= 20 && x < 268 && y >= 19 && y < 29;
 				});
-			EXPECT_TRUE(agreement.AtLeast(97))
+			EXPECT_TRUE(agreement.at_least(97))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -238,9 +238,9 @@ struct Panel {
 
 // The macOS look for \a window.
 void
-UseMacLook(BWindow& window)
+use_mac_look(BWindow& window)
 {
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
@@ -260,9 +260,9 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface)
 	//   color (specification 18.11). Without it every control would be a
 	//   white rectangle on the gray box.
 	BWindow window({0, 0, 240, 160}, "box");
-	UseMacLook(window);
+	use_mac_look(window);
 	const Panel panel(window, 0);
-	const Palette palette = maclook::MacPalette(false);
+	const Palette palette = maclook::mac_palette(false);
 	const gfx::Caps caps;
 	const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
 	gfx::SkiaBackend backend;
@@ -271,18 +271,18 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface)
 
 	// the check box's top left pixel, outside its rounded mark; the panel is
 	// at the window's origin
-	const gfx::Point inCheck = panel.check->ConvertToWindow(
+	const gfx::Point in_check = panel.check->ConvertToWindow(
 		gfx::Point{panel.check->Bounds().x0, panel.check->Bounds().y0});
 	const float top = panel.box->Frame().y0 + panel.box->TopBorderOffset();
 
-	EXPECT_EQ(image->At(static_cast<std::int32_t>(inCheck.x),
-		static_cast<std::int32_t>(inCheck.y)),
-		Rgb(gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255)));
-	EXPECT_EQ(image->At(4, 60), Rgb(palette.Get(BColorWhich::PanelBackground)));
+	EXPECT_EQ(image->At(static_cast<std::int32_t>(in_check.x),
+		static_cast<std::int32_t>(in_check.y)),
+		rgb(gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255)));
+	EXPECT_EQ(image->At(4, 60), rgb(palette.Get(BColorWhich::PanelBackground)));
 	EXPECT_EQ(image->At(110, static_cast<std::int32_t>(top) - 1),
-		Rgb(palette.Get(BColorWhich::PanelBackground)));
+		rgb(palette.Get(BColorWhich::PanelBackground)));
 	EXPECT_EQ(image->At(110, static_cast<std::int32_t>(top) + 1),
-		Rgb(gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255)));
+		rgb(gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255)));
 }
 
 
@@ -299,10 +299,10 @@ TEST(BoxTest, TheSplitterIsAThinLine)
 	// Why it matters: macOS's split view has a thin divider. The flat look's
 	//   splitter, which the look used before, drew light edges that became a
 	//   white bar on a dark page (docs/desktop-test-macos.md, section 7).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		SCOPED_TRACE(dark ? "dark" : "light");
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const gfx::Color base = dark ? gfx::Color::FromRgba8(0x25, 0x25, 0x25, 255)
 			: gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255);
 		gfx::Canvas canvas({0, 0, 40, 40});
@@ -317,8 +317,8 @@ TEST(BoxTest, TheSplitterIsAThinLine)
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 1);
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
-		const test::Rgba8 line = Rgb(palette.Get(BColorWhich::ControlBorder));
-		const test::Rgba8 background = Rgb(base);
+		const test::Rgba8 line = rgb(palette.Get(BColorWhich::ControlBorder));
+		const test::Rgba8 background = rgb(base);
 		for (std::int32_t x = 10; x < 16; x++)
 			EXPECT_EQ(image->At(x, 5), x == 12 ? line : background) << x;
 		for (std::int32_t y = 10; y < 16; y++)
@@ -338,16 +338,16 @@ TEST(BoxTest, MatchesItsSnapshot)
 	//   look (title above, the controls on the surface) and the separator as
 	//   BSeparatorView draws it.
 	BWindow window({0, 0, 440, 160}, "boxes");
-	UseMacLook(window);
+	use_mac_look(window);
 	const Panel light(window, 0);
 	const Panel dark(window, 220);
 	const gfx::Caps caps;
-	const Palette lightColors = maclook::MacPalette(false);
-	const Palette darkColors = maclook::MacPalette(true);
+	const Palette light_colors = maclook::mac_palette(false);
+	const Palette dark_colors = maclook::mac_palette(true);
 	gfx::Canvas canvas({0, 0, 440, 150});
-	canvas.DrawList(light.view->RecordTree({caps, lightColors, TextSystem::Default(), 1}),
+	canvas.DrawList(light.view->RecordTree({caps, light_colors, TextSystem::Default(), 1}),
 		{0, 0});
-	canvas.DrawList(dark.view->RecordTree({caps, darkColors, TextSystem::Default(), 1}),
+	canvas.DrawList(dark.view->RecordTree({caps, dark_colors, TextSystem::Default(), 1}),
 		{220, 0});
 	const gfx::DisplayListRef list = canvas.Finish();
 

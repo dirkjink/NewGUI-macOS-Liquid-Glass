@@ -54,12 +54,12 @@ const BoxDraw radio_button = [](const ControlLook& look, DrawContext& context,
 // The drawing commands \a draw records for \a flags in \a rect, as text, and
 // the rectangle it leaves.
 std::string
-Recorded(const BoxDraw& draw, ControlStateFlags flags, gfx::Rect& rect)
+recorded(const BoxDraw& draw, ControlStateFlags flags, gfx::Rect& rect)
 {
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	gfx::Canvas canvas({0, 0, 40, 40});
 	const gfx::Caps caps;
-	const Palette palette = maclook::MacPalette(false);
+	const Palette palette = maclook::mac_palette(false);
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 	draw(*look, context, rect, flags);
 	return gfx::DumpText(*canvas.Finish());
@@ -80,7 +80,7 @@ TEST(CheckBoxTest, TheBoxIsTheLargestSquareInTheMiddle)
 		for (const ControlStateFlags flags : {ControlStateFlags{},
 				ControlStateFlags{ControlState::Focused}}) {
 			gfx::Rect rect{2, 4, 22, 20};
-			(void)Recorded(*draw, flags, rect);
+			(void)recorded(*draw, flags, rect);
 			EXPECT_EQ(rect, (gfx::Rect{4, 4, 20, 20})) << flags.Raw();
 		}
 	}
@@ -98,7 +98,7 @@ TEST(CheckBoxTest, TheMarkShowsTheValue)
 	//   drawn with a check mark would show a partial selection as a full one.
 	const auto commands = [](const BoxDraw& draw, ControlStateFlags flags) {
 		gfx::Rect rect{0, 0, 16, 16};
-		return Recorded(draw, flags, rect);
+		return recorded(draw, flags, rect);
 	};
 
 	const std::string off = commands(check_box, {});
@@ -110,10 +110,10 @@ TEST(CheckBoxTest, TheMarkShowsTheValue)
 	EXPECT_NE(mixed.find("FillRRect", mixed.find("FillRRect") + 1), std::string::npos)
 		<< mixed;
 
-	const std::string radioOff = commands(radio_button, {});
-	const std::string radioOn = commands(radio_button, ControlState::Activated);
-	EXPECT_EQ(radioOff.find("FillEllipse"), std::string::npos) << radioOff;
-	EXPECT_NE(radioOn.find("FillEllipse"), std::string::npos) << radioOn;
+	const std::string radio_off = commands(radio_button, {});
+	const std::string radio_on = commands(radio_button, ControlState::Activated);
+	EXPECT_EQ(radio_off.find("FillEllipse"), std::string::npos) << radio_off;
+	EXPECT_NE(radio_on.find("FillEllipse"), std::string::npos) << radio_on;
 }
 
 
@@ -128,12 +128,12 @@ TEST(CheckBoxTest, OnlyAnEnabledBoxShowsTheFocus)
 	// Why it matters: The ring tells which control the keyboard acts on; a
 	//   disabled control cannot take the keyboard. macOS's ring lies outside
 	//   the box; NewGUI keeps room for it there.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	EXPECT_EQ(look->MarkFocusInsets(TextSystem::Default()), (Insets{3, 3, 3, 3}));
 	for (const BoxDraw* draw : {&check_box, &radio_button}) {
 		gfx::Rect rect{4, 4, 20, 20};
-		const std::string focused = Recorded(*draw, ControlState::Focused, rect);
-		const std::string disabled = Recorded(*draw,
+		const std::string focused = recorded(*draw, ControlState::Focused, rect);
+		const std::string disabled = recorded(*draw,
 			ControlState::Focused | ControlState::Disabled, rect);
 		EXPECT_NE(focused.find("FillRing outer=[1 1 23 23]"), std::string::npos) << focused;
 		EXPECT_NE(focused.find("inner=[4.5 4.5 19.5 19.5]"), std::string::npos) << focused;
@@ -183,39 +183,39 @@ TEST(CheckBoxTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the colors, the radius and the marks to them rather than to
 	//   numbers copied from them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 
 	for (const bool dark : {false, true}) {
 		// the colors an application in the macOS look has
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		for (const ReferenceBox& reference : reference_boxes) {
 			const std::string file = std::string(reference.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
-			const auto expected = ReadReference(file);
+			const auto expected = read_reference(file);
 			ASSERT_TRUE(expected.has_value()) << expected.error().message;
-			const PixelBox box = ControlBox(*expected, true);
+			const PixelBox box = control_box(*expected, true);
 			ASSERT_EQ(box.x1 - box.x0, 32);
 			ASSERT_EQ(box.y1 - box.y0, 32);
 
-			const float width = ToPoints(expected->Width());
-			const float height = ToPoints(expected->Height());
+			const float width = to_points(expected->Width());
+			const float height = to_points(expected->Height());
 			gfx::Canvas canvas({0, 0, width, height});
 			const gfx::Caps caps;
 			DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-			gfx::Rect rect{ToPoints(box.x0), ToPoints(box.y0), ToPoints(box.x1), ToPoints(box.y1)};
+			gfx::Rect rect{to_points(box.x0), to_points(box.y0), to_points(box.x1), to_points(box.y1)};
 			(*reference.draw)(*look, context, rect, reference.flags);
 			gfx::SkiaBackend backend;
 			const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-				BackgroundOf(*expected));
+				background_of(*expected));
 			ASSERT_TRUE(image.has_value()) << image.error().message;
 
 			// The box and 2 points around it; the label begins after that
-			const Agreement agreement = Compare(*image, *expected, 6,
+			const Agreement agreement = compare(*image, *expected, 6,
 				[&box](std::int32_t x, std::int32_t y) {
 					return x >= box.x0 - 4 && x < box.x1 + 4 && y >= box.y0 - 4 && y < box.y1 + 4;
 				});
-			EXPECT_TRUE(agreement.AtLeast(92))
+			EXPECT_TRUE(agreement.at_least(92))
 				<< agreement.matching << " of " << agreement.compared;
 		}
 	}
@@ -233,7 +233,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 	//   all twenty, the focus ring and the states not measured (pressed,
 	//   disabled off) included, in every change to the look, to NewGUI or to
 	//   Skia.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	struct Column {
 		const BoxDraw*		draw;
 		ControlStateFlags	value;
@@ -247,16 +247,16 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 	gfx::Canvas canvas({0, 0, 5 * 24, 2 * 4 * 24});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float top = static_cast<float>(scheme) * 4 * 24.0f;
 		canvas.FillRect({0, top, 5 * 24, top + 4 * 24}, {.color = scheme == 0
 			? gfx::Color{1, 1, 1, 1} : gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255)});
 		for (int row = 0; row < 4; row++) {
-			const float rowTop = top + static_cast<float>(row) * 24.0f;
+			const float row_top = top + static_cast<float>(row) * 24.0f;
 			for (int column = 0; column < 5; column++) {
 				const float left = static_cast<float>(column) * 24.0f;
-				gfx::Rect rect{left + 4, rowTop + 4, left + 20, rowTop + 20};
+				gfx::Rect rect{left + 4, row_top + 4, left + 20, row_top + 20};
 				(*columns[column].draw)(*look, context, rect,
 					columns[column].value | states[row]);
 			}

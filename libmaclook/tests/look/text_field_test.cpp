@@ -46,7 +46,7 @@ using namespace maclook_test;
 
 // How often \a what occurs in \a text.
 int
-Count(const std::string& text, const std::string& what)
+count(const std::string& text, const std::string& what)
 {
 	int count = 0;
 	for (std::size_t at = text.find(what); at != std::string::npos;
@@ -59,9 +59,9 @@ Count(const std::string& text, const std::string& what)
 
 // The macOS look for \a window.
 void
-UseMacLook(BWindow& window)
+use_mac_look(BWindow& window)
 {
-	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
+	static const bool registered = maclook::register_mac_look(LookRegistry::Default());
 	(void)registered;
 	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
@@ -86,8 +86,8 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 	//   color; the room around it keeps the rounded corners free, which a
 	//   margin of 2 (Haiku's) would cover. macOS's focus ring reaches beyond
 	//   the field, so the control holds the room for it.
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
 	const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
 	const auto recorded = [&](ControlStateFlags flags, gfx::Rect& rect) {
 		gfx::Canvas canvas({0, 0, 160, 40});
@@ -96,26 +96,26 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText)
 		look->DrawTextControlBorder(context, rect, base, flags, kAllBorders);
 		return gfx::DumpText(*canvas.Finish());
 	};
-	gfx::Rect normalRect{0, 0, 144, 28};
-	gfx::Rect focusedRect{0, 0, 144, 28};
-	const std::string normal = recorded({}, normalRect);
-	const std::string focused = recorded(ControlState::Focused, focusedRect);
+	gfx::Rect normal_rect{0, 0, 144, 28};
+	gfx::Rect focused_rect{0, 0, 144, 28};
+	const std::string normal = recorded({}, normal_rect);
+	const std::string focused = recorded(ControlState::Focused, focused_rect);
 
 	BWindow window({0, 0, 300, 100}, "field");
-	UseMacLook(window);
+	use_mac_look(window);
 	auto* field = static_cast<BTextControl*>(window.AddChild(
 		std::make_unique<BTextControl>("text", "", "Text", nullptr)));
 	field->ResizeTo(200, field->PreferredSize().h);
 	field->Layout(true);
 
-	EXPECT_EQ(Count(normal, "FillRing outer=[2 2 142 26] radii=(6 6 6 6)"), 1) << normal;
-	EXPECT_EQ(Count(normal, "color=(1 1 1 1)"), 1) << normal;
-	EXPECT_EQ(Count(normal, "FillRing"), 1) << normal;
-	EXPECT_EQ(normalRect, (gfx::Rect{3, 3, 141, 25}));
-	EXPECT_EQ(Count(focused, "FillRing outer=[0 0 144 28] radii=(8 8 8 8) "
+	EXPECT_EQ(count(normal, "FillRing outer=[2 2 142 26] radii=(6 6 6 6)"), 1) << normal;
+	EXPECT_EQ(count(normal, "color=(1 1 1 1)"), 1) << normal;
+	EXPECT_EQ(count(normal, "FillRing"), 1) << normal;
+	EXPECT_EQ(normal_rect, (gfx::Rect{3, 3, 141, 25}));
+	EXPECT_EQ(count(focused, "FillRing outer=[0 0 144 28] radii=(8 8 8 8) "
 		"inner=[3.5 3.5 140.5 24.5] radii=(4.5 4.5 4.5 4.5)"), 1) << focused;
-	EXPECT_EQ(Count(focused, " 0.5)"), 1) << focused;
-	EXPECT_EQ(focusedRect, normalRect);
+	EXPECT_EQ(count(focused, " 0.5)"), 1) << focused;
+	EXPECT_EQ(focused_rect, normal_rect);
 	EXPECT_EQ(look->TextControlInsets(TextSystem::Default()), (Insets{6, 5, 6, 5}));
 	EXPECT_EQ(field->PreferredSize().h, 26);
 	EXPECT_EQ(field->TextView()->Frame(), (gfx::Rect{6, 5, 194, 21}));
@@ -178,12 +178,12 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField)
 		SCOPED_TRACE(c.field);
 		const TallTextSystem text(c.height);
 		TextSystem::SetDefault(&text);
-		const auto look = maclook::CreateMacLook();
+		const auto look = maclook::create_mac_look();
 		EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), c.field);
 		EXPECT_EQ(look->TextControlInsets(text), (Insets{6, c.inset, 6, c.inset}));
 		{
 			BWindow window({0, 0, 300, 100}, "field");
-			UseMacLook(window);
+			use_mac_look(window);
 			auto* field = static_cast<BTextControl*>(window.AddChild(
 				std::make_unique<BTextControl>("text", "", "Otto Gugenheim", nullptr)));
 			field->ResizeTo(200, field->PreferredSize().h);
@@ -211,21 +211,21 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	//   selection light blue, not inverted (black).
 	// Why it matters: macOS marks selected text light blue under the text;
 	//   Haiku's inversion made it black (docs/desktop-test-macos.md).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto selection = [&look](bool dark) {
-		return look->TextSelectionBackground(maclook::MacPalette(dark), ControlState::Focused);
+		return look->TextSelectionBackground(maclook::mac_palette(dark), ControlState::Focused);
 	};
-	const std::optional<gfx::Color> lightSelection = selection(false);
-	const std::optional<gfx::Color> darkSelection = selection(true);
-	ASSERT_TRUE(lightSelection.has_value());
-	ASSERT_TRUE(darkSelection.has_value());
+	const std::optional<gfx::Color> light_selection = selection(false);
+	const std::optional<gfx::Color> dark_selection = selection(true);
+	ASSERT_TRUE(light_selection.has_value());
+	ASSERT_TRUE(dark_selection.has_value());
 	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
-	EXPECT_EQ(*lightSelection, gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
+	EXPECT_EQ(*light_selection, gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
 	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
-	EXPECT_EQ(*darkSelection, gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
+	EXPECT_EQ(*dark_selection, gfx::Color::FromRgba8(0x3F, 0x63, 0x8B, 255));
 	const auto accented = [&look](bool dark, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
 		return look->TextSelectionBackground(
-			maclook::MacPalette(dark, gfx::Color::FromRgba8(r, g, b, 255)), ControlState::Focused);
+			maclook::mac_palette(dark, gfx::Color::FromRgba8(r, g, b, 255)), ControlState::Focused);
 	};
 	EXPECT_EQ(accented(false, 52, 199, 89), gfx::Color::FromRgba8(0xB3, 0xD7, 0xFF, 255));
 	EXPECT_EQ(accented(false, 0x62, 0xBA, 0x46), gfx::Color::FromRgba8(0xD0, 0xEA, 0xC8, 255));
@@ -233,7 +233,7 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	EXPECT_FALSE(look->HighlightsMenuFieldLabel());
 
 	BWindow window({0, 0, 300, 100}, "selection");
-	UseMacLook(window);
+	use_mac_look(window);
 	auto* view = static_cast<BTextView*>(window.AddChild(std::make_unique<BTextView>(
 		gfx::Rect{10, 10, 210, 40}, "text", gfx::Rect{0, 0, 200, 30})));
 	view->SetText("Hello");
@@ -244,8 +244,8 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue)
 	view->Select(0, 5);
 	const gfx::Caps caps;
 	const std::string dump = gfx::DumpText(*view->RecordTree(
-		{caps, maclook::MacPalette(false), TextSystem::Default(), 1}));
-	EXPECT_EQ(Count(dump, "color=(0.702 0.843 1 1)"), 1) << dump;
+		{caps, maclook::mac_palette(false), TextSystem::Default(), 1}));
+	EXPECT_EQ(count(dump, "color=(0.702 0.843 1 1)"), 1) << dump;
 }
 
 
@@ -264,15 +264,15 @@ TEST(TextFieldTest, MatchesTheReferenceImages)
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the ring's color, width and radius and the field's color to
 	//   them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string("textfield") + (dark ? ".dark" : ".light")
 			+ ".2x.png";
 		SCOPED_TRACE(file);
-		const auto expected = ReadReference(file);
+		const auto expected = read_reference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
+		const Palette palette = maclook::mac_palette(dark);
+		gfx::Canvas canvas({0, 0, to_points(expected->Width()), to_points(expected->Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		// the field with the room for the focus ring around it
@@ -281,16 +281,16 @@ TEST(TextFieldTest, MatchesTheReferenceImages)
 			{}, kAllBorders);
 		gfx::SkiaBackend backend;
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-			BackgroundOf(*expected));
+			background_of(*expected));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
 		// the field and 2 points around it, without the selected text
-		const Agreement agreement = Compare(*image, *expected, 6,
+		const Agreement agreement = compare(*image, *expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool text = x >= 32 && x < 92 && y >= 26 && y < 66;
 				return x >= 18 && x < 310 && y >= 18 && y < 74 && !text;
 			});
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -304,12 +304,12 @@ TEST(TextFieldTest, MatchesItsSnapshot)
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show one field; the snapshot pins
 	//   the focus ring and the disabled field.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const ControlStateFlags states[] = {{}, ControlState::Focused, ControlState::Disabled};
 	gfx::Canvas canvas({0, 0, 2 * 170, 3 * 34});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float left = static_cast<float>(scheme) * 170.0f;
 		canvas.FillRect({left, 0, left + 170, 3 * 34},

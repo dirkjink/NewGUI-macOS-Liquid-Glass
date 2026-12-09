@@ -54,9 +54,9 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	//   color; a row that is not selected draws nothing.
 	// Why it matters: macOS rounds its menus and their selected row; NewGUI
 	//   rounds the menu's popup by MenuCornerRadius() (specification 18.16).
-	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false);
-	const Palette darkPalette = maclook::MacPalette(true);
+	const auto look = maclook::create_mac_look();
+	const Palette palette = maclook::mac_palette(false);
+	const Palette dark_palette = maclook::mac_palette(true);
 	const auto recorded = [&](auto draw, const Palette& in) {
 		gfx::Canvas canvas({0, 0, 140, 120});
 		const gfx::Caps caps;
@@ -68,10 +68,10 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	const std::string background = recorded([&](DrawContext& context) {
 		look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
 	}, palette);
-	gfx::Rect darkMenu{0, 0, 135, 117};
-	const std::string darkBackground = recorded([&](DrawContext& context) {
-		look->DrawMenuBackground(context, darkMenu, {}, {}, kAllBorders);
-	}, darkPalette);
+	gfx::Rect dark_menu{0, 0, 135, 117};
+	const std::string dark_background = recorded([&](DrawContext& context) {
+		look->DrawMenuBackground(context, dark_menu, {}, {}, kAllBorders);
+	}, dark_palette);
 	const auto count = [](const std::string& dump, const std::string& what) {
 		int found = 0;
 		for (std::size_t at = dump.find(what); at != std::string::npos;
@@ -94,11 +94,11 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo)
 	EXPECT_EQ(count(background, "FillRing"), 2) << background;
 	EXPECT_NE(background.find("[1 1 134 116] radii=(12 12 12 12)"), std::string::npos)
 		<< background;
-	EXPECT_EQ(count(darkBackground, "FillRing"), 2) << darkBackground;
-	EXPECT_NE(darkBackground.find("[1.5 1.5 133.5 115.5] radii=(11.5 11.5 11.5 11.5)"),
-		std::string::npos) << darkBackground;
+	EXPECT_EQ(count(dark_background, "FillRing"), 2) << dark_background;
+	EXPECT_NE(dark_background.find("[1.5 1.5 133.5 115.5] radii=(11.5 11.5 11.5 11.5)"),
+		std::string::npos) << dark_background;
 	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
-	EXPECT_EQ(darkMenu, menu);
+	EXPECT_EQ(dark_menu, menu);
 	EXPECT_NE(selected.find("FillRRect rrect=[5 29 130 53] radii=(7 7 7 7)"),
 		std::string::npos) << selected;
 	EXPECT_EQ(plain.find("Fill"), std::string::npos) << plain;
@@ -120,9 +120,9 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn)
 	//   behind them; an opaque fill of the look would hide it, and without
 	//   the tint the glass is lighter (light) or darker (dark) than macOS's
 	//   menus.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const auto recorded = [&](gfx::Rect& menu, bool dark) {
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		gfx::Canvas canvas({0, 0, 140, 120});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1, nullptr, true};
@@ -138,19 +138,19 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn)
 	};
 	gfx::Rect menu{0, 0, 135, 117};
 	const std::string light = recorded(menu, false);
-	gfx::Rect darkMenu{0, 0, 135, 117};
-	const std::string dark = recorded(darkMenu, true);
+	gfx::Rect dark_menu{0, 0, 135, 117};
+	const std::string dark = recorded(dark_menu, true);
 
 	const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
-		maclook::MacPalette(false));
-	const std::optional<gfx::Color> darkTint = look->MaterialTint(Material::Menu,
-		maclook::MacPalette(true));
+		maclook::mac_palette(false));
+	const std::optional<gfx::Color> dark_tint = look->MaterialTint(Material::Menu,
+		maclook::mac_palette(true));
 	ASSERT_TRUE(tint.has_value());
-	ASSERT_TRUE(darkTint.has_value());
+	ASSERT_TRUE(dark_tint.has_value());
 	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
 	EXPECT_EQ(*tint, (gfx::Color{0, 0, 0, 0.03f}));
 	// NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
-	EXPECT_EQ(*darkTint, (gfx::Color{1, 1, 1, 0.04f}));
+	EXPECT_EQ(*dark_tint, (gfx::Color{1, 1, 1, 0.04f}));
 	EXPECT_NE(light.find("FillRRect rrect=[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5) "
 		"color=(0 0 0 0.03)"), std::string::npos) << light;
 	EXPECT_EQ(count(light, "FillRing"), 2) << light;
@@ -160,7 +160,7 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn)
 	EXPECT_EQ(count(light, "FillRRect"), 1) << light;
 	EXPECT_EQ(count(dark, "FillRRect"), 1) << dark;
 	EXPECT_EQ(menu, (gfx::Rect{1, 1, 134, 116}));
-	EXPECT_EQ(darkMenu, menu);
+	EXPECT_EQ(dark_menu, menu);
 }
 
 
@@ -176,11 +176,11 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt)
 	// Why it matters: The menu is macOS's glass then (NewGUI specification
 	//   18.20); the shadow under it would show through, but beside it, it
 	//   is macOS's menu shadow as measured.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const gfx::Rect menu{20, 16, 160, 110};
 	for (const bool dark : {false, true}) {
 		SCOPED_TRACE(dark ? "dark" : "light");
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		const auto rendered = [&](bool materials) {
 			gfx::Canvas canvas({0, 0, 180, 140});
 			const gfx::Caps caps;
@@ -196,7 +196,7 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt)
 		ASSERT_TRUE(under.has_value()) << under.error().message;
 
 		// inside the menu's rounded rectangle of 13, 1 in
-		int drawnOn = 0;
+		int drawn_on = 0;
 		for (std::int32_t y = 0; y < beside->Height(); y++) {
 			for (std::int32_t x = 0; x < beside->Width(); x++) {
 				const float px = (static_cast<float>(x) + 0.5f) / 2;
@@ -209,15 +209,15 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt)
 				const bool inside = px > menu.x0 + 1 && px < menu.x1 - 1 && py > menu.y0 + 1
 					&& py < menu.y1 - 1 && dx * dx + dy * dy <= r * r;
 				if (inside && beside->At(x, y).a != 0)
-					drawnOn++;
+					drawn_on++;
 			}
 		}
-		EXPECT_EQ(drawnOn, 0);
-		const float midX = (menu.x0 + menu.x1) / 2;
-		const float midY = (menu.y0 + menu.y1) / 2;
+		EXPECT_EQ(drawn_on, 0);
+		const float mid_x = (menu.x0 + menu.x1) / 2;
+		const float mid_y = (menu.y0 + menu.y1) / 2;
 		for (const float out : {2.0f, 8.0f}) {
-			const gfx::Point points[] = {{midX, menu.y0 - out}, {midX, menu.y1 + out},
-				{menu.x0 - out, midY}, {menu.x1 + out, midY}};
+			const gfx::Point points[] = {{mid_x, menu.y0 - out}, {mid_x, menu.y1 + out},
+				{menu.x0 - out, mid_y}, {menu.x1 + out, mid_y}};
 			for (const gfx::Point& point : points) {
 				const auto x = static_cast<std::int32_t>(point.x * 2);
 				const auto y = static_cast<std::int32_t>(point.y * 2);
@@ -243,14 +243,14 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages)
 	//   continuous curve.
 	// Why it matters: The reference images are what the look imitates; this
 	//   ties the selection's place, radius and color to them.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		const std::string file = std::string("menu") + (dark ? ".dark" : ".light") + ".2x.png";
 		SCOPED_TRACE(file);
-		const auto expected = ReadReference(file);
+		const auto expected = read_reference(file);
 		ASSERT_TRUE(expected.has_value()) << expected.error().message;
-		const Palette palette = maclook::MacPalette(dark);
-		gfx::Canvas canvas({0, 0, ToPoints(expected->Width()), ToPoints(expected->Height())});
+		const Palette palette = maclook::mac_palette(dark);
+		gfx::Canvas canvas({0, 0, to_points(expected->Width()), to_points(expected->Height())});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
 		gfx::Rect row{0, 29, 135, 53};
@@ -259,24 +259,24 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages)
 		// the reference is transparent beside the row: both over white
 		const auto image = test::RenderToImage(backend, *canvas.Finish(), 2, {1, 1, 1, 1});
 		ASSERT_TRUE(image.has_value()) << image.error().message;
-		test::Image overWhite = *expected;
-		for (std::int32_t y = 0; y < overWhite.Height(); y++) {
-			for (std::int32_t x = 0; x < overWhite.Width(); x++) {
-				const test::Rgba8 pixel = overWhite.At(x, y);
+		test::Image over_white = *expected;
+		for (std::int32_t y = 0; y < over_white.Height(); y++) {
+			for (std::int32_t x = 0; x < over_white.Width(); x++) {
+				const test::Rgba8 pixel = over_white.At(x, y);
 				const auto over = [&pixel](std::uint8_t color) {
 					return static_cast<std::uint8_t>(
 						(color * pixel.a + 255 * (255 - pixel.a)) / 255);
 				};
-				overWhite.Set(x, y, {over(pixel.r), over(pixel.g), over(pixel.b), 255});
+				over_white.Set(x, y, {over(pixel.r), over(pixel.g), over(pixel.b), 255});
 			}
 		}
 
-		const Agreement agreement = Compare(*image, overWhite, 6,
+		const Agreement agreement = compare(*image, over_white, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool label = x >= 30 && x < 250 && y >= 60 && y < 104;
 				return y >= 54 && y < 110 && !label;
 			});
-		EXPECT_TRUE(agreement.AtLeast(97))
+		EXPECT_TRUE(agreement.at_least(97))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -297,12 +297,12 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots)
 	//   draws in 16 rings.
 	// Why it matters: macOS's menus cast a soft shadow, stronger below them;
 	//   NewGUI makes the menu's popup larger for it (specification 18.16).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	EXPECT_EQ(look->MenuShadowInsets(), (Insets{17, 14, 17, 20}));
 	for (const bool dark : {false, true}) {
 		const std::string file = dark ? "menu-dark.png" : "menu.light.png";
 		SCOPED_TRACE(file);
-		const auto screenshot = ReadReference("screenshots/" + file);
+		const auto screenshot = read_reference("screenshots/" + file);
 		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
 		// the part from (300, 470), 350 x 230 pixels
 		test::Image expected(350, 230);
@@ -310,7 +310,7 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots)
 			for (std::int32_t x = 0; x < 350; x++)
 				expected.Set(x, y, screenshot->At(300 + x, 470 + y));
 		}
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		gfx::Canvas canvas({0, 0, 175, 115});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -324,13 +324,13 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots)
 			gfx::Color::FromRgba8(window.r, window.g, window.b, 255));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
-		const Agreement agreement = Compare(*image, expected, 6,
+		const Agreement agreement = compare(*image, expected, 6,
 			[](std::int32_t x, std::int32_t y) {
 				const bool below = x >= 11 && x < 293 && y >= 201 && y < 230;
 				const bool right = x >= 293 && x < 340 && y >= 75 && y < 120;
 				return below || right;
 			});
-		EXPECT_TRUE(agreement.AtLeast(93))
+		EXPECT_TRUE(agreement.at_least(93))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -351,11 +351,11 @@ TEST(MenuTest, ItsEdgeMatchesTheScreenshots)
 	// Why it matters: macOS 26 edges its menus with a line of 0.5 pt over
 	//   what lies behind them and a highlight inside it, 1 pt wide in dark
 	//   mode; a dark menu without it looks flat.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	for (const bool dark : {false, true}) {
 		const std::string file = dark ? "menu-dark.png" : "menu.light.png";
 		SCOPED_TRACE(file);
-		const auto screenshot = ReadReference("screenshots/" + file);
+		const auto screenshot = read_reference("screenshots/" + file);
 		ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
 		// the part from (300, 470), 350 x 230 pixels
 		test::Image expected(350, 230);
@@ -363,7 +363,7 @@ TEST(MenuTest, ItsEdgeMatchesTheScreenshots)
 			for (std::int32_t x = 0; x < 350; x++)
 				expected.Set(x, y, screenshot->At(300 + x, 470 + y));
 		}
-		const Palette palette = maclook::MacPalette(dark);
+		const Palette palette = maclook::mac_palette(dark);
 		gfx::Canvas canvas({0, 0, 175, 115});
 		const gfx::Caps caps;
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
@@ -377,12 +377,12 @@ TEST(MenuTest, ItsEdgeMatchesTheScreenshots)
 			gfx::Color::FromRgba8(window.r, window.g, window.b, 255));
 		ASSERT_TRUE(image.has_value()) << image.error().message;
 
-		const Agreement agreement = Compare(*image, expected, 8,
+		const Agreement agreement = compare(*image, expected, 8,
 			[](std::int32_t x, std::int32_t y) {
 				const bool edge = (x >= 11 && x < 14) || (x >= 290 && x < 293);
 				return edge && y >= 75 && y < 126;
 			});
-		EXPECT_TRUE(agreement.AtLeast(75))
+		EXPECT_TRUE(agreement.at_least(75))
 			<< agreement.matching << " of " << agreement.compared;
 	}
 }
@@ -405,12 +405,12 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark)
 	// Why it matters: macOS's menus have a column for the check mark inside
 	//   the menu; with Haiku's margin the mark lay on the menu's rounded edge
 	//   (docs/desktop-test-macos.md).
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	const Insets margins = look->MenuItemMargins(TextSystem::Default());
 	EXPECT_EQ(margins.left, 25.5f);
 	EXPECT_EQ(margins.top + margins.bottom, 11);
 	EXPECT_EQ(margins.top, 5);
-	const auto screenshot = ReadReference("screenshots/menu.light.png");
+	const auto screenshot = read_reference("screenshots/menu.light.png");
 	ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
 	// the part from (320, 498), 40 x 40 pixels
 	test::Image expected(40, 40);
@@ -420,7 +420,7 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark)
 	}
 	gfx::Canvas canvas({0, 0, 20, 20});
 	const gfx::Caps caps;
-	DrawContext context{canvas, caps, maclook::MacPalette(false), TextSystem::Default(), 2};
+	DrawContext context{canvas, caps, maclook::mac_palette(false), TextSystem::Default(), 2};
 	// the menu's edge 4.5 left of the part, the row's middle 9.75 below its top
 	look->DrawMenuItemMark(context, {-4.5f, 9.75f - 12, 21, 9.75f + 12},
 		gfx::Color::FromRgba8(0x23, 0x23, 0x23, 255), {});
@@ -434,11 +434,11 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark)
 	const auto ink = [&menu](test::Rgba8 pixel) {
 		return menu.r + menu.g + menu.b - pixel.r - pixel.g - pixel.b > 3 * 60;
 	};
-	const Agreement agreement = Compare(*image, expected, 24,
+	const Agreement agreement = compare(*image, expected, 24,
 		[&](std::int32_t x, std::int32_t y) {
 			return ink(image->At(x, y)) || ink(expected.At(x, y));
 		});
-	EXPECT_TRUE(agreement.AtLeast(78))
+	EXPECT_TRUE(agreement.at_least(78))
 		<< agreement.matching << " of " << agreement.compared;
 }
 
@@ -451,11 +451,11 @@ TEST(MenuTest, MatchesItsSnapshot)
 	// Success criteria: Equal within the anti-aliasing tolerance.
 	// Why it matters: The reference images show the selection without the
 	//   menu's material, edge and shadow; the snapshot pins them together.
-	const auto look = maclook::CreateMacLook();
+	const auto look = maclook::create_mac_look();
 	gfx::Canvas canvas({0, 0, 2 * 175, 157});
 	const gfx::Caps caps;
 	for (int scheme = 0; scheme < 2; scheme++) {
-		const Palette palette = maclook::MacPalette(scheme != 0);
+		const Palette palette = maclook::mac_palette(scheme != 0);
 		DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
 		const float left = static_cast<float>(scheme) * 175.0f;
 		canvas.FillRect({left, 0, left + 175, 157},

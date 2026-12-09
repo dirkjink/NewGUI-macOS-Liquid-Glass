@@ -40,9 +40,9 @@ public:
 	{
 	}
 
-	bool AtEnd() const { return data_.empty(); }
+	bool at_end() const { return data_.empty(); }
 
-	std::uint8_t Byte()
+	std::uint8_t byte()
 	{
 		if (data_.empty())
 			return 0;
@@ -52,18 +52,18 @@ public:
 	}
 
 	// A length or coordinate in quarter points, -8192 to +8192
-	float Value()
+	float value()
 	{
-		const auto raw = static_cast<std::int16_t>((Byte() << 8) | Byte());
+		const auto raw = static_cast<std::int16_t>((byte() << 8) | byte());
 		return static_cast<float>(raw) / 4.0f;
 	}
 
-	Region AnyRegion() { return static_cast<Region>(Byte() % 13); }
+	Region any_region() { return static_cast<Region>(byte() % 13); }
 
 	// Up to 64 bytes as they come: a title from anywhere, valid UTF-8 or not
-	std::string Title()
+	std::string title()
 	{
-		const std::size_t length = std::min<std::size_t>(Byte() % 65, data_.size());
+		const std::size_t length = std::min<std::size_t>(byte() % 65, data_.size());
 		std::string title(reinterpret_cast<const char*>(data_.data()), length);
 		data_ = data_.subspan(length);
 		return title;
@@ -75,7 +75,7 @@ private:
 
 
 bool
-Inside(const gfx::Rect& inner, const gfx::Rect& outer)
+inside(const gfx::Rect& inner, const gfx::Rect& outer)
 {
 	return inner.x0 >= outer.x0 && inner.y0 >= outer.y0 && inner.x1 <= outer.x1
 		&& inner.y1 <= outer.y1;
@@ -83,7 +83,7 @@ Inside(const gfx::Rect& inner, const gfx::Rect& outer)
 
 
 bool
-IsEmpty(const gfx::Rect& rect)
+is_empty(const gfx::Rect& rect)
 {
 	return !(rect.x0 < rect.x1 && rect.y0 < rect.y1);
 }
@@ -92,7 +92,7 @@ IsEmpty(const gfx::Rect& rect)
 // Ends the run when an invariant of the code under test breaks: an abort is
 // a finding for libFuzzer and a failed test in the regression run.
 void
-Check(bool holds)
+check(bool holds)
 {
 	if (!holds)
 		std::abort();
@@ -104,8 +104,7 @@ Check(bool holds)
 
 // libFuzzer's entry point; the name is fixed by libFuzzer.
 // NOLINTNEXTLINE(readability-identifier-naming)
-extern "C" int
-LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 {
 	// What is tested: The macOS look's window frame with an arbitrary
 	//   window look, flags, content size (also negative or huge), focus,
@@ -121,46 +120,46 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 	//   name or a document; a frame that drew outside its bounds or claimed
 	//   the content would take the views' clicks.
 	const std::span<const std::uint8_t> data(bytes, byte_count);
-	static const auto look = maclook::CreateMacLook();
+	static const auto look = maclook::create_mac_look();
 	FuzzInput input(data);
 	std::unique_ptr<WindowDecorator> frame = look->CreateWindowDecorator(TextSystem::Default());
-	Check(frame != nullptr);
+	check(frame != nullptr);
 
-	frame->SetWindowLook(static_cast<BWindowLook>(input.Byte() % 6));
-	frame->SetFlags(BWindowFlags::FromRaw(input.Byte() & 0x3f));
-	frame->SetContentSize({input.Value(), input.Value()});
-	frame->SetFocus(input.Byte() % 2 == 0);
-	frame->SetTitle(input.Title());
-	frame->SetPressed(input.AnyRegion(), input.Byte() % 2 == 0);
-	frame->SetHover(input.AnyRegion());
+	frame->SetWindowLook(static_cast<BWindowLook>(input.byte() % 6));
+	frame->SetFlags(BWindowFlags::FromRaw(input.byte() & 0x3f));
+	frame->SetContentSize({input.value(), input.value()});
+	frame->SetFocus(input.byte() % 2 == 0);
+	frame->SetTitle(input.title());
+	frame->SetPressed(input.any_region(), input.byte() % 2 == 0);
+	frame->SetHover(input.any_region());
 
 	const gfx::Rect bounds = frame->Bounds();
 	const gfx::Size size = frame->ContentSize();
-	Check(Inside({0, 0, size.w, size.h}, bounds));
+	check(inside({0, 0, size.w, size.h}, bounds));
 	for (const Region button : {Region::CloseButton, Region::MinimizeButton,
 			Region::ZoomButton}) {
 		const gfx::Rect rect = frame->ButtonRect(button);
-		Check(IsEmpty(rect) || Inside(rect, bounds));
+		check(is_empty(rect) || inside(rect, bounds));
 	}
 	const gfx::Rect bar = frame->TitleBarRect();
-	Check(IsEmpty(bar) || Inside(bar, bounds));
+	check(is_empty(bar) || inside(bar, bounds));
 	for (const WindowDecorator::ResizeArea& area : frame->ResizeAreas())
-		Check(IsEmpty(area.rect) || Inside(area.rect, bounds));
+		check(is_empty(area.rect) || inside(area.rect, bounds));
 	if (size.w > 8 && size.h > 8)
-		Check(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
+		check(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
 
 	gfx::Canvas canvas(bounds);
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(), 1};
 	frame->Draw(context);
-	Check(canvas.Finish() != nullptr);
+	check(canvas.Finish() != nullptr);
 
-	while (!input.AtEnd()) {
-		const gfx::Point where{input.Value(), input.Value()};
+	while (!input.at_end()) {
+		const gfx::Point where{input.value(), input.value()};
 		const Region region = frame->RegionAt(where);
 		if (region == Region::CloseButton || region == Region::MinimizeButton
 			|| region == Region::ZoomButton) {
-			Check(frame->ButtonRect(region).Contains(where));
+			check(frame->ButtonRect(region).Contains(where));
 		}
 	}
 	return 0;
