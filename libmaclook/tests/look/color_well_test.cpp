@@ -271,7 +271,7 @@ TEST(ColorWellTest, MatchesItsSnapshot)
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
 	BWindow window({0, 0, 400, 80}, "wells");
-	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 	const gfx::Caps caps;
 	gfx::Canvas canvas({0, 0, 400, 80});
 	const ColorWellStyle styles[] = {ColorWellStyle::Default, ColorWellStyle::Minimal,

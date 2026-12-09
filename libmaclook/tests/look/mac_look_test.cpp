@@ -49,7 +49,7 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 // The drawing methods drawn in the macOS style (names of
 // test::EveryLookCall()), each tested on its own (button_test.cpp,
 // check_box_test.cpp, pop_up_test.cpp, slider_test.cpp)
-const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
+const std::set<std::string, std::less<>> mac_style = {"DrawButtonFrame",
 	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
 	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
 	"DrawGroupFrame", "DrawBorder", "DrawTabs", "DrawScrollBarBackground",
@@ -68,7 +68,7 @@ Contains(const std::vector<std::string>& ids, std::string_view id)
 TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 {
 	// What is tested: Info() of the look CreateMacLook() makes.
-	// Success criteria: id "mac-liquid-glass" (kMacLookId), the name "macOS
+	// Success criteria: id "mac-liquid-glass" (mac_look_id), the name "macOS
 	//   Liquid Glass", version 1 and conformance level C2.
 	// Why it matters: The id is what the setting ngui.controlLook and
 	//   Window::SetControlLook() name; it names Apple's design generation, so
@@ -81,7 +81,7 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
 	const LookInfo info = look->Info();
 
 	EXPECT_EQ(info.id, "mac-liquid-glass");
-	EXPECT_EQ(info.id, maclook::kMacLookId);
+	EXPECT_EQ(info.id, maclook::mac_look_id);
 	EXPECT_EQ(info.displayName, "macOS Liquid Glass");
 	EXPECT_EQ(info.version, 1u);
 	EXPECT_EQ(info.required, ConformanceLevel::C2);
@@ -105,7 +105,7 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile)
 	EXPECT_FALSE(maclook::RegisterMacLook(registry));
 
 	EXPECT_TRUE(Contains(registry.Ids(), "mac-liquid-glass"));
-	const auto found = registry.Find(maclook::kMacLookId, gfx::Caps{});
+	const auto found = registry.Find(maclook::mac_look_id, gfx::Caps{});
 	ASSERT_TRUE(found.has_value());
 	EXPECT_EQ((*found)->Info().id, "mac-liquid-glass");
 }
@@ -138,7 +138,7 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 {
 	// What is tested: Every drawing method of the look with all its
 	//   overloads (NewGUI's test::EveryLookCall()) that is not yet drawn in the
-	//   macOS style (kMacStyle), drawn with the macOS look and with the flat
+	//   macOS style (mac_style), drawn with the macOS look and with the flat
 	//   look, normal, pressed, focused, activated and disabled.
 	// Success criteria: Both looks record the same drawing commands and leave
 	//   the same rectangle.
@@ -154,7 +154,7 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook)
 	ASSERT_EQ(macCalls.size(), flatCalls.size());
 
 	for (std::size_t i = 0; i < macCalls.size(); i++) {
-		if (kMacStyle.contains(macCalls[i].name))
+		if (mac_style.contains(macCalls[i].name))
 			continue;
 		SCOPED_TRACE(macCalls[i].name);
 		for (const ControlStateFlags flags : {ControlStateFlags{},

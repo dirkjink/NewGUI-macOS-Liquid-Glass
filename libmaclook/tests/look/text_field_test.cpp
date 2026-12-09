@@ -63,7 +63,7 @@ UseMacLook(BWindow& window)
 {
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
-	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
 
 
@@ -128,29 +128,29 @@ class TallTextSystem final : public TextSystem {
 public:
 	explicit TallTextSystem(FontHeight height)
 		:
-		fHeight(height)
+		height_(height)
 	{
 	}
 
-	float FontSize(FontRole role) const override { return fInner.FontSize(role); }
-	FontHeight Height(FontRole /*role*/) const override { return fHeight; }
+	float FontSize(FontRole role) const override { return inner_.FontSize(role); }
+	FontHeight Height(FontRole /*role*/) const override { return height_; }
 	float StringWidth(std::string_view text, FontRole role) const override
 	{
-		return fInner.StringWidth(text, role);
+		return inner_.StringWidth(text, role);
 	}
 	std::string Truncate(std::string_view text, float width, TruncationMode mode,
 		FontRole role) const override
 	{
-		return fInner.Truncate(text, width, mode, role);
+		return inner_.Truncate(text, width, mode, role);
 	}
 	ShapedText Shape(std::string_view text, FontRole role) const override
 	{
-		return fInner.Shape(text, role);
+		return inner_.Shape(text, role);
 	}
 
 private:
-	const TextSystem&	fInner = TextSystem::Default();
-	FontHeight			fHeight;
+	const TextSystem&	inner_ = TextSystem::Default();
+	FontHeight			height_;
 };
 
 

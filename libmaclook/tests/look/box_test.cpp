@@ -242,7 +242,7 @@ UseMacLook(BWindow& window)
 {
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
-	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
 
 

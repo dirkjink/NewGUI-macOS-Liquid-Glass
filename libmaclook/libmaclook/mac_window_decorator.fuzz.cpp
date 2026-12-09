@@ -36,18 +36,18 @@ class FuzzInput {
 public:
 	explicit FuzzInput(std::span<const std::uint8_t> data)
 		:
-		fData(data)
+		data_(data)
 	{
 	}
 
-	bool AtEnd() const { return fData.empty(); }
+	bool AtEnd() const { return data_.empty(); }
 
 	std::uint8_t Byte()
 	{
-		if (fData.empty())
+		if (data_.empty())
 			return 0;
-		const std::uint8_t byte = fData.front();
-		fData = fData.subspan(1);
+		const std::uint8_t byte = data_.front();
+		data_ = data_.subspan(1);
 		return byte;
 	}
 
@@ -63,14 +63,14 @@ public:
 	// Up to 64 bytes as they come: a title from anywhere, valid UTF-8 or not
 	std::string Title()
 	{
-		const std::size_t length = std::min<std::size_t>(Byte() % 65, fData.size());
-		std::string title(reinterpret_cast<const char*>(fData.data()), length);
-		fData = fData.subspan(length);
+		const std::size_t length = std::min<std::size_t>(Byte() % 65, data_.size());
+		std::string title(reinterpret_cast<const char*>(data_.data()), length);
+		data_ = data_.subspan(length);
 		return title;
 	}
 
 private:
-	std::span<const std::uint8_t> fData;
+	std::span<const std::uint8_t> data_;
 };
 
 
@@ -105,7 +105,7 @@ Check(bool holds)
 // libFuzzer's entry point; the name is fixed by libFuzzer.
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" int
-LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
+LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 {
 	// What is tested: The macOS look's window frame with an arbitrary
 	//   window look, flags, content size (also negative or huge), focus,
@@ -120,7 +120,7 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
 	//   are - a window can be resized to nothing, a title comes from a file
 	//   name or a document; a frame that drew outside its bounds or claimed
 	//   the content would take the views' clicks.
-	const std::span<const std::uint8_t> data(bytes, count);
+	const std::span<const std::uint8_t> data(bytes, byte_count);
 	static const auto look = maclook::CreateMacLook();
 	FuzzInput input(data);
 	std::unique_ptr<WindowDecorator> frame = look->CreateWindowDecorator(TextSystem::Default());

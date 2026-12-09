@@ -525,7 +525,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame)
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
 	const std::string previous(LookRegistry::Default().Current()->Info().id);
-	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
 	BApplication::SetWindowFrames(BWindowFrames::Look);
 
 	struct Result {
@@ -608,7 +608,7 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge)
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
 	const std::string previous(LookRegistry::Default().Current()->Info().id);
-	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
 	BApplication::SetWindowFrames(BWindowFrames::Look);
 	gfx::Rect before;
 	gfx::Rect after;

@@ -36,18 +36,18 @@ using namespace ngui;
 using namespace maclook_test;
 
 
-const gfx::Color kBase = Palette::Default().Get(BColorWhich::PanelBackground);
+const gfx::Color base = Palette::Default().Get(BColorWhich::PanelBackground);
 
 
 // A drawing method of a box control: DrawCheckBox() or DrawRadioButton().
 using BoxDraw = std::function<void(const ControlLook&, DrawContext&, gfx::Rect&,
 	ControlStateFlags)>;
 
-const BoxDraw kCheckBox = [](const ControlLook& look, DrawContext& context, gfx::Rect& rect,
-	ControlStateFlags flags) { look.DrawCheckBox(context, rect, kBase, flags); };
-const BoxDraw kRadioButton = [](const ControlLook& look, DrawContext& context,
+const BoxDraw check_box = [](const ControlLook& look, DrawContext& context, gfx::Rect& rect,
+	ControlStateFlags flags) { look.DrawCheckBox(context, rect, base, flags); };
+const BoxDraw radio_button = [](const ControlLook& look, DrawContext& context,
 	gfx::Rect& rect, ControlStateFlags flags) {
-		look.DrawRadioButton(context, rect, kBase, flags);
+		look.DrawRadioButton(context, rect, base, flags);
 	};
 
 
@@ -76,7 +76,7 @@ TEST(CheckBoxTest, TheBoxIsTheLargestSquareInTheMiddle)
 	//   from the font's ascent, which need not be square; a box stretched to
 	//   it would make the radio button an ellipse. The focus must not change
 	//   the box's size, or the control would jump when it takes the keyboard.
-	for (const BoxDraw* draw : {&kCheckBox, &kRadioButton}) {
+	for (const BoxDraw* draw : {&check_box, &radio_button}) {
 		for (const ControlStateFlags flags : {ControlStateFlags{},
 				ControlStateFlags{ControlState::Focused}}) {
 			gfx::Rect rect{2, 4, 22, 20};
@@ -101,17 +101,17 @@ TEST(CheckBoxTest, TheMarkShowsTheValue)
 		return Recorded(draw, flags, rect);
 	};
 
-	const std::string off = commands(kCheckBox, {});
-	const std::string on = commands(kCheckBox, ControlState::Activated);
-	const std::string mixed = commands(kCheckBox, ControlState::PartiallyActivated);
+	const std::string off = commands(check_box, {});
+	const std::string on = commands(check_box, ControlState::Activated);
+	const std::string mixed = commands(check_box, ControlState::PartiallyActivated);
 	EXPECT_EQ(off.find("StrokePolyline"), std::string::npos) << off;
 	EXPECT_NE(on.find("StrokePolyline"), std::string::npos) << on;
 	EXPECT_EQ(mixed.find("StrokePolyline"), std::string::npos) << mixed;
 	EXPECT_NE(mixed.find("FillRRect", mixed.find("FillRRect") + 1), std::string::npos)
 		<< mixed;
 
-	const std::string radioOff = commands(kRadioButton, {});
-	const std::string radioOn = commands(kRadioButton, ControlState::Activated);
+	const std::string radioOff = commands(radio_button, {});
+	const std::string radioOn = commands(radio_button, ControlState::Activated);
 	EXPECT_EQ(radioOff.find("FillEllipse"), std::string::npos) << radioOff;
 	EXPECT_NE(radioOn.find("FillEllipse"), std::string::npos) << radioOn;
 }
@@ -130,7 +130,7 @@ TEST(CheckBoxTest, OnlyAnEnabledBoxShowsTheFocus)
 	//   the box; NewGUI keeps room for it there.
 	const auto look = maclook::CreateMacLook();
 	EXPECT_EQ(look->MarkFocusInsets(TextSystem::Default()), (Insets{3, 3, 3, 3}));
-	for (const BoxDraw* draw : {&kCheckBox, &kRadioButton}) {
+	for (const BoxDraw* draw : {&check_box, &radio_button}) {
 		gfx::Rect rect{4, 4, 20, 20};
 		const std::string focused = Recorded(*draw, ControlState::Focused, rect);
 		const std::string disabled = Recorded(*draw,
@@ -151,16 +151,16 @@ struct ReferenceBox {
 };
 
 
-const ReferenceBox kReferenceBoxes[] = {
-	{"checkbox-off", &kCheckBox, {}},
-	{"checkbox-on", &kCheckBox, ControlState::Activated},
-	{"checkbox-mixed", &kCheckBox, ControlState::PartiallyActivated},
-	{"checkbox-disabled", &kCheckBox, ControlState::Activated | ControlState::Disabled},
-	{"radio-off", &kRadioButton, {}},
-	{"radio-on", &kRadioButton, ControlState::Activated},
-	{"checkbox-off-pressed", &kCheckBox, ControlState::Clicked},
-	{"checkbox-on-pressed", &kCheckBox, ControlState::Activated | ControlState::Clicked},
-	{"radio-on-pressed", &kRadioButton, ControlState::Activated | ControlState::Clicked},
+const ReferenceBox reference_boxes[] = {
+	{"checkbox-off", &check_box, {}},
+	{"checkbox-on", &check_box, ControlState::Activated},
+	{"checkbox-mixed", &check_box, ControlState::PartiallyActivated},
+	{"checkbox-disabled", &check_box, ControlState::Activated | ControlState::Disabled},
+	{"radio-off", &radio_button, {}},
+	{"radio-on", &radio_button, ControlState::Activated},
+	{"checkbox-off-pressed", &check_box, ControlState::Clicked},
+	{"checkbox-on-pressed", &check_box, ControlState::Activated | ControlState::Clicked},
+	{"radio-on-pressed", &radio_button, ControlState::Activated | ControlState::Clicked},
 };
 
 
@@ -188,7 +188,7 @@ TEST(CheckBoxTest, MatchesTheReferenceImages)
 	for (const bool dark : {false, true}) {
 		// the colors an application in the macOS look has
 		const Palette palette = maclook::MacPalette(dark);
-		for (const ReferenceBox& reference : kReferenceBoxes) {
+		for (const ReferenceBox& reference : reference_boxes) {
 			const std::string file = std::string(reference.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
@@ -238,9 +238,9 @@ TEST(CheckBoxTest, MatchesItsSnapshot)
 		const BoxDraw*		draw;
 		ControlStateFlags	value;
 	};
-	const Column columns[] = {{&kCheckBox, {}}, {&kCheckBox, ControlState::Activated},
-		{&kCheckBox, ControlState::PartiallyActivated}, {&kRadioButton, {}},
-		{&kRadioButton, ControlState::Activated}};
+	const Column columns[] = {{&check_box, {}}, {&check_box, ControlState::Activated},
+		{&check_box, ControlState::PartiallyActivated}, {&radio_button, {}},
+		{&radio_button, ControlState::Activated}};
 	const ControlStateFlags states[] = {{}, ControlState::Clicked, ControlState::Focused,
 		ControlState::Disabled};
 

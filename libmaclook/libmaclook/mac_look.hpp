@@ -22,7 +22,7 @@ namespace maclook {
 
 
 /*!	The id of the macOS look in a LookRegistry. */
-inline constexpr std::string_view kMacLookId = "mac-liquid-glass";
+inline constexpr std::string_view mac_look_id = "mac-liquid-glass";
 
 
 /*!	The macOS look (Liquid Glass, macOS 26), id "mac-liquid-glass".
@@ -39,7 +39,7 @@ inline constexpr std::string_view kMacLookId = "mac-liquid-glass";
 LIBMACLOOK_EXPORT std::shared_ptr<const ngui::ControlLook> CreateMacLook();
 
 
-/*!	Registers the macOS look in \a registry under kMacLookId; false if the
+/*!	Registers the macOS look in \a registry under mac_look_id; false if the
 	id is taken (ngui::LookRegistry::Register()). */
 LIBMACLOOK_EXPORT bool RegisterMacLook(ngui::LookRegistry& registry);
 

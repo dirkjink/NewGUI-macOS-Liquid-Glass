@@ -38,7 +38,7 @@ using namespace ngui;
 using namespace maclook_test;
 
 
-const gfx::Color kBase = Palette::Default().Get(BColorWhich::ControlBackground);
+const gfx::Color base = Palette::Default().Get(BColorWhich::ControlBackground);
 
 
 // The drawing commands \a draw records on a canvas of 100 x 40, as text.
@@ -54,7 +54,7 @@ Recorded(Draw draw, const Palette& palette = maclook::MacPalette(false))
 }
 
 
-const std::string kNothing = Recorded([](DrawContext&) {});
+const std::string nothing_drawn = Recorded([](DrawContext&) {});
 
 
 TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
@@ -86,7 +86,7 @@ TEST(ButtonTest, TheDefaultButtonIsAsLargeAsAnyOther)
 		SCOPED_TRACE(flags.Raw());
 		gfx::Rect rect{0, 0, 80, 30};
 		(void)Recorded([&](DrawContext& context) {
-			look->DrawButtonFrame(context, rect, kBase, kBase, flags);
+			look->DrawButtonFrame(context, rect, base, base, flags);
 		});
 		EXPECT_EQ(rect, (gfx::Rect{3, 3, 77, 27}));
 	}
@@ -107,7 +107,7 @@ TEST(ButtonTest, TheFocusRingReachesOverTheBezel)
 	const auto background = [&look](ControlStateFlags flags) {
 		return Recorded([&](DrawContext& context) {
 			gfx::Rect rect{3, 3, 77, 27};
-			look->DrawButtonBackground(context, rect, kBase, flags);
+			look->DrawButtonBackground(context, rect, base, flags);
 		});
 	};
 	const std::string focused = background(ControlState::Focused);
@@ -134,14 +134,14 @@ TEST(ButtonTest, TheFrameHoldsOnlyTheFocusRing)
 	const auto frame = [&look](ControlStateFlags flags) {
 		return Recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
-			look->DrawButtonFrame(context, rect, kBase, kBase, flags);
+			look->DrawButtonFrame(context, rect, base, base, flags);
 		});
 	};
 
-	EXPECT_EQ(frame({}), kNothing);
-	EXPECT_EQ(frame(ControlState::DefaultButton), kNothing);
-	EXPECT_EQ(frame(ControlState::Focused | ControlState::Disabled), kNothing);
-	EXPECT_NE(frame(ControlState::Focused), kNothing);
+	EXPECT_EQ(frame({}), nothing_drawn);
+	EXPECT_EQ(frame(ControlState::DefaultButton), nothing_drawn);
+	EXPECT_EQ(frame(ControlState::Focused | ControlState::Disabled), nothing_drawn);
+	EXPECT_NE(frame(ControlState::Focused), nothing_drawn);
 	EXPECT_NE(frame(ControlState::Focused).find("FillRing"), std::string::npos)
 		<< frame(ControlState::Focused);
 }
@@ -167,18 +167,18 @@ TEST(ButtonTest, GivenRadiiRoundOnlyTheCornersOfDrawnSides)
 
 	const std::string standard = Recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 80, 30};
-		look->DrawButtonBackground(context, rect, kBase, {});
+		look->DrawButtonBackground(context, rect, base, {});
 	});
 	const std::string one = Recorded([&](DrawContext& context) {
 		gfx::Rect rect{0, 0, 80, 30};
-		look->DrawButtonFrame(context, rect, 4, kBase, kBase, ControlState::Focused);
-		look->DrawButtonBackground(context, rect, 4, kBase, {});
+		look->DrawButtonFrame(context, rect, 4, base, base, ControlState::Focused);
+		look->DrawButtonBackground(context, rect, 4, base, {});
 	});
 	gfx::Rect left{0, 0, 80, 30};
 	const std::string four = Recorded([&](DrawContext& context) {
-		look->DrawButtonFrame(context, left, 1, 2, 3, 4, kBase, kBase, ControlState::Focused,
+		look->DrawButtonFrame(context, left, 1, 2, 3, 4, base, base, ControlState::Focused,
 			leftTop);
-		look->DrawButtonBackground(context, left, 1, 2, 3, 4, kBase, {}, leftTopRight);
+		look->DrawButtonBackground(context, left, 1, 2, 3, 4, base, {}, leftTopRight);
 	});
 
 	EXPECT_NE(standard.find("radii=(6 6 6 6)"), std::string::npos) << standard;
@@ -212,20 +212,20 @@ TEST(ButtonTest, AFlatButtonShowsItsSurfaceOnlyWhenTouched)
 	const auto background = [&look](ControlStateFlags flags) {
 		return Recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
-			look->DrawButtonBackground(context, rect, kBase, flags | ControlState::Flat);
+			look->DrawButtonBackground(context, rect, base, flags | ControlState::Flat);
 		});
 	};
 
 	const auto dark = [&look](ControlStateFlags flags) {
 		return Recorded([&](DrawContext& context) {
 			gfx::Rect rect{0, 0, 80, 30};
-			look->DrawButtonBackground(context, rect, kBase, flags | ControlState::Flat);
+			look->DrawButtonBackground(context, rect, base, flags | ControlState::Flat);
 		}, maclook::MacPalette(true));
 	};
 	const std::string capsule = "FillRRect rrect=[0 0 80 30] radii=(15 15 15 15) ";
 
-	EXPECT_EQ(background({}), kNothing);
-	EXPECT_EQ(background(ControlState::Hover | ControlState::Disabled), kNothing);
+	EXPECT_EQ(background({}), nothing_drawn);
+	EXPECT_EQ(background(ControlState::Hover | ControlState::Disabled), nothing_drawn);
 	EXPECT_NE(background(ControlState::Hover).find(capsule + "color=(0 0 0 0.05)"),
 		std::string::npos) << background(ControlState::Hover);
 	EXPECT_NE(background(ControlState::Clicked).find(capsule + "color=(0 0 0 0.1)"),
@@ -259,11 +259,11 @@ TEST(ButtonTest, TheDefaultButtonsLabelIsWhite)
 	const auto label = [&](const ControlLook& look, ControlStateFlags flags,
 			const gfx::Color& color) {
 		return Recorded([&](DrawContext& context) {
-			look.DrawLabel(context, "OK", gfx::ImageHandle{}, {0, 0, 80, 30}, kBase, flags,
+			look.DrawLabel(context, "OK", gfx::ImageHandle{}, {0, 0, 80, 30}, base, flags,
 				center, &color);
-			look.DrawLabel(context, "OK", {0, 0, 80, 30}, kBase, flags, &color);
-			look.DrawLabel(context, "OK", {0, 0, 80, 30}, kBase, flags, center, &color);
-			look.DrawLabel(context, "OK", kBase, flags, gfx::Point{4, 20}, &color);
+			look.DrawLabel(context, "OK", {0, 0, 80, 30}, base, flags, &color);
+			look.DrawLabel(context, "OK", {0, 0, 80, 30}, base, flags, center, &color);
+			look.DrawLabel(context, "OK", base, flags, gfx::Point{4, 20}, &color);
 		});
 	};
 
@@ -281,7 +281,7 @@ struct ReferenceButton {
 };
 
 
-const ReferenceButton kReferenceButtons[] = {
+const ReferenceButton reference_buttons[] = {
 	{"button", {}},
 	{"button-default", ControlState::DefaultButton},
 	{"button-pressed", ControlState::Clicked},
@@ -303,8 +303,8 @@ RenderedBezel(const ControlLook& look, const Palette& palette, ControlStateFlags
 	const Insets frame = look.FrameInsets(context.text, FrameType::Button, flags);
 	gfx::Rect rect{bezel.x0 - frame.left, bezel.y0 - frame.top, bezel.x1 + frame.right,
 		bezel.y1 + frame.bottom};
-	look.DrawButtonFrame(context, rect, kBase, clear, flags);
-	look.DrawButtonBackground(context, rect, kBase, flags);
+	look.DrawButtonFrame(context, rect, base, clear, flags);
+	look.DrawButtonBackground(context, rect, base, flags);
 	gfx::SkiaBackend backend;
 	return test::RenderToImage(backend, *canvas.Finish(), scale, clear);
 }
@@ -332,7 +332,7 @@ TEST(ButtonTest, MatchesTheReferenceImages)
 	for (const bool dark : {false, true}) {
 		// the colors an application in the macOS look has
 		const Palette palette = maclook::MacPalette(dark);
-		for (const ReferenceButton& button : kReferenceButtons) {
+		for (const ReferenceButton& button : reference_buttons) {
 			const std::string file = std::string(button.name) + (dark ? ".dark" : ".light")
 				+ ".2x.png";
 			SCOPED_TRACE(file);
@@ -388,8 +388,8 @@ TEST(ButtonTest, MatchesItsSnapshot)
 		for (int column = 0; column < 6; column++) {
 			const float left = static_cast<float>(column) * 80.0f;
 			gfx::Rect rect{left + 6, top + 4, left + 74, top + 32};
-			look->DrawButtonFrame(context, rect, kBase, window, states[column]);
-			look->DrawButtonBackground(context, rect, kBase, states[column]);
+			look->DrawButtonFrame(context, rect, base, window, states[column]);
+			look->DrawButtonBackground(context, rect, base, states[column]);
 		}
 	}
 	const gfx::DisplayListRef list = canvas.Finish();

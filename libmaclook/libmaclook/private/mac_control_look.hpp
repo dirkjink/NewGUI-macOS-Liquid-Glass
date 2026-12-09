@@ -50,7 +50,7 @@ namespace gfx = ngui::gfx;
 	macOS style, measured as docs/mac-look-measurements.md records; the comments
 	after the groups below name the NewGUI specification section of each.
 	What it does not draw yet it hands to a base look, NewGUI's flat look
-	(fBase): the methods that only call fBase, and the parts DrawLabel() and
+	(base_): the methods that only call base_, and the parts DrawLabel() and
 	FrameInsets() leave to it (all but the label colors of the default button
 	and the selected tab, and the frames of buttons and boxes). The drawing in
 	the macOS style replaces them one by one. The base look is const and
@@ -481,25 +481,25 @@ public:
 									// specification 18.16, interface version 15).
 
 private:
-			void				_DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
+			void				draw_button_frame(DrawContext& context, gfx::Rect& rect,
 									const gfx::Radii& radii, ControlStateFlags flags,
 									BorderFlags borders) const;
-			void				_DrawButtonBackground(DrawContext& context,
+			void				draw_button_background(DrawContext& context,
 									gfx::Rect& rect, const gfx::Radii& radii,
 									ControlStateFlags flags, BorderFlags borders) const;
-			void				_DrawMenuFieldBackground(DrawContext& context,
+			void				draw_menu_field_background(DrawContext& context,
 									gfx::Rect& rect, const gfx::Radii& radii,
 									bool popupIndicator, ControlStateFlags flags) const;
-			void				_DrawLines(DrawContext& context, gfx::Rect& rect,
+			void				draw_lines(DrawContext& context, gfx::Rect& rect,
 									BorderFlags borders) const;
-			void				_DrawPullDownBackground(DrawContext& context,
+			void				draw_pull_down_background(DrawContext& context,
 									gfx::Rect& rect, const gfx::Radii& radii,
 									ControlStateFlags flags, BorderFlags borders) const;
-			float				_ButtonFrameInset(const TextSystem& text) const;
-			gfx::Rect			_DrawMarkBox(DrawContext& context, const gfx::Rect& rect,
+			float				button_frame_inset(const TextSystem& text) const;
+			gfx::Rect			draw_mark_box(DrawContext& context, const gfx::Rect& rect,
 									float radiusPer16, ControlStateFlags flags) const;
 
-			std::shared_ptr<const ControlLook> fBase;
+			std::shared_ptr<const ControlLook> base_;
 									// The flat look, which draws what is not yet
 									// drawn in the macOS style.
 };

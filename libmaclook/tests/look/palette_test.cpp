@@ -174,7 +174,7 @@ TEST(PaletteTest, TheLookBringsItsColorsToTheApplication)
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
 	const std::string previous(LookRegistry::Default().Current()->Info().id);
-	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
 	const Palette withMac = Palette::Current();
 	ASSERT_TRUE(LookRegistry::Default().SetCurrent(previous).has_value());
 	const Palette after = Palette::Current();

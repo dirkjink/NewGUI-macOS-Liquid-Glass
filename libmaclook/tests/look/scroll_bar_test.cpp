@@ -191,7 +191,7 @@ UseMacLook(BWindow& window)
 {
 	static const bool registered = maclook::RegisterMacLook(LookRegistry::Default());
 	(void)registered;
-	ASSERT_TRUE(window.SetControlLook(maclook::kMacLookId).has_value());
+	ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
 }
 
 
@@ -201,20 +201,20 @@ class ScopedStyle {
 public:
 	explicit ScopedStyle(BScrollBarStyle style)
 		:
-		fSaved(GetScrollBarInfo())
+		saved_(GetScrollBarInfo())
 	{
-		BScrollBarInfo info = fSaved;
+		BScrollBarInfo info = saved_;
 		info.style = style;
 		EXPECT_TRUE(SetScrollBarInfo(info).has_value());
 	}
 
 	~ScopedStyle()
 	{
-		(void)SetScrollBarInfo(fSaved);
+		(void)SetScrollBarInfo(saved_);
 	}
 
 private:
-	BScrollBarInfo fSaved;
+	BScrollBarInfo saved_;
 };
 
 

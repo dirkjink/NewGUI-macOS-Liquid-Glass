@@ -33,7 +33,7 @@ using namespace ngui;
 
 
 // macOS's green accent
-const gfx::Color kGreen = gfx::Color::FromRgba8(52, 199, 89, 255);
+const gfx::Color green_accent = gfx::Color::FromRgba8(52, 199, 89, 255);
 
 
 // The pixel at \a x, \a y (points) of what \a draw draws on a white canvas of
@@ -43,7 +43,7 @@ test::Rgba8
 PixelOf(const std::function<void(const ControlLook&, DrawContext&)>& draw, int x, int y)
 {
 	const auto look = maclook::CreateMacLook();
-	const Palette palette = maclook::MacPalette(false, kGreen);
+	const Palette palette = maclook::MacPalette(false, green_accent);
 	gfx::Canvas canvas({0, 0, 40, 40});
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};

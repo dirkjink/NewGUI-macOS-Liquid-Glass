@@ -55,22 +55,22 @@ protected:
 			void				StateChanged(Change change) override;
 
 private:
-			ngui::gfx::Rect		_Frame() const;
+			ngui::gfx::Rect		frame_bounds() const;
 									// The visible frame, without the shadow.
-			ngui::gfx::Rect		_BodyFrame() const;
+			ngui::gfx::Rect		body_frame() const;
 									// The frame below the title bar: on the right no
 									// wider than the content and its outline, where a
 									// narrow window's title bar reaches beyond it.
-			void				_DrawShadow(ngui::DrawContext& context) const;
-			bool				_HasTitleBar() const;
-			bool				_HasBorder() const;
-			float				_BarWidth() const;
+			void				draw_shadow(ngui::DrawContext& context) const;
+			bool				has_title_bar() const;
+			bool				has_border() const;
+			float				bar_width() const;
 									// The title bar's width inside the outline: the
 									// content's, at least room for the buttons.
-			bool				_IsEnabled(Region button) const;
-			ngui::gfx::Rect		_ButtonCircle(Region button) const;
-			void				_DrawButton(ngui::DrawContext& context, Region button) const;
-			void				_DrawTitle(ngui::DrawContext& context) const;
+			bool				is_enabled(Region button) const;
+			ngui::gfx::Rect		button_circle(Region button) const;
+			void				draw_button(ngui::DrawContext& context, Region button) const;
+			void				draw_title(ngui::DrawContext& context) const;
 };
 
 

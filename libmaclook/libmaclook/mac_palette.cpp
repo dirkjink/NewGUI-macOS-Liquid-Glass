@@ -31,7 +31,7 @@ struct Role {
 };
 
 
-constexpr Role kRoles[] = {
+constexpr Role palette_roles[] = {
 	// the window, and the documents, lists and title bars on it
 	{BColorWhich::PanelBackground, {Hex(0xFFFFFF), Hex(0x1E1E1E)}},
 	{BColorWhich::DocumentBackground, {Hex(0xFFFFFF), Hex(0x1E1E1E)}},
@@ -75,7 +75,7 @@ constexpr Role kRoles[] = {
 // (FindSystemAccent()) the selected row and the keyboard focus take the
 // tones macOS derives instead; not measured: how macOS colors check boxes,
 // progress and the menu's selection with another accent
-constexpr BColorWhich kAccentRoles[] = {
+constexpr BColorWhich accent_roles[] = {
 	BColorWhich::ControlMark,
 	BColorWhich::StatusBar,
 	BColorWhich::ControlHighlight,
@@ -95,15 +95,15 @@ MacPalette(bool dark, const std::optional<gfx::Color>& accent)
 	// Haiku's colors for the roles not measured (tool tips, the desktop,
 	// shine and shadow, scroll bar thumbs, link states, success, failure)
 	Palette palette = dark ? Palette::Dark() : Palette::Default();
-	for (const Role& role : kRoles)
+	for (const Role& role : palette_roles)
 		palette.Set(role.which, dark ? role.color.dark : role.color.light);
 	if (!accent.has_value())
 		return palette;
 	// macOS's blue: the measured colors, which are macOS's tones of it
 	const SystemAccent* system = FindSystemAccent(*accent);
-	if (system == &kBlueSystemAccent)
+	if (system == &blue_system_accent)
 		return palette;
-	for (const BColorWhich which : kAccentRoles)
+	for (const BColorWhich which : accent_roles)
 		palette.Set(which, *accent);
 	if (system != nullptr) {
 		palette.Set(BColorWhich::ListSelectedBackground,

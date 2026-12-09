@@ -41,18 +41,18 @@ class FuzzInput {
 public:
 	explicit FuzzInput(std::span<const std::uint8_t> data)
 		:
-		fData(data)
+		data_(data)
 	{
 	}
 
-	bool AtEnd() const { return fData.empty(); }
+	bool AtEnd() const { return data_.empty(); }
 
 	std::uint8_t Byte()
 	{
-		if (fData.empty())
+		if (data_.empty())
 			return 0;
-		const std::uint8_t byte = fData.front();
-		fData = fData.subspan(1);
+		const std::uint8_t byte = data_.front();
+		data_ = data_.subspan(1);
 		return byte;
 	}
 
@@ -91,14 +91,14 @@ public:
 	// or not.
 	std::string_view Label()
 	{
-		const std::size_t length = std::min<std::size_t>(Byte() % 33, fData.size());
-		const std::string_view label(reinterpret_cast<const char*>(fData.data()), length);
-		fData = fData.subspan(length);
+		const std::size_t length = std::min<std::size_t>(Byte() % 33, data_.size());
+		const std::string_view label(reinterpret_cast<const char*>(data_.data()), length);
+		data_ = data_.subspan(length);
 		return label;
 	}
 
 private:
-	std::span<const std::uint8_t> fData;
+	std::span<const std::uint8_t> data_;
 };
 
 
@@ -126,7 +126,7 @@ Check(bool holds)
 // libFuzzer's entry point; the name is fixed by libFuzzer.
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" int
-LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
+LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t byte_count)
 {
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
@@ -147,7 +147,7 @@ LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
 	//   also empty, inverted or huge ones, and labels in any bytes; the look
 	//   draws in every window of an application, so one bad rectangle must
 	//   not take the application down.
-	const std::span<const std::uint8_t> data(bytes, count);
+	const std::span<const std::uint8_t> data(bytes, byte_count);
 	static const auto look = maclook::CreateMacLook();
 
 	FuzzInput input(data);

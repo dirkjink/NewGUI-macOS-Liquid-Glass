@@ -61,7 +61,7 @@ struct SystemAccent {
 
 /*!	macOS's accent colors: blue (also "multicolor", the default), purple,
 	pink, red, orange, yellow, green, graphite. */
-inline constexpr SystemAccent kSystemAccents[] = {
+inline constexpr SystemAccent system_accents[] = {
 	{{Hex(0x007AFF), Hex(0x007AFF)}, {Hex(0x0064E1), Hex(0x0059D1)},
 		{Hex(0x0067F4), Hex(0x1AA9FF)}, {Hex(0xB3D7FF), Hex(0x3F638B)}},
 	{{Hex(0x953D96), Hex(0xA550A7)}, {Hex(0x7D2A7E), Hex(0x803482)},
@@ -82,7 +82,7 @@ inline constexpr SystemAccent kSystemAccents[] = {
 
 
 /*!	macOS's blue, the default accent, whose tones the look's palette has. */
-inline constexpr const SystemAccent& kBlueSystemAccent = kSystemAccents[0];
+inline constexpr const SystemAccent& blue_system_accent = system_accents[0];
 
 
 /*!	The macOS accent \a color is, in light or dark mode, or nullptr for a
@@ -90,7 +90,7 @@ inline constexpr const SystemAccent& kBlueSystemAccent = kSystemAccents[0];
 constexpr const SystemAccent*
 FindSystemAccent(const ngui::gfx::Color& color)
 {
-	for (const SystemAccent& system : kSystemAccents) {
+	for (const SystemAccent& system : system_accents) {
 		if (system.accent.light == color || system.accent.dark == color)
 			return &system;
 	}
