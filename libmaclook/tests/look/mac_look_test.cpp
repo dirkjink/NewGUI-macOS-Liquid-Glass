@@ -5,7 +5,7 @@
  */
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -47,8 +47,8 @@ Recorded(const test::LookCall& call, ControlStateFlags flags, gfx::Rect& rect)
 
 
 // The drawing methods drawn in the macOS style (names of
-// test::EveryLookCall()), each tested on its own (ButtonTest.cpp,
-// CheckBoxTest.cpp, PopUpTest.cpp, SliderTest.cpp)
+// test::EveryLookCall()), each tested on its own (button_test.cpp,
+// check_box_test.cpp, pop_up_test.cpp, slider_test.cpp)
 const std::set<std::string, std::less<>> kMacStyle = {"DrawButtonFrame",
 	"DrawButtonBackground", "DrawCheckBox", "DrawRadioButton", "DrawMenuFieldFrame",
 	"DrawMenuFieldBackground", "DrawSliderBar", "DrawSliderThumb", "DrawStatusBar",
@@ -178,8 +178,8 @@ TEST(MacLookTest, MeasuresAsTheFlatLook)
 	//   the insets of every frame and background type with and without the
 	//   default-button state.
 	//   The frames of a button and a group, the slider bar's color and the
-	//   scroll bar's width are the macOS look's own (ButtonTest.cpp,
-	//   BoxTest.cpp, SliderTest.cpp, ScrollBarTest.cpp).
+	//   scroll bar's width are the macOS look's own (button_test.cpp,
+	//   box_test.cpp, slider_test.cpp, scroll_bar_test.cpp).
 	// Success criteria: Every metric equals the flat look's.
 	// Why it matters: The metrics decide the layout; a metric forwarded
 	//   wrongly would move every view of a window once the look is switched,

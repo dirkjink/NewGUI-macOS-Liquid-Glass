@@ -11,7 +11,7 @@
 // BTextControl draws it in a window in the macOS look.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -34,7 +34,7 @@
 #include <libngui/test/Image.hpp>
 #include <libngui/test/Render.hpp>
 
-#include "support/Reference.hpp"
+#include <support/reference.hpp>
 
 
 namespace {

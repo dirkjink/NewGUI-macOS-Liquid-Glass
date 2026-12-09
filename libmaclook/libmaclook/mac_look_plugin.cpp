@@ -12,7 +12,7 @@
 
 #include <libngui/LookPlugin.hpp>
 
-#include <libmaclook/private/MacControlLook.hpp>
+#include <libmaclook/private/mac_control_look.hpp>
 #include <libmaclook/private/plugin_export.hpp>
 
 

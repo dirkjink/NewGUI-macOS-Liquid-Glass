@@ -35,7 +35,7 @@
 <text x="340.0" y="297" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">static library: src/, libmaclook/libmaclook/</text>
 <rect x="56" y="312" width="568" height="112" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
 <text x="340.0" y="328" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«utility»</text>
-<text x="340.0" y="342" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">maclook (libmaclook/libmaclook/MacLook.hpp)</text>
+<text x="340.0" y="342" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">maclook (libmaclook/libmaclook/mac_look.hpp)</text>
 <line x1="56" y1="348" x2="624" y2="348" stroke="#333333"/>
 <text x="64" y="362" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ kMacLookId: string_view = "mac-liquid-glass"</text>
 <line x1="56" y1="371" x2="624" y2="371" stroke="#333333"/>
@@ -82,7 +82,7 @@
 <rect x="614" y="881" width="8" height="4" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
 <text x="340.0" y="882" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«module»</text>
 <text x="340.0" y="899" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">ngui-look-mac-liquid-glass</text>
-<text x="340.0" y="915" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">look plugin (.so / .dll), libmaclook/libmaclook/MacLookPlugin.cpp</text>
+<text x="340.0" y="915" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">look plugin (.so / .dll), libmaclook/libmaclook/mac_look_plugin.cpp</text>
 <text x="340" y="942" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">CreatePluginLook(): ControlLook*  →  NGUI_LOOK_PLUGIN(CreatePluginLook)</text>
 <text x="340" y="958" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">exports ngui_create_control_look(interfaceVersion) and build key</text>
 <rect x="760" y="180" width="620" height="810" rx="0" fill="#fdf5ec" stroke="#333333" stroke-width="1.5"/>

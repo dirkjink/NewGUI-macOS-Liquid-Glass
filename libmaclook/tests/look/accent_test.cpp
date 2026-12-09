@@ -11,7 +11,7 @@
 // accent), rendered by Skia.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <cstdint>
 #include <cstdlib>

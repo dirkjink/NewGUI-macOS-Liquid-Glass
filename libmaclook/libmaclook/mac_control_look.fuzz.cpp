@@ -12,12 +12,14 @@
 // used up.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -26,8 +28,6 @@
 #include <libngui/gfx/Canvas.hpp>
 #include <libngui/gfx/DisplayList.hpp>
 #include <libngui/test/LookCalls.hpp>
-
-#include "FuzzTarget.hpp"
 
 
 namespace {
@@ -110,10 +110,23 @@ IsFinite(const gfx::Rect& rect)
 }
 
 
+// Ends the run when an invariant of the code under test breaks: an abort is
+// a finding for libFuzzer and a failed test in the regression run.
+void
+Check(bool holds)
+{
+	if (!holds)
+		std::abort();
+}
+
+
 } // namespace
 
 
-MACLOOK_FUZZ_TARGET(MacControlLook)
+// libFuzzer's entry point; the name is fixed by libFuzzer.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern "C" int
+LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
 {
 	// What is tested: The drawing methods of the macOS look (frames,
 	//   backgrounds, check boxes, radio buttons, scroll bars beside and over
@@ -134,6 +147,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 	//   also empty, inverted or huge ones, and labels in any bytes; the look
 	//   draws in every window of an application, so one bad rectangle must
 	//   not take the application down.
+	const std::span<const std::uint8_t> data(bytes, count);
 	static const auto look = maclook::CreateMacLook();
 
 	FuzzInput input(data);
@@ -155,7 +169,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 		switch ((method & 0x7f) % 49) {
 			case 0:
 				look->DrawButtonFrame(context, rect, base, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 1:
 				look->DrawButtonBackground(context, rect, input.Coordinate(), base, flags,
@@ -163,7 +177,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 2:
 				look->DrawMenuFieldFrame(context, rect, base, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 3:
 				look->DrawMenuFieldBackground(context, rect, base, input.Byte() % 2 == 0,
@@ -192,7 +206,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 10:
 				look->DrawTextControlBorder(context, rect, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 11:
 				look->DrawStatusBar(context, rect, base, input.Color(),
@@ -215,7 +229,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 16:
 				look->DrawMenuBackground(context, rect, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 17:
 				look->DrawMenuItemBackground(context, rect, base, flags, borders);
@@ -225,15 +239,15 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 19:
 				look->DrawMenuBarBackground(context, rect, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 20:
 				look->DrawTabContentFrame(context, rect, base, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 21:
 				look->DrawGroupFrame(context, rect, base, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 22:
 				look->DrawButtonWithPopUpBackground(context, rect, base, flags, borders);
@@ -247,7 +261,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			}
 			case 24:
 				look->DrawRaisedBorder(context, rect, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 25:
 				look->DrawSliderTriangle(context, rect, base, input.Color(), flags, orientation);
@@ -255,7 +269,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 26:
 			{
 				const Insets shadow = look->MenuShadowInsets();
-				MACLOOK_FUZZ_CHECK(std::isfinite(shadow.left) && shadow.left >= 0
+				Check(std::isfinite(shadow.left) && shadow.left >= 0
 					&& std::isfinite(shadow.top) && shadow.top >= 0
 					&& std::isfinite(shadow.right) && shadow.right >= 0
 					&& std::isfinite(shadow.bottom) && shadow.bottom >= 0);
@@ -283,7 +297,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				break;
 			case 30:
 				look->DrawColumnTitleBackground(context, rect, base, flags);
-				MACLOOK_FUZZ_CHECK(std::isfinite(look->ColumnTitleHeight(input.Coordinate())));
+				Check(std::isfinite(look->ColumnTitleHeight(input.Coordinate())));
 				break;
 			case 31:
 				look->DrawColumnTitleSeparator(context, rect, base, base, orientation);
@@ -291,15 +305,15 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 32:
 			{
 				const gfx::Rect indicator = look->SortIndicatorFrame(rect);
-				MACLOOK_FUZZ_CHECK(indicator.IsEmpty() || IsFinite(indicator));
+				Check(indicator.IsEmpty() || IsFinite(indicator));
 				look->DrawSortIndicator(context, indicator, base, input.Byte() % 2 == 0,
 					input.Byte() % 2 == 0);
 				look->DrawSortIndicator(context, rect, base, true, true);
 				break;
 			}
 			case 33:
-				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowHeight(input.Coordinate())));
-				MACLOOK_FUZZ_CHECK(std::isfinite(look->ListRowTextInset(context.text,
+				Check(std::isfinite(look->ListRowHeight(input.Coordinate())));
+				Check(std::isfinite(look->ListRowTextInset(context.text,
 					static_cast<ListKind>(input.Byte() % 5))));
 				(void)look->BoldSortedColumnTitle();
 				(void)look->ColumnRowDividers();
@@ -307,7 +321,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 					const OutlineRowLayout row = look->OutlineRow(context.text, rect,
 						static_cast<std::int32_t>(input.Byte()) - 8,
 						static_cast<ListKind>(input.Byte() % 5));
-					MACLOOK_FUZZ_CHECK(!IsFinite(rect)
+					Check(!IsFinite(rect)
 						|| (IsFinite(row.latch) && std::isfinite(row.contentLeft)));
 				}
 				break;
@@ -316,12 +330,12 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				const Insets margins = look->MenuItemMargins(context.text);
 				for (const float margin : {margins.left, margins.top, margins.right,
 						margins.bottom}) {
-					MACLOOK_FUZZ_CHECK(std::isfinite(margin) && margin >= 0);
+					Check(std::isfinite(margin) && margin >= 0);
 				}
 				look->DrawMenuItemMark(context, rect, base, flags);
 				if (const std::optional<gfx::Color> selection = look->TextSelectionBackground(
 						context.palette, flags)) {
-					MACLOOK_FUZZ_CHECK(std::isfinite(selection->r) && std::isfinite(selection->g)
+					Check(std::isfinite(selection->r) && std::isfinite(selection->g)
 						&& std::isfinite(selection->b) && std::isfinite(selection->a));
 				}
 				(void)look->HighlightsMenuFieldLabel();
@@ -332,12 +346,12 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				const auto kind = static_cast<ListKind>(input.Byte() % 5);
 				if (const std::optional<gfx::Color> background = look->ListBackground(
 						context.palette, kind)) {
-					MACLOOK_FUZZ_CHECK(std::isfinite(background->r)
+					Check(std::isfinite(background->r)
 						&& std::isfinite(background->g) && std::isfinite(background->b)
 						&& std::isfinite(background->a));
 				}
 				const gfx::Color text = look->ListItemTextColor(context.palette, flags, kind);
-				MACLOOK_FUZZ_CHECK(std::isfinite(text.r) && std::isfinite(text.g)
+				Check(std::isfinite(text.r) && std::isfinite(text.g)
 					&& std::isfinite(text.b) && std::isfinite(text.a));
 				look->DrawListLatch(context, rect, base, input.Byte() % 2 == 0, flags, kind);
 				break;
@@ -346,7 +360,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			{
 				const auto style = static_cast<ColorWellStyle>(input.Byte() % 3);
 				const gfx::Size size = look->ColorWellSize(context.text, style);
-				MACLOOK_FUZZ_CHECK(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
+				Check(std::isfinite(size.w) && std::isfinite(size.h) && size.w > 0
 					&& size.h > 0);
 				look->DrawColorWell(context, rect, base, input.Color(), style, flags);
 				break;
@@ -356,12 +370,12 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				// a menu over a material (NewGUI specification 18.20)
 				const std::optional<gfx::Color> tint = look->MaterialTint(Material::Menu,
 					context.palette);
-				MACLOOK_FUZZ_CHECK(!tint.has_value() || tint->IsValid());
+				Check(!tint.has_value() || tint->IsValid());
 				DrawContext glass{context.canvas, context.caps, context.palette, context.text,
 					context.scale, nullptr, true};
 				look->DrawMenuShadow(glass, rect);
 				look->DrawMenuBackground(glass, rect, base, flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			}
 			case 39:
@@ -377,8 +391,8 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 				const float length = orientation == BOrientation::Horizontal
 					? rect.x1 - rect.x0 : rect.y1 - rect.y0;
 				const gfx::DisplayListRef list = marks.Finish();
-				MACLOOK_FUZZ_CHECK(list != nullptr);
-				MACLOOK_FUZZ_CHECK(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
+				Check(list != nullptr);
+				Check(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
 				break;
 			}
 			case 40:
@@ -387,12 +401,12 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 41:
 				look->DrawBorder(context, rect, base, static_cast<BBorderStyle>(input.Byte() % 3),
 					flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 42:
 				look->DrawScrollViewFrame(context, rect, input.Rect(), input.Rect(), base,
 					static_cast<BBorderStyle>(input.Byte() % 3), flags, borders);
-				MACLOOK_FUZZ_CHECK(IsFinite(rect));
+				Check(IsFinite(rect));
 				break;
 			case 43:
 			{
@@ -415,7 +429,7 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 			case 46:
 			{
 				const Insets room = look->MarkFocusInsets(context.text);
-				MACLOOK_FUZZ_CHECK(std::isfinite(room.left) && std::isfinite(room.top)
+				Check(std::isfinite(room.left) && std::isfinite(room.top)
 					&& std::isfinite(room.right) && std::isfinite(room.bottom)
 					&& room.left >= 0 && room.top >= 0 && room.right >= 0 && room.bottom >= 0);
 				break;
@@ -443,5 +457,6 @@ MACLOOK_FUZZ_TARGET(MacControlLook)
 		}
 	}
 
-	MACLOOK_FUZZ_CHECK(canvas.Finish() != nullptr);
+	Check(canvas.Finish() != nullptr);
+	return 0;
 }

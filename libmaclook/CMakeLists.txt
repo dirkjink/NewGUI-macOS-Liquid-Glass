@@ -11,7 +11,7 @@
 # the submodule external/NewGUI.
 cmake_minimum_required(VERSION 3.28...4.4)
 
-# In-source builds would drop generated headers (Version.hpp, export.hpp)
+# In-source builds would drop generated headers (version.hpp, export.hpp)
 # right next to the real ones in libmaclook/libmaclook/. Checked before
 # project() so it fails before compiler detection.
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
@@ -85,14 +85,14 @@ set_target_properties(libmaclook PROPERTIES
 generate_export_header(libmaclook
     BASE_NAME libmaclook
     EXPORT_FILE_NAME "${PROJECT_BINARY_DIR}/libmaclook/export.hpp")
-configure_file(libmaclook/Version.hpp.in "${PROJECT_BINARY_DIR}/libmaclook/Version.hpp" @ONLY)
+configure_file(libmaclook/version.hpp.in "${PROJECT_BINARY_DIR}/libmaclook/version.hpp" @ONLY)
 
 # The look's sources, compiled into the library and, once more, into the
 # plugin below.
 set(libmaclook_sources
-    libmaclook/MacControlLook.cpp
-    libmaclook/MacPalette.cpp
-    libmaclook/MacWindowDecorator.cpp)
+    libmaclook/mac_control_look.cpp
+    libmaclook/mac_palette.cpp
+    libmaclook/mac_window_decorator.cpp)
 
 # All file sets are created here, in the package root, with explicit base
 # dirs, so that the headers install with their <libmaclook/...> prefix.
@@ -102,21 +102,21 @@ target_sources(libmaclook
     PUBLIC FILE_SET HEADERS
         BASE_DIRS "${PROJECT_SOURCE_DIR}"
         FILES
-            libmaclook/MacLook.hpp
+            libmaclook/mac_look.hpp
     # Generated headers need their own file set: base dirs of one file set
     # must not nest, and the binary dir usually sits below the source dir.
     PUBLIC FILE_SET generated TYPE HEADERS
         BASE_DIRS "${PROJECT_BINARY_DIR}"
         FILES
             "${PROJECT_BINARY_DIR}/libmaclook/export.hpp"
-            "${PROJECT_BINARY_DIR}/libmaclook/Version.hpp"
+            "${PROJECT_BINARY_DIR}/libmaclook/version.hpp"
     # Internal headers: usable while building, never installed.
     PRIVATE FILE_SET private TYPE HEADERS
         BASE_DIRS "${PROJECT_SOURCE_DIR}"
         FILES
-            libmaclook/private/MacColors.hpp
-            libmaclook/private/MacControlLook.hpp
-            libmaclook/private/MacWindowDecorator.hpp)
+            libmaclook/private/mac_colors.hpp
+            libmaclook/private/mac_control_look.hpp
+            libmaclook/private/mac_window_decorator.hpp)
 target_link_libraries(libmaclook PUBLIC ngui::ngui)
 if(NOT BUILD_SHARED_LIBS)
     target_compile_definitions(libmaclook PUBLIC LIBMACLOOK_STATIC_DEFINE)
@@ -132,11 +132,11 @@ maclook_configure_target(libmaclook)
 # MacControlLook the plugin creates. Its own code exports only the plugin's
 # three functions, with its own generated export macro. Exported as maclook::plugin, so that the functional tests
 # find its file in an installation as well.
-add_library(libmaclook_plugin MODULE libmaclook/MacLookPlugin.cpp ${libmaclook_sources})
+add_library(libmaclook_plugin MODULE libmaclook/mac_look_plugin.cpp ${libmaclook_sources})
 add_library(maclook::plugin ALIAS libmaclook_plugin)
 target_include_directories(libmaclook_plugin PRIVATE
     "${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
-# Its own export macro, LIBMACLOOK_PLUGIN_EXPORT (libmaclook/MacLookPlugin.cpp),
+# Its own export macro, LIBMACLOOK_PLUGIN_EXPORT (libmaclook/mac_look_plugin.cpp),
 # for the plugin's three functions; not installed, as no one includes the
 # plugin's headers. The look's sources in it export nothing: for them it is
 # a static build of libmaclook (LIBMACLOOK_STATIC_DEFINE).
@@ -161,31 +161,30 @@ else()
 endif()
 
 # --- Fuzz targets ---------------------------------------------------------------------
-# A fuzz target (<Name>.fuzz.cpp next to the code, libmaclook/tests/README.md)
-# defines its body with MACLOOK_FUZZ_TARGET and checks the invariants of the
-# code under test. fuzz/LibFuzzerMain.cpp turns it into libFuzzer's entry
-# point. It is built one of two ways:
+# A fuzz target (<name>.fuzz.cpp next to the code, CONVENTION.md section 9 of
+# the cmake-canonical template) defines libFuzzer's entry point
+# LLVMFuzzerTestOneInput and calls std::abort() when an invariant of the code
+# under test breaks. It is built one of two ways:
 # - regression, in every test run and with any compiler: linked with
 #   fuzz/regression_main.cpp, it replays the empty input and its corpus
 #   fuzz/corpus/<target>/ (static and shared: the targets use the public API
 #   only);
 # - with LIBMACLOOK_FUZZING (Clang, preset "fuzz"): a libFuzzer executable,
 #   run by the nightly Fuzz workflow.
-# libmaclook/MacControlLook.fuzz.cpp -> target libmaclook.MacControlLook.fuzz
+# libmaclook/mac_control_look.fuzz.cpp -> target libmaclook.mac_control_look.fuzz
 function(libmaclook_add_fuzz_target source)
     string(REGEX REPLACE "\\.cpp$" "" name "${source}")
     string(REPLACE "/" "." name "${name}")
     if(LIBMACLOOK_FUZZING)
-        add_executable(${name} ${source} fuzz/LibFuzzerMain.cpp)
+        add_executable(${name} ${source})
         target_link_options(${name} PRIVATE -fsanitize=fuzzer)
     elseif(libmaclook_tests)
-        add_executable(${name} ${source} fuzz/LibFuzzerMain.cpp fuzz/regression_main.cpp)
+        add_executable(${name} ${source} fuzz/regression_main.cpp)
         add_test(NAME ${name} COMMAND ${name} "${PROJECT_SOURCE_DIR}/fuzz/corpus/${name}")
     else()
         return()
     endif()
     target_link_libraries(${name} PRIVATE libmaclook)
-    target_include_directories(${name} PRIVATE "${PROJECT_SOURCE_DIR}/fuzz")
     maclook_configure_target(${name})
 endfunction()
 

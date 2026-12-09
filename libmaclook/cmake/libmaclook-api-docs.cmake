@@ -17,7 +17,7 @@ set(DOXYGEN_PROJECT_BRIEF "${PROJECT_DESCRIPTION}")
 set(DOXYGEN_PROJECT_NUMBER "${PROJECT_VERSION}")
 set(DOXYGEN_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/api")
 set(DOXYGEN_GENERATE_LATEX NO)
-# Include paths as a consumer writes them: <libmaclook/MacLook.hpp>.
+# Include paths as a consumer writes them: <libmaclook/mac_look.hpp>.
 set(DOXYGEN_FULL_PATH_NAMES YES)
 set(DOXYGEN_STRIP_FROM_PATH "${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
 set(DOXYGEN_STRIP_FROM_INC_PATH ${DOXYGEN_STRIP_FROM_PATH})
@@ -50,5 +50,5 @@ set(DOXYGEN_HAVE_DOT NO)
 doxygen_add_docs(libmaclook_api_docs
     "${PROJECT_SOURCE_DIR}/docs/libmaclook.dox"
     "${PROJECT_SOURCE_DIR}/libmaclook"
-    "${PROJECT_BINARY_DIR}/libmaclook/Version.hpp"
+    "${PROJECT_BINARY_DIR}/libmaclook/version.hpp"
     COMMENT "Generating the libmaclook code reference with Doxygen")

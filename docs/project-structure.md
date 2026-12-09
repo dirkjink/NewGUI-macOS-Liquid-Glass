@@ -21,11 +21,11 @@ NewGUI-macOS-Liquid-Glass/
 │   ├── cmake/                  # compiler options, code reference, package configuration
 │   ├── docs/libmaclook.dox     # the start page of the code reference
 │   ├── libmaclook/             # sources and headers side by side = include prefix
-│   │   ├── MacLook.hpp         # #include <libmaclook/MacLook.hpp>, the public interface
-│   │   ├── Version.hpp.in      # becomes <libmaclook/Version.hpp>
-│   │   ├── MacControlLook.cpp
-│   │   ├── MacControlLook.fuzz.cpp  # fuzz target next to the code
-│   │   ├── MacLookPlugin.cpp   # only in the look plugin
+│   │   ├── mac_look.hpp         # #include <libmaclook/mac_look.hpp>, the public interface
+│   │   ├── Version.hpp.in      # becomes <libmaclook/version.hpp>
+│   │   ├── mac_control_look.cpp
+│   │   ├── mac_control_look.fuzz.cpp  # fuzz target next to the code
+│   │   ├── mac_look_plugin.cpp   # only in the look plugin
 │   │   └── private/            # internal headers, never installed
 │   ├── fuzz/                   # scaffolding of the fuzz targets and their corpora
 │   └── tests/                  # functional tests, a project of their own
@@ -46,9 +46,9 @@ NewGUI-macOS-Liquid-Glass/
 - **The package is the unit.** `libmaclook` has its own `project()` and configures, builds, tests and installs on
   its own, also against an installed NewGUI (job "Standalone" in the build workflow).
 - **Includes always with the package prefix**, also inside the package:
-  `#include <libmaclook/private/MacColors.hpp>`.
+  `#include <libmaclook/private/mac_colors.hpp>`.
 - **File sets determine visibility:**
-  - `FILE_SET HEADERS` contains only `MacLook.hpp`;
+  - `FILE_SET HEADERS` contains only `mac_look.hpp`;
   - `generated` contains `Version.hpp` and the export header `export.hpp`;
   - `private` contains the look's classes (`MacControlLook`, `MacWindowDecorator`) and is never installed.
 
@@ -73,7 +73,7 @@ NewGUI-macOS-Liquid-Glass/
   - The plugin has `LIBMACLOOK_PLUGIN_EXPORT` in `<libmaclook/private/plugin_export.hpp>`, not installed. It
     exports its three functions with it. NewGUI's macro `NGUI_LOOK_PLUGIN()` determines only the C linkage here;
     the plugin replaces the hand-written export `NGUI_LOOK_PLUGIN_EXPORT` with its own macro
-    (`MacLookPlugin.cpp`).
+    (`mac_look_plugin.cpp`).
   - The classes behind the public interface export nothing (visibility `hidden`).
   - The plugin does not export the statically linked NewGUI either. NewGUI itself is compiled with `hidden`, and
     a static build leaves its export macros empty (NewGUI's ADR-131). What the plugin exports besides its three

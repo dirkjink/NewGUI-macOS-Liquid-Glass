@@ -13,7 +13,7 @@
 // mac-reference/ (docs/mac-look-measurements.md section 6), and in a window.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -42,7 +42,7 @@
 #include <libngui/test/Image.hpp>
 #include <libngui/test/Render.hpp>
 
-#include "support/Reference.hpp"
+#include <support/reference.hpp>
 
 
 namespace {

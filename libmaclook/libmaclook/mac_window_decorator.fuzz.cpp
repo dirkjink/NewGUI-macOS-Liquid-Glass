@@ -11,17 +11,17 @@
 // is asked about.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <span>
 #include <string>
 
 #include <libngui/WindowDecorator.hpp>
 #include <libngui/gfx/Canvas.hpp>
-
-#include "FuzzTarget.hpp"
 
 
 namespace {
@@ -89,10 +89,23 @@ IsEmpty(const gfx::Rect& rect)
 }
 
 
+// Ends the run when an invariant of the code under test breaks: an abort is
+// a finding for libFuzzer and a failed test in the regression run.
+void
+Check(bool holds)
+{
+	if (!holds)
+		std::abort();
+}
+
+
 } // namespace
 
 
-MACLOOK_FUZZ_TARGET(MacWindowDecorator)
+// libFuzzer's entry point; the name is fixed by libFuzzer.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern "C" int
+LLVMFuzzerTestOneInput(const std::uint8_t* bytes, std::size_t count)
 {
 	// What is tested: The macOS look's window frame with an arbitrary
 	//   window look, flags, content size (also negative or huge), focus,
@@ -107,10 +120,11 @@ MACLOOK_FUZZ_TARGET(MacWindowDecorator)
 	//   are - a window can be resized to nothing, a title comes from a file
 	//   name or a document; a frame that drew outside its bounds or claimed
 	//   the content would take the views' clicks.
+	const std::span<const std::uint8_t> data(bytes, count);
 	static const auto look = maclook::CreateMacLook();
 	FuzzInput input(data);
 	std::unique_ptr<WindowDecorator> frame = look->CreateWindowDecorator(TextSystem::Default());
-	MACLOOK_FUZZ_CHECK(frame != nullptr);
+	Check(frame != nullptr);
 
 	frame->SetWindowLook(static_cast<BWindowLook>(input.Byte() % 6));
 	frame->SetFlags(BWindowFlags::FromRaw(input.Byte() & 0x3f));
@@ -122,31 +136,32 @@ MACLOOK_FUZZ_TARGET(MacWindowDecorator)
 
 	const gfx::Rect bounds = frame->Bounds();
 	const gfx::Size size = frame->ContentSize();
-	MACLOOK_FUZZ_CHECK(Inside({0, 0, size.w, size.h}, bounds));
+	Check(Inside({0, 0, size.w, size.h}, bounds));
 	for (const Region button : {Region::CloseButton, Region::MinimizeButton,
 			Region::ZoomButton}) {
 		const gfx::Rect rect = frame->ButtonRect(button);
-		MACLOOK_FUZZ_CHECK(IsEmpty(rect) || Inside(rect, bounds));
+		Check(IsEmpty(rect) || Inside(rect, bounds));
 	}
 	const gfx::Rect bar = frame->TitleBarRect();
-	MACLOOK_FUZZ_CHECK(IsEmpty(bar) || Inside(bar, bounds));
+	Check(IsEmpty(bar) || Inside(bar, bounds));
 	for (const WindowDecorator::ResizeArea& area : frame->ResizeAreas())
-		MACLOOK_FUZZ_CHECK(IsEmpty(area.rect) || Inside(area.rect, bounds));
+		Check(IsEmpty(area.rect) || Inside(area.rect, bounds));
 	if (size.w > 8 && size.h > 8)
-		MACLOOK_FUZZ_CHECK(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
+		Check(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
 
 	gfx::Canvas canvas(bounds);
 	const gfx::Caps caps;
 	DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(), 1};
 	frame->Draw(context);
-	MACLOOK_FUZZ_CHECK(canvas.Finish() != nullptr);
+	Check(canvas.Finish() != nullptr);
 
 	while (!input.AtEnd()) {
 		const gfx::Point where{input.Value(), input.Value()};
 		const Region region = frame->RegionAt(where);
 		if (region == Region::CloseButton || region == Region::MinimizeButton
 			|| region == Region::ZoomButton) {
-			MACLOOK_FUZZ_CHECK(frame->ButtonRect(region).Contains(where));
+			Check(frame->ButtonRect(region).Contains(where));
 		}
 	}
+	return 0;
 }

@@ -75,9 +75,10 @@ EXCLUDED_DIRS = ("third_party/", "external/")
 # GoogleTest's test definitions; the body starts after the first "{".
 TEST_RE = re.compile(r"^\s*(?:TEST|TEST_F|TEST_P|TYPED_TEST|TYPED_TEST_P)\(\s*(\w+)\s*,\s*(\w+)\s*\)")
 MAIN_RE = re.compile(r"^\s*int\s+main\s*\(")
-# libFuzzer's entry point, or the look's macro that defines it through
-# fuzz/LibFuzzerMain.cpp (libmaclook/tests/README.md).
-FUZZ_RE = re.compile(r'^\s*(?:extern\s+"C"\s+int\s+LLVMFuzzerTestOneInput\s*\(|MACLOOK_FUZZ_TARGET\s*\()')
+# libFuzzer's entry point, defined by every fuzz target (CONVENTION.md of
+# the cmake-canonical template, section 9); the return type may stand on a
+# line of its own.
+FUZZ_RE = re.compile(r'^\s*(?:extern\s+"C"\s+int\s+)?LLVMFuzzerTestOneInput\s*\(')
 ADD_TEST_RE = re.compile(r"^\s*add_test\(\s*NAME\s+([^\s$)]+)")
 # CTest names a GoogleTest test like GoogleTest does: "Suite.Name", with an
 # instance prefix and a parameter suffix for parameterized and typed tests

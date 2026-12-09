@@ -5,7 +5,7 @@
  */
 
 
-#include <libmaclook/private/MacControlLook.hpp>
+#include <libmaclook/private/mac_control_look.hpp>
 
 #include <algorithm>
 #include <array>
@@ -17,10 +17,10 @@
 
 #include <libngui/FlatLook.hpp>
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
-#include <libmaclook/private/MacColors.hpp>
-#include <libmaclook/private/MacWindowDecorator.hpp>
+#include <libmaclook/private/mac_colors.hpp>
+#include <libmaclook/private/mac_window_decorator.hpp>
 
 
 using namespace ngui;

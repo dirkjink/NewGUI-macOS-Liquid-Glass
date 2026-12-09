@@ -68,7 +68,7 @@ against an installed NewGUI.
 | Part | Contents |
 |---|---|
 | `libmaclook/` | the library package: the look as the library `maclook::maclook` and as the look plugin `ngui-look-mac-liquid-glass` (`maclook::plugin`) |
-| `libmaclook/libmaclook/MacLook.hpp` | the public interface: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()`, and `maclook::MacPalette()` |
+| `libmaclook/libmaclook/mac_look.hpp` | the public interface: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()`, and `maclook::MacPalette()` |
 | `libmaclook/libmaclook/` | the look's sources (`MacControlLook`, `MacWindowDecorator`, `MacPalette`), the internal headers in `private/`, and the fuzz targets `*.fuzz.cpp` next to the code |
 | `libmaclook/tests/` | the functional tests: GoogleTest with NewGUI's test kit, rendered with Skia and checked against the reference images ([libmaclook/tests/README.md](libmaclook/tests/README.md)) |
 | `libmaclook/fuzz/` | the scaffolding of the fuzz targets and their corpora |
@@ -233,7 +233,7 @@ Against an installed NewGUI and an installed look, `find_package(libmaclook)` is
 application without its own NewGUI includes the root directory (`add_subdirectory(external/NewGUI-macOS-Liquid-Glass)`), which brings NewGUI along.
 
 ```cpp
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 maclook::RegisterMacLook(ngui::LookRegistry::Default());
 ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
@@ -249,7 +249,7 @@ change even within a version before NewGUI 1.0.
 The look needs only NewGUI's core profile (conformance level C2) and so runs on every backend
 of NewGUI: on Skia, the default, against which it is measured, and on Blend2D
 (`NGUI_BACKEND=blend2d`). A test compares every drawing method and the window frame on both
-(`libmaclook/tests/blend2d/CrossBackendTest.cpp`); they differ only in anti-aliasing.
+(`libmaclook/tests/blend2d/cross_backend_test.cpp`); they differ only in anti-aliasing.
 
 ## Building
 

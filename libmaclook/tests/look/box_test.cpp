@@ -12,7 +12,7 @@
 // BSeparatorView draw them in a window in the macOS look.
 
 
-#include <libmaclook/MacLook.hpp>
+#include <libmaclook/mac_look.hpp>
 
 #include <cmath>
 #include <cstdint>
@@ -37,7 +37,7 @@
 #include <libngui/test/Image.hpp>
 #include <libngui/test/Render.hpp>
 
-#include "support/Reference.hpp"
+#include <support/reference.hpp>
 
 
 namespace {

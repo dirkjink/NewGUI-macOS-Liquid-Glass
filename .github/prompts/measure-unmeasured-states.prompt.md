@@ -43,10 +43,10 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
   implementation" with the "Not measured" places).
 - `tools/mac-reference/README.md`, `MacReference.swift` (controls), `MacReferenceWindow.swift` (scroll bars, menu),
   `demo.sh` (demo window for screenshots), `analyze.py`.
-- Existing reference comparisons as a model: `libmaclook/tests/look/SwitchStepperTest.cpp`,
-  `libmaclook/tests/look/MenuTest.cpp`, `libmaclook/tests/look/ScrollBarTest.cpp` (`OverOtherContentOnlyTheThumbShows`),
-  helpers in `libmaclook/tests/support/Reference.hpp`.
-- The look: `libmaclook/libmaclook/MacControlLook.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
+- Existing reference comparisons as a model: `libmaclook/tests/look/switch_stepper_test.cpp`,
+  `libmaclook/tests/look/menu_test.cpp`, `libmaclook/tests/look/scroll_bar_test.cpp` (`OverOtherContentOnlyTheThumbShows`),
+  helpers in `libmaclook/tests/support/reference.hpp`.
+- The look: `libmaclook/libmaclook/mac_control_look.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
   `DrawMenuBackground()`).
 - `external/NewGUI` is a submodule (the toolkit). **Do not change it.** If the look needs something there, describe it
   in the PR and stop.
@@ -88,7 +88,7 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
      measured value and the reason for the remainder in the comment "Success criteria".
    - Every test has the blocks "What is tested / Success criteria / Why it matters".
 7. **Adjust the look only where the measurement deviates.**
-   - New constants at the top of `MacControlLook.cpp`, with a comment on the source (image file, value).
+   - New constants at the top of `mac_control_look.cpp`, with a comment on the source (image file, value).
    - Goal: the same match as with the existing comparisons, at least about 90 %.
 8. **Snapshots** (`libmaclook/tests/snapshots/`):
    - Renew only if the look changes visibly: `--snapshot-dir=libmaclook/tests/snapshots --update-snapshots`.

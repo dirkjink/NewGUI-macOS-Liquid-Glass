@@ -6,10 +6,10 @@
 	controls like macOS 26 (Liquid Glass). This reference covers all of its
 	code:
 
-	- <b>libmaclook/MacLook.hpp</b>: maclook::CreateMacLook(),
+	- <b>libmaclook/mac_look.hpp</b>: maclook::CreateMacLook(),
 	  maclook::RegisterMacLook() and maclook::MacPalette(), for applications
 	  that link the library <code>maclook::maclook</code>, and
-	  <b>libmaclook/Version.hpp</b>, the version of the look;
+	  <b>libmaclook/version.hpp</b>, the version of the look;
 	- <b>libmaclook/</b>: the look (maclook::MacControlLook), the window frame
 	  and the look plugin <code>ngui-look-mac-liquid-glass</code>.
 
