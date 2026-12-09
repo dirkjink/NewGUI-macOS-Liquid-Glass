@@ -377,7 +377,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
                                  : rect.y1 - rect.y0;
         const gfx::DisplayListRef list = marks.Finish();
         check(list != nullptr);
-        check(list->OpCount() <= 2 * (std::max(length, 0.0f) / 2 + 2));
+        check(static_cast<float>(list->OpCount()) <=
+              2 * (std::max(length, 0.0f) / 2 + 2));
         break;
       }
       case 40:
