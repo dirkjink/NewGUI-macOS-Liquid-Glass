@@ -17,7 +17,7 @@
 #include <libngui/gfx/Color.hpp>
 
 
-namespace maclook {
+namespace maclook::details {
 
 
 /*!	A color of the macOS look in light and in dark mode; the palette's
@@ -98,4 +98,4 @@ find_system_accent(const ngui::gfx::Color& color)
 }
 
 
-} // namespace maclook
+} // namespace maclook::details

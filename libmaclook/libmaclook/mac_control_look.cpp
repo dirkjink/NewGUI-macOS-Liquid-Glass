@@ -26,7 +26,7 @@
 using namespace ngui;
 
 
-namespace maclook {
+namespace maclook::details {
 
 
 namespace {
@@ -2459,10 +2459,16 @@ MacControlLook::draw_lines(DrawContext& context, gfx::Rect& rect, BorderFlags bo
 }
 
 
+} // namespace maclook::details
+
+
+namespace maclook {
+
+
 std::shared_ptr<const ControlLook>
 create_mac_look()
 {
-	return std::make_shared<const MacControlLook>();
+	return std::make_shared<const details::MacControlLook>();
 }
 
 

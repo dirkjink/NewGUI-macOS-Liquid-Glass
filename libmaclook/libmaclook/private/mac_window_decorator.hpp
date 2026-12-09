@@ -12,7 +12,7 @@
 #include <libngui/gfx/RRect.hpp>
 
 
-namespace maclook {
+namespace maclook::details {
 
 
 /*!	The window frame of the macOS look (NewGUI specification 18.9): a title
@@ -74,4 +74,4 @@ private:
 };
 
 
-} // namespace maclook
+} // namespace maclook::details

@@ -14,7 +14,7 @@
 #include <libngui/gfx/RRect.hpp>
 
 
-namespace maclook {
+namespace maclook::details {
 
 
 // The names of NewGUI's look interface, as the sources use them
@@ -505,4 +505,4 @@ private:
 };
 
 
-} // namespace maclook
+} // namespace maclook::details

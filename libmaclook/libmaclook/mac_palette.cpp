@@ -21,6 +21,11 @@ namespace maclook {
 namespace {
 
 
+using details::hex;
+using details::Shade;
+using details::SystemAccent;
+
+
 // A role and its color in light and dark mode (docs/mac-look-measurements.md,
 // section 3 and 4). Text colors with opacity are given as they look on
 // the window's background, since Haiku's drawing code takes palette colors
@@ -100,8 +105,8 @@ mac_palette(bool dark, const std::optional<gfx::Color>& accent)
 	if (!accent.has_value())
 		return palette;
 	// macOS's blue: the measured colors, which are macOS's tones of it
-	const SystemAccent* system = find_system_accent(*accent);
-	if (system == &blue_system_accent)
+	const SystemAccent* system = details::find_system_accent(*accent);
+	if (system == &details::blue_system_accent)
 		return palette;
 	for (const BColorWhich which : accent_roles)
 		palette.Set(which, *accent);

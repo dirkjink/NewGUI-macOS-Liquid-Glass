@@ -31,7 +31,7 @@ namespace {
 ngui::ControlLook*
 create_plugin_look()
 {
-	return new maclook::MacControlLook();
+	return new maclook::details::MacControlLook();
 }
 
 

@@ -20,7 +20,7 @@
 using namespace ngui;
 
 
-namespace maclook {
+namespace maclook::details {
 
 
 namespace {
@@ -555,4 +555,4 @@ MacWindowDecorator::draw_title(DrawContext& context) const
 }
 
 
-} // namespace maclook
+} // namespace maclook::details
