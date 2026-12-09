@@ -26,6 +26,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -150,7 +151,7 @@ struct ReferenceBox {
   ControlStateFlags flags;
 };
 
-const ReferenceBox reference_boxes[] = {
+const auto reference_boxes = std::to_array<ReferenceBox>({
     {.name = "checkbox-off", .draw = &check_box, .flags = {}},
     {.name = "checkbox-on",
      .draw = &check_box,
@@ -174,7 +175,7 @@ const ReferenceBox reference_boxes[] = {
     {.name = "radio-on-pressed",
      .draw = &radio_button,
      .flags = ControlState::Activated | ControlState::Clicked},
-};
+});
 
 TEST(CheckBoxTest, MatchesTheReferenceImages) {
   // What is tested: The check box - off, on, mixed, on and disabled, off
@@ -255,14 +256,17 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
     const BoxDraw* draw;
     ControlStateFlags value;
   };
-  const Column columns[] = {
-      {.draw = &check_box, .value = {}},
-      {.draw = &check_box, .value = ControlState::Activated},
-      {.draw = &check_box, .value = ControlState::PartiallyActivated},
-      {.draw = &radio_button, .value = {}},
-      {.draw = &radio_button, .value = ControlState::Activated}};
-  const ControlStateFlags states[] = {
-      {}, ControlState::Clicked, ControlState::Focused, ControlState::Disabled};
+  const auto columns = std::to_array<Column>(
+      {{.draw = &check_box, .value = {}},
+       {.draw = &check_box, .value = ControlState::Activated},
+       {.draw = &check_box, .value = ControlState::PartiallyActivated},
+       {.draw = &radio_button, .value = {}},
+       {.draw = &radio_button, .value = ControlState::Activated}});
+  const auto states =
+      std::to_array<ControlStateFlags>({{},
+                                        ControlState::Clicked,
+                                        ControlState::Focused,
+                                        ControlState::Disabled});
 
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 5 * 24, .y1 = 2 * 4 * 24});
   const gfx::Caps caps;

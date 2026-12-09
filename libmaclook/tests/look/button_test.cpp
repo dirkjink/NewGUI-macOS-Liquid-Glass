@@ -32,6 +32,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstdint>
 #include <expected>
 #include <string>
@@ -305,14 +306,14 @@ struct ReferenceButton {
   ControlStateFlags flags;
 };
 
-const ReferenceButton reference_buttons[] = {
+const auto reference_buttons = std::to_array<ReferenceButton>({
     {.name = "button", .flags = {}},
     {.name = "button-default", .flags = ControlState::DefaultButton},
     {.name = "button-pressed", .flags = ControlState::Clicked},
     {.name = "button-disabled", .flags = ControlState::Disabled},
     {.name = "button-default-pressed",
      .flags = ControlState::DefaultButton | ControlState::Clicked},
-};
+});
 
 // The bezel drawn by \a look for \a flags, as BButton draws it: frame, then
 // background, in a canvas of \a width x \a height points whose bezel covers
@@ -404,13 +405,13 @@ TEST(ButtonTest, MatchesItsSnapshot) {
   //   the snapshot pins all six, the focus ring included, in every change
   //   to the look, to NewGUI or to Skia.
   const auto look = maclook::create_mac_look();
-  const ControlStateFlags states[] = {
-      {},
-      ControlState::DefaultButton,
-      ControlState::Clicked,
-      ControlState::Disabled,
-      ControlState::Focused,
-      ControlState::Focused | ControlState::DefaultButton};
+  const auto states = std::to_array<ControlStateFlags>(
+      {{},
+       ControlState::DefaultButton,
+       ControlState::Clicked,
+       ControlState::Disabled,
+       ControlState::Focused,
+       ControlState::Focused | ControlState::DefaultButton});
 
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 6 * 80, .y1 = 2 * 36});
   const gfx::Caps caps;

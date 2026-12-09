@@ -42,6 +42,7 @@
 #include <libngui/test/Render.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <expected>
@@ -245,7 +246,7 @@ TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages) {
     ListKind kind;
     int percent;
   };
-  const Band bands[] = {
+  const auto bands = std::to_array<Band>({
       {.file = "outline-inset",
        .row = {.x0 = 12, .y0 = 46, .x1 = 192, .y1 = 70},
        .flags = ControlState::Activated | ControlState::Focused,
@@ -256,7 +257,7 @@ TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages) {
        .flags = ControlState::Activated,
        .kind = ListKind::List,
        .percent = 97},
-  };
+  });
   for (const Band& band : bands) {
     for (const bool dark : {false, true}) {
       const std::string file =
@@ -400,8 +401,9 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron) {
     float x;
     float y;
   };
-  const Chevron chevrons[] = {{.expanded = true, .x = 30.5F, .y = 35.25F},
-                              {.expanded = false, .x = 31, .y = 106.75F}};
+  const auto chevrons =
+      std::to_array<Chevron>({{.expanded = true, .x = 30.5F, .y = 35.25F},
+                              {.expanded = false, .x = 31, .y = 106.75F}});
   for (const bool dark : {false, true}) {
     const std::string file =
         std::string("outline-inset") + (dark ? ".dark" : ".light") + ".2x.png";
@@ -459,8 +461,9 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches) {
     float x;
     float y;
   };
-  const Chevron chevrons[] = {{.expanded = true, .x = 30.5F, .y = 35.25F},
-                              {.expanded = false, .x = 31, .y = 106.75F}};
+  const auto chevrons =
+      std::to_array<Chevron>({{.expanded = true, .x = 30.5F, .y = 35.25F},
+                              {.expanded = false, .x = 31, .y = 106.75F}});
   for (const bool dark : {false, true}) {
     const std::string file = std::string("outline-sourcelist") +
                              (dark ? ".dark" : ".light") + ".2x.png";

@@ -31,6 +31,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -305,12 +306,13 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
   ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
   const gfx::Caps caps;
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 80});
-  const ColorWellStyle styles[] = {ColorWellStyle::Default,
-                                   ColorWellStyle::Minimal,
-                                   ColorWellStyle::Expanded};
-  const gfx::Color colors[] = {gfx::Color::FromRgba8(0x33, 0x66, 0xCC, 255),
-                               gfx::Color::FromRgba8(0xFF, 0x95, 0x00, 255),
-                               gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)};
+  const auto styles = std::to_array<ColorWellStyle>({ColorWellStyle::Default,
+                                                     ColorWellStyle::Minimal,
+                                                     ColorWellStyle::Expanded});
+  const auto colors =
+      std::to_array<gfx::Color>({gfx::Color::FromRgba8(0x33, 0x66, 0xCC, 255),
+                                 gfx::Color::FromRgba8(0xFF, 0x95, 0x00, 255),
+                                 gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)});
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
     const float left = static_cast<float>(scheme) * 200.0F;

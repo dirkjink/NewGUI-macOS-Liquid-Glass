@@ -32,6 +32,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -326,8 +327,8 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
   // Why it matters: The reference images show one field; the snapshot pins
   //   the focus ring and the disabled field.
   const auto look = maclook::create_mac_look();
-  const ControlStateFlags states[] = {
-      {}, ControlState::Focused, ControlState::Disabled};
+  const auto states = std::to_array<ControlStateFlags>(
+      {{}, ControlState::Focused, ControlState::Disabled});
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 170, .y1 = 3 * 34});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {

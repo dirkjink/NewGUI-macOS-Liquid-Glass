@@ -29,6 +29,7 @@
 #include <libngui/test/Render.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -255,10 +256,11 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt) {
     const float mid_x = (menu.x0 + menu.x1) / 2;
     const float mid_y = (menu.y0 + menu.y1) / 2;
     for (const float out : {2.0F, 8.0F}) {
-      const gfx::Point points[] = {{.x = mid_x, .y = menu.y0 - out},
-                                   {.x = mid_x, .y = menu.y1 + out},
-                                   {.x = menu.x0 - out, .y = mid_y},
-                                   {.x = menu.x1 + out, .y = mid_y}};
+      const auto points =
+          std::to_array<gfx::Point>({{.x = mid_x, .y = menu.y0 - out},
+                                     {.x = mid_x, .y = menu.y1 + out},
+                                     {.x = menu.x0 - out, .y = mid_y},
+                                     {.x = menu.x1 + out, .y = mid_y}});
       for (const gfx::Point& point : points) {
         const auto x = static_cast<std::int32_t>(point.x * 2);
         const auto y = static_cast<std::int32_t>(point.y * 2);

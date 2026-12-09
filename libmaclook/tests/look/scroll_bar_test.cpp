@@ -33,6 +33,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -323,7 +324,7 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows) {
   EXPECT_TRUE(look->ScrollBarsOverlay());
   // the scroll views' right edges at x = 855 (idle light), 833 (idle
   // dark), 1095 (under the mouse), the window's edge 800 pixels to the left
-  const OverlayShot shots[] = {
+  const auto shots = std::to_array<OverlayShot>({
       {.file = "overlay-scroller-idle.light.png",
        .x = 821,
        .y = 506,
@@ -352,7 +353,7 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows) {
        .height = 60,
        .hover = true,
        .thumb = {.x0 = 0, .y0 = 11.5F, .x1 = 17, .y1 = 60}},
-  };
+  });
   for (const OverlayShot& shot : shots) {
     SCOPED_TRACE(shot.file);
     const auto screenshot =

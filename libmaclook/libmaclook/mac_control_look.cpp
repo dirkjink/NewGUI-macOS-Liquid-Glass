@@ -106,9 +106,10 @@ constexpr Shade mark_box_off_pressed{.light = hex(0xCFCFCF),
 constexpr gfx::Color mark_color = hex(0xFFFFFF);
 constexpr gfx::Color mark_disabled = hex(0xFFFFFF, 0.5F);
 // The check mark: a hook through three points, stroked 2 pt round
-constexpr gfx::Point check_mark[] = {{.x = 3.95F, .y = 8.7F},
-                                     {.x = 6.95F, .y = 12.05F},
-                                     {.x = 11.8F, .y = 4.65F}};
+constexpr auto check_mark =
+    std::to_array<gfx::Point>({{.x = 3.95F, .y = 8.7F},
+                               {.x = 6.95F, .y = 12.05F},
+                               {.x = 11.8F, .y = 4.65F}});
 constexpr float check_mark_width = 2;
 // The mixed state: a bar of 6.5 x 2 pt in the middle, rounded 1 pt
 constexpr gfx::Rect mixed_mark{.x0 = 4.75F, .y0 = 7, .x1 = 11.25F, .y1 = 9};
@@ -138,9 +139,10 @@ struct ShadowRing {
   float width;
   float opacity;
 };
-constexpr ShadowRing thumb_shadow[] = {{.width = 0.5F, .opacity = 0.03F},
-                                       {.width = 1.5F, .opacity = 0.02F},
-                                       {.width = 3, .opacity = 0.015F}};
+constexpr auto thumb_shadow =
+    std::to_array<ShadowRing>({{.width = 0.5F, .opacity = 0.03F},
+                               {.width = 1.5F, .opacity = 0.02F},
+                               {.width = 3, .opacity = 0.015F}});
 constexpr gfx::Color dark_thumb_edge = hex(0x1B1B1B);
 
 // The popup button (mac-reference/popup.*.2x.png, BMenuField): a bezel like
@@ -236,8 +238,8 @@ constexpr Shade switch_knob{.light = hex(0xFFFFFF),
                             .dark = hex(0xFFFFFF, 0.85F)};
 // the knob's soft shadow on the track, which macOS blurs: mostly below it,
 // black at 3 % up to 2 pt down and wider, then 3 % up to 1 pt
-constexpr ShadowRing switch_knob_shadow[] = {{.width = 2, .opacity = 0.03F},
-                                             {.width = 1, .opacity = 0.03F}};
+constexpr auto switch_knob_shadow = std::to_array<ShadowRing>(
+    {{.width = 2, .opacity = 0.03F}, {.width = 1, .opacity = 0.03F}});
 // pressed (mac-reference/switch-pressed.*.2x.png, switch-off-pressed.*): on,
 // the accent darker by pressed_accent_factor (light) or 9 % towards white
 // (dark); off, the gray 8 % darker (light) or 10 % lighter (dark)
@@ -1058,8 +1060,8 @@ void MacControlLook::DrawCheckBox(DrawContext& context, gfx::Rect& rect,
          .radii = gfx::Radii::Uniform(unit)},
         {.color = mark});
   } else if (flags.Has(ControlState::Activated)) {
-    const gfx::Point points[] = {at(check_mark[0]), at(check_mark[1]),
-                                 at(check_mark[2])};
+    const auto points = std::to_array<gfx::Point>(
+        {at(check_mark[0]), at(check_mark[1]), at(check_mark[2])});
     context.canvas.StrokePolyline(points, false,
                                   {.color = mark,
                                    .strokeWidth = check_mark_width * unit,
@@ -1795,14 +1797,14 @@ void MacControlLook::draw_menu_field_background(DrawContext& context,
                           .strokeWidth = chevron_width,
                           .cap = gfx::Paint::Cap::Round,
                           .join = gfx::Paint::Join::Round};
-  const gfx::Point up[] = {
-      {.x = x - chevron_half_width, .y = y - chevron_near},
-      {.x = x, .y = y - chevron_far},
-      {.x = x + chevron_half_width, .y = y - chevron_near}};
-  const gfx::Point down[] = {
-      {.x = x - chevron_half_width, .y = y + chevron_near},
-      {.x = x, .y = y + chevron_far},
-      {.x = x + chevron_half_width, .y = y + chevron_near}};
+  const auto up = std::to_array<gfx::Point>(
+      {{.x = x - chevron_half_width, .y = y - chevron_near},
+       {.x = x, .y = y - chevron_far},
+       {.x = x + chevron_half_width, .y = y - chevron_near}});
+  const auto down = std::to_array<gfx::Point>(
+      {{.x = x - chevron_half_width, .y = y + chevron_near},
+       {.x = x, .y = y + chevron_far},
+       {.x = x + chevron_half_width, .y = y + chevron_near}});
   canvas.StrokePolyline(up, false, stroke);
   canvas.StrokePolyline(down, false, stroke);
 }
@@ -1834,9 +1836,10 @@ void MacControlLook::draw_pull_down_background(DrawContext& context,
     color = default_button_text;
   }
   const float half = (chevron_far - chevron_near) / 2;
-  const gfx::Point down[] = {{.x = x - chevron_half_width, .y = y - half},
-                             {.x = x, .y = y + half},
-                             {.x = x + chevron_half_width, .y = y - half}};
+  const auto down =
+      std::to_array<gfx::Point>({{.x = x - chevron_half_width, .y = y - half},
+                                 {.x = x, .y = y + half},
+                                 {.x = x + chevron_half_width, .y = y - half}});
   context.canvas.StrokePolyline(down, false,
                                 {.color = color,
                                  .strokeWidth = chevron_width,
@@ -1980,9 +1983,10 @@ void MacControlLook::DrawStepperButton(DrawContext& context, gfx::Rect& rect,
     color = color.WithAlpha(color.a * stepper_disabled_chevron_opacity);
   }
   const float wide = stepper_chevron_half_width;
-  const gfx::Point chevron[] = {{.x = x - wide, .y = up ? y + half : y - half},
-                                {.x = x, .y = up ? y - half : y + half},
-                                {.x = x + wide, .y = up ? y + half : y - half}};
+  const auto chevron = std::to_array<gfx::Point>(
+      {{.x = x - wide, .y = up ? y + half : y - half},
+       {.x = x, .y = up ? y - half : y + half},
+       {.x = x + wide, .y = up ? y + half : y - half}});
   canvas.StrokePolyline(chevron, false,
                         {.color = color,
                          .strokeWidth = chevron_width,

@@ -28,6 +28,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <expected>
@@ -180,7 +181,7 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
   //   colors when pressed and disabled, the opaque knob of the disabled
   //   switch, the stepper's pressed half and its paler line and chevrons
   //   when disabled to them.
-  const State states[] = {
+  const auto states = std::to_array<State>({
       {.name = "switch-off", .stepper = false, .flags = {}},
       {.name = "switch-disabled-on",
        .stepper = false,
@@ -209,7 +210,7 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
       {.name = "stepper-disabled",
        .stepper = true,
        .flags = ControlState::Disabled},
-  };
+  });
   for (const bool dark : {false, true}) {
     const Palette palette = maclook::mac_palette(dark);
     for (const State& state : states) {
@@ -274,13 +275,13 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
   const auto look = maclook::create_mac_look();
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 140, .y1 = 4 * 34});
   const gfx::Caps caps;
-  const ControlStateFlags switches[] = {
-      {},
-      ControlState::Activated,
-      ControlState::Activated | ControlState::Clicked,
-      ControlState::Activated | ControlState::Disabled};
-  const ControlStateFlags steppers[] = {
-      {}, ControlState::Activated, ControlState::Disabled};
+  const auto switches = std::to_array<ControlStateFlags>(
+      {{},
+       ControlState::Activated,
+       ControlState::Activated | ControlState::Clicked,
+       ControlState::Activated | ControlState::Disabled});
+  const auto steppers = std::to_array<ControlStateFlags>(
+      {{}, ControlState::Activated, ControlState::Disabled});
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
     DrawContext context{.canvas = canvas,

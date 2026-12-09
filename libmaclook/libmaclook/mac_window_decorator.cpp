@@ -18,6 +18,7 @@
 #include <libngui/gfx/Size.hpp>
 
 #include <algorithm>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -582,25 +583,27 @@ void MacWindowDecorator::draw_button(DrawContext& context,
   const float diagonal = cross_half;
   switch (button) {
     case Region::CloseButton: {
-      const gfx::Point first[] = {{.x = x - diagonal, .y = y - diagonal},
-                                  {.x = x + diagonal, .y = y + diagonal}};
-      const gfx::Point second[] = {{.x = x - diagonal, .y = y + diagonal},
-                                   {.x = x + diagonal, .y = y - diagonal}};
+      const auto first =
+          std::to_array<gfx::Point>({{.x = x - diagonal, .y = y - diagonal},
+                                     {.x = x + diagonal, .y = y + diagonal}});
+      const auto second =
+          std::to_array<gfx::Point>({{.x = x - diagonal, .y = y + diagonal},
+                                     {.x = x + diagonal, .y = y - diagonal}});
       canvas.StrokePolyline(first, false, symbol);
       canvas.StrokePolyline(second, false, symbol);
       break;
     }
     case Region::MinimizeButton: {
-      const gfx::Point line[] = {{.x = x - bar, .y = y},
-                                 {.x = x + bar, .y = y}};
+      const auto line = std::to_array<gfx::Point>(
+          {{.x = x - bar, .y = y}, {.x = x + bar, .y = y}});
       canvas.StrokePolyline(line, false, symbol);
       break;
     }
     default: {
-      const gfx::Point across[] = {{.x = x - bar, .y = y},
-                                   {.x = x + bar, .y = y}};
-      const gfx::Point down[] = {{.x = x, .y = y - bar},
-                                 {.x = x, .y = y + bar}};
+      const auto across = std::to_array<gfx::Point>(
+          {{.x = x - bar, .y = y}, {.x = x + bar, .y = y}});
+      const auto down = std::to_array<gfx::Point>(
+          {{.x = x, .y = y - bar}, {.x = x, .y = y + bar}});
       canvas.StrokePolyline(across, false, symbol);
       canvas.StrokePolyline(down, false, symbol);
       break;

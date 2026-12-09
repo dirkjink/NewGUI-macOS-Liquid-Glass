@@ -9,6 +9,7 @@
 #include <libngui/Palette.hpp>
 #include <libngui/gfx/Color.hpp>
 
+#include <array>
 #include <optional>
 
 using namespace ngui;
@@ -30,7 +31,7 @@ struct Role {
   Shade color;
 };
 
-constexpr Role palette_roles[] = {
+constexpr auto palette_roles = std::to_array<Role>({
     // the window, and the documents, lists and title bars on it
     {.which = BColorWhich::PanelBackground,
      .color = {.light = hex(0xFFFFFF), .dark = hex(0x1E1E1E)}},
@@ -94,13 +95,13 @@ constexpr Role palette_roles[] = {
     // links
     {.which = BColorWhich::LinkText,
      .color = {.light = hex(0x0068DA), .dark = hex(0x419CFF)}},
-};
+});
 
 // The roles another accent color takes as it is. Of macOS's own accents
 // (find_system_accent()) the selected row and the keyboard focus take the
 // tones macOS derives instead; not measured: how macOS colors check boxes,
 // progress and the menu's selection with another accent
-constexpr BColorWhich accent_roles[] = {
+constexpr auto accent_roles = std::to_array<BColorWhich>({
     BColorWhich::ControlMark,
     BColorWhich::StatusBar,
     BColorWhich::ControlHighlight,
@@ -108,7 +109,7 @@ constexpr BColorWhich accent_roles[] = {
     BColorWhich::ListSelectedBackground,
     BColorWhich::MenuSelectedBackground,
     BColorWhich::MenuSelectedBorder,
-};
+});
 
 }  // namespace
 

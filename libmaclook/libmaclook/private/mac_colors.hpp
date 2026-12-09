@@ -57,7 +57,7 @@ struct SystemAccent {
 
 /// macOS's accent colors: blue (also "multicolor", the default), purple,
 /// pink, red, orange, yellow, green, graphite.
-inline constexpr SystemAccent system_accents[] = {
+inline constexpr auto system_accents = std::to_array<SystemAccent>({
     {.accent = {.light = hex(0x007AFF), .dark = hex(0x007AFF)},
      .selection = {.light = hex(0x0064E1), .dark = hex(0x0059D1)},
      .focus = {.light = hex(0x0067F4), .dark = hex(0x1AA9FF)},
@@ -90,7 +90,7 @@ inline constexpr SystemAccent system_accents[] = {
      .selection = {.light = hex(0x808080), .dark = hex(0x696969)},
      .focus = {.light = hex(0x99999E), .dark = hex(0xC3C3C3)},
      .text_selection = {.light = hex(0xE0E0E0), .dark = hex(0x696969)}},
-};
+});
 
 /// macOS's blue, the default accent, whose tones the look's palette has.
 inline constexpr const SystemAccent& blue_system_accent = system_accents[0];

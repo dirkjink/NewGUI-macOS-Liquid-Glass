@@ -28,6 +28,7 @@
 #include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -372,7 +373,7 @@ TEST(SliderTest, MatchesItsSnapshot) {
         track, track, 0.25F, {}, BOrientation::Vertical);
     gfx::Rect vertical{.x0 = left + 168, .y0 = 86, .x1 = left + 182, .y1 = 104};
     look->DrawSliderThumb(context, vertical, {}, {}, BOrientation::Vertical);
-    const float positions[] = {0, 3, 0.5F, 1};
+    const auto positions = std::to_array<float>({0, 3, 0.5F, 1});
     for (int row = 0; row < 4; row++) {
       const float y = 136 + (static_cast<float>(row) * 20.0F);
       gfx::Rect rect{.x0 = left + 20, .y0 = y, .x1 = left + 180, .y1 = y + 12};

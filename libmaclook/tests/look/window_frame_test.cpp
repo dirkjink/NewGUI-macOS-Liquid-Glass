@@ -42,6 +42,7 @@
 #include <libngui/test/Render.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -486,7 +487,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
     Region hover;
     Region pressed;
   };
-  const State states[] = {
+  const auto states = std::to_array<State>({
       {.look = BWindowLook::Titled,
        .flags = {},
        .focus = true,
@@ -517,7 +518,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
        .focus = true,
        .hover = Region::None,
        .pressed = Region::None},
-  };
+  });
 
   gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 220, .y1 = 6 * 72});
   const gfx::Caps caps;
