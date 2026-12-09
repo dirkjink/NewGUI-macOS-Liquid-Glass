@@ -107,9 +107,8 @@ NewGUI-macOS-Liquid-Glass/
 - **No program package, no `third_party/`.**
 - **CMake finds the fuzz targets via `file(GLOB … CONFIGURE_DEPENDS)`**, as in NewGUI. Sources and headers are
   listed individually in `CMakeLists.txt`.
-- **`readability-function-cognitive-complexity` ignores macros** (`.clang-tidy`): GoogleTest's assertions
-  expand into branches, so a test of a dozen `EXPECT_*` would count as complex. Everything else in
-  `.clang-tidy` and `.clang-format` is the template's.
+- **`.clang-tidy` and `.clang-format` are the template's;** `.clang-tidy` only adds comments on how its header
+  filter meets vcpkg and NewGUI.
 - **C++23**, not the template's C++20: NewGUI's public headers need `std::expected`.
 
 ## Presets
