@@ -100,7 +100,7 @@ a Mac, not in CI ([README](../tools/mac-reference/README.md)).
 | --- | --- | --- |
 | Linux (Ubuntu 24.04.5 LTS) | tested locally and in CI | `ubuntu-24.04` 20261129.29.1 |
 | Windows (Windows Server 2022) | tested in CI | `windows-2022` 20261129.381.1 |
-| macOS (macOS 15.8.2, Apple Silicon) | tested in CI | `macos-15-arm64` 20261130.0572.1 |
+| macOS (macOS 15.8.2, Apple Silicon) | tested in CI (optional job, not required for a merge) | `macos-15-arm64` 20261130.0572.1 |
 
 The runner images change every week or two, and with them CMake, Ninja, Git
 and the compilers of the Windows and macOS jobs. A job's log names its image

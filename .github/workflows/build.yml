@@ -573,7 +573,11 @@ jobs:
 
   # The required status check for "main": succeeds only if every job above
   # succeeded (a skipped or canceled one fails it too), except the
-  # dependency scan, which runs alongside. For a pull request that changes
+  # dependency scan, which runs alongside, and the macOS job: GitHub's macOS
+  # arm64 runners are often short (on 2026-12-09 PR #111's job got none in
+  # four attempts, "not acquired by Runner ... even after multiple
+  # attempts"), so the job runs and shows its result but does not block a
+  # merge, and this check does not wait for a runner. For a pull request that changes
   # only documentation, the jobs that "changes" leaves out count as passed
   # when skipped; formatting, spelling and the references in comments must
   # still pass.
@@ -584,7 +588,6 @@ jobs:
       - changes
       - linux
       - windows
-      - macos
       - presets
       - standalone
       - reproducible
