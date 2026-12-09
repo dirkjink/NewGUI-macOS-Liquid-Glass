@@ -10,7 +10,6 @@
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
-#include <bits/chrono.h>
 #include <gtest/gtest.h>
 #include <libngui/AppDefs.hpp>
 #include <libngui/Application.hpp>
@@ -57,7 +56,6 @@ namespace {
 
 using namespace ngui;
 using namespace maclook_test;
-using namespace std::chrono_literals;
 using Region = WindowDecorator::Region;
 
 // The macOS look's frame for a content of 320 x 160, as the reference
@@ -632,7 +630,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame) {
       result.minimized = platform_window->IsMinimized();
     }
     EXPECT_TRUE(messenger.SendMessage(kQuitRequested));
-    EXPECT_TRUE(messenger.WaitForLooperQuit(5s));
+    EXPECT_TRUE(messenger.WaitForLooperQuit(std::chrono::seconds(5)));
     return result;
   };
 
@@ -709,7 +707,7 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge) {
     EXPECT_TRUE(driver.WaitForIdle());
     after = driver.Window("Frame").Frame();
     EXPECT_TRUE(messenger.SendMessage(kQuitRequested));
-    EXPECT_TRUE(messenger.WaitForLooperQuit(5s));
+    EXPECT_TRUE(messenger.WaitForLooperQuit(std::chrono::seconds(5)));
   }
   BApplication::SetWindowFrames(BWindowFrames::System);
   EXPECT_TRUE(LookRegistry::Default().SetCurrent(previous));
