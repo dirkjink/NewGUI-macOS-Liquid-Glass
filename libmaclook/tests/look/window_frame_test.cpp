@@ -536,7 +536,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
                       ? gfx::Color{.r = 0.9F, .g = 0.9F, .b = 0.9F, .a = 1}
                       : gfx::Color{.r = 0.1F, .g = 0.1F, .b = 0.1F, .a = 1}});
     for (int row = 0; row < 6; row++) {
-      const State& state = states.at(row);
+      const State& state = states.at(static_cast<std::size_t>(row));
       auto frame = maclook::create_mac_look()->CreateWindowDecorator(
           TextSystem::Default());
       frame->SetWindowLook(state.look);

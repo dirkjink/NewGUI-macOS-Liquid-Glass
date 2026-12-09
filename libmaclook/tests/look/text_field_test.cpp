@@ -345,9 +345,9 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
       const float top = static_cast<float>(row) * 34.0F;
       gfx::Rect rect{
           .x0 = left + 15, .y0 = top + 6, .x1 = left + 155, .y1 = top + 28};
-      look->DrawTextControlBorder(context, rect,
-                                  palette.Get(BColorWhich::PanelBackground),
-                                  states.at(row), kAllBorders);
+      look->DrawTextControlBorder(
+          context, rect, palette.Get(BColorWhich::PanelBackground),
+          states.at(static_cast<std::size_t>(row)), kAllBorders);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

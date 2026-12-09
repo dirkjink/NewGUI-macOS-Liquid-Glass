@@ -30,6 +30,7 @@
 
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <string>
@@ -312,19 +313,21 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
       const float top = static_cast<float>(row) * 34.0F;
       gfx::Rect rect{
           .x0 = left + 10, .y0 = top + 5, .x1 = left + 64, .y1 = top + 29};
-      look->DrawSwitch(context, rect, {}, switches.at(row));
+      look->DrawSwitch(context, rect, {},
+                       switches.at(static_cast<std::size_t>(row)));
     }
     for (int row = 0; row < 3; row++) {
       const float x = left + 90;
       const float y = (static_cast<float>(row) * 34.0F) + 4;
       gfx::Rect up{.x0 = x, .y0 = y, .x1 = x + 20, .y1 = y + 13};
       gfx::Rect down{.x0 = x, .y0 = y + 13, .x1 = x + 20, .y1 = y + 26};
-      look->DrawStepperButton(context, up, {}, steppers.at(row),
+      look->DrawStepperButton(context, up, {},
+                              steppers.at(static_cast<std::size_t>(row)),
                               ArrowDirection::Up);
-      look->DrawStepperButton(
-          context, down, {},
-          steppers.at(row) & ~ControlStateFlags(ControlState::Activated),
-          ArrowDirection::Down);
+      look->DrawStepperButton(context, down, {},
+                              steppers.at(static_cast<std::size_t>(row)) &
+                                  ~ControlStateFlags(ControlState::Activated),
+                              ArrowDirection::Down);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

@@ -33,6 +33,7 @@
 #include <libngui/test/Render.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <string>
@@ -432,8 +433,10 @@ TEST(ButtonTest, MatchesItsSnapshot) {
       const float left = static_cast<float>(column) * 80.0F;
       gfx::Rect rect{
           .x0 = left + 6, .y0 = top + 4, .x1 = left + 74, .y1 = top + 32};
-      look->DrawButtonFrame(context, rect, base, window, states.at(column));
-      look->DrawButtonBackground(context, rect, base, states.at(column));
+      look->DrawButtonFrame(context, rect, base, window,
+                            states.at(static_cast<std::size_t>(column)));
+      look->DrawButtonBackground(context, rect, base,
+                                 states.at(static_cast<std::size_t>(column)));
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

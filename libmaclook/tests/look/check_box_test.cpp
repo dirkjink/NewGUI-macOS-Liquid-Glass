@@ -27,6 +27,7 @@
 #include <libngui/test/Render.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -290,8 +291,10 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
                        .y0 = row_top + 4,
                        .x1 = left + 20,
                        .y1 = row_top + 20};
-        (*columns.at(column).draw)(*look, context, rect,
-                                   columns.at(column).value | states.at(row));
+        (*columns.at(static_cast<std::size_t>(column)).draw)(
+            *look, context, rect,
+            columns.at(static_cast<std::size_t>(column)).value |
+                states.at(static_cast<std::size_t>(row)));
       }
     }
   }

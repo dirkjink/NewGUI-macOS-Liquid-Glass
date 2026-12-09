@@ -254,9 +254,11 @@ TEST(PopUpTest, MatchesItsSnapshot) {
       const float top = static_cast<float>(row) * 36.0F;
       gfx::Rect rect{
           .x0 = left + 16, .y0 = top + 4, .x1 = left + 114, .y1 = top + 32};
-      look->DrawMenuFieldFrame(context, rect, base, base, states.at(row).flags);
-      look->DrawMenuFieldBackground(context, rect, base, states.at(row).marker,
-                                    states.at(row).flags);
+      look->DrawMenuFieldFrame(context, rect, base, base,
+                               states.at(static_cast<std::size_t>(row)).flags);
+      look->DrawMenuFieldBackground(
+          context, rect, base, states.at(static_cast<std::size_t>(row)).marker,
+          states.at(static_cast<std::size_t>(row)).flags);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();

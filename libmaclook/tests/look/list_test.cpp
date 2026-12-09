@@ -44,6 +44,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <limits>
@@ -960,7 +961,8 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
                                                items[3], items[5]};
     for (const std::int32_t row : {0, 2, 3, 4}) {
       SCOPED_TRACE(row);
-      EXPECT_NEAR(shown.at(row)->left, ink_from(expected, row) - 1, 0.5F);
+      EXPECT_NEAR(shown.at(static_cast<std::size_t>(row))->left,
+                  ink_from(expected, row) - 1, 0.5F);
     }
   }
 }

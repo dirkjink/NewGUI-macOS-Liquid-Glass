@@ -323,9 +323,9 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
                                       .text = TextSystem::Default(),
                                       .scale = 1};
     for (int index = 0; index < 4; index++) {
-      auto made =
-          std::make_unique<BColorWell>("well", nullptr, styles.at(index % 3));
-      made->SetColor(colors.at(index % 3));
+      auto made = std::make_unique<BColorWell>(
+          "well", nullptr, styles.at(static_cast<std::size_t>(index % 3)));
+      made->SetColor(colors.at(static_cast<std::size_t>(index % 3)));
       auto* well = dynamic_cast<BColorWell*>(window.AddChild(std::move(made)));
       const gfx::Size size = well->PreferredSize();
       EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0F : 48.0F, 24}));
