@@ -11,7 +11,9 @@
 #include <gtest/gtest.h>
 #include <libngui/LookRegistry.hpp>
 #include <libngui/Palette.hpp>
+#include <libngui/gfx/Color.hpp>
 
+#include <cstdint>
 #include <optional>
 #include <string>
 

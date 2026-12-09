@@ -10,8 +10,17 @@
 
 #include <libmaclook/mac_look.hpp>
 
+#include <libngui/ControlLook.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Material.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Color.hpp>
 #include <libngui/gfx/DisplayList.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 #include <libngui/test/LookCalls.hpp>
 
 #include <algorithm>

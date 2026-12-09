@@ -12,6 +12,8 @@
 #include <gtest/gtest.h>
 #include <libngui/Button.hpp>
 #include <libngui/CheckBox.hpp>
+#include <libngui/ControlLook.hpp>
+#include <libngui/InterfaceDefs.hpp>
 #include <libngui/LookRegistry.hpp>
 #include <libngui/Menu.hpp>
 #include <libngui/MenuField.hpp>
@@ -21,16 +23,21 @@
 #include <libngui/Slider.hpp>
 #include <libngui/TabView.hpp>
 #include <libngui/TextControl.hpp>
+#include <libngui/TextSystem.hpp>
 #include <libngui/View.hpp>
 #include <libngui/Window.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/DisplayList.hpp>
+#include <libngui/gfx/Rect.hpp>
 #include <libngui/gfx/SkiaBackend.hpp>
 #include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
+#include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
 #include <cmath>
 #include <memory>
+#include <utility>
 
 namespace {
 

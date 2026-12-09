@@ -7,6 +7,9 @@
 #include <libmaclook/private/mac_colors.hpp>
 
 #include <libngui/Palette.hpp>
+#include <libngui/gfx/Color.hpp>
+
+#include <optional>
 
 using namespace ngui;
 

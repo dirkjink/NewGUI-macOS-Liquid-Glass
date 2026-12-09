@@ -12,16 +12,25 @@
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/Error.hpp>
+#include <libngui/InterfaceDefs.hpp>
 #include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/DisplayList.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 #include <libngui/gfx/SkiaBackend.hpp>
 #include <libngui/test/GTest.hpp>
 #include <libngui/test/Image.hpp>
+#include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
 #include <cmath>
 #include <cstdint>
+#include <expected>
 #include <string>
 
 namespace {

@@ -8,7 +8,19 @@
 #include <libmaclook/private/mac_colors.hpp>
 #include <libmaclook/private/mac_window_decorator.hpp>
 
+#include <libngui/ControlLook.hpp>
 #include <libngui/FlatLook.hpp>
+#include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/GlyphRun.hpp>
+#include <libngui/gfx/Paint.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/RRect.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <algorithm>
 #include <array>
@@ -16,7 +28,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <numbers>
+#include <optional>
+#include <string>
+#include <string_view>
 
 using namespace ngui;
 

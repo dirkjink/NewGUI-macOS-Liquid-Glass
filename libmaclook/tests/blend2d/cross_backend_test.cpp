@@ -11,11 +11,15 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
+#include <libngui/ControlLook.hpp>
 #include <libngui/Palette.hpp>
 #include <libngui/TextSystem.hpp>
 #include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Blend2DBackend.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/DisplayList.hpp>
+#include <libngui/gfx/Rect.hpp>
 #include <libngui/gfx/SkiaBackend.hpp>
 #include <libngui/test/Image.hpp>
 #include <libngui/test/ImageCompare.hpp>
@@ -25,7 +29,6 @@
 #include <functional>
 #include <string>
 #include <utility>
-#include <vector>
 
 namespace {
 

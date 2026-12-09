@@ -9,9 +9,18 @@
 
 #include <libmaclook/mac_look.hpp>
 
+#include <libngui/ControlLook.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/Window.hpp>
 #include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>

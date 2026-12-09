@@ -5,11 +5,16 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
+#include <libngui/ControlLook.hpp>
 #include <libngui/Error.hpp>
 #include <libngui/FlatLook.hpp>
 #include <libngui/LookRegistry.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
 #include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/Rect.hpp>
 #include <libngui/test/LookCalls.hpp>
 
 #include <algorithm>
@@ -19,6 +24,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {

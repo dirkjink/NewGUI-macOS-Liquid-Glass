@@ -7,11 +7,19 @@
 #include <libmaclook/private/mac_colors.hpp>
 
 #include <libngui/ControlLook.hpp>
+#include <libngui/Palette.hpp>
 #include <libngui/TextSystem.hpp>
+#include <libngui/Window.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/RRect.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 using namespace ngui;
 

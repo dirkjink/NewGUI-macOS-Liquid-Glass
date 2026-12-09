@@ -10,30 +10,46 @@
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
+#include <bits/chrono.h>
 #include <gtest/gtest.h>
 #include <libngui/AppDefs.hpp>
 #include <libngui/Application.hpp>
+#include <libngui/ControlLook.hpp>
+#include <libngui/Error.hpp>
 #include <libngui/LookRegistry.hpp>
 #include <libngui/Looper.hpp>
+#include <libngui/Messenger.hpp>
 #include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
 #include <libngui/View.hpp>
 #include <libngui/Window.hpp>
 #include <libngui/WindowDecorator.hpp>
+#include <libngui/gfx/Backend.hpp>
 #include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/DisplayList.hpp>
 #include <libngui/gfx/Dump.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/RRect.hpp>
+#include <libngui/gfx/Rect.hpp>
 #include <libngui/gfx/SkiaBackend.hpp>
 #include <libngui/platform/HeadlessPlatform.hpp>
+#include <libngui/platform/Platform.hpp>
 #include <libngui/test/Driver.hpp>
 #include <libngui/test/GTest.hpp>
 #include <libngui/test/Image.hpp>
+#include <libngui/test/ImageCompare.hpp>
 #include <libngui/test/Render.hpp>
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
