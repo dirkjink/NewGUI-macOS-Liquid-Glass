@@ -29,11 +29,14 @@ using namespace ngui;
 // text, and the rectangle it leaves.
 std::string recorded(const test::LookCall& call, ControlStateFlags flags,
                      gfx::Rect& rect) {
-  gfx::Canvas canvas({0, 0, 100, 40});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(),
-                      1};
-  rect = {0, 0, 100, 40};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = Palette::Default(),
+                      .text = TextSystem::Default(),
+                      .scale = 1};
+  rect = {.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40};
   call.draw(context, rect, flags);
   return gfx::DumpText(*canvas.Finish());
 }
@@ -87,7 +90,7 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook) {
   EXPECT_EQ(info.id, "mac-liquid-glass");
   EXPECT_EQ(info.id, maclook::mac_look_id);
   EXPECT_EQ(info.displayName, "macOS Liquid Glass");
-  EXPECT_EQ(info.version, 1u);
+  EXPECT_EQ(info.version, 1U);
   EXPECT_EQ(info.required, ConformanceLevel::C2);
 }
 
@@ -242,11 +245,18 @@ TEST(MacLookTest, ANonFiniteRectangleDrawsNothing) {
         continue;
       }
       for (const ControlStateFlags state : test::LookStates()) {
-        gfx::Canvas canvas({0, 0, 100, 40});
-        DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-        gfx::Rect rect{std::numeric_limits<float>::quiet_NaN(), 0, 100, 40};
+        gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
+        DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = TextSystem::Default(),
+                            .scale = 1};
+        gfx::Rect rect{.x0 = std::numeric_limits<float>::quiet_NaN(),
+                       .y0 = 0,
+                       .x1 = 100,
+                       .y1 = 40};
         call.draw(context, rect, state);
-        EXPECT_EQ(canvas.DiscardedOperations(), 0u)
+        EXPECT_EQ(canvas.DiscardedOperations(), 0U)
             << call.name << " flags " << state.Raw()
             << (dark ? " dark" : " light");
       }

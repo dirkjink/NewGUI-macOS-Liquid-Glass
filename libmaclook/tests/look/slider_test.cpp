@@ -37,9 +37,13 @@ std::expected<test::Image, Error> rendered(Draw draw, float width, float height,
                                            const Palette& palette,
                                            const gfx::Color& clear) {
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({0, 0, width, height});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = height});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 2};
   draw(*look, context);
   gfx::SkiaBackend backend;
   return test::RenderToImage(backend, *canvas.Finish(), 2, clear);
@@ -59,15 +63,16 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb) {
   const auto look = maclook::create_mac_look();
   const Palette light = maclook::mac_palette(false);
   const gfx::Color track = look->SliderBarColor(light, {});
-  const gfx::Color red{1, 0, 0, 1};
+  const gfx::Color red{.r = 1, .g = 0, .b = 0, .a = 1};
   // the bar from 0 to 100 at 0.5: a pixel before the middle and one after
   const auto bar = [&](const gfx::Color& left) {
     const auto image = rendered(
         [&](const ControlLook& slider, DrawContext& context) {
-          slider.DrawSliderBar(context, {0, 7, 100, 13}, {}, left, track, 0.5f,
-                               {}, BOrientation::Horizontal);
+          slider.DrawSliderBar(context, {.x0 = 0, .y0 = 7, .x1 = 100, .y1 = 13},
+                               {}, left, track, 0.5F, {},
+                               BOrientation::Horizontal);
         },
-        100, 20, light, {1, 1, 1, 1});
+        100, 20, light, {.r = 1, .g = 1, .b = 1, .a = 1});
     if (!image.has_value()) {
       return std::pair<test::Rgba8, test::Rgba8>{};
     }
@@ -77,7 +82,8 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb) {
     const auto byte = [](float value) {
       return static_cast<std::uint8_t>(std::lround(value * 255));
     };
-    return test::Rgba8{byte(color.r), byte(color.g), byte(color.b), 255};
+    return test::Rgba8{
+        .r = byte(color.r), .g = byte(color.g), .b = byte(color.b), .a = 255};
   };
 
   const auto [plainBefore, plainAfter] = bar(track);
@@ -117,7 +123,7 @@ TEST(SliderTest, MatchesTheReferenceImages) {
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = rendered(
           [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect rect{12, 12, 172, 24};
+            gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 172, .y1 = 24};
             look.DrawStatusBar(context, rect, {},
                                context.palette.Get(BColorWhich::StatusBar),
                                107);
@@ -140,10 +146,10 @@ TEST(SliderTest, MatchesTheReferenceImages) {
       const auto image = rendered(
           [](const ControlLook& look, DrawContext& context) {
             const gfx::Color track = look.SliderBarColor(context.palette, {});
-            look.DrawSliderBar(context, {12, 21, 172, 27}, {}, track, track,
-                               (77.0f - 12) / 160, {},
-                               BOrientation::Horizontal);
-            gfx::Rect thumb{67, 16, 87, 32};
+            look.DrawSliderBar(
+                context, {.x0 = 12, .y0 = 21, .x1 = 172, .y1 = 27}, {}, track,
+                track, (77.0F - 12) / 160, {}, BOrientation::Horizontal);
+            gfx::Rect thumb{.x0 = 67, .y0 = 16, .x1 = 87, .y1 = 32};
             look.DrawSliderThumb(context, thumb, {}, {},
                                  BOrientation::Horizontal);
           },
@@ -179,15 +185,19 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb) {
   const auto look = maclook::create_mac_look();
   const Palette light = maclook::mac_palette(false);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({0, 0, 200, 60});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 60});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, light, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = light,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
   const auto marks = [&](std::int32_t count, BHashMarkLocation location) {
     return recorded([&](DrawContext& context) {
-      gfx::Rect rect{20, 19, 163, 37};
+      gfx::Rect rect{.x0 = 20, .y0 = 19, .x1 = 163, .y1 = 37};
       look->DrawSliderHashMarks(context, rect, {}, count, location, {},
                                 BOrientation::Horizontal);
     });
@@ -201,11 +211,11 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb) {
     return found;
   };
   const std::string triangle = recorded([&](DrawContext& context) {
-    gfx::Rect rect{40, 20, 60, 36};
+    gfx::Rect rect{.x0 = 40, .y0 = 20, .x1 = 60, .y1 = 36};
     look->DrawSliderTriangle(context, rect, {}, {}, BOrientation::Horizontal);
   });
   const std::string thumb = recorded([&](DrawContext& context) {
-    gfx::Rect rect{40, 20, 60, 36};
+    gfx::Rect rect{.x0 = 40, .y0 = 20, .x1 = 60, .y1 = 36};
     look->DrawSliderThumb(context, rect, {}, {}, BOrientation::Horizontal);
   });
 
@@ -248,7 +258,7 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages) {
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
     const auto image = rendered(
         [](const ControlLook& slider, DrawContext& context) {
-          gfx::Rect rect{20, 19, 163, 37};
+          gfx::Rect rect{.x0 = 20, .y0 = 19, .x1 = 163, .y1 = 37};
           slider.DrawSliderHashMarks(context, rect, {}, 11,
                                      BHashMarkLocation::BottomOrRight, {},
                                      BOrientation::Horizontal);
@@ -278,11 +288,14 @@ TEST(SliderTest, TheFocusRingLiesAroundTheThumb) {
   //   look smaller.
   const auto look = maclook::create_mac_look();
   const auto recorded = [&look](ControlStateFlags flags) {
-    gfx::Canvas canvas({0, 0, 60, 40});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 60, .y1 = 40});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, maclook::mac_palette(false),
-                        TextSystem::Default(), 1};
-    gfx::Rect thumb{20, 13, 38, 27};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = maclook::mac_palette(false),
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    gfx::Rect thumb{.x0 = 20, .y0 = 13, .x1 = 38, .y1 = 27};
     look->DrawSliderThumb(context, thumb, {}, flags, BOrientation::Horizontal);
     return gfx::DumpText(*canvas.Finish());
   };
@@ -311,51 +324,57 @@ TEST(SliderTest, MatchesItsSnapshot) {
   //   bar; the snapshot pins the ends, the focus, the disabled and vertical
   //   slider and a fill narrower than the bar is high.
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({0, 0, 2 * 200, 220});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 200, .y1 = 220});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float left = static_cast<float>(scheme) * 200.0f;
-    canvas.FillRect({left, 0, left + 200, 220},
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float left = static_cast<float>(scheme) * 200.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 220},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const gfx::Color track = look->SliderBarColor(palette, {});
     const struct {
       float value;
       ControlStateFlags flags;
-    } sliders[] = {{0, {}},
-                   {0.5f, {}},
-                   {1, {}},
-                   {0.3f, ControlState::Focused},
-                   {0.7f, ControlState::Disabled}};
+    } sliders[] = {{.value = 0, .flags = {}},
+                   {.value = 0.5F, .flags = {}},
+                   {.value = 1, .flags = {}},
+                   {.value = 0.3F, .flags = ControlState::Focused},
+                   {.value = 0.7F, .flags = ControlState::Disabled}};
     for (int row = 0; row < 5; row++) {
-      const float y = 10 + static_cast<float>(row) * 24.0f;
-      const gfx::Rect bar{left + 20, y + 9, left + 150, y + 15};
+      const float y = 10 + (static_cast<float>(row) * 24.0F);
+      const gfx::Rect bar{
+          .x0 = left + 20, .y0 = y + 9, .x1 = left + 150, .y1 = y + 15};
       look->DrawSliderBar(context, bar, {}, track, track, sliders[row].value,
                           sliders[row].flags, BOrientation::Horizontal);
-      const float x = bar.x0 + (bar.x1 - bar.x0) * sliders[row].value;
-      gfx::Rect thumb{x - 9, y + 5, x + 9, y + 19};
+      const float x = bar.x0 + ((bar.x1 - bar.x0) * sliders[row].value);
+      gfx::Rect thumb{.x0 = x - 9, .y0 = y + 5, .x1 = x + 9, .y1 = y + 19};
       look->DrawSliderThumb(context, thumb, {}, sliders[row].flags,
                             BOrientation::Horizontal);
     }
-    look->DrawSliderBar(context, {left + 172, 20, left + 178, 120}, {}, track,
-                        track, 0.25f, {}, BOrientation::Vertical);
-    gfx::Rect vertical{left + 168, 86, left + 182, 104};
+    look->DrawSliderBar(
+        context, {.x0 = left + 172, .y0 = 20, .x1 = left + 178, .y1 = 120}, {},
+        track, track, 0.25F, {}, BOrientation::Vertical);
+    gfx::Rect vertical{.x0 = left + 168, .y0 = 86, .x1 = left + 182, .y1 = 104};
     look->DrawSliderThumb(context, vertical, {}, {}, BOrientation::Vertical);
-    const float positions[] = {0, 3, 0.5f, 1};
+    const float positions[] = {0, 3, 0.5F, 1};
     for (int row = 0; row < 4; row++) {
-      const float y = 136 + static_cast<float>(row) * 20.0f;
-      gfx::Rect rect{left + 20, y, left + 180, y + 12};
+      const float y = 136 + (static_cast<float>(row) * 20.0F);
+      gfx::Rect rect{.x0 = left + 20, .y0 = y, .x1 = left + 180, .y1 = y + 12};
       const float end = row == 1
                             ? rect.x0 + positions[row]
-                            : rect.x0 + (rect.x1 - rect.x0) * positions[row];
+                            : rect.x0 + ((rect.x1 - rect.x0) * positions[row]);
       look->DrawStatusBar(context, rect, {},
                           palette.Get(BColorWhich::StatusBar), end);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

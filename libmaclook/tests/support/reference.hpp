@@ -29,7 +29,7 @@ inline std::expected<ngui::test::Image, ngui::Error> read_reference(
 /// The length in points of \a pixels of a reference image: macOS captures
 /// them with scale 2. Exact in float for every size of an image.
 inline float to_points(std::int32_t pixels) {
-  return static_cast<float>(pixels) / 2.0f;
+  return static_cast<float>(pixels) / 2.0F;
 }
 
 /// A rectangle of pixels, half-open.
@@ -39,7 +39,7 @@ struct PixelBox {
   std::int32_t x1 = 0;
   std::int32_t y1 = 0;
 
-  bool is_empty() const { return x0 >= x1 || y0 >= y1; }
+  [[nodiscard]] bool is_empty() const { return x0 >= x1 || y0 >= y1; }
 };
 
 /// The pixels of \a image that differ from its left top pixel (the window
@@ -57,7 +57,7 @@ inline PixelBox control_box(const ngui::test::Image& image,
     }
     return false;
   };
-  PixelBox box{image.Width(), image.Height(), 0, 0};
+  PixelBox box{.x0 = image.Width(), .y0 = image.Height(), .x1 = 0, .y1 = 0};
   bool started = false;
   for (std::int32_t x = 0; x < image.Width(); x++) {
     if (!column_has_pixel(x)) {
@@ -93,7 +93,7 @@ struct Agreement {
   int matching = 0;
 
   /// Whether at least \a percent of the compared pixels match.
-  bool at_least(int percent) const {
+  [[nodiscard]] bool at_least(int percent) const {
     return matching * 100 >= compared * percent;
   }
 };

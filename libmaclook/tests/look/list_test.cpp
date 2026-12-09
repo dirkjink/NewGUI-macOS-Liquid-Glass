@@ -48,9 +48,13 @@ template <typename Draw>
 std::string recorded(bool dark, Draw draw) {
   const auto look = maclook::create_mac_look();
   const Palette palette = maclook::mac_palette(dark);
-  gfx::Canvas canvas({0, 0, 200, 40});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 40});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   draw(*look, context);
   return gfx::DumpText(*canvas.Finish());
 }
@@ -64,9 +68,13 @@ std::expected<test::Image, Error> rendered(float width, float height, bool dark,
                                            Draw draw) {
   const auto look = maclook::create_mac_look();
   const Palette palette = maclook::mac_palette(dark);
-  gfx::Canvas canvas({0, 0, width, height});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = height});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 2};
   draw(*look, context);
   gfx::SkiaBackend backend;
   return test::RenderToImage(backend, *canvas.Finish(), 2, background);
@@ -94,19 +102,20 @@ test::Rgba8 p3_to_srgb(const test::Rgba8& pixel) {
   };
   const auto encoded = [](double c) {
     c = std::clamp(c, 0.0, 1.0);
-    c = c <= 0.0031308 ? c * 12.92 : 1.055 * std::pow(c, 1 / 2.4) - 0.055;
+    c = c <= 0.0031308 ? c * 12.92 : (1.055 * std::pow(c, 1 / 2.4)) - 0.055;
     return static_cast<std::uint8_t>(std::lround(c * 255));
   };
   const double r = linear(pixel.r);
   const double g = linear(pixel.g);
   const double b = linear(pixel.b);
   // Display P3 to XYZ (D65), XYZ to linear sRGB
-  const double x = 0.4865709 * r + 0.2656677 * g + 0.1982173 * b;
-  const double y = 0.2289746 * r + 0.6917385 * g + 0.0792869 * b;
-  const double z = 0.0451134 * g + 1.0439444 * b;
-  return {encoded(3.2404542 * x - 1.5371385 * y - 0.4985314 * z),
-          encoded(-0.9692660 * x + 1.8760108 * y + 0.0415560 * z),
-          encoded(0.0556434 * x - 0.2040259 * y + 1.0572252 * z), pixel.a};
+  const double x = (0.4865709 * r) + (0.2656677 * g) + (0.1982173 * b);
+  const double y = (0.2289746 * r) + (0.6917385 * g) + (0.0792869 * b);
+  const double z = (0.0451134 * g) + (1.0439444 * b);
+  return {.r = encoded((3.2404542 * x) - (1.5371385 * y) - (0.4985314 * z)),
+          .g = encoded((-0.9692660 * x) + (1.8760108 * y) + (0.0415560 * z)),
+          .b = encoded((0.0556434 * x) - (0.2040259 * y) + (1.0572252 * z)),
+          .a = pixel.a};
 }
 
 // Whether \a a and \b b are within \a tolerance in every color component.
@@ -119,9 +128,12 @@ bool near(const test::Rgba8& a, const test::Rgba8& b, int tolerance) {
 test::Rgba8 bytes(const gfx::Color& color) {
   const auto byte = [](float value) {
     return static_cast<std::uint8_t>(
-        std::lround(std::clamp(value, 0.0f, 1.0f) * 255));
+        std::lround(std::clamp(value, 0.0F, 1.0F) * 255));
   };
-  return {byte(color.r), byte(color.g), byte(color.b), byte(color.a)};
+  return {.r = byte(color.r),
+          .g = byte(color.g),
+          .b = byte(color.b),
+          .a = byte(color.a)};
 }
 
 // Whether \a pixel is the selection's blue (or something bluish over it).
@@ -152,7 +164,8 @@ TEST(ListTest, TheRowsDependOnTheKindOfListAndTheFocus) {
                       bool dark = false) {
     return recorded(
         dark, [kind, flags](const ControlLook& look, DrawContext& context) {
-          look.DrawListRow(context, {0, 0, 200, 24}, {}, flags, kind);
+          look.DrawListRow(context, {.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 24}, {},
+                           flags, kind);
         });
   };
   const std::string list = row(ListKind::List, focused);
@@ -165,7 +178,8 @@ TEST(ListTest, TheRowsDependOnTheKindOfListAndTheFocus) {
   const std::string plain = row(ListKind::List, ControlState::Focused);
   const std::string background =
       recorded(false, [focused](const ControlLook& look, DrawContext& context) {
-        look.DrawListRowBackground(context, {0, 0, 200, 24}, {}, focused);
+        look.DrawListRowBackground(
+            context, {.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 24}, {}, focused);
       });
   const Palette light = maclook::mac_palette(false);
 
@@ -219,16 +233,16 @@ TEST(ListTest, TheSelectionsColorMatchesTheReferenceImages) {
     int percent;
   };
   const Band bands[] = {
-      {"outline-inset",
-       {12, 46, 192, 70},
-       ControlState::Activated | ControlState::Focused,
-       ListKind::Outline,
-       99},
-      {"table-inset-unfocused",
-       {12, 46, 172, 70},
-       ControlState::Activated,
-       ListKind::List,
-       97},
+      {.file = "outline-inset",
+       .row = {.x0 = 12, .y0 = 46, .x1 = 192, .y1 = 70},
+       .flags = ControlState::Activated | ControlState::Focused,
+       .kind = ListKind::Outline,
+       .percent = 99},
+      {.file = "table-inset-unfocused",
+       .row = {.x0 = 12, .y0 = 46, .x1 = 172, .y1 = 70},
+       .flags = ControlState::Activated,
+       .kind = ListKind::List,
+       .percent = 97},
   };
   for (const Band& band : bands) {
     for (const bool dark : {false, true}) {
@@ -283,16 +297,16 @@ TEST(ListTest, TwoSelectedRowsMatchTheReferenceImages) {
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
     const ControlStateFlags selected =
         ControlState::Activated | ControlState::Focused;
-    const auto image =
-        rendered(to_points(expected->Width()), to_points(expected->Height()),
-                 dark, background_of(*expected),
-                 [&selected](const ControlLook& look, DrawContext& context) {
-                   look.DrawListRow(context, {12, 46, 172, 70}, {},
-                                    selected | ControlState::SelectedBelow,
-                                    ListKind::List);
-                   look.DrawListRow(context, {12, 70, 172, 94}, {}, selected,
-                                    ListKind::List);
-                 });
+    const auto image = rendered(
+        to_points(expected->Width()), to_points(expected->Height()), dark,
+        background_of(*expected),
+        [&selected](const ControlLook& look, DrawContext& context) {
+          look.DrawListRow(context, {.x0 = 12, .y0 = 46, .x1 = 172, .y1 = 70},
+                           {}, selected | ControlState::SelectedBelow,
+                           ListKind::List);
+          look.DrawListRow(context, {.x0 = 12, .y0 = 70, .x1 = 172, .y1 = 94},
+                           {}, selected, ListKind::List);
+        });
     ASSERT_TRUE(image.has_value()) << image.error().message;
     const Agreement agreement =
         compare(*image, *expected, 2, [](std::int32_t x, std::int32_t y) {
@@ -302,7 +316,7 @@ TEST(ListTest, TwoSelectedRowsMatchTheReferenceImages) {
     const Agreement joint =
         compare(*image, *expected, 2, [](std::int32_t x, std::int32_t y) {
           return x >= 64 && x < 304 && (y == 138 || y == 139) &&
-                 !(x >= 56 && x < 140);
+                 (x < 56 || x >= 140);
         });
     EXPECT_TRUE(agreement.at_least(97))
         << agreement.matching << " of " << agreement.compared;
@@ -331,9 +345,9 @@ TEST(ListTest, ATablesSelectionHasTheScreenshotsShape) {
     ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
     const test::Image expected = cropped(*screenshot, 152, 304, 320, 56);
     const auto image = rendered(
-        160, 28, dark, {1, 1, 1, 1},
+        160, 28, dark, {.r = 1, .g = 1, .b = 1, .a = 1},
         [](const ControlLook& look, DrawContext& context) {
-          look.DrawListRow(context, {0, 2, 160, 26}, {},
+          look.DrawListRow(context, {.x0 = 0, .y0 = 2, .x1 = 160, .y1 = 26}, {},
                            ControlState::Activated | ControlState::Focused,
                            ListKind::List);
         });
@@ -373,24 +387,27 @@ TEST(ListTest, TheLatchIsTheReferenceImagesChevron) {
     float x;
     float y;
   };
-  const Chevron chevrons[] = {{true, 30.5f, 35.25f}, {false, 31, 106.75f}};
+  const Chevron chevrons[] = {{.expanded = true, .x = 30.5F, .y = 35.25F},
+                              {.expanded = false, .x = 31, .y = 106.75F}};
   for (const bool dark : {false, true}) {
     const std::string file =
         std::string("outline-inset") + (dark ? ".dark" : ".light") + ".2x.png";
     SCOPED_TRACE(file);
     const auto expected = read_reference(file);
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
-    const auto image = rendered(
-        to_points(expected->Width()), to_points(expected->Height()), dark,
-        background_of(*expected),
-        [&chevrons](const ControlLook& look, DrawContext& context) {
-          for (const Chevron& chevron : chevrons) {
-            look.DrawDisclosure(
-                context,
-                {chevron.x - 6, chevron.y - 6, chevron.x + 6, chevron.y + 6},
-                {}, chevron.expanded, {});
-          }
-        });
+    const auto image =
+        rendered(to_points(expected->Width()), to_points(expected->Height()),
+                 dark, background_of(*expected),
+                 [&chevrons](const ControlLook& look, DrawContext& context) {
+                   for (const Chevron& chevron : chevrons) {
+                     look.DrawDisclosure(context,
+                                         {.x0 = chevron.x - 6,
+                                          .y0 = chevron.y - 6,
+                                          .x1 = chevron.x + 6,
+                                          .y1 = chevron.y + 6},
+                                         {}, chevron.expanded, {});
+                   }
+                 });
     ASSERT_TRUE(image.has_value()) << image.error().message;
     const Agreement agreement = compare(
         *image, *expected, 16, [&chevrons](std::int32_t x, std::int32_t y) {
@@ -429,7 +446,8 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches) {
     float x;
     float y;
   };
-  const Chevron chevrons[] = {{true, 30.5f, 35.25f}, {false, 31, 106.75f}};
+  const Chevron chevrons[] = {{.expanded = true, .x = 30.5F, .y = 35.25F},
+                              {.expanded = false, .x = 31, .y = 106.75F}};
   for (const bool dark : {false, true}) {
     const std::string file = std::string("outline-sourcelist") +
                              (dark ? ".dark" : ".light") + ".2x.png";
@@ -443,12 +461,16 @@ TEST(ListTest, TheSourceListHasTheReferenceImagesBackgroundAndLatches) {
           const auto background =
               look.ListBackground(context.palette, ListKind::SidebarOutline);
           ASSERT_TRUE(background.has_value());
-          context.canvas.FillRect({12, 12, 192, 142}, {.color = *background});
+          context.canvas.FillRect({.x0 = 12, .y0 = 12, .x1 = 192, .y1 = 142},
+                                  {.color = *background});
           for (const Chevron& chevron : chevrons) {
-            look.DrawListLatch(
-                context,
-                {chevron.x - 6, chevron.y - 6, chevron.x + 6, chevron.y + 6},
-                *background, chevron.expanded, {}, ListKind::SidebarOutline);
+            look.DrawListLatch(context,
+                               {.x0 = chevron.x - 6,
+                                .y0 = chevron.y - 6,
+                                .x1 = chevron.x + 6,
+                                .y1 = chevron.y + 6},
+                               *background, chevron.expanded, {},
+                               ListKind::SidebarOutline);
           }
         });
     ASSERT_TRUE(image.has_value()) << image.error().message;
@@ -500,9 +522,10 @@ TEST(ListTest, TheSourceListsSelectionMatchesTheScreenshots) {
       const auto background =
           look.ListBackground(context.palette, ListKind::SidebarList);
       ASSERT_TRUE(background.has_value());
-      context.canvas.FillRect({0, 0, 180, 32}, {.color = *background});
-      look.DrawListRow(context, {0, 4, 180, 28}, *background, flags,
-                       ListKind::SidebarList);
+      context.canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 180, .y1 = 32},
+                              {.color = *background});
+      look.DrawListRow(context, {.x0 = 0, .y0 = 4, .x1 = 180, .y1 = 28},
+                       *background, flags, ListKind::SidebarList);
     };
   };
   for (const bool dark : {false, true}) {
@@ -514,7 +537,7 @@ TEST(ListTest, TheSourceListsSelectionMatchesTheScreenshots) {
     ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
     const test::Image expected = cropped(*screenshot, 552, 560, 360, 64);
     const auto image =
-        rendered(180, 32, dark, {1, 1, 1, 1},
+        rendered(180, 32, dark, {.r = 1, .g = 1, .b = 1, .a = 1},
                  row(ControlState::Activated | ControlState::Focused));
     ASSERT_TRUE(image.has_value()) << image.error().message;
     int compared = 0;
@@ -540,7 +563,8 @@ TEST(ListTest, TheSourceListsSelectionMatchesTheScreenshots) {
   ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
   const test::Image expected = cropped(*screenshot, 552, 560, 360, 64);
   const auto unfocused =
-      rendered(180, 32, false, {1, 1, 1, 1}, row(ControlState::Activated));
+      rendered(180, 32, false, {.r = 1, .g = 1, .b = 1, .a = 1},
+               row(ControlState::Activated));
   ASSERT_TRUE(unfocused.has_value()) << unfocused.error().message;
   EXPECT_TRUE(
       near(unfocused->At(300, 32), p3_to_srgb(expected.At(300, 32)), 2));
@@ -567,19 +591,23 @@ TEST(ListTest, TheSourceListTakesTheAccentAndLeavesTheOtherListsAlone) {
   // Why it matters: macOS's source list follows the system accent; a list
   //   not marked as a sidebar must look as before.
   const auto look = maclook::create_mac_look();
-  const gfx::Color red{1, 0, 0, 1};
+  const gfx::Color red{.r = 1, .g = 0, .b = 0, .a = 1};
   const Palette palette = maclook::mac_palette(false, red);
   const gfx::Caps caps;
   const auto dump = [&](auto draw) {
-    gfx::Canvas canvas({0, 0, 200, 40});
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 40});
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
 
   // When
   const std::string selection = dump([&](DrawContext& context) {
-    look->DrawListRow(context, {0, 0, 200, 24}, {},
+    look->DrawListRow(context, {.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 24}, {},
                       ControlState::Activated | ControlState::Focused,
                       ListKind::SidebarList);
   });
@@ -593,23 +621,25 @@ TEST(ListTest, TheSourceListTakesTheAccentAndLeavesTheOtherListsAlone) {
           ControlState::Activated | ControlState::Focused}) {
       if (look->ListItemTextColor(palette, flags, kind) !=
           look->ListRowTextColor(palette, flags)) {
-        differences.push_back("text");
+        differences.emplace_back("text");
       }
     }
     if (look->ListBackground(palette, kind).has_value()) {
-      differences.push_back("background");
+      differences.emplace_back("background");
     }
     const auto latch = [&](bool sidebar) {
       return dump([&](DrawContext& context) {
         if (sidebar) {
-          look->DrawListLatch(context, {10, 10, 22, 22}, {}, true, {}, kind);
+          look->DrawListLatch(context, {.x0 = 10, .y0 = 10, .x1 = 22, .y1 = 22},
+                              {}, true, {}, kind);
         } else {
-          look->DrawDisclosure(context, {10, 10, 22, 22}, {}, true, {});
+          look->DrawDisclosure(
+              context, {.x0 = 10, .y0 = 10, .x1 = 22, .y1 = 22}, {}, true, {});
         }
       });
     };
     if (latch(true) != latch(false)) {
-      differences.push_back("latch");
+      differences.emplace_back("latch");
     }
   }
 
@@ -648,11 +678,12 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar) {
   // Why it matters: macOS's rows are 24 points high and its table header
   //   a bar of 28 points (docs/mac-look-measurements.md section 6).
   const auto look = maclook::create_mac_look();
-  const gfx::Rect title{0, 12, 147, 40};
+  const gfx::Rect title{.x0 = 0, .y0 = 12, .x1 = 147, .y1 = 40};
   const std::string before =
       recorded(false, [](const ControlLook& look, DrawContext& context) {
-        look.DrawColumnTitleSeparator(context, {22, 12, 147, 40}, {}, {},
-                                      BOrientation::Vertical);
+        look.DrawColumnTitleSeparator(context,
+                                      {.x0 = 22, .y0 = 12, .x1 = 147, .y1 = 40},
+                                      {}, {}, BOrientation::Vertical);
       });
   const std::string below =
       recorded(false, [title](const ControlLook& look, DrawContext& context) {
@@ -661,30 +692,33 @@ TEST(ListTest, TheRowsAreMacOSsHeightAndTheTitlesItsBar) {
       });
   const std::string secondary =
       recorded(false, [](const ControlLook& look, DrawContext& context) {
-        look.DrawSortIndicator(context, {132, 24, 139, 28.5f}, {}, true, false);
+        look.DrawSortIndicator(context,
+                               {.x0 = 132, .y0 = 24, .x1 = 139, .y1 = 28.5F},
+                               {}, true, false);
       });
   const auto background = [](ControlStateFlags flags) {
     return recorded(false,
                     [flags](const ControlLook& look, DrawContext& context) {
-                      look.DrawColumnTitleBackground(context, {0, 0, 100, 28},
-                                                     {1, 1, 1, 1}, flags);
+                      look.DrawColumnTitleBackground(
+                          context, {.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 28},
+                          {.r = 1, .g = 1, .b = 1, .a = 1}, flags);
                     });
   };
   const std::string plain = background({});
   const std::string pressed = background(ControlState::Clicked);
 
-  EXPECT_EQ(look->ListRowHeight(16), 24.0f);
-  EXPECT_EQ(look->ListRowHeight(30), 30.0f);
+  EXPECT_EQ(look->ListRowHeight(16), 24.0F);
+  EXPECT_EQ(look->ListRowHeight(30), 30.0F);
   EXPECT_EQ(look->ListRowHeight(std::numeric_limits<float>::quiet_NaN()),
-            24.0f);
+            24.0F);
   EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::List),
-            19.0f);
+            19.0F);
   EXPECT_EQ(look->ListRowTextInset(TextSystem::Default(), ListKind::Outline),
             0);
-  EXPECT_EQ(look->ColumnTitleHeight(19), 28.0f);
+  EXPECT_EQ(look->ColumnTitleHeight(19), 28.0F);
   EXPECT_TRUE(look->BoldSortedColumnTitle());
   EXPECT_FALSE(look->ColumnRowDividers());
-  EXPECT_EQ(look->SortIndicatorFrame(title), (gfx::Rect{132, 24, 139, 28.5f}));
+  EXPECT_EQ(look->SortIndicatorFrame(title), (gfx::Rect{132, 24, 139, 28.5F}));
   EXPECT_TRUE(look->SortIndicatorFrame({0, 12, 30, 40}).IsEmpty());
   EXPECT_NE(
       before.find("FillRect rect=[21 18 22 34] color=(0.898 0.898 0.898 1)"),
@@ -718,9 +752,9 @@ TEST(ListTest, TheColumnTitlesMatchTheReferenceImage) {
   // Why it matters: macOS's table header is a plain bar with short lines
   //   before the columns and a chevron; Haiku's are buttons with arrows and
   //   lines after the columns.
-  const gfx::Rect bar{12, 12, 232, 40};
-  const gfx::Rect name{22, 12, 147, 40};
-  const gfx::Rect size{147, 12, 232, 40};
+  const gfx::Rect bar{.x0 = 12, .y0 = 12, .x1 = 232, .y1 = 40};
+  const gfx::Rect name{.x0 = 22, .y0 = 12, .x1 = 147, .y1 = 40};
+  const gfx::Rect size{.x0 = 147, .y0 = 12, .x1 = 232, .y1 = 40};
   for (const bool dark : {false, true}) {
     const std::string file =
         std::string("table-columns") + (dark ? ".dark" : ".light") + ".2x.png";
@@ -813,18 +847,19 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
     bool sidebar;
     std::int32_t x;
   };
-  for (const Case& example : {Case{false, 152}, Case{true, 552}}) {
+  for (const Case& example :
+       {Case{.sidebar = false, .x = 152}, Case{.sidebar = true, .x = 552}}) {
     SCOPED_TRACE(example.sidebar ? "source list" : "outline");
     const auto screenshot =
         read_reference("screenshots/listen-fokus-tabelle.light.png");
     ASSERT_TRUE(screenshot.has_value()) << screenshot.error().message;
     const test::Image expected = cropped(*screenshot, example.x, 520, 360, 240);
 
-    BWindow window({0, 0, 300, 200}, "outline");
+    BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 200}, "outline");
     use_mac_look(window);
     auto* outline = static_cast<BOutlineListView*>(
         window.AddChild(std::make_unique<BOutlineListView>(
-            gfx::Rect{0, 0, 180, 120}, "outline")));
+            gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 180, .y1 = 120}, "outline")));
     outline->SetSidebar(example.sidebar);
     std::vector<EdgeItem*> items;
     const auto item = [&items](const char* text, std::uint32_t level) {
@@ -845,9 +880,12 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
     (void)outline->AddItem(item("Drei", 0));
     const Palette palette = maclook::mac_palette(false);
     const gfx::Caps caps;
-    const DrawEnvironment environment{caps, palette, TextSystem::Default(), 2};
-    gfx::Canvas canvas({0, 0, 180, 120});
-    canvas.DrawList(outline->RecordTree(environment), {0, 0});
+    const DrawEnvironment environment{.caps = caps,
+                                      .palette = palette,
+                                      .text = TextSystem::Default(),
+                                      .scale = 2};
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 180, .y1 = 120});
+    canvas.DrawList(outline->RecordTree(environment), {.x = 0, .y = 0});
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
                                            background_of(expected));
@@ -881,23 +919,23 @@ TEST(ListTest, AnOutlineListHasTheScreenshotsLayout) {
     const EdgeItem* const shown[] = {items[0], items[1], items[2], items[3],
                                      items[5]};
     const auto ink_from = [](const test::Image& picture, std::int32_t row) {
-      const test::Rgba8 background = picture.At(350, row * 48 + 4);
+      const test::Rgba8 background = picture.At(350, (row * 48) + 4);
       for (std::int32_t x = 46; x < 300; x++) {
-        for (std::int32_t y = row * 48 + 8; y < row * 48 + 40; y++) {
+        for (std::int32_t y = (row * 48) + 8; y < row * 48 + 40; y++) {
           const test::Rgba8 pixel = picture.At(x, y);
           if (std::abs(pixel.r - background.r) +
                   std::abs(pixel.g - background.g) +
                   std::abs(pixel.b - background.b) >
               200) {
-            return static_cast<float>(x) / 2.0f;
+            return static_cast<float>(x) / 2.0F;
           }
         }
       }
-      return -1.0f;
+      return -1.0F;
     };
     for (const std::int32_t row : {0, 2, 3, 4}) {
       SCOPED_TRACE(row);
-      EXPECT_NEAR(shown[row]->left, ink_from(expected, row) - 1, 0.5f);
+      EXPECT_NEAR(shown[row]->left, ink_from(expected, row) - 1, 0.5F);
     }
   }
 }
@@ -913,31 +951,35 @@ TEST(ListTest, MatchesItsSnapshot) {
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The snapshot pins the lists as the macOS look draws
   //   them through NewGUI's views.
-  BWindow window({0, 0, 640, 200}, "lists");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 640, .y1 = 200}, "lists");
   use_mac_look(window);
   BMessage activated(kWindowActivated);
   (void)activated.AddBool("active", true);
   window.DispatchMessage(&activated, &window);
   const gfx::Caps caps;
-  gfx::Canvas canvas({0, 0, 640, 200});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 640, .y1 = 200});
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    const float left = static_cast<float>(scheme) * 320.0f;
-    canvas.FillRect({left, 0, left + 320, 200},
+    const float left = static_cast<float>(scheme) * 320.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 320, .y1 = 200},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
-    const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
+    const DrawEnvironment environment{.caps = caps,
+                                      .palette = palette,
+                                      .text = TextSystem::Default(),
+                                      .scale = 1};
     const auto record = [&](BView* view) {
       canvas.DrawList(view->RecordTree(environment),
-                      {view->Frame().x0, view->Frame().y0});
+                      {.x = view->Frame().x0, .y = view->Frame().y0});
     };
     for (const bool focus : {false, true}) {
-      const float x = left + (focus ? 110.0f : 10.0f);
-      auto* list = static_cast<BListView*>(window.AddChild(
-          std::make_unique<BListView>(gfx::Rect{x, 10, x + 100, 90}, "list")));
+      const float x = left + (focus ? 110.0F : 10.0F);
+      auto* list =
+          static_cast<BListView*>(window.AddChild(std::make_unique<BListView>(
+              gfx::Rect{.x0 = x, .y0 = 10, .x1 = x + 100, .y1 = 90}, "list")));
       for (const char* name : {"Eins", "Zwei", "Drei", "Vier"}) {
         (void)list->AddItem(std::make_unique<BStringItem>(name));
       }
-      (void)list->Select(1);
+      list->Select(1);
       if (focus) {
         list->MakeFocus(true);
       }
@@ -948,7 +990,8 @@ TEST(ListTest, MatchesItsSnapshot) {
     }
     auto* outline = static_cast<BOutlineListView*>(
         window.AddChild(std::make_unique<BOutlineListView>(
-            gfx::Rect{left + 210, 10, left + 310, 90}, "outline")));
+            gfx::Rect{.x0 = left + 210, .y0 = 10, .x1 = left + 310, .y1 = 90},
+            "outline")));
     auto one = std::make_unique<BStringItem>("Eins");
     BListItem* one_item = one.get();
     (void)outline->AddItem(std::move(one));
@@ -958,20 +1001,20 @@ TEST(ListTest, MatchesItsSnapshot) {
     (void)outline->AddItem(std::move(two));
     (void)outline->AddUnder(std::make_unique<BStringItem>("Kind", 1), two_item);
     outline->Collapse(two_item);
-    (void)outline->Select(1);
+    outline->Select(1);
     outline->MakeFocus(true);
     record(outline);
     outline->MakeFocus(false);
     auto* columns = static_cast<BColumnListView*>(
         window.AddChild(std::make_unique<BColumnListView>(
-            gfx::Rect{left + 10, 100, left + 310, 190}, "columns",
-            kFollowLeftTop, BViewFlag::Navigable)));
+            gfx::Rect{.x0 = left + 10, .y0 = 100, .x1 = left + 310, .y1 = 190},
+            "columns", kFollowLeftTop, BViewFlag::Navigable)));
     auto name_column =
-        std::make_unique<BStringColumn>("Name", 120.0f, 20.0f, 400.0f);
+        std::make_unique<BStringColumn>("Name", 120.0F, 20.0F, 400.0F);
     BColumn* name = name_column.get();
     columns->AddColumn(std::move(name_column), 0);
     columns->AddColumn(
-        std::make_unique<BStringColumn>("Size", 80.0f, 20.0f, 400.0f), 1);
+        std::make_unique<BStringColumn>("Size", 80.0F, 20.0F, 400.0F), 1);
     columns->SetSortColumn(name, false, true);
     const auto row = [](const char* name) {
       auto made = std::make_unique<BRow>();
@@ -992,7 +1035,7 @@ TEST(ListTest, MatchesItsSnapshot) {
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

@@ -35,9 +35,13 @@ test::Rgba8 pixel_of(
     int y) {
   const auto look = maclook::create_mac_look();
   const Palette palette = maclook::mac_palette(false, green_accent);
-  gfx::Canvas canvas({0, 0, 40, 40});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 40});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   draw(*look, context);
   gfx::SkiaBackend backend;
   const auto image = test::RenderToImage(backend, *canvas.Finish(), 1);
@@ -70,20 +74,20 @@ TEST(AccentTest, TheControlsTakeTheSystemsAccentColor) {
       maclook::mac_palette(false).Get(BColorWhich::ControlBackground);
   const auto button = [&base](ControlStateFlags flags) {
     return [base, flags](const ControlLook& look, DrawContext& context) {
-      gfx::Rect rect{0, 0, 40, 24};
+      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 24};
       look.DrawButtonFrame(context, rect, base, base, flags);
       look.DrawButtonBackground(context, rect, base, flags);
     };
   };
   const auto check_box = [&base](ControlStateFlags flags) {
     return [base, flags](const ControlLook& look, DrawContext& context) {
-      gfx::Rect rect{0, 0, 16, 16};
+      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 16, .y1 = 16};
       look.DrawCheckBox(context, rect, base, flags);
     };
   };
   const auto radio_button = [&base](const ControlLook& look,
                                     DrawContext& context) {
-    gfx::Rect rect{0, 0, 16, 16};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 16, .y1 = 16};
     look.DrawRadioButton(context, rect, base, ControlState::Activated);
   };
 

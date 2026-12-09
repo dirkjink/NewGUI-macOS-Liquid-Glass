@@ -48,10 +48,14 @@ const BoxDraw radio_button = [](const ControlLook& look, DrawContext& context,
 std::string recorded(const BoxDraw& draw, ControlStateFlags flags,
                      gfx::Rect& rect) {
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({0, 0, 40, 40});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 40});
   const gfx::Caps caps;
   const Palette palette = maclook::mac_palette(false);
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   draw(*look, context, rect, flags);
   return gfx::DumpText(*canvas.Finish());
 }
@@ -68,7 +72,7 @@ TEST(CheckBoxTest, TheBoxIsTheLargestSquareInTheMiddle) {
   for (const BoxDraw* draw : {&check_box, &radio_button}) {
     for (const ControlStateFlags flags :
          {ControlStateFlags{}, ControlStateFlags{ControlState::Focused}}) {
-      gfx::Rect rect{2, 4, 22, 20};
+      gfx::Rect rect{.x0 = 2, .y0 = 4, .x1 = 22, .y1 = 20};
       (void)recorded(*draw, flags, rect);
       EXPECT_EQ(rect, (gfx::Rect{4, 4, 20, 20})) << flags.Raw();
     }
@@ -84,7 +88,7 @@ TEST(CheckBoxTest, TheMarkShowsTheValue) {
   // Why it matters: The mark is the value of the control; a mixed check box
   //   drawn with a check mark would show a partial selection as a full one.
   const auto commands = [](const BoxDraw& draw, ControlStateFlags flags) {
-    gfx::Rect rect{0, 0, 16, 16};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 16, .y1 = 16};
     return recorded(draw, flags, rect);
   };
 
@@ -118,7 +122,7 @@ TEST(CheckBoxTest, OnlyAnEnabledBoxShowsTheFocus) {
   const auto look = maclook::create_mac_look();
   EXPECT_EQ(look->MarkFocusInsets(TextSystem::Default()), (Insets{3, 3, 3, 3}));
   for (const BoxDraw* draw : {&check_box, &radio_button}) {
-    gfx::Rect rect{4, 4, 20, 20};
+    gfx::Rect rect{.x0 = 4, .y0 = 4, .x1 = 20, .y1 = 20};
     const std::string focused = recorded(*draw, ControlState::Focused, rect);
     const std::string disabled =
         recorded(*draw, ControlState::Focused | ControlState::Disabled, rect);
@@ -140,18 +144,29 @@ struct ReferenceBox {
 };
 
 const ReferenceBox reference_boxes[] = {
-    {"checkbox-off", &check_box, {}},
-    {"checkbox-on", &check_box, ControlState::Activated},
-    {"checkbox-mixed", &check_box, ControlState::PartiallyActivated},
-    {"checkbox-disabled", &check_box,
-     ControlState::Activated | ControlState::Disabled},
-    {"radio-off", &radio_button, {}},
-    {"radio-on", &radio_button, ControlState::Activated},
-    {"checkbox-off-pressed", &check_box, ControlState::Clicked},
-    {"checkbox-on-pressed", &check_box,
-     ControlState::Activated | ControlState::Clicked},
-    {"radio-on-pressed", &radio_button,
-     ControlState::Activated | ControlState::Clicked},
+    {.name = "checkbox-off", .draw = &check_box, .flags = {}},
+    {.name = "checkbox-on",
+     .draw = &check_box,
+     .flags = ControlState::Activated},
+    {.name = "checkbox-mixed",
+     .draw = &check_box,
+     .flags = ControlState::PartiallyActivated},
+    {.name = "checkbox-disabled",
+     .draw = &check_box,
+     .flags = ControlState::Activated | ControlState::Disabled},
+    {.name = "radio-off", .draw = &radio_button, .flags = {}},
+    {.name = "radio-on",
+     .draw = &radio_button,
+     .flags = ControlState::Activated},
+    {.name = "checkbox-off-pressed",
+     .draw = &check_box,
+     .flags = ControlState::Clicked},
+    {.name = "checkbox-on-pressed",
+     .draw = &check_box,
+     .flags = ControlState::Activated | ControlState::Clicked},
+    {.name = "radio-on-pressed",
+     .draw = &radio_button,
+     .flags = ControlState::Activated | ControlState::Clicked},
 };
 
 TEST(CheckBoxTest, MatchesTheReferenceImages) {
@@ -189,11 +204,17 @@ TEST(CheckBoxTest, MatchesTheReferenceImages) {
 
       const float width = to_points(expected->Width());
       const float height = to_points(expected->Height());
-      gfx::Canvas canvas({0, 0, width, height});
+      gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = height});
       const gfx::Caps caps;
-      DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-      gfx::Rect rect{to_points(box.x0), to_points(box.y0), to_points(box.x1),
-                     to_points(box.y1)};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = TextSystem::Default(),
+                          .scale = 2};
+      gfx::Rect rect{.x0 = to_points(box.x0),
+                     .y0 = to_points(box.y0),
+                     .x1 = to_points(box.x1),
+                     .y1 = to_points(box.y1)};
       (*reference.draw)(*look, context, rect, reference.flags);
       gfx::SkiaBackend backend;
       const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
@@ -227,29 +248,37 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
     const BoxDraw* draw;
     ControlStateFlags value;
   };
-  const Column columns[] = {{&check_box, {}},
-                            {&check_box, ControlState::Activated},
-                            {&check_box, ControlState::PartiallyActivated},
-                            {&radio_button, {}},
-                            {&radio_button, ControlState::Activated}};
+  const Column columns[] = {
+      {.draw = &check_box, .value = {}},
+      {.draw = &check_box, .value = ControlState::Activated},
+      {.draw = &check_box, .value = ControlState::PartiallyActivated},
+      {.draw = &radio_button, .value = {}},
+      {.draw = &radio_button, .value = ControlState::Activated}};
   const ControlStateFlags states[] = {
       {}, ControlState::Clicked, ControlState::Focused, ControlState::Disabled};
 
-  gfx::Canvas canvas({0, 0, 5 * 24, 2 * 4 * 24});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 5 * 24, .y1 = 2 * 4 * 24});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float top = static_cast<float>(scheme) * 4 * 24.0f;
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float top = static_cast<float>(scheme) * 4 * 24.0F;
     canvas.FillRect(
-        {0, top, 5 * 24, top + 4 * 24},
-        {.color = scheme == 0 ? gfx::Color{1, 1, 1, 1}
+        {.x0 = 0, .y0 = top, .x1 = 5 * 24, .y1 = top + (4 * 24)},
+        {.color = scheme == 0 ? gfx::Color{.r = 1, .g = 1, .b = 1, .a = 1}
                               : gfx::Color::FromRgba8(0x1E, 0x1E, 0x1E, 255)});
     for (int row = 0; row < 4; row++) {
-      const float row_top = top + static_cast<float>(row) * 24.0f;
+      const float row_top = top + (static_cast<float>(row) * 24.0F);
       for (int column = 0; column < 5; column++) {
-        const float left = static_cast<float>(column) * 24.0f;
-        gfx::Rect rect{left + 4, row_top + 4, left + 20, row_top + 20};
+        const float left = static_cast<float>(column) * 24.0F;
+        gfx::Rect rect{.x0 = left + 4,
+                       .y0 = row_top + 4,
+                       .x1 = left + 20,
+                       .y1 = row_top + 20};
         (*columns[column].draw)(*look, context, rect,
                                 columns[column].value | states[row]);
       }
@@ -257,7 +286,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

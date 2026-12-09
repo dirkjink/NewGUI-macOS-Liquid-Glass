@@ -53,31 +53,35 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow) {
   const Palette palette = maclook::mac_palette(false);
   const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({0, 0, 120, 40});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 120, .y1 = 40});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
 
-  gfx::Rect framed{0, 0, 100, 28};
+  gfx::Rect framed{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 28};
   const std::string plain_frame = recorded([&](DrawContext& context) {
     look->DrawMenuFieldFrame(context, framed, base, base, {});
   });
   const std::string focused_frame = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 100, 28};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 28};
     look->DrawMenuFieldFrame(context, rect, base, base, ControlState::Focused);
   });
   const std::string marked = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 94, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
     look->DrawMenuFieldBackground(context, rect, base, true, {});
   });
   const std::string unmarked = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 94, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
     look->DrawMenuFieldBackground(context, rect, base, false, {});
   });
   const std::string bar_field = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 94, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
     look->DrawMenuFieldBackground(context, rect, base, {}, kAllBorders);
   });
 
@@ -106,15 +110,19 @@ TEST(PopUpTest, APullDownButtonHasOneChevron) {
   const Palette palette = maclook::mac_palette(false);
   const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({0, 0, 120, 40});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 120, .y1 = 40});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
   const auto pull_down = [&](ControlStateFlags flags) {
     return recorded([&](DrawContext& context) {
-      gfx::Rect rect{0, 0, 94, 24};
+      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
       look->DrawButtonWithPopUpBackground(
           context, rect, base, flags, kAllBorders, BOrientation::Horizontal);
     });
@@ -123,12 +131,12 @@ TEST(PopUpTest, APullDownButtonHasOneChevron) {
   const std::string default_button = pull_down(ControlState::DefaultButton);
   const std::string disabled = pull_down(ControlState::Disabled);
   const std::string radius = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 94, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
     look->DrawButtonWithPopUpBackground(context, rect, 4, base, {}, kAllBorders,
                                         BOrientation::Horizontal);
   });
   const std::string corners = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 94, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
     look->DrawButtonWithPopUpBackground(context, rect, 4, 0, 4, 0, base, {},
                                         kAllBorders, BOrientation::Horizontal);
   });
@@ -168,11 +176,17 @@ TEST(PopUpTest, MatchesTheReferenceImages) {
       const auto expected = read_reference(file);
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const Palette palette = maclook::mac_palette(dark);
-      gfx::Canvas canvas(
-          {0, 0, to_points(expected->Width()), to_points(expected->Height())});
+      gfx::Canvas canvas({.x0 = 0,
+                          .y0 = 0,
+                          .x1 = to_points(expected->Width()),
+                          .y1 = to_points(expected->Height())});
       const gfx::Caps caps;
-      DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-      gfx::Rect rect{12, 12, 106, 36};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = TextSystem::Default(),
+                          .scale = 2};
+      gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 106, .y1 = 36};
       look->DrawMenuFieldBackground(
           context, rect, palette.Get(BColorWhich::ControlBackground), true,
           disabled ? ControlStateFlags{ControlState::Disabled}
@@ -207,22 +221,27 @@ TEST(PopUpTest, MatchesItsSnapshot) {
   const struct {
     ControlStateFlags flags;
     bool marker;
-  } states[] = {{{}, true},
-                {ControlState::Focused, true},
-                {ControlState::Disabled, true},
-                {{}, false}};
-  gfx::Canvas canvas({0, 0, 2 * 130, 4 * 36});
+  } states[] = {{.flags = {}, .marker = true},
+                {.flags = ControlState::Focused, .marker = true},
+                {.flags = ControlState::Disabled, .marker = true},
+                {.flags = {}, .marker = false}};
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 130, .y1 = 4 * 36});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float left = static_cast<float>(scheme) * 130.0f;
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float left = static_cast<float>(scheme) * 130.0F;
     const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
-    canvas.FillRect({left, 0, left + 130, 4 * 36},
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 130, .y1 = 4 * 36},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     for (int row = 0; row < 4; row++) {
-      const float top = static_cast<float>(row) * 36.0f;
-      gfx::Rect rect{left + 16, top + 4, left + 114, top + 32};
+      const float top = static_cast<float>(row) * 36.0F;
+      gfx::Rect rect{
+          .x0 = left + 16, .y0 = top + 4, .x1 = left + 114, .y1 = top + 32};
       look->DrawMenuFieldFrame(context, rect, base, base, states[row].flags);
       look->DrawMenuFieldBackground(context, rect, base, states[row].marker,
                                     states[row].flags);
@@ -230,7 +249,7 @@ TEST(PopUpTest, MatchesItsSnapshot) {
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

@@ -61,10 +61,16 @@ template <typename Draw>
 std::expected<test::Image, Error> rendered(const test::Image& reference,
                                            const Palette& palette, Draw draw) {
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas(
-      {0, 0, to_points(reference.Width()), to_points(reference.Height())});
+  gfx::Canvas canvas({.x0 = 0,
+                      .y0 = 0,
+                      .x1 = to_points(reference.Width()),
+                      .y1 = to_points(reference.Height())});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 2};
   draw(*look, context);
   gfx::SkiaBackend backend;
   return test::RenderToImage(backend, *canvas.Finish(), 2,
@@ -96,7 +102,7 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
       const auto image = rendered(
           *expected, palette,
           [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect rect{12, 12, 66, 36};
+            gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
             look.DrawSwitch(context, rect, {}, ControlState::Activated);
           });
       ASSERT_TRUE(image.has_value()) << image.error().message;
@@ -114,8 +120,8 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
       const auto image = rendered(
           *expected, palette,
           [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect up{12, 12, 32, 25};
-            gfx::Rect down{12, 25, 32, 38};
+            gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
+            gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
             look.DrawStepperButton(context, up, {}, {}, ArrowDirection::Up);
             look.DrawStepperButton(context, down, {}, {}, ArrowDirection::Down);
           });
@@ -166,16 +172,34 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
   //   switch, the stepper's pressed half and its paler line and chevrons
   //   when disabled to them.
   const State states[] = {
-      {"switch-off", false, {}},
-      {"switch-disabled-on", false,
-       ControlState::Activated | ControlState::Disabled},
-      {"switch-disabled-off", false, ControlState::Disabled},
-      {"switch-pressed", false, ControlState::Activated | ControlState::Clicked,
-       false, true},
-      {"switch-off-pressed", false, ControlState::Clicked, false, true},
-      {"stepper-pressed-up", true, ControlState::Activated, true},
-      {"stepper-pressed-down", true, ControlState::Activated, false},
-      {"stepper-disabled", true, ControlState::Disabled},
+      {.name = "switch-off", .stepper = false, .flags = {}},
+      {.name = "switch-disabled-on",
+       .stepper = false,
+       .flags = ControlState::Activated | ControlState::Disabled},
+      {.name = "switch-disabled-off",
+       .stepper = false,
+       .flags = ControlState::Disabled},
+      {.name = "switch-pressed",
+       .stepper = false,
+       .flags = ControlState::Activated | ControlState::Clicked,
+       .up_pressed = false,
+       .track_only = true},
+      {.name = "switch-off-pressed",
+       .stepper = false,
+       .flags = ControlState::Clicked,
+       .up_pressed = false,
+       .track_only = true},
+      {.name = "stepper-pressed-up",
+       .stepper = true,
+       .flags = ControlState::Activated,
+       .up_pressed = true},
+      {.name = "stepper-pressed-down",
+       .stepper = true,
+       .flags = ControlState::Activated,
+       .up_pressed = false},
+      {.name = "stepper-disabled",
+       .stepper = true,
+       .flags = ControlState::Disabled},
   };
   for (const bool dark : {false, true}) {
     const Palette palette = maclook::mac_palette(dark);
@@ -189,15 +213,15 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
           *expected, palette,
           [&state](const ControlLook& look, DrawContext& context) {
             if (!state.stepper) {
-              gfx::Rect rect{12, 12, 66, 36};
+              gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
               look.DrawSwitch(context, rect, {}, state.flags);
               return;
             }
             const bool pressed = state.flags.Has(ControlState::Activated);
             const ControlStateFlags rest =
                 state.flags & ~ControlStateFlags(ControlState::Activated);
-            gfx::Rect up{12, 12, 32, 25};
-            gfx::Rect down{12, 25, 32, 38};
+            gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
+            gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
             look.DrawStepperButton(
                 context, up, {},
                 pressed && state.up_pressed ? state.flags : rest,
@@ -239,7 +263,7 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
   // Why it matters: The reference images show one switch on and one
   //   stepper; the snapshot pins the other states.
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({0, 0, 2 * 140, 4 * 34});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 140, .y1 = 4 * 34});
   const gfx::Caps caps;
   const ControlStateFlags switches[] = {
       {},
@@ -250,20 +274,25 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
       {}, ControlState::Activated, ControlState::Disabled};
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float left = static_cast<float>(scheme) * 140.0f;
-    canvas.FillRect({left, 0, left + 140, 4 * 34},
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float left = static_cast<float>(scheme) * 140.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 140, .y1 = 4 * 34},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     for (int row = 0; row < 4; row++) {
-      const float top = static_cast<float>(row) * 34.0f;
-      gfx::Rect rect{left + 10, top + 5, left + 64, top + 29};
+      const float top = static_cast<float>(row) * 34.0F;
+      gfx::Rect rect{
+          .x0 = left + 10, .y0 = top + 5, .x1 = left + 64, .y1 = top + 29};
       look->DrawSwitch(context, rect, {}, switches[row]);
     }
     for (int row = 0; row < 3; row++) {
       const float x = left + 90;
-      const float y = static_cast<float>(row) * 34.0f + 4;
-      gfx::Rect up{x, y, x + 20, y + 13};
-      gfx::Rect down{x, y + 13, x + 20, y + 26};
+      const float y = (static_cast<float>(row) * 34.0F) + 4;
+      gfx::Rect up{.x0 = x, .y0 = y, .x1 = x + 20, .y1 = y + 13};
+      gfx::Rect down{.x0 = x, .y0 = y + 13, .x1 = x + 20, .y1 = y + 26};
       look->DrawStepperButton(context, up, {}, steppers[row],
                               ArrowDirection::Up);
       look->DrawStepperButton(
@@ -274,7 +303,7 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

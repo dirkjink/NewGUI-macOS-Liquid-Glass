@@ -29,17 +29,17 @@ class MacWindowDecorator final : public ngui::WindowDecorator {
  public:
   explicit MacWindowDecorator(const ngui::TextSystem& text);
 
-  ngui::gfx::Rect Bounds() const override;
-  std::vector<ngui::gfx::Rect> Footprint() const override;
-  Region RegionAt(ngui::gfx::Point where) const override;
-  ngui::gfx::Rect ButtonRect(Region button) const override;
-  ngui::gfx::Rect TitleBarRect() const override;
-  ngui::gfx::Rect ResizeRect() const override;
-  std::vector<ResizeArea> ResizeAreas() const override;
+  [[nodiscard]] ngui::gfx::Rect Bounds() const override;
+  [[nodiscard]] std::vector<ngui::gfx::Rect> Footprint() const override;
+  [[nodiscard]] Region RegionAt(ngui::gfx::Point where) const override;
+  [[nodiscard]] ngui::gfx::Rect ButtonRect(Region button) const override;
+  [[nodiscard]] ngui::gfx::Rect TitleBarRect() const override;
+  [[nodiscard]] ngui::gfx::Rect ResizeRect() const override;
+  [[nodiscard]] std::vector<ResizeArea> ResizeAreas() const override;
   // The other edges and corners, as macOS's
   // windows resize there (NewGUI specification
   // 18.9, interface version 16).
-  ngui::gfx::RRect ContentShape() const override;
+  [[nodiscard]] ngui::gfx::RRect ContentShape() const override;
   // The content's bottom corners, rounded inside the
   // outline (NewGUI specification 18.16).
 
@@ -49,20 +49,20 @@ class MacWindowDecorator final : public ngui::WindowDecorator {
   void StateChanged(Change change) override;
 
  private:
-  ngui::gfx::Rect frame_bounds() const;
+  [[nodiscard]] ngui::gfx::Rect frame_bounds() const;
   // The visible frame, without the shadow.
-  ngui::gfx::Rect body_frame() const;
+  [[nodiscard]] ngui::gfx::Rect body_frame() const;
   // The frame below the title bar: on the right no
   // wider than the content and its outline, where a
   // narrow window's title bar reaches beyond it.
   void draw_shadow(ngui::DrawContext& context) const;
-  bool has_title_bar() const;
-  bool has_border() const;
-  float bar_width() const;
+  [[nodiscard]] bool has_title_bar() const;
+  [[nodiscard]] bool has_border() const;
+  [[nodiscard]] float bar_width() const;
   // The title bar's width inside the outline: the
   // content's, at least room for the buttons.
-  bool is_enabled(Region button) const;
-  ngui::gfx::Rect button_circle(Region button) const;
+  [[nodiscard]] bool is_enabled(Region button) const;
+  [[nodiscard]] ngui::gfx::Rect button_circle(Region button) const;
   void draw_button(ngui::DrawContext& context, Region button) const;
   void draw_title(ngui::DrawContext& context) const;
 };

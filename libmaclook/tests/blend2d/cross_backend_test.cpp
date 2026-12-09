@@ -56,14 +56,18 @@ int expect_alike(const std::string& name,
   for (const bool dark : {false, true}) {
     const Palette palette = maclook::mac_palette(dark);
     for (const ControlStateFlags state : test::LookStates()) {
-      gfx::Canvas canvas({0, 0, 100, 40});
-      canvas.FillRect({0, 0, 100, 40},
+      gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
+      canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40},
                       {.color = palette.Get(BColorWhich::PanelBackground)});
-      DrawContext context{canvas, caps, palette, text, 1};
-      gfx::Rect rect{4, 4, 96, 36};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = text,
+                          .scale = 1};
+      gfx::Rect rect{.x0 = 4, .y0 = 4, .x1 = 96, .y1 = 36};
       draw(context, rect, state);
       const gfx::DisplayListRef list = canvas.Finish();
-      for (const float scale : {1.0f, 2.0f}) {
+      for (const float scale : {1.0F, 2.0F}) {
         const auto [reference, actual] = render_both(*list, scale);
         EXPECT_FALSE(reference.IsEmpty() || actual.IsEmpty()) << name;
         const test::RasterizerComparison alike =
@@ -119,22 +123,27 @@ TEST(CrossBackendTest, TheWindowFrameLooksTheSame) {
     for (const bool active : {true, false}) {
       auto frame = maclook::create_mac_look()->CreateWindowDecorator(text);
       ASSERT_NE(frame, nullptr);
-      frame->SetContentSize({200, 100});
+      frame->SetContentSize({.w = 200, .h = 100});
       frame->SetTitle("Window");
       frame->SetFocus(active);
       const gfx::Rect bounds = frame->Bounds();
-      const gfx::Rect area{0, 0, bounds.Width(), bounds.Height()};
+      const gfx::Rect area{
+          .x0 = 0, .y0 = 0, .x1 = bounds.Width(), .y1 = bounds.Height()};
       const Palette palette = maclook::mac_palette(dark);
       gfx::Canvas canvas(area);
       canvas.FillRect(area,
                       {.color = palette.Get(BColorWhich::PanelBackground)});
-      DrawContext context{canvas, caps, palette, text, 1};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = text,
+                          .scale = 1};
       canvas.Save();
       canvas.Translate(-bounds.x0, -bounds.y0);
       frame->Draw(context);
       canvas.Restore();
       const gfx::DisplayListRef list = canvas.Finish();
-      for (const float scale : {1.0f, 2.0f}) {
+      for (const float scale : {1.0F, 2.0F}) {
         const auto [reference, actual] = render_both(*list, scale);
         ASSERT_FALSE(reference.IsEmpty() || actual.IsEmpty());
         const test::RasterizerComparison alike =

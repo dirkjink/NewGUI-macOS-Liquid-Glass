@@ -48,19 +48,23 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo) {
   const Palette palette = maclook::mac_palette(false);
   const Palette dark_palette = maclook::mac_palette(true);
   const auto recorded = [&](auto draw, const Palette& in) {
-    gfx::Canvas canvas({0, 0, 140, 120});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 140, .y1 = 120});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, in, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = in,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
-  gfx::Rect menu{0, 0, 135, 117};
+  gfx::Rect menu{.x0 = 0, .y0 = 0, .x1 = 135, .y1 = 117};
   const std::string background = recorded(
       [&](DrawContext& context) {
         look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
       },
       palette);
-  gfx::Rect dark_menu{0, 0, 135, 117};
+  gfx::Rect dark_menu{.x0 = 0, .y0 = 0, .x1 = 135, .y1 = 117};
   const std::string dark_background = recorded(
       [&](DrawContext& context) {
         look->DrawMenuBackground(context, dark_menu, {}, {}, kAllBorders);
@@ -76,14 +80,14 @@ TEST(MenuTest, TheMenuIsRoundedAndItsSelectionToo) {
   };
   const std::string selected = recorded(
       [&](DrawContext& context) {
-        gfx::Rect row{0, 29, 135, 53};
+        gfx::Rect row{.x0 = 0, .y0 = 29, .x1 = 135, .y1 = 53};
         look->DrawMenuItemBackground(context, row, {}, ControlState::Activated,
                                      kAllBorders);
       },
       palette);
   const std::string plain = recorded(
       [&](DrawContext& context) {
-        gfx::Rect row{0, 29, 135, 53};
+        gfx::Rect row{.x0 = 0, .y0 = 29, .x1 = 135, .y1 = 53};
         look->DrawMenuItemBackground(context, row, {}, {}, kAllBorders);
       },
       palette);
@@ -128,10 +132,15 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn) {
   const auto look = maclook::create_mac_look();
   const auto recorded = [&](gfx::Rect& menu, bool dark) {
     const Palette palette = maclook::mac_palette(dark);
-    gfx::Canvas canvas({0, 0, 140, 120});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 140, .y1 = 120});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps,    palette, TextSystem::Default(),
-                        1,      nullptr, true};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1,
+                        .font = nullptr,
+                        .materials = true};
     look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
     return gfx::DumpText(*canvas.Finish());
   };
@@ -143,9 +152,9 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn) {
     }
     return found;
   };
-  gfx::Rect menu{0, 0, 135, 117};
+  gfx::Rect menu{.x0 = 0, .y0 = 0, .x1 = 135, .y1 = 117};
   const std::string light = recorded(menu, false);
-  gfx::Rect dark_menu{0, 0, 135, 117};
+  gfx::Rect dark_menu{.x0 = 0, .y0 = 0, .x1 = 135, .y1 = 117};
   const std::string dark = recorded(dark_menu, true);
 
   const std::optional<gfx::Color> tint =
@@ -155,9 +164,9 @@ TEST(MenuTest, OverAMaterialTheTintAndTheEdgeAreDrawn) {
   ASSERT_TRUE(tint.has_value());
   ASSERT_TRUE(dark_tint.has_value());
   // NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
-  EXPECT_EQ(*tint, (gfx::Color{0, 0, 0, 0.03f}));
+  EXPECT_EQ(*tint, (gfx::Color{0, 0, 0, 0.03F}));
   // NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
-  EXPECT_EQ(*dark_tint, (gfx::Color{1, 1, 1, 0.04f}));
+  EXPECT_EQ(*dark_tint, (gfx::Color{1, 1, 1, 0.04F}));
   EXPECT_NE(
       light.find(
           "FillRRect rrect=[0.5 0.5 134.5 116.5] radii=(12.5 12.5 12.5 12.5) "
@@ -190,19 +199,24 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt) {
   //   18.20); the shadow under it would show through, but beside it, it
   //   is macOS's menu shadow as measured.
   const auto look = maclook::create_mac_look();
-  const gfx::Rect menu{20, 16, 160, 110};
+  const gfx::Rect menu{.x0 = 20, .y0 = 16, .x1 = 160, .y1 = 110};
   for (const bool dark : {false, true}) {
     SCOPED_TRACE(dark ? "dark" : "light");
     const Palette palette = maclook::mac_palette(dark);
     const auto rendered = [&](bool materials) {
-      gfx::Canvas canvas({0, 0, 180, 140});
+      gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 180, .y1 = 140});
       const gfx::Caps caps;
-      DrawContext context{canvas, caps,    palette,  TextSystem::Default(),
-                          2,      nullptr, materials};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = TextSystem::Default(),
+                          .scale = 2,
+                          .font = nullptr,
+                          .materials = materials};
       look->DrawMenuShadow(context, menu);
       gfx::SkiaBackend backend;
       return test::RenderToImage(backend, *canvas.Finish(), 2,
-                                 gfx::Color{0, 0, 0, 0});
+                                 gfx::Color{.r = 0, .g = 0, .b = 0, .a = 0});
     };
     const auto beside = rendered(true);
     const auto under = rendered(false);
@@ -213,8 +227,8 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt) {
     int drawn_on = 0;
     for (std::int32_t y = 0; y < beside->Height(); y++) {
       for (std::int32_t x = 0; x < beside->Width(); x++) {
-        const float px = (static_cast<float>(x) + 0.5f) / 2;
-        const float py = (static_cast<float>(y) + 0.5f) / 2;
+        const float px = (static_cast<float>(x) + 0.5F) / 2;
+        const float py = (static_cast<float>(y) + 0.5F) / 2;
         const float r = 12;
         const float cx = std::clamp(px, menu.x0 + 1 + r, menu.x1 - 1 - r);
         const float cy = std::clamp(py, menu.y0 + 1 + r, menu.y1 - 1 - r);
@@ -231,11 +245,11 @@ TEST(MenuTest, OverAMaterialItsShadowStaysBesideIt) {
     EXPECT_EQ(drawn_on, 0);
     const float mid_x = (menu.x0 + menu.x1) / 2;
     const float mid_y = (menu.y0 + menu.y1) / 2;
-    for (const float out : {2.0f, 8.0f}) {
-      const gfx::Point points[] = {{mid_x, menu.y0 - out},
-                                   {mid_x, menu.y1 + out},
-                                   {menu.x0 - out, mid_y},
-                                   {menu.x1 + out, mid_y}};
+    for (const float out : {2.0F, 8.0F}) {
+      const gfx::Point points[] = {{.x = mid_x, .y = menu.y0 - out},
+                                   {.x = mid_x, .y = menu.y1 + out},
+                                   {.x = menu.x0 - out, .y = mid_y},
+                                   {.x = menu.x1 + out, .y = mid_y}};
       for (const gfx::Point& point : points) {
         const auto x = static_cast<std::int32_t>(point.x * 2);
         const auto y = static_cast<std::int32_t>(point.y * 2);
@@ -267,17 +281,23 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages) {
     const auto expected = read_reference(file);
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
     const Palette palette = maclook::mac_palette(dark);
-    gfx::Canvas canvas(
-        {0, 0, to_points(expected->Width()), to_points(expected->Height())});
+    gfx::Canvas canvas({.x0 = 0,
+                        .y0 = 0,
+                        .x1 = to_points(expected->Width()),
+                        .y1 = to_points(expected->Height())});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-    gfx::Rect row{0, 29, 135, 53};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
+    gfx::Rect row{.x0 = 0, .y0 = 29, .x1 = 135, .y1 = 53};
     look->DrawMenuItemBackground(context, row, {}, ControlState::Activated,
                                  kAllBorders);
     gfx::SkiaBackend backend;
     // the reference is transparent beside the row: both over white
-    const auto image =
-        test::RenderToImage(backend, *canvas.Finish(), 2, {1, 1, 1, 1});
+    const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
+                                           {.r = 1, .g = 1, .b = 1, .a = 1});
     ASSERT_TRUE(image.has_value()) << image.error().message;
     test::Image over_white = *expected;
     for (std::int32_t y = 0; y < over_white.Height(); y++) {
@@ -288,7 +308,10 @@ TEST(MenuTest, TheSelectedRowMatchesTheReferenceImages) {
               (color * pixel.a + 255 * (255 - pixel.a)) / 255);
         };
         over_white.Set(x, y,
-                       {over(pixel.r), over(pixel.g), over(pixel.b), 255});
+                       {.r = over(pixel.r),
+                        .g = over(pixel.g),
+                        .b = over(pixel.b),
+                        .a = 255});
       }
     }
 
@@ -331,10 +354,14 @@ TEST(MenuTest, ItsShadowMatchesTheScreenshots) {
       }
     }
     const Palette palette = maclook::mac_palette(dark);
-    gfx::Canvas canvas({0, 0, 175, 115});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 175, .y1 = 115});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-    gfx::Rect menu{5.5f, 6.5f, 146.5f, 100.5f};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
+    gfx::Rect menu{.x0 = 5.5F, .y0 = 6.5F, .x1 = 146.5F, .y1 = 100.5F};
     look->DrawMenuShadow(context, menu);
     look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
     gfx::SkiaBackend backend;
@@ -384,10 +411,14 @@ TEST(MenuTest, ItsEdgeMatchesTheScreenshots) {
       }
     }
     const Palette palette = maclook::mac_palette(dark);
-    gfx::Canvas canvas({0, 0, 175, 115});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 175, .y1 = 115});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
-    gfx::Rect menu{5.5f, 6.5f, 146.5f, 100.5f};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
+    gfx::Rect menu{.x0 = 5.5F, .y0 = 6.5F, .x1 = 146.5F, .y1 = 100.5F};
     look->DrawMenuShadow(context, menu);
     look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
     gfx::SkiaBackend backend;
@@ -426,7 +457,7 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark) {
   //   (docs/desktop-test-macos.md).
   const auto look = maclook::create_mac_look();
   const Insets margins = look->MenuItemMargins(TextSystem::Default());
-  EXPECT_EQ(margins.left, 25.5f);
+  EXPECT_EQ(margins.left, 25.5F);
   EXPECT_EQ(margins.top + margins.bottom, 11);
   EXPECT_EQ(margins.top, 5);
   const auto screenshot = read_reference("screenshots/menu.light.png");
@@ -438,13 +469,17 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark) {
       expected.Set(x, y, screenshot->At(320 + x, 498 + y));
     }
   }
-  gfx::Canvas canvas({0, 0, 20, 20});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 20, .y1 = 20});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, maclook::mac_palette(false),
-                      TextSystem::Default(), 2};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = maclook::mac_palette(false),
+                      .text = TextSystem::Default(),
+                      .scale = 2};
   // the menu's edge 4.5 left of the part, the row's middle 9.75 below its top
-  look->DrawMenuItemMark(context, {-4.5f, 9.75f - 12, 21, 9.75f + 12},
-                         gfx::Color::FromRgba8(0x23, 0x23, 0x23, 255), {});
+  look->DrawMenuItemMark(
+      context, {.x0 = -4.5F, .y0 = 9.75F - 12, .x1 = 21, .y1 = 9.75F + 12},
+      gfx::Color::FromRgba8(0x23, 0x23, 0x23, 255), {});
   gfx::SkiaBackend backend;
   const test::Rgba8 menu = expected.At(0, 0);
   const auto image =
@@ -472,24 +507,28 @@ TEST(MenuTest, MatchesItsSnapshot) {
   // Why it matters: The reference images show the selection without the
   //   menu's material, edge and shadow; the snapshot pins them together.
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({0, 0, 2 * 175, 157});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 175, .y1 = 157});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float left = static_cast<float>(scheme) * 175.0f;
-    canvas.FillRect({left, 0, left + 175, 157},
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float left = static_cast<float>(scheme) * 175.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 175, .y1 = 157},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
-    gfx::Rect menu{left + 20, 16, left + 155, 133};
+    gfx::Rect menu{.x0 = left + 20, .y0 = 16, .x1 = left + 155, .y1 = 133};
     look->DrawMenuShadow(context, menu);
     look->DrawMenuBackground(context, menu, {}, {}, kAllBorders);
-    gfx::Rect row{left + 20, 45, left + 155, 69};
+    gfx::Rect row{.x0 = left + 20, .y0 = 45, .x1 = left + 155, .y1 = 69};
     look->DrawMenuItemBackground(context, row, {}, ControlState::Activated,
                                  kAllBorders);
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

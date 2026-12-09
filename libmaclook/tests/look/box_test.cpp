@@ -53,7 +53,7 @@ test::Rgba8 rgb(const gfx::Color& color) {
   const auto byte = [](float value) {
     return static_cast<std::uint8_t>(std::lround(value * 255));
   };
-  return {byte(color.r), byte(color.g), byte(color.b), 255};
+  return {.r = byte(color.r), .g = byte(color.g), .b = byte(color.b), .a = 255};
 }
 
 TEST(BoxTest, ABoxIsASurfaceAndASeparatorALine) {
@@ -76,33 +76,37 @@ TEST(BoxTest, ABoxIsASurfaceAndASeparatorALine) {
   const Palette palette = maclook::mac_palette(false);
   const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({0, 0, 120, 60});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 120, .y1 = 60});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     draw(context);
     return gfx::DumpText(*canvas.Finish());
   };
 
-  gfx::Rect box_rect{0, 0, 100, 50};
+  gfx::Rect box_rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 50};
   const std::string box = recorded([&](DrawContext& context) {
     look->DrawGroupFrame(context, box_rect, base, kAllBorders);
   });
   const std::string tab_content = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 100, 50};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 50};
     look->DrawGroupFrame(context, rect, base,
                          kAllBorders & ~BorderFlags(Border::Top));
   });
-  gfx::Rect separator_rect{0, 10, 100, 12};
+  gfx::Rect separator_rect{.x0 = 0, .y0 = 10, .x1 = 100, .y1 = 12};
   const std::string separator = recorded([&](DrawContext& context) {
     look->DrawGroupFrame(context, separator_rect, base, Border::Top);
   });
-  gfx::Rect border_rect{0, 0, 100, 20};
+  gfx::Rect border_rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 20};
   const std::string border = recorded([&](DrawContext& context) {
     look->DrawBorder(context, border_rect, base, BBorderStyle::Plain, {},
                      BorderFlags(Border::Top) | Border::Bottom);
   });
   const std::string none = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 100, 20};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 20};
     look->DrawBorder(context, rect, base, BBorderStyle::None, {}, kAllBorders);
   });
 
@@ -143,10 +147,16 @@ TEST(BoxTest, MatchesTheReferenceImages) {
     const Palette palette = maclook::mac_palette(dark);
     const std::string scheme = dark ? ".dark" : ".light";
     const auto render = [&](const test::Image& expected, auto draw) {
-      gfx::Canvas canvas(
-          {0, 0, to_points(expected.Width()), to_points(expected.Height())});
+      gfx::Canvas canvas({.x0 = 0,
+                          .y0 = 0,
+                          .x1 = to_points(expected.Width()),
+                          .y1 = to_points(expected.Height())});
       const gfx::Caps caps;
-      DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = TextSystem::Default(),
+                          .scale = 2};
       draw(context);
       gfx::SkiaBackend backend;
       return test::RenderToImage(backend, *canvas.Finish(), 2,
@@ -157,7 +167,7 @@ TEST(BoxTest, MatchesTheReferenceImages) {
       const auto expected = read_reference("box" + scheme + ".2x.png");
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = render(*expected, [&](DrawContext& context) {
-        gfx::Rect rect{12, 24, 172, 92};
+        gfx::Rect rect{.x0 = 12, .y0 = 24, .x1 = 172, .y1 = 92};
         look->DrawGroupFrame(context, rect,
                              palette.Get(BColorWhich::PanelBackground),
                              kAllBorders);
@@ -177,7 +187,7 @@ TEST(BoxTest, MatchesTheReferenceImages) {
       const auto expected = read_reference("separator" + scheme + ".2x.png");
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = render(*expected, [&](DrawContext& context) {
-        gfx::Rect rect{12, 11.5f, 132, 12.5f};
+        gfx::Rect rect{.x0 = 12, .y0 = 11.5F, .x1 = 132, .y1 = 12.5F};
         look->DrawBorder(context, rect,
                          palette.Get(BColorWhich::PanelBackground),
                          BBorderStyle::Plain, {}, Border::Top);
@@ -198,9 +208,9 @@ TEST(BoxTest, MatchesTheReferenceImages) {
 // around a check box and a radio button, below it a separator.
 struct Panel {
   explicit Panel(BWindow& window, float left) {
-    view = window.AddChild(
-        std::make_unique<BView>(gfx::Rect{left, 0, left + 220, 150}, "panel",
-                                kFollowLeftTop, BViewFlag::WillDraw));
+    view = window.AddChild(std::make_unique<BView>(
+        gfx::Rect{.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 150}, "panel",
+        kFollowLeftTop, BViewFlag::WillDraw));
     view->SetViewUIColor(BColorWhich::PanelBackground);
     box = static_cast<BBox*>(view->AddChild(std::make_unique<BBox>("box")));
     box->SetLabel("Options");
@@ -210,12 +220,12 @@ struct Panel {
     (void)group->AddChild(
         std::make_unique<BRadioButton>("radio", "Radio", nullptr));
     (void)box->AddChild(std::move(group));
-    box->MoveTo({12, 10});
+    box->MoveTo({.x = 12, .y = 10});
     box->ResizeTo(196, 100);
     box->Layout(true);
     BView* separator = view->AddChild(
         std::make_unique<BSeparatorView>(BOrientation::Horizontal));
-    separator->MoveTo({12, 124});
+    separator->MoveTo({.x = 12, .y = 124});
     separator->ResizeTo(196, 10);
   }
 
@@ -244,12 +254,15 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface) {
   //   NewGUI gives the views in a group of the look the surface as that
   //   color (specification 18.11). Without it every control would be a
   //   white rectangle on the gray box.
-  BWindow window({0, 0, 240, 160}, "box");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 240, .y1 = 160}, "box");
   use_mac_look(window);
   const Panel panel(window, 0);
   const Palette palette = maclook::mac_palette(false);
   const gfx::Caps caps;
-  const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
+  const DrawEnvironment environment{.caps = caps,
+                                    .palette = palette,
+                                    .text = TextSystem::Default(),
+                                    .scale = 1};
   gfx::SkiaBackend backend;
   const auto image =
       test::RenderToImage(backend, *panel.view->RecordTree(environment), 1);
@@ -258,7 +271,7 @@ TEST(BoxTest, TheControlsInABoxLieOnItsSurface) {
   // the check box's top left pixel, outside its rounded mark; the panel is
   // at the window's origin
   const gfx::Point in_check = panel.check->ConvertToWindow(
-      gfx::Point{panel.check->Bounds().x0, panel.check->Bounds().y0});
+      gfx::Point{.x = panel.check->Bounds().x0, .y = panel.check->Bounds().y0});
   const float top = panel.box->Frame().y0 + panel.box->TopBorderOffset();
 
   EXPECT_EQ(image->At(static_cast<std::int32_t>(in_check.x),
@@ -289,14 +302,18 @@ TEST(BoxTest, TheSplitterIsAThinLine) {
     const Palette palette = maclook::mac_palette(dark);
     const gfx::Color base = dark ? gfx::Color::FromRgba8(0x25, 0x25, 0x25, 255)
                                  : gfx::Color::FromRgba8(0xF7, 0xF7, 0xF7, 255);
-    gfx::Canvas canvas({0, 0, 40, 40});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 40});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    canvas.FillRect({0, 0, 40, 40},
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 40},
                     {.color = gfx::Color::FromRgba8(255, 0, 0, 255)});
-    gfx::Rect across{10, 0, 16, 40};
+    gfx::Rect across{.x0 = 10, .y0 = 0, .x1 = 16, .y1 = 40};
     look->DrawSplitter(context, across, base, BOrientation::Horizontal, {}, {});
-    gfx::Rect down{20, 10, 40, 16};
+    gfx::Rect down{.x0 = 20, .y0 = 10, .x1 = 40, .y1 = 16};
     look->DrawSplitter(context, down, base, BOrientation::Vertical, {}, {});
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *canvas.Finish(), 1);
@@ -322,23 +339,27 @@ TEST(BoxTest, MatchesItsSnapshot) {
   //   alone; the snapshot pins the box as BBox lays it out in the macOS
   //   look (title above, the controls on the surface) and the separator as
   //   BSeparatorView draws it.
-  BWindow window({0, 0, 440, 160}, "boxes");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 160}, "boxes");
   use_mac_look(window);
   const Panel light(window, 0);
   const Panel dark(window, 220);
   const gfx::Caps caps;
   const Palette light_colors = maclook::mac_palette(false);
   const Palette dark_colors = maclook::mac_palette(true);
-  gfx::Canvas canvas({0, 0, 440, 150});
-  canvas.DrawList(
-      light.view->RecordTree({caps, light_colors, TextSystem::Default(), 1}),
-      {0, 0});
-  canvas.DrawList(
-      dark.view->RecordTree({caps, dark_colors, TextSystem::Default(), 1}),
-      {220, 0});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 150});
+  canvas.DrawList(light.view->RecordTree({.caps = caps,
+                                          .palette = light_colors,
+                                          .text = TextSystem::Default(),
+                                          .scale = 1}),
+                  {.x = 0, .y = 0});
+  canvas.DrawList(dark.view->RecordTree({.caps = caps,
+                                         .palette = dark_colors,
+                                         .text = TextSystem::Default(),
+                                         .scale = 1}),
+                  {.x = 220, .y = 0});
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

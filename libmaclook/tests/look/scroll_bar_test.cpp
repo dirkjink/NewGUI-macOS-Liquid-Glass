@@ -48,10 +48,14 @@ int count(const std::string& text, const std::string& what) {
 // What \a draw records on a canvas of 200 x 200 with the light macOS palette.
 template <typename Draw>
 std::string recorded(Draw draw) {
-  gfx::Canvas canvas({0, 0, 200, 200});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 200});
   const gfx::Caps caps;
   const Palette palette = maclook::mac_palette(false);
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   draw(context);
   return gfx::DumpText(*canvas.Finish());
 }
@@ -74,26 +78,26 @@ TEST(ScrollBarTest, TheBarHasASlotAndAThumbButNoArrows) {
   const gfx::Color base =
       maclook::mac_palette(false).Get(BColorWhich::PanelBackground);
   const std::string slot = recorded([&](DrawContext& context) {
-    gfx::Rect before{1, 1, 1, 16};
-    gfx::Rect after{42, 1, 134, 16};
+    gfx::Rect before{.x0 = 1, .y0 = 1, .x1 = 1, .y1 = 16};
+    gfx::Rect after{.x0 = 42, .y0 = 1, .x1 = 134, .y1 = 16};
     look->DrawScrollBarBackground(context, before, after, base, {},
                                   BOrientation::Horizontal);
   });
   const std::string thumb = recorded([&](DrawContext& context) {
-    gfx::Rect rect{1, 1, 42, 16};
+    gfx::Rect rect{.x0 = 1, .y0 = 1, .x1 = 42, .y1 = 16};
     look->DrawScrollBarThumb(context, rect, base, {}, BOrientation::Horizontal,
                              KnobStyle::None);
   });
   const std::string disabled = recorded([&](DrawContext& context) {
-    gfx::Rect rect{1, 1, 42, 16};
+    gfx::Rect rect{.x0 = 1, .y0 = 1, .x1 = 42, .y1 = 16};
     look->DrawScrollBarThumb(context, rect, base, ControlState::Disabled,
                              BOrientation::Horizontal, KnobStyle::None);
   });
   const std::string border = recorded([&](DrawContext& context) {
-    look->DrawScrollBarBorder(context, {0, 0, 135, 17}, base, {},
-                              BOrientation::Horizontal);
+    look->DrawScrollBarBorder(context, {.x0 = 0, .y0 = 0, .x1 = 135, .y1 = 17},
+                              base, {}, BOrientation::Horizontal);
   });
-  gfx::Rect view_rect{0, 0, 100, 100};
+  gfx::Rect view_rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 100};
   const std::string view = recorded([&](DrawContext& context) {
     look->DrawScrollViewFrame(context, view_rect, {}, {}, base,
                               BBorderStyle::Fancy, {}, kAllBorders);
@@ -137,23 +141,29 @@ TEST(ScrollBarTest, MatchesTheReferenceImages) {
       const auto expected = read_reference(file);
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const Palette palette = maclook::mac_palette(dark);
-      const float length = static_cast<float>(horizontal ? expected->Width()
-                                                         : expected->Height());
+      const auto length = static_cast<float>(horizontal ? expected->Width()
+                                                        : expected->Height());
       const BOrientation orientation =
           horizontal ? BOrientation::Horizontal : BOrientation::Vertical;
       const auto along = [horizontal](float from, float to) {
-        return horizontal ? gfx::Rect{from, 1, to, 16}
-                          : gfx::Rect{1, from, 16, to};
+        return horizontal ? gfx::Rect{.x0 = from, .y0 = 1, .x1 = to, .y1 = 16}
+                          : gfx::Rect{.x0 = 1, .y0 = from, .x1 = 16, .y1 = to};
       };
-      gfx::Canvas canvas({0, 0, static_cast<float>(expected->Width()),
-                          static_cast<float>(expected->Height())});
+      gfx::Canvas canvas({.x0 = 0,
+                          .y0 = 0,
+                          .x1 = static_cast<float>(expected->Width()),
+                          .y1 = static_cast<float>(expected->Height())});
       const gfx::Caps caps;
-      DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+      DrawContext context{.canvas = canvas,
+                          .caps = caps,
+                          .palette = palette,
+                          .text = TextSystem::Default(),
+                          .scale = 1};
       const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
       gfx::Rect before = along(1, 1);
       // the thumb where macOS has it: from 4 to 39 and from 32 to 69
-      const float thumb_start = horizontal ? 1.0f : 29.0f;
-      const float thumb_end = horizontal ? 42.0f : 72.0f;
+      const float thumb_start = horizontal ? 1.0F : 29.0F;
+      const float thumb_end = horizontal ? 42.0F : 72.0F;
       gfx::Rect after = along(thumb_end, length - 1);
       look->DrawScrollBarBackground(context, before, after, base, {},
                                     orientation);
@@ -211,34 +221,42 @@ TEST(ScrollBarTest, MatchesItsSnapshot) {
   //   arrows, the thumb in its place along the whole bar, an empty slot
   //   when there is nothing to scroll.
   const ScopedStyle legacy(BScrollBarStyle::Legacy);
-  BWindow window({0, 0, 400, 130}, "bars");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 130}, "bars");
   use_mac_look(window);
   const gfx::Caps caps;
-  gfx::Canvas canvas({0, 0, 400, 130});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 130});
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    const float left = static_cast<float>(scheme) * 200.0f;
-    canvas.FillRect({left, 0, left + 200, 130},
+    const float left = static_cast<float>(scheme) * 200.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 130},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const auto add = [&](gfx::Rect frame, BOrientation orientation,
                          bool scrolls) {
       auto* bar =
           static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
-              gfx::Rect{left + frame.x0, frame.y0, left + frame.x1, frame.y1},
-              "bar", nullptr, 0.0f, scrolls ? 100.0f : 0.0f, orientation)));
-      bar->SetProportion(scrolls ? 0.3f : 1.0f);
-      bar->SetValue(scrolls ? 40.0f : 0.0f);
-      canvas.DrawList(
-          bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
-          {bar->Frame().x0, bar->Frame().y0});
+              gfx::Rect{.x0 = left + frame.x0,
+                        .y0 = frame.y0,
+                        .x1 = left + frame.x1,
+                        .y1 = frame.y1},
+              "bar", nullptr, 0.0F, scrolls ? 100.0F : 0.0F, orientation)));
+      bar->SetProportion(scrolls ? 0.3F : 1.0F);
+      bar->SetValue(scrolls ? 40.0F : 0.0F);
+      canvas.DrawList(bar->RecordTree({.caps = caps,
+                                       .palette = palette,
+                                       .text = TextSystem::Default(),
+                                       .scale = 1}),
+                      {.x = bar->Frame().x0, .y = bar->Frame().y0});
     };
-    add({10, 10, 160, 27}, BOrientation::Horizontal, true);
-    add({10, 40, 160, 57}, BOrientation::Horizontal, false);
-    add({170, 10, 187, 110}, BOrientation::Vertical, true);
+    add({.x0 = 10, .y0 = 10, .x1 = 160, .y1 = 27}, BOrientation::Horizontal,
+        true);
+    add({.x0 = 10, .y0 = 40, .x1 = 160, .y1 = 57}, BOrientation::Horizontal,
+        false);
+    add({.x0 = 170, .y0 = 10, .x1 = 187, .y1 = 110}, BOrientation::Vertical,
+        true);
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
@@ -297,22 +315,34 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows) {
   // the scroll views' right edges at x = 855 (idle light), 833 (idle
   // dark), 1095 (under the mouse), the window's edge 800 pixels to the left
   const OverlayShot shots[] = {
-      {"overlay-scroller-idle.light.png",
-       821,
-       506,
-       34,
-       84,
-       false,
-       {0, 5, 17, 37}},
-      {"overlay-scroller-idle.dark.png",
-       799,
-       516,
-       34,
-       84,
-       false,
-       {0, 5, 17, 37}},
-      {"menu.light.png", 1061, 740, 34, 60, true, {0, 11.5f, 17, 60}},
-      {"menu-dark.png", 1061, 740, 34, 60, true, {0, 11.5f, 17, 60}},
+      {.file = "overlay-scroller-idle.light.png",
+       .x = 821,
+       .y = 506,
+       .width = 34,
+       .height = 84,
+       .hover = false,
+       .thumb = {.x0 = 0, .y0 = 5, .x1 = 17, .y1 = 37}},
+      {.file = "overlay-scroller-idle.dark.png",
+       .x = 799,
+       .y = 516,
+       .width = 34,
+       .height = 84,
+       .hover = false,
+       .thumb = {.x0 = 0, .y0 = 5, .x1 = 17, .y1 = 37}},
+      {.file = "menu.light.png",
+       .x = 1061,
+       .y = 740,
+       .width = 34,
+       .height = 60,
+       .hover = true,
+       .thumb = {.x0 = 0, .y0 = 11.5F, .x1 = 17, .y1 = 60}},
+      {.file = "menu-dark.png",
+       .x = 1061,
+       .y = 740,
+       .width = 34,
+       .height = 60,
+       .hover = true,
+       .thumb = {.x0 = 0, .y0 = 11.5F, .x1 = 17, .y1 = 60}},
   };
   for (const OverlayShot& shot : shots) {
     SCOPED_TRACE(shot.file);
@@ -326,11 +356,16 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows) {
     const Palette palette = maclook::mac_palette(dark);
     const float width = to_points(shot.width);
     const float height = to_points(shot.height);
-    gfx::Canvas canvas({0, 0, width, height});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = height});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
     look->DrawOverlayScrollBar(
-        context, {0, -40, width, height + 40}, shot.thumb, {},
+        context, {.x0 = 0, .y0 = -40, .x1 = width, .y1 = height + 40},
+        shot.thumb, {},
         shot.hover ? ControlStateFlags(ControlState::Hover)
                    : ControlStateFlags{},
         BOrientation::Vertical, 1);
@@ -344,15 +379,20 @@ TEST(ScrollBarTest, OverOtherContentOnlyTheThumbShows) {
         << agreement.matching << " of " << agreement.compared;
   }
   const auto recorded = [&](float opacity) {
-    gfx::Canvas canvas({0, 0, 17, 152});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 17, .y1 = 152});
     const gfx::Caps caps;
     const Palette palette = maclook::mac_palette(false);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    look->DrawOverlayScrollBar(context, {0, 0, 17, 152}, {1, 32, 16, 80}, {},
-                               {}, BOrientation::Vertical, opacity);
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    look->DrawOverlayScrollBar(context, {.x0 = 0, .y0 = 0, .x1 = 17, .y1 = 152},
+                               {.x0 = 1, .y0 = 32, .x1 = 16, .y1 = 80}, {}, {},
+                               BOrientation::Vertical, opacity);
     return gfx::DumpText(*canvas.Finish());
   };
-  EXPECT_NE(recorded(0.5f).find(" 0.5)"), std::string::npos) << recorded(0.5f);
+  EXPECT_NE(recorded(0.5F).find(" 0.5)"), std::string::npos) << recorded(0.5F);
   EXPECT_EQ(recorded(0).find("Fill"), std::string::npos);
 }
 
@@ -366,37 +406,42 @@ TEST(ScrollBarTest, OverlayMatchesItsSnapshot) {
   // Why it matters: The snapshot pins the overlay scroll bars as
   //   BScrollBar shows them in the macOS look.
   const ScopedStyle from_look(BScrollBarStyle::FromLook);
-  BWindow window({0, 0, 400, 130}, "overlay");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 130}, "overlay");
   use_mac_look(window);
   const gfx::Caps caps;
-  gfx::Canvas canvas({0, 0, 400, 130});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 130});
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    const float left = static_cast<float>(scheme) * 200.0f;
-    canvas.FillRect({left, 0, left + 200, 130},
+    const float left = static_cast<float>(scheme) * 200.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 130},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     const auto add = [&](gfx::Rect frame, int how) {
       auto* bar =
           static_cast<BScrollBar*>(window.AddChild(std::make_unique<BScrollBar>(
-              gfx::Rect{left + frame.x0, frame.y0, left + frame.x1, frame.y1},
-              "bar", nullptr, 0.0f, 100.0f, BOrientation::Horizontal)));
-      bar->SetProportion(0.3f);
+              gfx::Rect{.x0 = left + frame.x0,
+                        .y0 = frame.y0,
+                        .x1 = left + frame.x1,
+                        .y1 = frame.y1},
+              "bar", nullptr, 0.0F, 100.0F, BOrientation::Horizontal)));
+      bar->SetProportion(0.3F);
       if (how == 0) {
-        bar->SetValue(40.0f);
+        bar->SetValue(40.0F);
       } else if (how == 1) {
-        bar->MouseMoved({50, 8}, BMouseTransit::Entered, nullptr);
+        bar->MouseMoved({.x = 50, .y = 8}, BMouseTransit::Entered, nullptr);
       }
-      canvas.DrawList(
-          bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
-          {bar->Frame().x0, bar->Frame().y0});
+      canvas.DrawList(bar->RecordTree({.caps = caps,
+                                       .palette = palette,
+                                       .text = TextSystem::Default(),
+                                       .scale = 1}),
+                      {.x = bar->Frame().x0, .y = bar->Frame().y0});
     };
-    add({10, 10, 190, 27}, 0);
-    add({10, 40, 190, 57}, 1);
-    add({10, 70, 190, 87}, 2);
+    add({.x0 = 10, .y0 = 10, .x1 = 190, .y1 = 27}, 0);
+    add({.x0 = 10, .y0 = 40, .x1 = 190, .y1 = 57}, 1);
+    add({.x0 = 10, .y0 = 70, .x1 = 190, .y1 = 87}, 2);
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

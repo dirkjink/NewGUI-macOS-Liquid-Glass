@@ -40,12 +40,17 @@ std::expected<test::Image, Error> rendered_well(ColorWellStyle style, bool dark,
                                                 ControlStateFlags flags = {}) {
   const auto look = maclook::create_mac_look();
   const Palette palette = maclook::mac_palette(dark);
-  gfx::Canvas canvas({0, 0, width, 48});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = 48});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 2};
   const gfx::Size size = look->ColorWellSize(TextSystem::Default(), style);
-  look->DrawColorWell(context, {12, 12, 12 + size.w, 12 + size.h}, background,
-                      {1, 0, 0, 1}, style, flags);
+  look->DrawColorWell(
+      context, {.x0 = 12, .y0 = 12, .x1 = 12 + size.w, .y1 = 12 + size.h},
+      background, {.r = 1, .g = 0, .b = 0, .a = 1}, style, flags);
   gfx::SkiaBackend backend;
   return test::RenderToImage(backend, *canvas.Finish(), 2, background);
 }
@@ -54,12 +59,17 @@ std::expected<test::Image, Error> rendered_well(ColorWellStyle style, bool dark,
 std::string recorded_well(ColorWellStyle style, ControlStateFlags flags) {
   const auto look = maclook::create_mac_look();
   const Palette palette = maclook::mac_palette(false);
-  gfx::Canvas canvas({0, 0, 100, 40});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   const gfx::Size size = look->ColorWellSize(TextSystem::Default(), style);
-  look->DrawColorWell(context, {0, 0, size.w, size.h}, {1, 1, 1, 1},
-                      {1, 0, 0, 1}, style, flags);
+  look->DrawColorWell(context, {.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h},
+                      {.r = 1, .g = 1, .b = 1, .a = 1},
+                      {.r = 1, .g = 0, .b = 0, .a = 1}, style, flags);
   return gfx::DumpText(*canvas.Finish());
 }
 
@@ -68,8 +78,8 @@ std::string dumped_color(std::uint32_t rgb) {
   const gfx::Color color = gfx::Color::FromRgba8(
       static_cast<std::uint8_t>(rgb >> 16), static_cast<std::uint8_t>(rgb >> 8),
       static_cast<std::uint8_t>(rgb), 255);
-  gfx::Canvas canvas({0, 0, 1, 1});
-  canvas.FillRect({0, 0, 1, 1}, {.color = color});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 1});
+  canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 1}, {.color = color});
   const std::string dump = gfx::DumpText(*canvas.Finish());
   const std::size_t at = dump.find("color=");
   return dump.substr(at, dump.find(')', at) + 1 - at);
@@ -106,10 +116,15 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages) {
   EXPECT_EQ(
       look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Expanded),
       (gfx::Size{72, 24}));
-  for (const Case& example :
-       {Case{ColorWellStyle::Default, "colorwell-default", 72},
-        Case{ColorWellStyle::Minimal, "colorwell-minimal", 72},
-        Case{ColorWellStyle::Expanded, "colorwell-expanded", 96}}) {
+  for (const Case& example : {Case{.style = ColorWellStyle::Default,
+                                   .file = "colorwell-default",
+                                   .width = 72},
+                              Case{.style = ColorWellStyle::Minimal,
+                                   .file = "colorwell-minimal",
+                                   .width = 72},
+                              Case{.style = ColorWellStyle::Expanded,
+                                   .file = "colorwell-expanded",
+                                   .width = 96}}) {
     for (const bool dark : {false, true}) {
       const std::string file =
           std::string(example.file) + (dark ? ".dark" : ".light") + ".2x.png";
@@ -164,19 +179,30 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages) {
     float width;
     ControlStateFlags flags;
   };
-  for (const Case& example :
-       {Case{ColorWellStyle::Default, "colorwell-default-disabled", 72,
-             ControlState::Disabled},
-        Case{ColorWellStyle::Minimal, "colorwell-minimal-disabled", 72,
-             ControlState::Disabled},
-        Case{ColorWellStyle::Expanded, "colorwell-expanded-disabled", 96,
-             ControlState::Disabled},
-        Case{ColorWellStyle::Default, "colorwell-default-active", 72,
-             ControlState::Activated},
-        Case{ColorWellStyle::Minimal, "colorwell-minimal-active", 72,
-             ControlState::Activated},
-        Case{ColorWellStyle::Expanded, "colorwell-expanded-active", 96,
-             ControlState::Activated}}) {
+  for (const Case& example : {Case{.style = ColorWellStyle::Default,
+                                   .file = "colorwell-default-disabled",
+                                   .width = 72,
+                                   .flags = ControlState::Disabled},
+                              Case{.style = ColorWellStyle::Minimal,
+                                   .file = "colorwell-minimal-disabled",
+                                   .width = 72,
+                                   .flags = ControlState::Disabled},
+                              Case{.style = ColorWellStyle::Expanded,
+                                   .file = "colorwell-expanded-disabled",
+                                   .width = 96,
+                                   .flags = ControlState::Disabled},
+                              Case{.style = ColorWellStyle::Default,
+                                   .file = "colorwell-default-active",
+                                   .width = 72,
+                                   .flags = ControlState::Activated},
+                              Case{.style = ColorWellStyle::Minimal,
+                                   .file = "colorwell-minimal-active",
+                                   .width = 72,
+                                   .flags = ControlState::Activated},
+                              Case{.style = ColorWellStyle::Expanded,
+                                   .file = "colorwell-expanded-active",
+                                   .width = 96,
+                                   .flags = ControlState::Activated}}) {
     for (const bool dark : {false, true}) {
       const std::string file =
           std::string(example.file) + (dark ? ".dark" : ".light") + ".2x.png";
@@ -263,10 +289,10 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
   static const bool registered =
       maclook::register_mac_look(LookRegistry::Default());
   (void)registered;
-  BWindow window({0, 0, 400, 80}, "wells");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 80}, "wells");
   ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
   const gfx::Caps caps;
-  gfx::Canvas canvas({0, 0, 400, 80});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 80});
   const ColorWellStyle styles[] = {ColorWellStyle::Default,
                                    ColorWellStyle::Minimal,
                                    ColorWellStyle::Expanded};
@@ -275,34 +301,37 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
                                gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)};
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    const float left = static_cast<float>(scheme) * 200.0f;
-    canvas.FillRect({left, 0, left + 200, 80},
+    const float left = static_cast<float>(scheme) * 200.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 80},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
-    const DrawEnvironment environment{caps, palette, TextSystem::Default(), 1};
+    const DrawEnvironment environment{.caps = caps,
+                                      .palette = palette,
+                                      .text = TextSystem::Default(),
+                                      .scale = 1};
     for (int index = 0; index < 4; index++) {
       auto made =
           std::make_unique<BColorWell>("well", nullptr, styles[index % 3]);
       made->SetColor(colors[index % 3]);
       auto* well = static_cast<BColorWell*>(window.AddChild(std::move(made)));
       const gfx::Size size = well->PreferredSize();
-      EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0f : 48.0f, 24}));
-      const float x = left + 10 + static_cast<float>(index % 2) * 90;
+      EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0F : 48.0F, 24}));
+      const float x = left + 10 + (static_cast<float>(index % 2) * 90);
       // NOLINTNEXTLINE(bugprone-integer-division): the whole row
-      const float y = 10 + static_cast<float>(index / 2) * 34;
-      well->MoveTo({x, y});
+      const float y = 10 + (static_cast<float>(index / 2) * 34);
+      well->MoveTo({.x = x, .y = y});
       well->ResizeTo(size.w, size.h);
       if (index == 3) {
         well->SetStyle(ColorWellStyle::Default);
         well->OpenPicker();
       }
-      canvas.DrawList(well->RecordTree(environment), {x, y});
+      canvas.DrawList(well->RecordTree(environment), {.x = x, .y = y});
       well->ClosePicker();
       (void)window.RemoveChild(well);
     }
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

@@ -40,10 +40,14 @@ using namespace maclook_test;
 // What \a draw records on a canvas of 200 x 60 with the light macOS palette.
 template <typename Draw>
 std::string recorded(Draw draw) {
-  gfx::Canvas canvas({0, 0, 200, 60});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 60});
   const gfx::Caps caps;
   const Palette palette = maclook::mac_palette(false);
-  DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = palette,
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   draw(context);
   return gfx::DumpText(*canvas.Finish());
 }
@@ -70,8 +74,8 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
       maclook::mac_palette(false).Get(BColorWhich::PanelBackground);
   const auto tab = [&](std::int32_t index) {
     return recorded([&](DrawContext& context) {
-      const float left = static_cast<float>(index) * 50.0f;
-      gfx::Rect rect{left, 0, left + 51, 24};
+      const float left = static_cast<float>(index) * 50.0F;
+      gfx::Rect rect{.x0 = left, .y0 = 0, .x1 = left + 51, .y1 = 24};
       if (index == 1) {
         look->DrawActiveTab(context, rect, base, {}, kAllBorders, Border::Top,
                             index, 1, 0, 2);
@@ -82,19 +86,20 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
     });
   };
   const std::string strip = recorded([&](DrawContext& context) {
-    gfx::Rect rect{0, 0, 200, 24};
+    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 24};
     look->DrawTabFrame(context, rect, base, {}, kAllBorders,
                        BBorderStyle::Fancy, Border::Top);
   });
-  const gfx::Color black{0, 0, 0, 1};
-  const gfx::Color white{1, 1, 1, 1};
-  const BAlignment center{BHorizontalAlignment::Center,
-                          BVerticalAlignment::Middle};
+  const gfx::Color black{.r = 0, .g = 0, .b = 0, .a = 1};
+  const gfx::Color white{.r = 1, .g = 1, .b = 1, .a = 1};
+  const BAlignment center{.horizontal = BHorizontalAlignment::Center,
+                          .vertical = BVerticalAlignment::Middle};
   const auto label = [&](const ControlLook& drawing, ControlStateFlags flags,
                          const gfx::Color& color) {
     return recorded([&](DrawContext& context) {
-      drawing.DrawLabel(context, "Two", {50, 0, 101, 24}, base, flags, center,
-                        &color);
+      drawing.DrawLabel(context, "Two",
+                        {.x0 = 50, .y0 = 0, .x1 = 101, .y1 = 24}, base, flags,
+                        center, &color);
     });
   };
 
@@ -130,14 +135,17 @@ test::Image opaque(const test::Image& expected, const gfx::Color& background,
     const gfx::Color& under = y < surface_top ? background : surface;
     for (std::int32_t x = 0; x < image.Width(); x++) {
       const test::Rgba8 pixel = image.At(x, y);
-      const float alpha = static_cast<float>(pixel.a) / 255.0f;
+      const float alpha = static_cast<float>(pixel.a) / 255.0F;
       const auto over = [alpha](std::uint8_t color, float beneath) {
-        return static_cast<std::uint8_t>(std::lround(
-            alpha * static_cast<float>(color) + (1 - alpha) * beneath * 255));
+        return static_cast<std::uint8_t>(
+            std::lround((alpha * static_cast<float>(color)) +
+                        ((1 - alpha) * beneath * 255)));
       };
       image.Set(x, y,
-                {over(pixel.r, under.r), over(pixel.g, under.g),
-                 over(pixel.b, under.b), 255});
+                {.r = over(pixel.r, under.r),
+                 .g = over(pixel.g, under.g),
+                 .b = over(pixel.b, under.b),
+                 .a = 255});
     }
   }
   return image;
@@ -175,17 +183,23 @@ TEST(TabTest, MatchesTheReferenceImages) {
     const gfx::Color surface = *group;
     const test::Image expected =
         opaque(*read, background_of(*read), surface, 56);
-    gfx::Canvas canvas(
-        {0, 0, to_points(expected.Width()), to_points(expected.Height())});
+    gfx::Canvas canvas({.x0 = 0,
+                        .y0 = 0,
+                        .x1 = to_points(expected.Width()),
+                        .y1 = to_points(expected.Height())});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
     const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
-    gfx::Rect content{19, 28, 225, 102};
+    gfx::Rect content{.x0 = 19, .y0 = 28, .x1 = 225, .y1 = 102};
     look->DrawTabContentFrame(context, content, base, kAllBorders);
     // BTabView's tabs share a pixel (1 point here) with the next
-    gfx::Rect one{42, 17, 93, 41};
-    gfx::Rect two{92, 17, 142.5f, 41};
-    gfx::Rect three{141.5f, 17, 202, 41};
+    gfx::Rect one{.x0 = 42, .y0 = 17, .x1 = 93, .y1 = 41};
+    gfx::Rect two{.x0 = 92, .y0 = 17, .x1 = 142.5F, .y1 = 41};
+    gfx::Rect three{.x0 = 141.5F, .y0 = 17, .x1 = 202, .y1 = 41};
     look->DrawInactiveTab(context, one, base, {}, kAllBorders, Border::Top, 0,
                           1, 0, 2);
     look->DrawActiveTab(context, two, base, {}, kAllBorders, Border::Top, 1, 1,
@@ -222,9 +236,10 @@ TEST(TabTest, MatchesTheReferenceImages) {
 // wide as the widest (as a tab view for a layout has them), the second
 // selected, at \a left in \a window.
 BTabView* add_tabs(BWindow& window, float left) {
-  auto* tabs = static_cast<BTabView*>(window.AddChild(
-      std::make_unique<BTabView>(gfx::Rect{left, 0, left + 220, 110}, "tabs",
-                                 BButtonWidth::FromWidest)));
+  auto* tabs =
+      static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
+          gfx::Rect{.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 110}, "tabs",
+          BButtonWidth::FromWidest)));
   for (const char* label : {"One", "Two", "Three"}) {
     auto tab = std::make_unique<BTab>();
     tab->SetLabel(label);
@@ -253,27 +268,31 @@ TEST(TabTest, MatchesItsSnapshot) {
   //   pins the tab view as BTabView lays it out in the macOS look: the
   //   segments centered on the top edge of the content's surface, which
   //   runs through their middle.
-  BWindow window({0, 0, 440, 110}, "tabs");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 110}, "tabs");
   use_mac_look(window);
   BTabView* light = add_tabs(window, 0);
   BTabView* dark = add_tabs(window, 220);
   const gfx::Caps caps;
   const Palette light_colors = maclook::mac_palette(false);
   const Palette dark_colors = maclook::mac_palette(true);
-  gfx::Canvas canvas({0, 0, 440, 110});
-  canvas.FillRect({0, 0, 220, 110},
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 110});
+  canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 220, .y1 = 110},
                   {.color = light_colors.Get(BColorWhich::PanelBackground)});
-  canvas.FillRect({220, 0, 440, 110},
+  canvas.FillRect({.x0 = 220, .y0 = 0, .x1 = 440, .y1 = 110},
                   {.color = dark_colors.Get(BColorWhich::PanelBackground)});
-  canvas.DrawList(
-      light->RecordTree({caps, light_colors, TextSystem::Default(), 1}),
-      {0, 0});
-  canvas.DrawList(
-      dark->RecordTree({caps, dark_colors, TextSystem::Default(), 1}),
-      {220, 0});
+  canvas.DrawList(light->RecordTree({.caps = caps,
+                                     .palette = light_colors,
+                                     .text = TextSystem::Default(),
+                                     .scale = 1}),
+                  {.x = 0, .y = 0});
+  canvas.DrawList(dark->RecordTree({.caps = caps,
+                                    .palette = dark_colors,
+                                    .text = TextSystem::Default(),
+                                    .scale = 1}),
+                  {.x = 220, .y = 0});
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

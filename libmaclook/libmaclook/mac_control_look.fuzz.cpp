@@ -34,7 +34,7 @@ class FuzzInput {
  public:
   explicit FuzzInput(std::span<const std::uint8_t> data) : data_(data) {}
 
-  bool at_end() const { return data_.empty(); }
+  [[nodiscard]] bool at_end() const { return data_.empty(); }
 
   std::uint8_t byte() {
     if (data_.empty()) {
@@ -54,20 +54,25 @@ class FuzzInput {
   }
 
   // 0 to 1, in steps of 1/255.
-  float unit() { return static_cast<float>(byte()) / 255.0f; }
+  float unit() { return static_cast<float>(byte()) / 255.0F; }
 
   // A coordinate in quarter points, -4096 to +4096: views have any size,
   // also an empty or inverted one.
   float coordinate() {
     const auto raw = static_cast<std::int16_t>((byte() << 8) | byte());
-    return static_cast<float>(raw) / 8.0f;
+    return static_cast<float>(raw) / 8.0F;
   }
 
   gfx::Rect rect() {
-    return {coordinate(), coordinate(), coordinate(), coordinate()};
+    return {.x0 = coordinate(),
+            .y0 = coordinate(),
+            .x1 = coordinate(),
+            .y1 = coordinate()};
   }
 
-  gfx::Color color() { return {unit(), unit(), unit(), unit()}; }
+  gfx::Color color() {
+    return {.r = unit(), .g = unit(), .b = unit(), .a = unit()};
+  }
 
   BOrientation orientation() {
     return byte() % 2 == 0 ? BOrientation::Horizontal : BOrientation::Vertical;
@@ -129,12 +134,20 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
   static const auto look = maclook::create_mac_look();
 
   FuzzInput input(data);
-  gfx::Canvas canvas({0, 0, 256, 256});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 256, .y1 = 256});
   const gfx::Caps caps;
   static const Palette light = maclook::mac_palette(false);
   static const Palette dark = maclook::mac_palette(true);
-  DrawContext light_context{canvas, caps, light, TextSystem::Default(), 1};
-  DrawContext dark_context{canvas, caps, dark, TextSystem::Default(), 1};
+  DrawContext light_context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = light,
+                            .text = TextSystem::Default(),
+                            .scale = 1};
+  DrawContext dark_context{.canvas = canvas,
+                           .caps = caps,
+                           .palette = dark,
+                           .text = TextSystem::Default(),
+                           .scale = 1};
 
   while (!input.at_end()) {
     const std::uint8_t method = input.byte();
@@ -181,7 +194,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         break;
       case 9:
         look->DrawActiveTab(context, rect, base, flags, borders,
-                            static_cast<Border>(1u << (input.byte() % 4)));
+                            static_cast<Border>(1U << (input.byte() % 4)));
         break;
       case 10:
         look->DrawTextControlBorder(context, rect, base, flags, borders);
@@ -205,7 +218,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         // opacities from -0.5 to 1.5: NewGUI gives 0 to 1
         look->DrawOverlayScrollBar(
             context, rect, input.rect(), base, flags, orientation,
-            static_cast<float>(input.byte()) / 127.5f - 0.5f);
+            (static_cast<float>(input.byte()) / 127.5F) - 0.5F);
         break;
       case 16:
         look->DrawMenuBackground(context, rect, base, flags, borders);
@@ -348,13 +361,13 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         const std::optional<gfx::Color> tint =
             look->MaterialTint(Material::Menu, context.palette);
         check(!tint.has_value() || tint->IsValid());
-        DrawContext glass{context.canvas,
-                          context.caps,
-                          context.palette,
-                          context.text,
-                          context.scale,
-                          nullptr,
-                          true};
+        DrawContext glass{.canvas = context.canvas,
+                          .caps = context.caps,
+                          .palette = context.palette,
+                          .text = context.text,
+                          .scale = context.scale,
+                          .font = nullptr,
+                          .materials = true};
         look->DrawMenuShadow(glass, rect);
         look->DrawMenuBackground(glass, rect, base, flags, borders);
         check(is_finite(rect));
@@ -364,9 +377,12 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         // any count the application may set (BSlider::SetHashMarkCount()):
         // at most as many dots as fit a dot's width apart along the bar,
         // on each side (docs/assessment, finding 1)
-        gfx::Canvas marks({-1024, -1024, 1024, 1024});
-        DrawContext mark_context{marks, context.caps, context.palette,
-                                 context.text, 1};
+        gfx::Canvas marks({.x0 = -1024, .y0 = -1024, .x1 = 1024, .y1 = 1024});
+        DrawContext mark_context{.canvas = marks,
+                                 .caps = context.caps,
+                                 .palette = context.palette,
+                                 .text = context.text,
+                                 .scale = 1};
         const auto count = static_cast<std::int32_t>(input.bits());
         look->DrawSliderHashMarks(
             mark_context, rect, base, count,
@@ -378,7 +394,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         const gfx::DisplayListRef list = marks.Finish();
         check(list != nullptr);
         check(static_cast<float>(list->OpCount()) <=
-              2 * (std::max(length, 0.0f) / 2 + 2));
+              2 * (std::max(length, 0.0F) / 2 + 2));
         break;
       }
       case 40:
@@ -397,7 +413,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
         check(is_finite(rect));
         break;
       case 43: {
-        const auto side = static_cast<Border>(1u << (input.byte() % 4));
+        const auto side = static_cast<Border>(1U << (input.byte() % 4));
         const auto index = static_cast<std::int32_t>(input.byte() % 4);
         look->DrawInactiveTab(context, rect, base, flags, borders, side, index,
                               -1, 0,
@@ -407,12 +423,12 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
       case 44:
         look->DrawTabFrame(context, rect, base, flags, borders,
                            static_cast<BBorderStyle>(input.byte() % 3),
-                           static_cast<Border>(1u << (input.byte() % 4)));
+                           static_cast<Border>(1U << (input.byte() % 4)));
         break;
       case 45:
         look->DrawArrowShape(context, rect, base,
                              static_cast<ArrowDirection>(input.byte() % 8),
-                             flags, static_cast<float>(input.byte()) / 127.5f);
+                             flags, static_cast<float>(input.byte()) / 127.5F);
         break;
       case 46: {
         const Insets room = look->MarkFocusInsets(context.text);

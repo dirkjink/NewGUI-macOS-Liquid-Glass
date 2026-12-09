@@ -29,7 +29,7 @@ class FuzzInput {
  public:
   explicit FuzzInput(std::span<const std::uint8_t> data) : data_(data) {}
 
-  bool at_end() const { return data_.empty(); }
+  [[nodiscard]] bool at_end() const { return data_.empty(); }
 
   std::uint8_t byte() {
     if (data_.empty()) {
@@ -43,7 +43,7 @@ class FuzzInput {
   // A length or coordinate in quarter points, -8192 to +8192
   float value() {
     const auto raw = static_cast<std::int16_t>((byte() << 8) | byte());
-    return static_cast<float>(raw) / 4.0f;
+    return static_cast<float>(raw) / 4.0F;
   }
 
   Region any_region() { return static_cast<Region>(byte() % 13); }
@@ -66,7 +66,7 @@ bool inside(const gfx::Rect& inner, const gfx::Rect& outer) {
 }
 
 bool is_empty(const gfx::Rect& rect) {
-  return !(rect.x0 < rect.x1 && rect.y0 < rect.y1);
+  return rect.x0 >= rect.x1 || rect.y0 >= rect.y1;
 }
 
 // Ends the run when an invariant of the code under test breaks: an abort is
@@ -105,7 +105,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
 
   frame->SetWindowLook(static_cast<BWindowLook>(input.byte() % 6));
   frame->SetFlags(BWindowFlags::FromRaw(input.byte() & 0x3f));
-  frame->SetContentSize({input.value(), input.value()});
+  frame->SetContentSize({.w = input.value(), .h = input.value()});
   frame->SetFocus(input.byte() % 2 == 0);
   frame->SetTitle(input.title());
   frame->SetPressed(input.any_region(), input.byte() % 2 == 0);
@@ -113,7 +113,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
 
   const gfx::Rect bounds = frame->Bounds();
   const gfx::Size size = frame->ContentSize();
-  check(inside({0, 0, size.w, size.h}, bounds));
+  check(inside({.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h}, bounds));
   for (const Region button :
        {Region::CloseButton, Region::MinimizeButton, Region::ZoomButton}) {
     const gfx::Rect rect = frame->ButtonRect(button);
@@ -125,18 +125,21 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
     check(is_empty(area.rect) || inside(area.rect, bounds));
   }
   if (size.w > 8 && size.h > 8) {
-    check(frame->RegionAt({size.w / 2, size.h / 2}) == Region::None);
+    check(frame->RegionAt({.x = size.w / 2, .y = size.h / 2}) == Region::None);
   }
 
   gfx::Canvas canvas(bounds);
   const gfx::Caps caps;
-  DrawContext context{canvas, caps, Palette::Default(), TextSystem::Default(),
-                      1};
+  DrawContext context{.canvas = canvas,
+                      .caps = caps,
+                      .palette = Palette::Default(),
+                      .text = TextSystem::Default(),
+                      .scale = 1};
   frame->Draw(context);
   check(canvas.Finish() != nullptr);
 
   while (!input.at_end()) {
-    const gfx::Point where{input.value(), input.value()};
+    const gfx::Point where{.x = input.value(), .y = input.value()};
     const Region region = frame->RegionAt(where);
     if (region == Region::CloseButton || region == Region::MinimizeButton ||
         region == Region::ZoomButton) {

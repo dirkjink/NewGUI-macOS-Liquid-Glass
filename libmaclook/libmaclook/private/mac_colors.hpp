@@ -23,13 +23,14 @@ struct Shade {
   ngui::gfx::Color dark;
 
   /// The color for \a palette.
-  ngui::gfx::Color for_palette(const ngui::Palette& palette) const {
+  [[nodiscard]] ngui::gfx::Color for_palette(
+      const ngui::Palette& palette) const {
     return palette.IsDark() ? dark : light;
   }
 };
 
 /// The color 0xRRGGBB at \a alpha.
-constexpr ngui::gfx::Color hex(std::uint32_t rgb, float alpha = 1.0f) {
+constexpr ngui::gfx::Color hex(std::uint32_t rgb, float alpha = 1.0F) {
   return ngui::gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
                                      static_cast<std::uint8_t>(rgb >> 8),
                                      static_cast<std::uint8_t>(rgb), 255)
@@ -57,38 +58,38 @@ struct SystemAccent {
 /// macOS's accent colors: blue (also "multicolor", the default), purple,
 /// pink, red, orange, yellow, green, graphite.
 inline constexpr SystemAccent system_accents[] = {
-    {{hex(0x007AFF), hex(0x007AFF)},
-     {hex(0x0064E1), hex(0x0059D1)},
-     {hex(0x0067F4), hex(0x1AA9FF)},
-     {hex(0xB3D7FF), hex(0x3F638B)}},
-    {{hex(0x953D96), hex(0xA550A7)},
-     {hex(0x7D2A7E), hex(0x803482)},
-     {hex(0x842685), hex(0xDC78DE)},
-     {hex(0xDFC5E0), hex(0x705771)}},
-    {{hex(0xF74F9E), hex(0xF74F9E)},
-     {hex(0xD93B86), hex(0xC93379)},
-     {hex(0xEC398D), hex(0xFF77D4)},
-     {hex(0xFDCBE2), hex(0x89576E)}},
-    {{hex(0xE0383E), hex(0xFF5257)},
-     {hex(0xC4262B), hex(0xD13539)},
-     {hex(0xD32127), hex(0xFF7A80)},
-     {hex(0xF6C4C5), hex(0x8B5759)}},
-    {{hex(0xF7821B), hex(0xF7821B)},
-     {hex(0xD96B0A), hex(0xC96003)},
-     {hex(0xEC7002), hex(0xFFB33A)},
-     {hex(0xFDDABB), hex(0x896647)}},
-    {{hex(0xFFC726), hex(0xFFC600)},
-     {hex(0xE1AC15), hex(0xD19E00)},
-     {hex(0xF4B90E), hex(0xFFFF1A)},
-     {hex(0xFFEEBE), hex(0x8B7A3F)}},
-    {{hex(0x62BA46), hex(0x62BA46)},
-     {hex(0x4DA033), hex(0x43932A)},
-     {hex(0x4EAB30), hex(0x8DF56C)},
-     {hex(0xD0EAC8), hex(0x5C7654)}},
-    {{hex(0x989898), hex(0x8C8C8C)},
-     {hex(0x808080), hex(0x696969)},
-     {hex(0x99999E), hex(0xC3C3C3)},
-     {hex(0xE0E0E0), hex(0x696969)}},
+    {.accent = {.light = hex(0x007AFF), .dark = hex(0x007AFF)},
+     .selection = {.light = hex(0x0064E1), .dark = hex(0x0059D1)},
+     .focus = {.light = hex(0x0067F4), .dark = hex(0x1AA9FF)},
+     .text_selection = {.light = hex(0xB3D7FF), .dark = hex(0x3F638B)}},
+    {.accent = {.light = hex(0x953D96), .dark = hex(0xA550A7)},
+     .selection = {.light = hex(0x7D2A7E), .dark = hex(0x803482)},
+     .focus = {.light = hex(0x842685), .dark = hex(0xDC78DE)},
+     .text_selection = {.light = hex(0xDFC5E0), .dark = hex(0x705771)}},
+    {.accent = {.light = hex(0xF74F9E), .dark = hex(0xF74F9E)},
+     .selection = {.light = hex(0xD93B86), .dark = hex(0xC93379)},
+     .focus = {.light = hex(0xEC398D), .dark = hex(0xFF77D4)},
+     .text_selection = {.light = hex(0xFDCBE2), .dark = hex(0x89576E)}},
+    {.accent = {.light = hex(0xE0383E), .dark = hex(0xFF5257)},
+     .selection = {.light = hex(0xC4262B), .dark = hex(0xD13539)},
+     .focus = {.light = hex(0xD32127), .dark = hex(0xFF7A80)},
+     .text_selection = {.light = hex(0xF6C4C5), .dark = hex(0x8B5759)}},
+    {.accent = {.light = hex(0xF7821B), .dark = hex(0xF7821B)},
+     .selection = {.light = hex(0xD96B0A), .dark = hex(0xC96003)},
+     .focus = {.light = hex(0xEC7002), .dark = hex(0xFFB33A)},
+     .text_selection = {.light = hex(0xFDDABB), .dark = hex(0x896647)}},
+    {.accent = {.light = hex(0xFFC726), .dark = hex(0xFFC600)},
+     .selection = {.light = hex(0xE1AC15), .dark = hex(0xD19E00)},
+     .focus = {.light = hex(0xF4B90E), .dark = hex(0xFFFF1A)},
+     .text_selection = {.light = hex(0xFFEEBE), .dark = hex(0x8B7A3F)}},
+    {.accent = {.light = hex(0x62BA46), .dark = hex(0x62BA46)},
+     .selection = {.light = hex(0x4DA033), .dark = hex(0x43932A)},
+     .focus = {.light = hex(0x4EAB30), .dark = hex(0x8DF56C)},
+     .text_selection = {.light = hex(0xD0EAC8), .dark = hex(0x5C7654)}},
+    {.accent = {.light = hex(0x989898), .dark = hex(0x8C8C8C)},
+     .selection = {.light = hex(0x808080), .dark = hex(0x696969)},
+     .focus = {.light = hex(0x99999E), .dark = hex(0xC3C3C3)},
+     .text_selection = {.light = hex(0xE0E0E0), .dark = hex(0x696969)}},
 };
 
 /// macOS's blue, the default accent, whose tones the look's palette has.

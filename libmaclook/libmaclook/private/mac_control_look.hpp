@@ -53,11 +53,12 @@ class MacControlLook final : public ControlLook {
  public:
   MacControlLook();
 
-  LookInfo Info() const override;
+  [[nodiscard]] LookInfo Info() const override;
 
-  BAlignment DefaultLabelAlignment() const override;
-  float DefaultLabelSpacing(const TextSystem& text) const override;
-  float DefaultItemSpacing(const TextSystem& text) const override;
+  [[nodiscard]] BAlignment DefaultLabelAlignment() const override;
+  [[nodiscard]] float DefaultLabelSpacing(
+      const TextSystem& text) const override;
+  [[nodiscard]] float DefaultItemSpacing(const TextSystem& text) const override;
 
   void DrawButtonFrame(DrawContext& context, gfx::Rect& rect,
                        const gfx::Color& base, const gfx::Color& background,
@@ -164,8 +165,8 @@ class MacControlLook final : public ControlLook {
                       const gfx::Color& base, ArrowDirection direction,
                       ControlStateFlags flags, float tint) const override;
 
-  gfx::Color SliderBarColor(const Palette& palette,
-                            const gfx::Color& base) const override;
+  [[nodiscard]] gfx::Color SliderBarColor(
+      const Palette& palette, const gfx::Color& base) const override;
 
   void DrawSliderBar(DrawContext& context, gfx::Rect rect,
                      const gfx::Color& base, gfx::Color left_fill_color,
@@ -244,11 +245,11 @@ class MacControlLook final : public ControlLook {
                  ControlStateFlags flags, const BAlignment& alignment,
                  const gfx::Color* text_color) const override;
 
-  Insets FrameInsets(const TextSystem& text, FrameType frame_type,
-                     ControlStateFlags flags) const override;
-  Insets BackgroundInsets(const TextSystem& text,
-                          BackgroundType background_type,
-                          ControlStateFlags flags) const override;
+  [[nodiscard]] Insets FrameInsets(const TextSystem& text, FrameType frame_type,
+                                   ControlStateFlags flags) const override;
+  [[nodiscard]] Insets BackgroundInsets(const TextSystem& text,
+                                        BackgroundType background_type,
+                                        ControlStateFlags flags) const override;
 
   void DrawButtonWithPopUpBackground(DrawContext& context, gfx::Rect& rect,
                                      const gfx::Color& base,
@@ -283,134 +284,137 @@ class MacControlLook final : public ControlLook {
   void DrawScrollBarBorder(DrawContext& context, gfx::Rect rect,
                            const gfx::Color& base, ControlStateFlags flags,
                            BOrientation orientation) const override;
-  float ScrollBarWidth(const TextSystem& text,
-                       BOrientation orientation) const override;
+  [[nodiscard]] float ScrollBarWidth(const TextSystem& text,
+                                     BOrientation orientation) const override;
 
-  ControlStateFlags Flags(const BControl& control) const override;
+  [[nodiscard]] ControlStateFlags Flags(const BControl& control) const override;
 
-  std::unique_ptr<ngui::WindowDecorator> CreateWindowDecorator(
+  [[nodiscard]] std::unique_ptr<ngui::WindowDecorator> CreateWindowDecorator(
       const TextSystem& text) const override;
   // MacWindowDecorator: the title bar with the
   // three buttons (NewGUI specification 18.9).
-  std::optional<Palette> Colors(
+  [[nodiscard]] std::optional<Palette> Colors(
       bool dark, const std::optional<gfx::Color>& accent) const override;
   // mac_palette(): macOS's system colors (NewGUI
   // specification 18.10).
-  std::optional<gfx::Color> GroupBackground(
+  [[nodiscard]] std::optional<gfx::Color> GroupBackground(
       const Palette& palette) const override;
   // The surface of boxes and tab views (NewGUI
   // specification 18.11).
-  TabBarLayout TabBar() const override;
+  [[nodiscard]] TabBarLayout TabBar() const override;
   // The tabs centered on the content's surface
   // (NewGUI specification 18.12).
-  std::optional<float> ControlHeight(ngui::ControlKind kind,
-                                     const TextSystem& text) const override;
-  Insets TextControlInsets(const TextSystem& text) const override;
-  bool HasScrollBarArrows() const override;
+  [[nodiscard]] std::optional<float> ControlHeight(
+      ngui::ControlKind kind, const TextSystem& text) const override;
+  [[nodiscard]] Insets TextControlInsets(const TextSystem& text) const override;
+  [[nodiscard]] bool HasScrollBarArrows() const override;
   void DrawTabContentFrame(DrawContext& context, gfx::Rect& rect,
                            const gfx::Color& base,
                            BorderFlags borders) const override;
   // macOS's heights, the text field's room, the
   // scroll bar without arrows and the tab view's
   // pages (NewGUI specification 18.13).
-  std::optional<gfx::Size> SliderThumbSize(
+  [[nodiscard]] std::optional<gfx::Size> SliderThumbSize(
       const TextSystem& text, BOrientation orientation) const override;
-  gfx::Size SwitchSize(const TextSystem& text) const override;
+  [[nodiscard]] gfx::Size SwitchSize(const TextSystem& text) const override;
   void DrawSwitch(DrawContext& context, gfx::Rect& rect, const gfx::Color& base,
                   ControlStateFlags flags) const override;
-  bool HasStepper() const override;
+  [[nodiscard]] bool HasStepper() const override;
   void DrawStepperButton(DrawContext& context, gfx::Rect& rect,
                          const gfx::Color& base, ControlStateFlags flags,
                          ArrowDirection direction) const override;
   // The switch, the stepper and macOS's sizes of
   // boxes and the slider's thumb (NewGUI
   // specification 18.14).
-  bool ScrollBarsOverlay() const override;
+  [[nodiscard]] bool ScrollBarsOverlay() const override;
   void DrawOverlayScrollBar(DrawContext& context, gfx::Rect bar,
                             gfx::Rect thumb, const gfx::Color& base,
                             ControlStateFlags flags, BOrientation orientation,
                             float opacity) const override;
   // Scroll bars over the content (NewGUI
   // specification 18.15).
-  float MenuCornerRadius() const override;
+  [[nodiscard]] float MenuCornerRadius() const override;
   // Rounded menus (NewGUI specification 18.16).
-  bool ListRowsByLook() const override;
+  [[nodiscard]] bool ListRowsByLook() const override;
   void DrawListRow(DrawContext& context, gfx::Rect row, const gfx::Color& base,
                    ControlStateFlags flags, ListKind kind) const override;
   void DrawListRowBackground(DrawContext& context, gfx::Rect row,
                              const gfx::Color& base,
                              ControlStateFlags flags) const override;
-  gfx::Color ListRowTextColor(const Palette& palette,
-                              ControlStateFlags flags) const override;
+  [[nodiscard]] gfx::Color ListRowTextColor(
+      const Palette& palette, ControlStateFlags flags) const override;
   void DrawDisclosure(DrawContext& context, gfx::Rect rect,
                       const gfx::Color& base, bool expanded,
                       ControlStateFlags flags) const override;
   // The rows of lists and the latches of outline
   // lists (NewGUI specification 18.17).
-  float ListRowHeight(float height) const override;
-  float ListRowTextInset(const TextSystem& text, ListKind kind) const override;
-  float ColumnTitleHeight(float height) const override;
+  [[nodiscard]] float ListRowHeight(float height) const override;
+  [[nodiscard]] float ListRowTextInset(const TextSystem& text,
+                                       ListKind kind) const override;
+  [[nodiscard]] float ColumnTitleHeight(float height) const override;
   void DrawColumnTitleBackground(DrawContext& context, gfx::Rect rect,
                                  const gfx::Color& base,
                                  ControlStateFlags flags) const override;
   void DrawColumnTitleSeparator(DrawContext& context, gfx::Rect rect,
                                 const gfx::Color& line, const gfx::Color& light,
                                 BOrientation orientation) const override;
-  gfx::Rect SortIndicatorFrame(gfx::Rect title) const override;
+  [[nodiscard]] gfx::Rect SortIndicatorFrame(gfx::Rect title) const override;
   void DrawSortIndicator(DrawContext& context, gfx::Rect rect,
                          const gfx::Color& base, bool ascending,
                          bool primary) const override;
-  bool BoldSortedColumnTitle() const override;
+  [[nodiscard]] bool BoldSortedColumnTitle() const override;
   // The rows' height and text, the titles of
   // column lists (NewGUI specification 18.17,
   // interface version 14).
-  bool ColumnRowDividers() const override;
+  [[nodiscard]] bool ColumnRowDividers() const override;
   // No lines between the rows of a column list, as
   // macOS's tables (interface version 17).
-  std::optional<gfx::Color> TextSelectionBackground(
+  [[nodiscard]] std::optional<gfx::Color> TextSelectionBackground(
       const Palette& palette, ControlStateFlags flags) const override;
-  bool HighlightsMenuFieldLabel() const override;
+  [[nodiscard]] bool HighlightsMenuFieldLabel() const override;
   // macOS's light blue under selected text, and a
   // popup button's label as it is while the menu is
   // open (NewGUI specification 18.18, interface
   // version 18).
-  std::optional<gfx::Color> ListBackground(const Palette& palette,
-                                           ListKind kind) const override;
-  gfx::Color ListItemTextColor(const Palette& palette, ControlStateFlags flags,
-                               ListKind kind) const override;
+  [[nodiscard]] std::optional<gfx::Color> ListBackground(
+      const Palette& palette, ListKind kind) const override;
+  [[nodiscard]] gfx::Color ListItemTextColor(const Palette& palette,
+                                             ControlStateFlags flags,
+                                             ListKind kind) const override;
   void DrawListLatch(DrawContext& context, gfx::Rect rect,
                      const gfx::Color& base, bool expanded,
                      ControlStateFlags flags, ListKind kind) const override;
   // A list marked as a sidebar as macOS's source
   // list (NewGUI specification 18.17, interface
   // version 19).
-  OutlineRowLayout OutlineRow(const TextSystem& text, gfx::Rect row,
-                              std::int32_t level, ListKind kind) const override;
+  [[nodiscard]] OutlineRowLayout OutlineRow(const TextSystem& text,
+                                            gfx::Rect row, std::int32_t level,
+                                            ListKind kind) const override;
   // The chevron and the levels of an outline list
   // where macOS has them (NewGUI specification
   // 18.17, interface version 20).
-  gfx::Size ColorWellSize(const TextSystem& text,
-                          ColorWellStyle style) const override;
+  [[nodiscard]] gfx::Size ColorWellSize(const TextSystem& text,
+                                        ColorWellStyle style) const override;
   void DrawColorWell(DrawContext& context, gfx::Rect rect,
                      const gfx::Color& base, const gfx::Color& color,
                      ColorWellStyle style,
                      ControlStateFlags flags) const override;
   // macOS's color well in its three styles (NewGUI
   // specification 18.19, interface version 21).
-  std::optional<gfx::Color> MaterialTint(Material material,
-                                         const Palette& palette) const override;
+  [[nodiscard]] std::optional<gfx::Color> MaterialTint(
+      Material material, const Palette& palette) const override;
   // macOS's material behind menus and its tint
   // (NewGUI specification 18.20, interface
   // version 22).
-  Insets MarkFocusInsets(const TextSystem& text) const override;
+  [[nodiscard]] Insets MarkFocusInsets(const TextSystem& text) const override;
   // Room around the box of a check box or radio
   // button for the focus ring outside it (NewGUI
   // specification 18.14, interface version 23).
-  Insets MenuShadowInsets() const override;
+  [[nodiscard]] Insets MenuShadowInsets() const override;
   void DrawMenuShadow(DrawContext& context, gfx::Rect menu) const override;
   // The shadow around an open menu (NewGUI
   // specification 18.16).
-  Insets MenuItemMargins(const TextSystem& text) const override;
+  [[nodiscard]] Insets MenuItemMargins(const TextSystem& text) const override;
   void DrawMenuItemMark(DrawContext& context, const gfx::Rect& margin,
                         const gfx::Color& color,
                         ControlStateFlags flags) const override;
@@ -433,7 +437,7 @@ class MacControlLook final : public ControlLook {
                                  const gfx::Radii& radii,
                                  ControlStateFlags flags,
                                  BorderFlags borders) const;
-  float button_frame_inset(const TextSystem& text) const;
+  [[nodiscard]] float button_frame_inset(const TextSystem& text) const;
   gfx::Rect draw_mark_box(DrawContext& context, const gfx::Rect& rect,
                           float radius_per16, ControlStateFlags flags) const;
 

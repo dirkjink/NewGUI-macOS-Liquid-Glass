@@ -75,18 +75,22 @@ TEST(TextFieldTest, TheFieldIsARoundedRingAroundTheText) {
   const Palette palette = maclook::mac_palette(false);
   const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
   const auto recorded = [&](ControlStateFlags flags, gfx::Rect& rect) {
-    gfx::Canvas canvas({0, 0, 160, 40});
+    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 160, .y1 = 40});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
     look->DrawTextControlBorder(context, rect, base, flags, kAllBorders);
     return gfx::DumpText(*canvas.Finish());
   };
-  gfx::Rect normal_rect{0, 0, 144, 28};
-  gfx::Rect focused_rect{0, 0, 144, 28};
+  gfx::Rect normal_rect{.x0 = 0, .y0 = 0, .x1 = 144, .y1 = 28};
+  gfx::Rect focused_rect{.x0 = 0, .y0 = 0, .x1 = 144, .y1 = 28};
   const std::string normal = recorded({}, normal_rect);
   const std::string focused = recorded(ControlState::Focused, focused_rect);
 
-  BWindow window({0, 0, 300, 100}, "field");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "field");
   use_mac_look(window);
   auto* field = static_cast<BTextControl*>(window.AddChild(
       std::make_unique<BTextControl>("text", "", "Text", nullptr)));
@@ -117,16 +121,23 @@ class TallTextSystem final : public TextSystem {
  public:
   explicit TallTextSystem(FontHeight height) : height_(height) {}
 
-  float FontSize(FontRole role) const override { return inner_.FontSize(role); }
-  FontHeight Height(FontRole /*role*/) const override { return height_; }
-  float StringWidth(std::string_view text, FontRole role) const override {
+  [[nodiscard]] float FontSize(FontRole role) const override {
+    return inner_.FontSize(role);
+  }
+  [[nodiscard]] FontHeight Height(FontRole /*role*/) const override {
+    return height_;
+  }
+  [[nodiscard]] float StringWidth(std::string_view text,
+                                  FontRole role) const override {
     return inner_.StringWidth(text, role);
   }
-  std::string Truncate(std::string_view text, float width, TruncationMode mode,
-                       FontRole role) const override {
+  [[nodiscard]] std::string Truncate(std::string_view text, float width,
+                                     TruncationMode mode,
+                                     FontRole role) const override {
     return inner_.Truncate(text, width, mode, role);
   }
-  ShapedText Shape(std::string_view text, FontRole role) const override {
+  [[nodiscard]] ShapedText Shape(std::string_view text,
+                                 FontRole role) const override {
     return inner_.Shape(text, role);
   }
 
@@ -155,7 +166,12 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField) {
     float inset;
   };
   for (const Case& c :
-       {Case{{12.83f, 3.52f, 0}, 26, 3}, Case{{16, 5, 0}, 30, 3}}) {
+       {Case{.height = {.ascent = 12.83F, .descent = 3.52F, .leading = 0},
+             .field = 26,
+             .inset = 3},
+        Case{.height = {.ascent = 16, .descent = 5, .leading = 0},
+             .field = 30,
+             .inset = 3}}) {
     SCOPED_TRACE(c.field);
     const TallTextSystem text(c.height);
     TextSystem::SetDefault(&text);
@@ -163,7 +179,7 @@ TEST(TextFieldTest, TheLineOfARealFontFitsIntoTheField) {
     EXPECT_EQ(look->ControlHeight(ControlKind::TextControl, text), c.field);
     EXPECT_EQ(look->TextControlInsets(text), (Insets{6, c.inset, 6, c.inset}));
     {
-      BWindow window({0, 0, 300, 100}, "field");
+      BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "field");
       use_mac_look(window);
       auto* field = static_cast<BTextControl*>(
           window.AddChild(std::make_unique<BTextControl>(
@@ -218,11 +234,12 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue) {
             gfx::Color::FromRgba8(0x5C, 0x76, 0x54, 255));
   EXPECT_FALSE(look->HighlightsMenuFieldLabel());
 
-  BWindow window({0, 0, 300, 100}, "selection");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 300, .y1 = 100}, "selection");
   use_mac_look(window);
   auto* view =
       static_cast<BTextView*>(window.AddChild(std::make_unique<BTextView>(
-          gfx::Rect{10, 10, 210, 40}, "text", gfx::Rect{0, 0, 200, 30})));
+          gfx::Rect{.x0 = 10, .y0 = 10, .x1 = 210, .y1 = 40}, "text",
+          gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 30})));
   view->SetText("Hello");
   view->MakeFocus(true);
   BMessage activated(kWindowActivated);
@@ -230,8 +247,11 @@ TEST(TextFieldTest, SelectedTextLiesOnMacOSsBlue) {
   window.DispatchMessage(&activated, &window);
   view->Select(0, 5);
   const gfx::Caps caps;
-  const std::string dump = gfx::DumpText(*view->RecordTree(
-      {caps, maclook::mac_palette(false), TextSystem::Default(), 1}));
+  const std::string dump =
+      gfx::DumpText(*view->RecordTree({.caps = caps,
+                                       .palette = maclook::mac_palette(false),
+                                       .text = TextSystem::Default(),
+                                       .scale = 1}));
   EXPECT_EQ(count(dump, "color=(0.702 0.843 1 1)"), 1) << dump;
 }
 
@@ -257,12 +277,18 @@ TEST(TextFieldTest, MatchesTheReferenceImages) {
     const auto expected = read_reference(file);
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
     const Palette palette = maclook::mac_palette(dark);
-    gfx::Canvas canvas(
-        {0, 0, to_points(expected->Width()), to_points(expected->Height())});
+    gfx::Canvas canvas({.x0 = 0,
+                        .y0 = 0,
+                        .x1 = to_points(expected->Width()),
+                        .y1 = to_points(expected->Height())});
     const gfx::Caps caps;
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 2};
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 2};
     // the field with the room for the focus ring around it
-    gfx::Rect rect{9, 9, 155, 37};
+    gfx::Rect rect{.x0 = 9, .y0 = 9, .x1 = 155, .y1 = 37};
     look->DrawTextControlBorder(context, rect,
                                 palette.Get(BColorWhich::PanelBackground), {},
                                 kAllBorders);
@@ -293,17 +319,22 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
   const auto look = maclook::create_mac_look();
   const ControlStateFlags states[] = {
       {}, ControlState::Focused, ControlState::Disabled};
-  gfx::Canvas canvas({0, 0, 2 * 170, 3 * 34});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 170, .y1 = 3 * 34});
   const gfx::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{canvas, caps, palette, TextSystem::Default(), 1};
-    const float left = static_cast<float>(scheme) * 170.0f;
-    canvas.FillRect({left, 0, left + 170, 3 * 34},
+    DrawContext context{.canvas = canvas,
+                        .caps = caps,
+                        .palette = palette,
+                        .text = TextSystem::Default(),
+                        .scale = 1};
+    const float left = static_cast<float>(scheme) * 170.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 170, .y1 = 3 * 34},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     for (int row = 0; row < 3; row++) {
-      const float top = static_cast<float>(row) * 34.0f;
-      gfx::Rect rect{left + 15, top + 6, left + 155, top + 28};
+      const float top = static_cast<float>(row) * 34.0F;
+      gfx::Rect rect{
+          .x0 = left + 15, .y0 = top + 6, .x1 = left + 155, .y1 = top + 28};
       look->DrawTextControlBorder(context, rect,
                                   palette.Get(BColorWhich::PanelBackground),
                                   states[row], kAllBorders);
@@ -311,7 +342,7 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
   }
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;

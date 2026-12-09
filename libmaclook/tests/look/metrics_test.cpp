@@ -73,9 +73,9 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights) {
   const float scale = text.FontSize(FontRole::Plain) / 13;
   const float frame = 2 * std::ceil(3 * text.FontSize(FontRole::Plain) / 13);
   const float button = std::round(24 * scale) + frame;
-  const float field = std::round(24 * scale) + 2 * 2;
+  const float field = std::round(24 * scale) + (2 * 2);
 
-  BWindow window({0, 0, 400, 300}, "metrics");
+  BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 300}, "metrics");
   use_mac_look(window);
   auto* push_button = static_cast<BButton*>(
       window.AddChild(std::make_unique<BButton>("button", "OK", nullptr)));
@@ -83,8 +83,9 @@ TEST(MetricsTest, TheControlsHaveMacOSsHeights) {
       window.AddChild(std::make_unique<BMenuField>("popup", "", menu())));
   auto* text_control = static_cast<BTextControl*>(window.AddChild(
       std::make_unique<BTextControl>("text", "", "Text", nullptr)));
-  auto* tabs = static_cast<BTabView*>(window.AddChild(
-      std::make_unique<BTabView>(gfx::Rect{0, 100, 300, 250}, "tabs")));
+  auto* tabs =
+      static_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
+          gfx::Rect{.x0 = 0, .y0 = 100, .x1 = 300, .y1 = 250}, "tabs")));
   tabs->AddTab(std::make_unique<BView>("page", BViewFlag::WillDraw));
 
   EXPECT_EQ(look->ControlHeight(ControlKind::Button, text), button);
@@ -111,25 +112,27 @@ TEST(MetricsTest, MatchesItsSnapshot) {
   // Why it matters: The other tests draw each control alone; this pins
   //   them as the controls lay them out in the macOS look, at its sizes.
   const gfx::Caps caps;
-  gfx::Canvas canvas({0, 0, 440, 230});
+  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 230});
   const Palette previous = Palette::Current();
   for (int scheme = 0; scheme < 2; scheme++) {
     const Palette palette = maclook::mac_palette(scheme != 0);
     Palette::SetCurrent(palette);
-    BWindow window({0, 0, 440, 230}, "controls");
+    BWindow window({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 230}, "controls");
     use_mac_look(window);
-    const float left = static_cast<float>(scheme) * 220.0f;
-    canvas.FillRect({left, 0, left + 220, 230},
+    const float left = static_cast<float>(scheme) * 220.0F;
+    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 230},
                     {.color = palette.Get(BColorWhich::PanelBackground)});
     float top = 8;
     const auto place = [&](std::unique_ptr<BView> made, float width) {
       BView* view = window.AddChild(std::move(made));
-      view->MoveTo({left + 10, top});
+      view->MoveTo({.x = left + 10, .y = top});
       view->ResizeTo(width, view->PreferredSize().h);
       view->Layout(true);
-      canvas.DrawList(
-          view->RecordTree({caps, palette, TextSystem::Default(), 1}),
-          {view->Frame().x0, view->Frame().y0});
+      canvas.DrawList(view->RecordTree({.caps = caps,
+                                        .palette = palette,
+                                        .text = TextSystem::Default(),
+                                        .scale = 1}),
+                      {.x = view->Frame().x0, .y = view->Frame().y0});
       top += view->Frame().Height() + 6;
     };
     place(std::make_unique<BButton>("button", "OK", nullptr), 90);
@@ -147,20 +150,23 @@ TEST(MetricsTest, MatchesItsSnapshot) {
     place(std::move(slider), 180);
     // over the content (the look's style) it shows while it scrolls:
     // placed, then scrolled and drawn again
-    auto made = std::make_unique<BScrollBar>("bar", nullptr, 0.0f, 100.0f,
+    auto made = std::make_unique<BScrollBar>("bar", nullptr, 0.0F, 100.0F,
                                              BOrientation::Horizontal);
-    made->SetProportion(0.3f);
+    made->SetProportion(0.3F);
     BScrollBar* bar = made.get();
     const float bar_top = top;
     place(std::move(made), 180);
-    bar->SetValue(40.0f);
-    canvas.DrawList(bar->RecordTree({caps, palette, TextSystem::Default(), 1}),
-                    {bar->Frame().x0, bar_top});
+    bar->SetValue(40.0F);
+    canvas.DrawList(bar->RecordTree({.caps = caps,
+                                     .palette = palette,
+                                     .text = TextSystem::Default(),
+                                     .scale = 1}),
+                    {.x = bar->Frame().x0, .y = bar_top});
   }
   Palette::SetCurrent(previous);
   const gfx::DisplayListRef list = canvas.Finish();
 
-  for (const float scale : {1.0f, 2.0f}) {
+  for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
     const auto image = test::RenderToImage(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
