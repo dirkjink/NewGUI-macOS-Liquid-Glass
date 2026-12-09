@@ -512,7 +512,7 @@ bool MacWindowDecorator::is_enabled(Region button) const {
   }
 }
 
-gfx::Rect MacWindowDecorator::button_circle(Region button) const {
+gfx::Rect MacWindowDecorator::button_circle(Region button) {
   float center_x = 0;
   switch (button) {
     case Region::CloseButton:
@@ -547,9 +547,13 @@ void MacWindowDecorator::draw_button(DrawContext& context,
   const bool enabled = is_enabled(button);
   ButtonColors colors = gray_colors;
   if (enabled && (IsFocus() || hover)) {
-    colors = button == Region::CloseButton      ? close_colors
-             : button == Region::MinimizeButton ? minimize_colors
-                                                : zoom_colors;
+    if (button == Region::CloseButton) {
+      colors = close_colors;
+    } else if (button == Region::MinimizeButton) {
+      colors = minimize_colors;
+    } else {
+      colors = zoom_colors;
+    }
   }
   const Palette& palette = context.palette;
   gfx::Canvas& canvas = context.canvas;

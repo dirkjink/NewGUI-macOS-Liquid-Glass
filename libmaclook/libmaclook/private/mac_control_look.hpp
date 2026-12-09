@@ -422,24 +422,25 @@ class MacControlLook final : public ControlLook {
   // specification 18.16, interface version 15).
 
  private:
-  void draw_button_frame(DrawContext& context, gfx::Rect& rect,
-                         const gfx::Radii& radii, ControlStateFlags flags,
-                         BorderFlags borders) const;
+  static void draw_button_frame(DrawContext& context, gfx::Rect& rect,
+                                const gfx::Radii& radii,
+                                ControlStateFlags flags, BorderFlags borders);
   void draw_button_background(DrawContext& context, gfx::Rect& rect,
                               const gfx::Radii& radii, ControlStateFlags flags,
                               BorderFlags borders) const;
-  void draw_menu_field_background(DrawContext& context, gfx::Rect& rect,
-                                  const gfx::Radii& radii, bool popup_indicator,
-                                  ControlStateFlags flags) const;
-  void draw_lines(DrawContext& context, gfx::Rect& rect,
-                  BorderFlags borders) const;
+  static void draw_menu_field_background(DrawContext& context, gfx::Rect& rect,
+                                         const gfx::Radii& radii,
+                                         bool popup_indicator,
+                                         ControlStateFlags flags);
+  static void draw_lines(DrawContext& context, gfx::Rect& rect,
+                         BorderFlags borders);
   void draw_pull_down_background(DrawContext& context, gfx::Rect& rect,
                                  const gfx::Radii& radii,
                                  ControlStateFlags flags,
                                  BorderFlags borders) const;
-  [[nodiscard]] float button_frame_inset(const TextSystem& text) const;
-  gfx::Rect draw_mark_box(DrawContext& context, const gfx::Rect& rect,
-                          float radius_per16, ControlStateFlags flags) const;
+  [[nodiscard]] static float button_frame_inset(const TextSystem& text);
+  static gfx::Rect draw_mark_box(DrawContext& context, const gfx::Rect& rect,
+                                 float radius_per16, ControlStateFlags flags);
 
   std::shared_ptr<const ControlLook> base_;
   // The flat look, which draws what is not yet

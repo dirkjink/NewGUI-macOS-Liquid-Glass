@@ -528,7 +528,8 @@ float wheel_hue(float angle) {
   const float a = std::fmod(std::fmod(angle, 360.0F) + 360.0F, 360.0F) / 45.0F;
   const auto index = std::min(static_cast<std::size_t>(a), std::size_t{7});
   const float t = a - static_cast<float>(index);
-  return wheel_hues[index] + ((wheel_hues[index + 1] - wheel_hues[index]) * t);
+  return wheel_hues.at(index) +
+         ((wheel_hues.at(index + 1) - wheel_hues.at(index)) * t);
 }
 
 // macOS's color wheel in \a circle: the hue clockwise from red at the
@@ -1634,7 +1635,7 @@ ControlStateFlags MacControlLook::Flags(const BControl& control) const {
 void MacControlLook::draw_button_frame(DrawContext& context, gfx::Rect& rect,
                                        const gfx::Radii& radii,
                                        ControlStateFlags flags,
-                                       BorderFlags borders) const {
+                                       BorderFlags borders) {
   // No outline (docs/mac-look-measurements.md section 2): the frame holds only
   // the focus ring.
   const gfx::Rect inner =
@@ -1649,6 +1650,58 @@ void MacControlLook::draw_button_frame(DrawContext& context, gfx::Rect& rect,
   rect = inner;
 }
 
+namespace {
+
+// The bezel of a button in \a rect: a flat button (a toolbar's) shows only
+// under the mouse or while it is pressed or on, as a capsule (around an icon
+// a circle) darkening or lightening what lies below (desktop-toolbar*.png);
+// any other button is filled with the color of its state.
+void fill_bezel(DrawContext& context, const gfx::Rect& rect,
+                const gfx::Radii& radii, ControlStateFlags flags,
+                bool pressed) {
+  const Palette& palette = context.palette;
+  if (flags.Has(ControlState::Flat)) {
+    const bool hover =
+        flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled);
+    if (pressed || hover) {
+      const Shade& tint = pressed ? flat_button_pressed : flat_button_hover;
+      context.canvas.FillRRect(capsule_of(rect),
+                               {.color = tint.for_palette(palette)});
+    }
+    return;
+  }
+  const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
+  gfx::Color color = button_shade.for_palette(palette);
+  if (flags.Has(ControlState::Disabled)) {
+    color = button_disabled.for_palette(palette);
+  } else if (flags.Has(ControlState::DefaultButton)) {
+    color = pressed ? pressed_accent(accent, palette) : accent;
+  } else if (pressed) {
+    color = button_pressed.for_palette(palette);
+  }
+  context.canvas.FillRRect({.rect = rect, .radii = radii}, {.color = color});
+}
+
+// The focus ring's part over the bezel in \a rect (the frame drew the rest).
+void draw_bezel_focus(DrawContext& context, const gfx::Rect& rect,
+                      const gfx::Radii& radii) {
+  const float in = button_focus_inside;
+  const gfx::Rect inner = rect.InsetByCopy(in, in);
+  if (inner.IsEmpty()) {
+    return;
+  }
+  const auto less = [in](float radius) { return std::max(0.0F, radius - in); };
+  context.canvas.FillRing({.rect = rect, .radii = radii},
+                          {.rect = inner,
+                           .radii = {.tl = less(radii.tl),
+                                     .tr = less(radii.tr),
+                                     .br = less(radii.br),
+                                     .bl = less(radii.bl)}},
+                          {.color = focus_ring(context.palette)});
+}
+
+}  // namespace
+
 void MacControlLook::draw_button_background(DrawContext& context,
                                             gfx::Rect& rect,
                                             const gfx::Radii& radii,
@@ -1660,48 +1713,10 @@ void MacControlLook::draw_button_background(DrawContext& context,
   // an empty or non-finite rectangle draws nothing, but still gives the
   // label's room
   if (!rect.IsEmpty()) {
-    // A flat button (a toolbar's) shows only under the mouse or while it is
-    // pressed or on: a capsule (around an icon a circle) darkening or
-    // lightening what lies below (desktop-toolbar*.png)
-    if (flags.Has(ControlState::Flat)) {
-      const bool hover =
-          flags.Has(ControlState::Hover) && !flags.Has(ControlState::Disabled);
-      if ((pressed || hover) && !rect.IsEmpty()) {
-        const Shade& tint = pressed ? flat_button_pressed : flat_button_hover;
-        context.canvas.FillRRect(capsule_of(rect),
-                                 {.color = tint.for_palette(context.palette)});
-      }
-    } else {
-      const Palette& palette = context.palette;
-      const gfx::Color accent = palette.Get(BColorWhich::ControlHighlight);
-      gfx::Color color = button_shade.for_palette(palette);
-      if (flags.Has(ControlState::Disabled)) {
-        color = button_disabled.for_palette(palette);
-      } else if (flags.Has(ControlState::DefaultButton)) {
-        color = pressed ? pressed_accent(accent, palette) : accent;
-      } else if (pressed) {
-        color = button_pressed.for_palette(palette);
-      }
-      context.canvas.FillRRect({.rect = rect, .radii = radii},
-                               {.color = color});
-    }
-    // the focus ring's part over the bezel (the frame drew the rest)
+    fill_bezel(context, rect, radii, flags, pressed);
     if (flags.Has(ControlState::Focused) &&
         !flags.Has(ControlState::Disabled)) {
-      const float in = button_focus_inside;
-      const gfx::Rect inner = rect.InsetByCopy(in, in);
-      const auto less = [in](float radius) {
-        return std::max(0.0F, radius - in);
-      };
-      if (!inner.IsEmpty()) {
-        context.canvas.FillRing({.rect = rect, .radii = radii},
-                                {.rect = inner,
-                                 .radii = {.tl = less(radii.tl),
-                                           .tr = less(radii.tr),
-                                           .br = less(radii.br),
-                                           .bl = less(radii.bl)}},
-                                {.color = focus_ring(context.palette)});
-      }
+      draw_bezel_focus(context, rect, radii);
     }
   }
 
@@ -1722,7 +1737,7 @@ void MacControlLook::draw_button_background(DrawContext& context,
 gfx::Rect MacControlLook::draw_mark_box(DrawContext& context,
                                         const gfx::Rect& rect,
                                         float radius_per16,
-                                        ControlStateFlags flags) const {
+                                        ControlStateFlags flags) {
   const float size =
       std::max(0.0F, std::min(rect.x1 - rect.x0, rect.y1 - rect.y0));
   const float x0 = rect.x0 + ((rect.x1 - rect.x0 - size) / 2);
@@ -1773,7 +1788,7 @@ void MacControlLook::draw_menu_field_background(DrawContext& context,
                                                 gfx::Rect& rect,
                                                 const gfx::Radii& radii,
                                                 bool popup_indicator,
-                                                ControlStateFlags flags) const {
+                                                ControlStateFlags flags) {
   if (rect.IsEmpty()) {
     return;
   }
@@ -1809,7 +1824,7 @@ void MacControlLook::draw_menu_field_background(DrawContext& context,
   canvas.StrokePolyline(down, false, stroke);
 }
 
-float MacControlLook::button_frame_inset(const TextSystem& text) const {
+float MacControlLook::button_frame_inset(const TextSystem& text) {
   return std::ceil(base_button_frame_inset * text.FontSize(FontRole::Plain) /
                    mac_font_size);
 }
@@ -2286,6 +2301,93 @@ gfx::Size MacControlLook::ColorWellSize(const TextSystem& /*text*/,
                                            : color_well_size;
 }
 
+namespace {
+
+// The states a color well is drawn in; disabled, it shows none of the others.
+struct WellStates {
+  bool disabled = false;
+  bool pressed = false;
+  bool open = false;
+  bool focused = false;
+};
+
+// The color \a shown of a well in \a shape, with its darker edge at
+// \a opacity.
+void fill_well(gfx::Canvas& canvas, const gfx::RRect& shape,
+               const gfx::Color& shown, float opacity) {
+  canvas.FillRRect(shape, {.color = shown});
+  // StrokeRRect() strokes inside the shape
+  if (shape.rect.Width() > color_edge && shape.rect.Height() > color_edge) {
+    canvas.StrokeRRect(
+        shape,
+        {.color = {.r = 0, .g = 0, .b = 0, .a = color_edge_darken * opacity},
+         .strokeWidth = color_edge});
+  }
+}
+
+// With the keyboard focus, an edge of 2 pt inside \a shape.
+void edge_well(gfx::Canvas& canvas, const gfx::RRect& shape,
+               const Palette& palette, bool focused) {
+  if (!focused || shape.rect.Width() <= color_well_focus_edge ||
+      shape.rect.Height() <= color_well_focus_edge) {
+    return;
+  }
+  canvas.StrokeRRect(shape, {.color = focus_ring(palette),
+                             .strokeWidth = color_well_focus_edge});
+}
+
+// The expanded well in \a rect: the color in a swatch, right of it a button
+// with macOS's color wheel.
+void draw_expanded_well(DrawContext& context, const gfx::Rect& rect,
+                        const gfx::Color& shown, float opacity,
+                        WellStates states) {
+  const Palette& palette = context.palette;
+  gfx::Canvas& canvas = context.canvas;
+  const float height = rect.y1 - rect.y0;
+  const float button = std::min(height, rect.x1 - rect.x0);
+  const float swatch_right = std::max(rect.x0, rect.x1 - button - expanded_gap);
+  const float radius = std::min(expanded_radius, height / 2);
+  const gfx::RRect swatch{
+      .rect = {.x0 = rect.x0, .y0 = rect.y0, .x1 = swatch_right, .y1 = rect.y1},
+      .radii =
+          gfx::Radii::Uniform(std::min(radius, (swatch_right - rect.x0) / 2))};
+  if (swatch_right > rect.x0) {
+    fill_well(canvas, swatch, shown, opacity);
+    edge_well(canvas, swatch, palette, states.focused);
+  }
+  const gfx::RRect knob{
+      .rect = {.x0 = rect.x1 - button,
+               .y0 = rect.y0,
+               .x1 = rect.x1,
+               .y1 = rect.y1},
+      .radii = gfx::Radii::Uniform(std::min(radius, button / 2))};
+  gfx::Color face = button_shade.for_palette(palette);
+  if (states.pressed) {
+    face = button_pressed.for_palette(palette);
+  } else if (states.open) {
+    face = color_well_button_open.for_palette(palette);
+  }
+  canvas.FillRRect(knob, {.color = face.WithAlpha(face.a * opacity)});
+  const float diameter = std::min(color_wheel_diameter, button - 2);
+  if (diameter <= 0) {
+    return;
+  }
+  const float cx = (knob.rect.x0 + knob.rect.x1) / 2;
+  const float cy = (knob.rect.y0 + knob.rect.y1) / 2;
+  const gfx::Rect wheel{.x0 = cx - (diameter / 2),
+                        .y0 = cy - (diameter / 2),
+                        .x1 = cx + (diameter / 2),
+                        .y1 = cy + (diameter / 2)};
+  // disabled, the hues faded into the disabled button (on the window's
+  // background as opaque as the button at half opacity)
+  const gfx::Color faded = button_disabled.for_palette(palette).WithAlpha(
+      1 - color_well_disabled_opacity);
+  draw_color_wheel(context, wheel,
+                   states.disabled ? std::optional(faded) : std::nullopt);
+}
+
+}  // namespace
+
 void MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect,
                                    const gfx::Color& /*base*/,
                                    const gfx::Color& color,
@@ -2297,108 +2399,44 @@ void MacControlLook::DrawColorWell(DrawContext& context, gfx::Rect rect,
   const Palette& palette = context.palette;
   gfx::Canvas& canvas = context.canvas;
   const bool disabled = flags.Has(ControlState::Disabled);
-  const bool pressed = flags.Has(ControlState::Clicked) && !disabled;
-  const bool open = flags.Has(ControlState::Activated) && !disabled;
-  const bool focused = flags.Has(ControlState::Focused) && !disabled;
+  const WellStates states{
+      .disabled = disabled,
+      .pressed = flags.Has(ControlState::Clicked) && !disabled,
+      .open = flags.Has(ControlState::Activated) && !disabled,
+      .focused = flags.Has(ControlState::Focused) && !disabled};
   // disabled, the whole well at half opacity
   const float opacity = disabled ? color_well_disabled_opacity : 1;
   const gfx::Color shown = color.WithAlpha(opacity);
 
-  // the color in \a shape with its darker edge
-  const auto fill = [&](const gfx::RRect& shape) {
-    canvas.FillRRect(shape, {.color = shown});
-    // StrokeRRect() strokes inside the shape
-    if (shape.rect.Width() > color_edge && shape.rect.Height() > color_edge) {
-      canvas.StrokeRRect(
-          shape,
-          {.color = {.r = 0, .g = 0, .b = 0, .a = color_edge_darken * opacity},
-           .strokeWidth = color_edge});
-    }
-  };
-  // focused, an edge of 2 pt inside \a shape
-  const auto edge = [&](const gfx::RRect& shape) {
-    if (!focused) {
-      return;
-    }
-    if (shape.rect.Width() <= color_well_focus_edge ||
-        shape.rect.Height() <= color_well_focus_edge) {
-      return;
-    }
-    canvas.StrokeRRect(shape, {.color = focus_ring(palette),
-                               .strokeWidth = color_well_focus_edge});
-  };
-
   if (style == ColorWellStyle::Expanded) {
-    const float height = rect.y1 - rect.y0;
-    const float button = std::min(height, rect.x1 - rect.x0);
-    const float swatch_right =
-        std::max(rect.x0, rect.x1 - button - expanded_gap);
-    const float radius = std::min(expanded_radius, height / 2);
-    const gfx::RRect swatch{.rect = {.x0 = rect.x0,
-                                     .y0 = rect.y0,
-                                     .x1 = swatch_right,
-                                     .y1 = rect.y1},
-                            .radii = gfx::Radii::Uniform(std::min(
-                                radius, (swatch_right - rect.x0) / 2))};
-    if (swatch_right > rect.x0) {
-      fill(swatch);
-      edge(swatch);
-    }
-    const gfx::RRect knob{
-        .rect = {.x0 = rect.x1 - button,
-                 .y0 = rect.y0,
-                 .x1 = rect.x1,
-                 .y1 = rect.y1},
-        .radii = gfx::Radii::Uniform(std::min(radius, button / 2))};
-    gfx::Color face = button_shade.for_palette(palette);
-    if (pressed) {
-      face = button_pressed.for_palette(palette);
-    } else if (open) {
-      face = color_well_button_open.for_palette(palette);
-    }
-    canvas.FillRRect(knob, {.color = face.WithAlpha(face.a * opacity)});
-    const float diameter = std::min(color_wheel_diameter, button - 2);
-    if (diameter > 0) {
-      const float cx = (knob.rect.x0 + knob.rect.x1) / 2;
-      const float cy = (knob.rect.y0 + knob.rect.y1) / 2;
-      const gfx::Rect wheel{.x0 = cx - (diameter / 2),
-                            .y0 = cy - (diameter / 2),
-                            .x1 = cx + (diameter / 2),
-                            .y1 = cy + (diameter / 2)};
-      // disabled, the hues faded into the disabled button (on the
-      // window's background as opaque as the button at half opacity)
-      const gfx::Color faded = button_disabled.for_palette(palette).WithAlpha(
-          1 - color_well_disabled_opacity);
-      draw_color_wheel(context, wheel,
-                       disabled ? std::optional(faded) : std::nullopt);
-    }
+    draw_expanded_well(context, rect, shown, opacity, states);
     return;
   }
 
   const gfx::RRect capsule = capsule_of(rect);
   if (style == ColorWellStyle::Minimal) {
-    fill(capsule);
-    if (pressed) {
+    fill_well(canvas, capsule, shown, opacity);
+    if (states.pressed) {
       canvas.FillRRect(
           capsule, {.color = {.r = 0, .g = 0, .b = 0, .a = color_edge_darken}});
     }
-    edge(capsule);
+    edge_well(canvas, capsule, palette, states.focused);
     return;
   }
 
   // Default: the ring, the color inside it. Open, the ring has the accent
   // color also while pressed.
   gfx::Color ring = color_well_ring.for_palette(palette);
-  if (pressed && !open) {
+  if (states.pressed && !states.open) {
     ring = button_pressed.for_palette(palette);
-  } else if (open || focused) {
+  } else if (states.open || states.focused) {
     ring = palette.Get(BColorWhich::ControlMark);
   }
   canvas.FillRRect(capsule, {.color = ring.WithAlpha(ring.a * opacity)});
   const gfx::Rect inner =
       rect.InsetByCopy(color_well_ring_width, color_well_ring_width);
   if (!inner.IsEmpty()) {
-    fill(capsule_of(inner));
+    fill_well(canvas, capsule_of(inner), shown, opacity);
   }
 }
 
@@ -2582,7 +2620,7 @@ std::unique_ptr<WindowDecorator> MacControlLook::CreateWindowDecorator(
 // A line of line_width on each side of \a rect in \a borders, in the
 // controls' border color; \a rect shrinks by them (L6).
 void MacControlLook::draw_lines(DrawContext& context, gfx::Rect& rect,
-                                BorderFlags borders) const {
+                                BorderFlags borders) {
   gfx::Canvas& canvas = context.canvas;
   const gfx::Paint paint{.color =
                              context.palette.Get(BColorWhich::ControlBorder)};

@@ -62,7 +62,7 @@ class MacWindowDecorator final : public ngui::WindowDecorator {
   // The title bar's width inside the outline: the
   // content's, at least room for the buttons.
   [[nodiscard]] bool is_enabled(Region button) const;
-  [[nodiscard]] ngui::gfx::Rect button_circle(Region button) const;
+  [[nodiscard]] static ngui::gfx::Rect button_circle(Region button);
   void draw_button(ngui::DrawContext& context, Region button) const;
   void draw_title(ngui::DrawContext& context) const;
 };

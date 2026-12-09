@@ -22,7 +22,11 @@
 
 namespace {
 
+// NewGUI's plugin interface (NGUI_LOOK_PLUGIN()) takes the look as a raw
+// pointer across the C boundary and owns it from then on; it destroys it
+// through the plugin's own function, in the module that allocated it.
 ngui::ControlLook* create_plugin_look() {
+  // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
   return new maclook::details::MacControlLook();
 }
 

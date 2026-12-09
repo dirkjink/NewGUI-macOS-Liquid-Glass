@@ -60,6 +60,8 @@ class FuzzInput {
   // Up to 64 bytes as they come: a title from anywhere, valid UTF-8 or not
   std::string title() {
     const std::size_t length = std::min<std::size_t>(byte() % 65, data_.size());
+    // The input is unsigned bytes, a title is char.
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
     std::string title(reinterpret_cast<const char*>(data_.data()), length);
     data_ = data_.subspan(length);
     return title;
