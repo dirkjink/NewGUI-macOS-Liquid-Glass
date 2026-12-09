@@ -34,11 +34,6 @@ WarningsAsErrors: '*'
 # filter and reports no header at all (clang-tidy 20).
 HeaderFilterRegex: '.*/([a-z0-9_]+)/\1/.*'
 CheckOptions:
-  # The one addition to the template: the look's tests use GoogleTest, whose
-  # assertions (EXPECT_EQ, ASSERT_TRUE, ...) each expand to branches; counted,
-  # they make every test body "complex" that only checks a list of values.
-  # The functions' own control flow still counts.
-  readability-function-cognitive-complexity.IgnoreMacros: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase

@@ -1,0 +1,10 @@
+---
+# The tests' one addition to the configuration of the repository root (the
+# cmake-canonical template's): GoogleTest's assertions (EXPECT_EQ,
+# ASSERT_TRUE, ...) each expand to branches; counted, they make every test
+# body "complex" that only checks a list of values. The option leaves out
+# every macro, so it holds for the tests only: the library's code is
+# measured in full. The functions' own control flow still counts here too.
+InheritParentConfig: true
+CheckOptions:
+  readability-function-cognitive-complexity.IgnoreMacros: true
