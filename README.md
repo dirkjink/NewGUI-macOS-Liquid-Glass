@@ -47,7 +47,7 @@ new look can share. So far it draws in macOS form:
   corners at the top and bottom, a shadow that lets clicks through to the window below. Also around the
   controls of another look: `BApplication::SetWindowFrames(BWindowFrames::Look,
   "mac-liquid-glass")` or `NGUI_WINDOW_FRAMES=look:mac-liquid-glass`.
-- **System colors** (`maclook::MacPalette()`): if it is the application's look, macOS's colors apply,
+- **System colors** (`maclook::mac_palette()`): if it is the application's look, macOS's colors apply,
   light and dark, with the system's accent color: for macOS's blue the measured colors,
   for macOS's other accent colors the shades macOS derives from them for selection, focus ring, and
   text selection (measured on macOS 26.7.3). To keep macOS's blue on Linux and Windows instead of the
@@ -68,10 +68,10 @@ against an installed NewGUI.
 | Part | Contents |
 |---|---|
 | `libmaclook/` | the library package: the look as the library `maclook::maclook` and as the look plugin `ngui-look-mac-liquid-glass` (`maclook::plugin`) |
-| `libmaclook/libmaclook/mac_look.hpp` | the public interface: `maclook::CreateMacLook()`, `maclook::RegisterMacLook()`, and `maclook::MacPalette()` |
-| `libmaclook/libmaclook/` | the look's sources (`MacControlLook`, `MacWindowDecorator`, `MacPalette`), the internal headers in `private/`, and the fuzz targets `*.fuzz.cpp` next to the code |
+| `libmaclook/libmaclook/mac_look.hpp` | the public interface: `maclook::create_mac_look()`, `maclook::register_mac_look()`, and `maclook::mac_palette()` |
+| `libmaclook/libmaclook/` | the look's sources (`MacControlLook`, `MacWindowDecorator`, `mac_palette()`), the internal headers in `private/` (namespace `maclook::details`), and the fuzz targets `*.fuzz.cpp` next to the code |
 | `libmaclook/tests/` | the functional tests: GoogleTest with NewGUI's test kit, rendered with Skia and checked against the reference images ([libmaclook/tests/README.md](libmaclook/tests/README.md)) |
-| `libmaclook/fuzz/` | the scaffolding of the fuzz targets and their corpora |
+| `libmaclook/fuzz/` | the fuzz targets' regression main and their corpora |
 | `external/NewGUI` | the toolkit, as a git submodule (the look needs only its core, the tests Skia in addition) |
 | `mac-reference/` | the reference images and measured values of the native controls that the measurement table comes from |
 | `tools/mac-reference` | the programs that produce them on macOS, and their evaluation |
@@ -235,8 +235,8 @@ application without its own NewGUI includes the root directory (`add_subdirector
 ```cpp
 #include <libmaclook/mac_look.hpp>
 
-maclook::RegisterMacLook(ngui::LookRegistry::Default());
-ngui::LookRegistry::Default().SetCurrent(maclook::kMacLookId);
+maclook::register_mac_look(ngui::LookRegistry::Default());
+ngui::LookRegistry::Default().SetCurrent(maclook::mac_look_id);
 ```
 
 As a plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (on Windows
@@ -253,8 +253,10 @@ of NewGUI: on Skia, the default, against which it is measured, and on Blend2D
 
 ## Building
 
-NewGUI's conventions apply to the code ([CONVENTIONS.md](external/NewGUI/CONVENTIONS.md)):
-US English in names and comments, Haiku's layout, names spelled out, the file headers.
+The conventions of the cmake-canonical template apply to the code ([CONVENTION.md](https://github.com/dirkjink/cmake-canonical/blob/main/CONVENTION.md)):
+`lower_case` names and files, `CamelCase` types, clang-format and clang-tidy as configured in
+`.clang-format` and `.clang-tidy`, US English in names and comments. Where the look overrides
+NewGUI's methods, NewGUI's names stay.
 
 CMake 3.28+, Ninja, GCC 13+, Clang 19+ or MSVC 2022,
 [vcpkg](https://github.com/microsoft/vcpkg) with `VCPKG_ROOT`; the versions in detail in
@@ -285,8 +287,7 @@ Clang 19 and 20, on Windows with MSVC 2022, and on macOS with Apple Clang (prese
 against an installed NewGUI and its tests against the installation (job "Standalone"), checks
 the spelling (codespell) and the submodules, and checks that two builds at different
 paths are byte-identical and
-that the C++ code follows the rules from `.editorconfig` (at most 100 characters per line;
-`python3 .github/scripts/check-editorconfig.py` checks that locally) and that the reference images,
+that the C++ code is formatted as `.clang-format` says (`clang-format-20 --dry-run --Werror`) and that the reference images,
 documents, and specification sections that comments name exist
 (`check-comment-references.py`). The job "Embedding" embeds the
 package like an application next to its own NewGUI (`libmaclook/tests/embedding`) and checks
@@ -296,7 +297,7 @@ options, such as `-DLIBNGUI_WITH_SKIA=ON`. The build produces an SBOM of everyth
 (exceptions justified in `osv-scanner.toml`). The workflow `Fuzz` fuzzes every night. More in
 [SECURITY.md](SECURITY.md). If a pull request changes only documentation (Markdown files,
 `mkdocs.yml`, issue forms), `Build` skips the jobs that build, test, or check code,
-and counts them as passed; spelling, EditorConfig, and the docs site keep running.
+and counts them as passed; spelling, formatting, the references in comments, and the docs site keep running.
 
 **Docs site:** The workflow `Docs` builds it with `cmake --workflow --preset docs` (coverage,
 test run with JUnit output, code reference) from every commit: the project documents, the

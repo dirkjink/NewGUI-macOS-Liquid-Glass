@@ -16,8 +16,8 @@
 <rect x="900" y="85" width="8" height="4" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
 <text x="700.0" y="86" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«component»</text>
 <text x="700.0" y="103" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">Application</text>
-<text x="700.0" y="119" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">maclook::RegisterMacLook(LookRegistry::Default())</text>
-<text x="700" y="135" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">LookRegistry::Default().SetCurrent(kMacLookId)  or  LoadPlugin(…)</text>
+<text x="700.0" y="119" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">maclook::register_mac_look(LookRegistry::Default())</text>
+<text x="700" y="135" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">LookRegistry::Default().SetCurrent(mac_look_id)  or  LoadPlugin(…)</text>
 <text x="700" y="150" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">NGUI_CONTROL_LOOK=mac-liquid-glass</text>
 <rect x="20" y="180" width="640" height="810" rx="0" fill="#f3f7fd" stroke="#333333" stroke-width="1.5"/>
 <rect x="634" y="188" width="14" height="18" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
@@ -32,21 +32,21 @@
 <rect x="614" y="263" width="8" height="4" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
 <text x="340.0" y="264" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«library»</text>
 <text x="340.0" y="281" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">maclook::maclook</text>
-<text x="340.0" y="297" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">static library: src/, libmaclook/libmaclook/</text>
+<text x="340.0" y="297" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">static library: libmaclook/libmaclook/</text>
 <rect x="56" y="312" width="568" height="112" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
 <text x="340.0" y="328" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«utility»</text>
 <text x="340.0" y="342" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">maclook (libmaclook/libmaclook/mac_look.hpp)</text>
 <line x1="56" y1="348" x2="624" y2="348" stroke="#333333"/>
-<text x="64" y="362" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ kMacLookId: string_view = "mac-liquid-glass"</text>
+<text x="64" y="362" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ mac_look_id: string_view = "mac-liquid-glass"</text>
 <line x1="56" y1="371" x2="624" y2="371" stroke="#333333"/>
-<text x="64" y="385" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ CreateMacLook(): shared_ptr&lt;const ControlLook&gt;</text>
-<text x="64" y="400" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ RegisterMacLook(registry: LookRegistry&amp;): bool</text>
-<text x="64" y="415" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ MacPalette(dark: bool, accent: optional&lt;Color&gt;): Palette</text>
+<text x="64" y="385" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ create_mac_look(): shared_ptr&lt;const ControlLook&gt;</text>
+<text x="64" y="400" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ register_mac_look(registry: LookRegistry&amp;): bool</text>
+<text x="64" y="415" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ mac_palette(dark: bool, accent: optional&lt;Color&gt;): Palette</text>
 <rect x="56" y="462" width="384" height="202" rx="0" fill="#fffdf2" stroke="#333333" stroke-width="1.2"/>
 <text x="248.0" y="478" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«final»</text>
 <text x="248.0" y="492" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">MacControlLook</text>
 <line x1="56" y1="498" x2="440" y2="498" stroke="#333333"/>
-<text x="64" y="512" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- fBase: shared_ptr&lt;const ControlLook&gt;</text>
+<text x="64" y="512" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- base_: shared_ptr&lt;const ControlLook&gt;</text>
 <line x1="56" y1="521" x2="440" y2="521" stroke="#333333"/>
 <text x="64" y="535" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ Info(): LookInfo</text>
 <text x="64" y="550" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ DrawButtonBackground(context, rect, base, flags, …)</text>
@@ -56,7 +56,7 @@
 <text x="64" y="610" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ ControlHeight(kind, text): optional&lt;float&gt;</text>
 <text x="64" y="625" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ Colors(dark, accent): optional&lt;Palette&gt;</text>
 <text x="64" y="640" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ CreateWindowDecorator(text): unique_ptr&lt;…&gt;</text>
-<text x="64" y="655" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- _DrawMarkBox(context, rect, radius, flags): Rect</text>
+<text x="64" y="655" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- draw_mark_box(context, rect, radius, flags): Rect</text>
 <rect x="56" y="714" width="384" height="127" rx="0" fill="#fffdf2" stroke="#333333" stroke-width="1.2"/>
 <text x="248.0" y="730" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«final»</text>
 <text x="248.0" y="744" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">MacWindowDecorator</text>
@@ -66,7 +66,7 @@
 <text x="64" y="787" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ RegionAt(where: Point): Region</text>
 <text x="64" y="802" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ ResizeAreas(): vector&lt;ResizeArea&gt;</text>
 <text x="64" y="817" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ ContentShape(): RRect</text>
-<text x="64" y="832" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- _DrawShadow(context)</text>
+<text x="64" y="832" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">- draw_shadow(context)</text>
 <rect x="464" y="560" width="160" height="112" rx="0" fill="#fffdf2" stroke="#333333" stroke-width="1.2"/>
 <text x="544.0" y="576" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1a1a1a">«struct»</text>
 <text x="544.0" y="590" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">Shade</text>
@@ -74,8 +74,8 @@
 <text x="472" y="610" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ light: Color</text>
 <text x="472" y="625" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ dark: Color</text>
 <line x1="464" y1="634" x2="624" y2="634" stroke="#333333"/>
-<text x="472" y="648" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ For(palette): Color</text>
-<text x="472" y="663" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">Hex(rgb, alpha): Color</text>
+<text x="472" y="648" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">+ for_palette(palette): Color</text>
+<text x="472" y="663" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">hex(rgb, alpha): Color</text>
 <rect x="36" y="862" width="608" height="112" rx="0" fill="#e8f0fb" stroke="#333333" stroke-width="1.5"/>
 <rect x="618" y="870" width="14" height="18" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
 <rect x="614" y="873" width="8" height="4" rx="0" fill="#ffffff" stroke="#333333" stroke-width="1"/>
@@ -165,10 +165,10 @@
 <text x="784" y="940" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">no backend, no platform.</text>
 <path d="M 200 424 L 200 462" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="196" y="442" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#333333">«create»</text>
-<text x="196" y="455" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#333333">CreateMacLook()</text>
+<text x="196" y="455" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#333333">create_mac_look()</text>
 <path d="M 330 462 L 330 424" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="336" y="442" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">«call»</text>
-<text x="336" y="455" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">MacPalette()</text>
+<text x="336" y="455" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">mac_palette()</text>
 <path d="M 248 664 L 248 714" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="254" y="680" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">«create»</text>
 <path d="M 440 620 L 464 620" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
@@ -180,7 +180,7 @@
 <path d="M 440 784 L 776 784" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#triangle)"/>
 <path d="M 1110 495 L 1066 495" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#triangle)"/>
 <path d="M 440 480 L 456 480 L 456 444 L 1235 444 L 1235 462" fill="none" stroke="#333333" stroke-width="1.2" marker-end="url(#open)"/>
-<text x="1228" y="438" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#333333">fBase  1  «delegate»</text>
+<text x="1228" y="438" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#333333">base_  1  «delegate»</text>
 <path d="M 560 158 L 560 312" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="566" y="300" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#333333">«call»</text>
 <path d="M 880 158 L 880 244" fill="none" stroke="#333333" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#open)"/>

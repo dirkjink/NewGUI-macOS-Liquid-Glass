@@ -5,8 +5,8 @@ A CMake workspace in the P1204R0 layout (Canonical Project Structure), set up fr
 `libmaclook`, and brings NewGUI along as a submodule. This page is the short version. The reasons and evidence
 behind each rule are in the
 [template's CMake structure guide](https://github.com/dirkjink/cmake-canonical/blob/main/docs/cmake-project-structure-p1204r0-guide.md).
-NewGUI's rules apply to the code
-([`CONVENTIONS.md`](https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md)).
+The template's rules apply to the code ([`CONVENTION.md`](https://github.com/dirkjink/cmake-canonical/blob/main/CONVENTION.md)); NewGUI's
+names stay where the look overrides NewGUI's methods.
 
 ## Layout
 
@@ -21,13 +21,13 @@ NewGUI-macOS-Liquid-Glass/
 │   ├── cmake/                  # compiler options, code reference, package configuration
 │   ├── docs/libmaclook.dox     # the start page of the code reference
 │   ├── libmaclook/             # sources and headers side by side = include prefix
-│   │   ├── mac_look.hpp         # #include <libmaclook/mac_look.hpp>, the public interface
-│   │   ├── Version.hpp.in      # becomes <libmaclook/version.hpp>
+│   │   ├── mac_look.hpp        # #include <libmaclook/mac_look.hpp>, the public interface
+│   │   ├── version.hpp.in      # becomes <libmaclook/version.hpp>
 │   │   ├── mac_control_look.cpp
 │   │   ├── mac_control_look.fuzz.cpp  # fuzz target next to the code
-│   │   ├── mac_look_plugin.cpp   # only in the look plugin
-│   │   └── private/            # internal headers, never installed
-│   ├── fuzz/                   # scaffolding of the fuzz targets and their corpora
+│   │   ├── mac_look_plugin.cpp # only in the look plugin
+│   │   └── private/            # internal headers (maclook::details), never installed
+│   ├── fuzz/                   # the fuzz targets' regression main and their corpora
 │   └── tests/                  # functional tests, a project of their own
 │       ├── look/               # the look against the reference images and snapshots
 │       ├── blend2d/            # the look on both backends
@@ -49,8 +49,9 @@ NewGUI-macOS-Liquid-Glass/
   `#include <libmaclook/private/mac_colors.hpp>`.
 - **File sets determine visibility:**
   - `FILE_SET HEADERS` contains only `mac_look.hpp`;
-  - `generated` contains `Version.hpp` and the export header `export.hpp`;
-  - `private` contains the look's classes (`MacControlLook`, `MacWindowDecorator`) and is never installed.
+  - `generated` contains `version.hpp` and the export header `export.hpp`;
+  - `private` contains the look's classes (`maclook::details::MacControlLook`, `MacWindowDecorator`) and is
+    never installed.
 
   What is not installed is not API.
 - **Names:**
@@ -61,7 +62,8 @@ NewGUI-macOS-Liquid-Glass/
   | File | `libmaclook.a` |
   | Export and alias | `maclook::maclook` |
   | Macros | `LIBMACLOOK_*` (export: `LIBMACLOOK_EXPORT`) |
-  | Namespace | `maclook` |
+  | Namespace | `maclook`, internal `maclook::details` |
+  | Files | `lower_case`: `mac_control_look.cpp`, tests `*_test.cpp` |
   | Look plugin: target and alias | `libmaclook_plugin`, `maclook::plugin` |
   | Look plugin: file | `ngui-look-mac-liquid-glass.so` (`.dll` on Windows) |
   | Look plugin: export macro | `LIBMACLOOK_PLUGIN_EXPORT` |
@@ -105,8 +107,10 @@ NewGUI-macOS-Liquid-Glass/
 - **No program package, no `third_party/`.**
 - **CMake finds the fuzz targets via `file(GLOB … CONFIGURE_DEPENDS)`**, as in NewGUI. Sources and headers are
   listed individually in `CMakeLists.txt`.
-- **No clang-format:** it cannot produce Haiku's tabular class declarations (NewGUI's `CONVENTIONS.md`,
-  section 4.5). `.github/scripts/check-editorconfig.py` checks columns and whitespace.
+- **`readability-function-cognitive-complexity` ignores macros** (`.clang-tidy`): GoogleTest's assertions
+  expand into branches, so a test of a dozen `EXPECT_*` would count as complex. Everything else in
+  `.clang-tidy` and `.clang-format` is the template's.
+- **C++23**, not the template's C++20: NewGUI's public headers need `std::expected`.
 
 ## Presets
 
@@ -140,7 +144,7 @@ The supported tool versions are listed in [TOOLSET.md](TOOLSET.md).
 - **A test:** into the matching group under `libmaclook/tests/` and into its list in
   `libmaclook/tests/CMakeLists.txt`, with a rationale block
   ([libmaclook/tests/README.md](../libmaclook/tests/README.md)).
-- **A fuzz target:** `<Name>.fuzz.cpp` next to the code, with `MACLOOK_FUZZ_TARGET(Name)`. The corpus goes into
-  `libmaclook/fuzz/corpus/libmaclook.<Name>.fuzz/`.
+- **A fuzz target:** `<name>.fuzz.cpp` next to the code, defining `LLVMFuzzerTestOneInput()` (template
+  `CONVENTION.md`, section 9). The corpus goes into `libmaclook/fuzz/corpus/libmaclook.<name>.fuzz/`.
 - **A subdirectory:** its sources are listed in the package's `CMakeLists.txt`. It opens a nested namespace only
   if it is a public part of the API, and only one level deep.

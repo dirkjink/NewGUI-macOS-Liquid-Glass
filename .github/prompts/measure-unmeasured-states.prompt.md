@@ -84,7 +84,7 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
 6. **One reference comparison per state** in the existing test files, following the pattern of the existing ones:
    - Skia, scale 2 (overlay scroll bar: 1).
    - `Compare(..., 6, region)`.
-   - **Set the threshold:** first measure with `AtLeast(101)`, then put the threshold below the measured value; put the
+   - **Set the threshold:** first measure with `at_least(101)`, then put the threshold below the measured value; put the
      measured value and the reason for the remainder in the comment "Success criteria".
    - Every test has the blocks "What is tested / Success criteria / Why it matters".
 7. **Adjust the look only where the measurement deviates.**
@@ -103,8 +103,9 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
 - **Branch and PR:**
   - Work on a branch of its own from `main`, e.g. `look/measured-states`; PR against `main`.
   - Stage files one by one, no `git add -A` or `git add .`: local notes are not meant to come along.
-- **Language and style:** commit messages and PR text in German, code comments in English, in the style of the file
-  (tabs, Haiku style).
+- **Language and style:** commit messages and PR text in German, code comments in English. Swift in the style of
+  the file (tabs); C++ after the cmake-canonical template's `CONVENTION.md`, formatted with `clang-format`
+  (`.clang-format`) and free of clang-tidy findings (preset `tidy`).
 - **Warning-free build:** fix warnings, do not suppress them.
 - **No private AppKit API.**
 - **Limits:** no changes to `external/NewGUI`, `vcpkg.json` or the workflows.

@@ -14,7 +14,7 @@ an installed NewGUI and an installed look (`CMakeLists.txt`, job "Standalone").
 | `look/button_test.cpp` | the push button: frame, fill, focus ring, label of the default button; with Skia against the reference images in `mac-reference/` and against its snapshot |
 | `look/window_frame_test.cpp` | the window frame (`MacWindowDecorator`): geometry with shadow and the content's rounded corners, flags, narrow windows, buttons under the mouse pointer; with Skia against `window-plain-*.2x.png` and against its snapshot; a window in the macOS look on NewGUI's headless platform |
 | `look/check_box_test.cpp` | checkbox and radio button: box, mark per value, focus ring; with Skia against the reference images and against their snapshot |
-| `look/palette_test.cpp` | the system colors (`MacPalette()`): measured roles light and dark, the accent color, the look brings them to the application |
+| `look/palette_test.cpp` | the system colors (`mac_palette()`): measured roles light and dark, the accent color, the look brings them to the application |
 | `look/slider_test.cpp` | slider and progress bar: fill in the accent color or the application's color, tick marks as dots, the triangle knob as a round knob; with Skia against `slider.*`, `slider-ticks.*` and `progress.*.2x.png` and against their snapshot |
 | `look/box_test.cpp` | group box and separator: fill, line, insets, spacing of the content; with Skia against `box.*` and `separator.*.2x.png`; a `BBox` with controls lying on its fill in a window in the macOS look, and its snapshot |
 | `look/tab_test.cpp` | the tab bar as a segmented control and the pages below it: segments with a shared pixel, selected segment, white label only on the tab; with Skia against `tabs.*.2x.png`; a `BTabView` in a window in the macOS look as a snapshot |
@@ -30,7 +30,7 @@ an installed NewGUI and an installed look (`CMakeLists.txt`, job "Standalone").
 | `embedding/` | not a test program but a CMake project: an application that embeds NewGUI itself and the package `libmaclook` with it; while configuring, it checks that the look leaves NewGUI's settings of the application unchanged; `embedding/look-only/` does the same for an application without a NewGUI of its own, which embeds the workspace and NewGUI with it (CI job "Embedding") |
 
 A control in macOS form gets a test file of its own, and its methods go into
-`kMacStyle` in `look/mac_look_test.cpp`: from then on the test no longer compares them with the flat
+`mac_style` in `look/mac_look_test.cpp`: from then on the test no longer compares them with the flat
 look. Where there is a reference image, the test checks the pixels outside the label against it
 (macOS sets the label in SF, NewGUI in a different font).
 
@@ -42,20 +42,19 @@ puts its report into `build/<preset>/snapshot-report/`, in CI into the artifact
 
 ## Rationale block
 
-As in NewGUI, every test begins with three comments in exactly this order:
+As the template's `CONVENTION.md` (section 9) asks, every test begins with three comments in exactly this order:
 `What is tested:`, `Success criteria:`, `Why it matters:`. A label may span several lines; there
 is no fourth one. If Given/When/Then comments follow, a line containing only `//` comes before
 them.
 
 ```cpp
-TEST(MacLookTest, IdentifiesItselfAsTheMacLook)
-{
-	// What is tested: ...
-	// Success criteria: ...
-	// Why it matters: ...
-	//
-	// Given
-	...
+TEST(MacLookTest, IdentifiesItselfAsTheMacLook) {
+  // What is tested: ...
+  // Success criteria: ...
+  // Why it matters: ...
+  //
+  // Given
+  ...
 }
 ```
 
@@ -65,12 +64,11 @@ From the blocks and the test run, `.github/scripts/generate-test-catalog.py` gen
 
 ## Fuzzing
 
-Code that processes data from outside gets a fuzz target `<Name>.fuzz.cpp` next to the code,
-e.g. `libmaclook/libmaclook/mac_control_look.fuzz.cpp`, with `MACLOOK_FUZZ_TARGET(Name) { … }` from
-`libmaclook/fuzz/FuzzTarget.hpp` (taken from NewGUI). The target is named like the file with its
-path, `libmaclook.mac_control_look.fuzz`. The
-body checks its invariants with `MACLOOK_FUZZ_CHECK` and carries the same rationale block as a
-test. For the look, these are its drawing methods: views hand it their bounds, their state and
+Code that processes data from outside gets a fuzz target `<name>.fuzz.cpp` next to the code,
+e.g. `libmaclook/libmaclook/mac_control_look.fuzz.cpp`, which defines libFuzzer's
+`LLVMFuzzerTestOneInput()` (the template's `CONVENTION.md`, section 9). The target is named like
+the file with its path, `libmaclook.mac_control_look.fuzz`. The body checks its invariants with
+a `check()` that aborts and carries the same rationale block as a test. For the look, these are its drawing methods: views hand it their bounds, their state and
 their labels as they are. `mac_control_look.fuzz` reads its input as a sequence of calls: one
 byte picks the method (its top bit the dark palette), the following bytes its arguments; it
 reaches every drawing method and measurement the look overrides. The corpus has one input per

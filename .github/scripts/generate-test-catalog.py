@@ -10,7 +10,8 @@ Reads the JUnit report of the test run (<build>/test-results.xml, written by
 the test preset "docs") - the authoritative record of what actually ran -
 and enriches each test with its rationale block: the "What is tested /
 Success criteria / Why it matters" comment run that opens the test
-(NewGUI's CONVENTIONS.md, section 8.3; libmaclook/tests/README.md). Writes docs/tests/test-evidence.md, which the
+(CONVENTION.md of the cmake-canonical template, section 9;
+libmaclook/tests/README.md). Writes docs/tests/test-evidence.md, which the
 Docs workflow feeds into the site.
 
 Where a test's rationale block lives:
@@ -19,8 +20,8 @@ Where a test's rationale block lives:
   driver): at the top of main() in its source. The source is found through
   the build: CTest names the executable a test runs, compile_commands.json
   the sources compiled into it.
-- a fuzz target (a *.fuzz.cpp next to the code): at the top of the body of
-  MACLOOK_FUZZ_TARGET(Name) or LLVMFuzzerTestOneInput(), found the same way; its regression test replays
+- a fuzz target (a *.fuzz.cpp next to the code): at the top of
+  LLVMFuzzerTestOneInput(), found the same way; its regression test replays
   the corpus.
 - a GoogleTest test: at the top of the TEST(Suite, Name) body, matched by
   "Suite.Name".
@@ -65,8 +66,9 @@ JUNIT = BUILD_DIR / "test-results.xml"
 COMPILE_COMMANDS = BUILD_DIR / "compile_commands.json"
 REPO_URL = "https://github.com/dirkjink/NewGUI-macOS-Liquid-Glass"
 SITE_URL = "https://dirkjink.github.io/NewGUI-macOS-Liquid-Glass"
-# NewGUI's conventions, which the look follows, with the rationale blocks.
-CONVENTIONS_URL = "https://github.com/dirkjink/NewGUI/blob/main/CONVENTIONS.md"
+# The cmake-canonical template's conventions, which the look follows, with the
+# rationale blocks.
+CONVENTIONS_URL = "https://github.com/dirkjink/cmake-canonical/blob/main/CONVENTION.md"
 # Code that is not developed here, foreign or our own (cmake-canonical's
 # docs/THIRD_PARTY.md):
 # its tests, if any, are not part of the evidence; NewGUI's are its own.
@@ -224,7 +226,7 @@ def extract_rationales():
     if problems:
         sys.exit(
             "error: tests whose rationale block is missing or breaks the shape of"
-            " NewGUI's CONVENTIONS.md, section 8.3 (the three labels, in order, then a bare `//`"
+            " CONVENTION.md, section 9 (the three labels, in order, then a bare `//`"
             " line before any stage line):\n  " + "\n  ".join(problems)
         )
     return by_name, by_source
@@ -313,7 +315,7 @@ def main() -> None:
         by_package[source.parent.as_posix()].append((name, status, seconds, rationale, source))
     if missing:
         sys.exit(
-            "error: tests without a rationale block (NewGUI's CONVENTIONS.md, section 8.3):\n  "
+            "error: tests without a rationale block (CONVENTION.md, section 9):\n  "
             + "\n  ".join(missing)
         )
 
@@ -330,7 +332,7 @@ def main() -> None:
         f"The run executed **{total}** ({totals['failures']} failed,"
         f" {totals['skipped']} skipped) in {totals['time']:.2f} s, with GCC on Linux"
         " (preset `docs`). How the rationales are built is described in"
-        f" NewGUI's [`CONVENTIONS.md`, section 8.3]({CONVENTIONS_URL}#83-tests-nachweis-und-api-dokumentation)."
+        f" the cmake-canonical template's [`CONVENTION.md`, section 9]({CONVENTIONS_URL}#9-tests)."
         f" The coverage of the same run: [coverage report]({SITE_URL}/coverage/)."
     )
     out.append("")

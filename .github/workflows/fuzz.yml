@@ -1,4 +1,4 @@
-# Nightly time-boxed fuzzing of the fuzz targets (<Name>.fuzz.cpp next to the
+# Nightly time-boxed fuzzing of the fuzz targets (<name>.fuzz.cpp next to the
 # code, libmaclook/tests/README.md) with libFuzzer, AddressSanitizer and
 # UndefinedBehaviorSanitizer - on the project's own toolchain, no OSS-Fuzz
 # containers. In every regular test run the same targets run in cheap
