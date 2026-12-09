@@ -11,14 +11,14 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: blue grey
+      primary: blue grey  # codespell:ignore grey (Material palette name)
       accent: light blue
       toggle:
         icon: material/weather-night
         name: Dark color scheme
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: blue grey
+      primary: blue grey  # codespell:ignore grey (Material palette name)
       accent: light blue
       toggle:
         icon: material/weather-sunny

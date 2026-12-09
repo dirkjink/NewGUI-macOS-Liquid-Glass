@@ -194,7 +194,7 @@ jobs:
           if-no-files-found: ignore
 
   # macOS on Apple Silicon with Xcode's Clang and libc++: the platform the
-  # look is modelled on.
+  # look is modeled on.
   macos:
     name: macOS (apple-clang)
     needs: changes

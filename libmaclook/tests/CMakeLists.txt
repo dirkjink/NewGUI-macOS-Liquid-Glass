@@ -17,8 +17,7 @@ project(libmaclook-tests LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
     include(CTest)
-    list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
-    include(MacLookCompilerOptions)
+    include(../cmake/libmaclook-compiler-options.cmake)
 endif()
 # In-tree the aliases already exist; standalone they come from the package.
 if(NOT TARGET maclook::maclook)

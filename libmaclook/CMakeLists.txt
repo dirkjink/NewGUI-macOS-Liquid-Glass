@@ -48,8 +48,7 @@ endif()
 include(GenerateExportHeader)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
-include(MacLookCompilerOptions)
+include(cmake/libmaclook-compiler-options.cmake)
 
 # NewGUI's core: a look draws only through the DrawContext (Canvas, Palette,
 # TextSystem), so it needs no drawing backend, platform or text subsystem.
