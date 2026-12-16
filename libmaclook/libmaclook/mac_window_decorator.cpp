@@ -226,10 +226,10 @@ std::vector<gfx::Rect> MacWindowDecorator::footprint() const {
   if (has_title_bar()) {
     footprint.push_back(title_bar_rect());
   } else {
-    footprint.emplace_back(-border, -border, size.w + border, 0);
+    footprint.emplace_back(-border, -border, size.w + border, 0.0F);
   }
-  footprint.emplace_back(-border, 0, 0, size.h);
-  footprint.emplace_back(size.w, 0, size.w + border, size.h);
+  footprint.emplace_back(-border, 0.0F, 0.0F, size.h);
+  footprint.emplace_back(size.w, 0.0F, size.w + border, size.h);
   footprint.emplace_back(-border, size.h, size.w + border, bounds.y1);
   // the corner that resizes reaches into the shadow, the other edges and
   // corners too: the window takes the mouse there
