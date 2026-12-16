@@ -6,16 +6,16 @@
 
 #include <libmaclook/private/mac_colors.hpp>
 
-#include <libngui/ControlLook.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/Point.hpp>
-#include <libngui/gfx/RRect.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/Size.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/rrect.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/window.hpp>
 
 #include <algorithm>
 #include <array>
@@ -119,248 +119,215 @@ constexpr Shade title_inactive{.light = hex(0x858585), .dark = hex(0x5F5F5F)};
 // also lets one take a window (not measured)
 constexpr float resize_inside = corner_radius;
 constexpr float resize_outside = 5;
-// The other edges and corners resize too (ResizeAreas()), as macOS's
+// The other edges and corners resize too (resize_areas()), as macOS's
 // windows do: the outline and 4 pt out into the shadow; the left bottom
 // corner over its rounding as the right one, the top corners 8 pt along
 // the edges, which keeps the close button (from 9 pt) free (not measured)
 constexpr float edge_outside = 4;
 constexpr float top_corner = 8;
 
-bool is_button(WindowDecorator::Region region) {
-  return region == WindowDecorator::Region::CloseButton ||
-         region == WindowDecorator::Region::MinimizeButton ||
-         region == WindowDecorator::Region::ZoomButton;
+bool is_button(look::WindowDecorator::Region region) {
+  return region == look::WindowDecorator::Region::close_button ||
+         region == look::WindowDecorator::Region::minimize_button ||
+         region == look::WindowDecorator::Region::zoom_button;
 }
 
 }  // namespace
 
-MacWindowDecorator::MacWindowDecorator(const TextSystem& text)
-    : WindowDecorator(text) {}
+MacWindowDecorator::MacWindowDecorator(const text::TextSystem& text)
+    : look::WindowDecorator(text) {}
 
-gfx::Rect MacWindowDecorator::Bounds() const {
+gfx::Rect MacWindowDecorator::bounds() const {
   // the frame and its shadow (NewGUI specification 18.16)
   const gfx::Rect frame = frame_bounds();
   if (!has_border()) {
     return frame;
   }
-  return {.x0 = frame.x0 - shadow_side,
-          .y0 = frame.y0 - shadow_top,
-          .x1 = frame.x1 + shadow_side,
-          .y1 = frame.y1 + shadow_bottom};
+  return {frame.x0 - shadow_side, frame.y0 - shadow_top, frame.x1 + shadow_side,
+          frame.y1 + shadow_bottom};
 }
 
 gfx::Rect MacWindowDecorator::frame_bounds() const {
-  const gfx::Size size = ContentSize();
+  const gfx::Size size = content_size();
   if (!has_border()) {
-    return {.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h};
+    return {0, 0, size.w, size.h};
   }
   if (!has_title_bar()) {
-    return {.x0 = -border,
-            .y0 = -border,
-            .x1 = size.w + border,
-            .y1 = size.h + border};
+    return {-border, -border, size.w + border, size.h + border};
   }
-  return {.x0 = -border,
-          .y0 = -title_bar_height - border,
-          .x1 = bar_width() + border,
-          .y1 = size.h + border};
+  return {-border, -title_bar_height - border, bar_width() + border,
+          size.h + border};
 }
 
 gfx::Rect MacWindowDecorator::body_frame() const {
   // the frame, but on the right no wider than the content and its outline
   const gfx::Rect frame = frame_bounds();
-  return {.x0 = frame.x0,
-          .y0 = frame.y0,
-          .x1 = std::min(frame.x1, ContentSize().w + border),
-          .y1 = frame.y1};
+  return {frame.x0, frame.y0, std::min(frame.x1, content_size().w + border),
+          frame.y1};
 }
 
-std::vector<WindowDecorator::ResizeArea> MacWindowDecorator::ResizeAreas()
-    const {
-  if (!has_border() || !IsResizable()) {
+std::vector<look::WindowDecorator::ResizeArea>
+MacWindowDecorator::resize_areas() const {
+  if (!has_border() || !is_resizable()) {
     return {};
   }
   // strips along the outline, out into the shadow, and squares at the
   // corners, at the bottom over the rounding, at the top smaller; the
-  // right bottom one is ResizeRect(); a small window keeps its middle
+  // right bottom one is resize_rect(); a small window keeps its middle
   const gfx::Rect frame = frame_bounds();
   // below the title bar the frame is as wide as the content, also where
   // the title bar reaches beyond it (a window narrower than its buttons)
   const gfx::Rect body = body_frame();
   const float out = edge_outside;
   const float top =
-      std::min(top_corner, std::min(frame.Width(), frame.Height()) / 3);
+      std::min(top_corner, std::min(frame.width(), frame.height()) / 3);
   const float bottom =
-      std::min(corner_radius, std::min(body.Width(), body.Height()) / 3);
+      std::min(corner_radius, std::min(body.width(), body.height()) / 3);
   const float right_top = body.x1 < frame.x1 ? 0 : frame.y0 + top;
-  return {{.rect = {.x0 = frame.x0 - out,
-                    .y0 = frame.y0 + top,
-                    .x1 = frame.x0 + border,
-                    .y1 = frame.y1 - bottom},
-           .region = Region::LeftBorder},
-          {.rect = {.x0 = body.x1 - border,
-                    .y0 = right_top,
-                    .x1 = body.x1 + out,
-                    .y1 = body.y1 - bottom},
-           .region = Region::RightBorder},
-          {.rect = {.x0 = frame.x0 + top,
-                    .y0 = frame.y0 - out,
-                    .x1 = frame.x1 - top,
-                    .y1 = frame.y0 + border},
-           .region = Region::TopBorder},
-          {.rect = {.x0 = body.x0 + bottom,
-                    .y0 = body.y1 - border,
-                    .x1 = body.x1 - bottom,
-                    .y1 = body.y1 + out},
-           .region = Region::BottomBorder},
-          {.rect = {.x0 = frame.x0 - out,
-                    .y0 = frame.y0 - out,
-                    .x1 = frame.x0 + top,
-                    .y1 = frame.y0 + top},
-           .region = Region::LeftTopCorner},
-          {.rect = {.x0 = frame.x1 - top,
-                    .y0 = frame.y0 - out,
-                    .x1 = frame.x1 + out,
-                    .y1 = frame.y0 + top},
-           .region = Region::RightTopCorner},
-          {.rect = {.x0 = frame.x0 - out,
-                    .y0 = frame.y1 - bottom,
-                    .x1 = frame.x0 + bottom,
-                    .y1 = frame.y1 + out},
-           .region = Region::LeftBottomCorner}};
+  return {
+      {.rect = {frame.x0 - out, frame.y0 + top, frame.x0 + border,
+                frame.y1 - bottom},
+       .region = Region::left_border},
+      {.rect = {body.x1 - border, right_top, body.x1 + out, body.y1 - bottom},
+       .region = Region::right_border},
+      {.rect = {frame.x0 + top, frame.y0 - out, frame.x1 - top,
+                frame.y0 + border},
+       .region = Region::top_border},
+      {.rect = {body.x0 + bottom, body.y1 - border, body.x1 - bottom,
+                body.y1 + out},
+       .region = Region::bottom_border},
+      {.rect = {frame.x0 - out, frame.y0 - out, frame.x0 + top, frame.y0 + top},
+       .region = Region::left_top_corner},
+      {.rect = {frame.x1 - top, frame.y0 - out, frame.x1 + out, frame.y0 + top},
+       .region = Region::right_top_corner},
+      {.rect = {frame.x0 - out, frame.y1 - bottom, frame.x0 + bottom,
+                frame.y1 + out},
+       .region = Region::left_bottom_corner}};
 }
 
-gfx::RRect MacWindowDecorator::ContentShape() const {
+gfx::RRect MacWindowDecorator::content_shape() const {
   if (!has_border()) {
-    return {.rect = {.x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0},
-            .radii = gfx::Radii::Uniform(0)};
+    return {.rect = {0, 0, 0, 0}, .radii = gfx::Radii::uniform(0)};
   }
-  const gfx::Size size = ContentSize();
+  const gfx::Size size = content_size();
   const float inner = corner_radius - border;
   const float top = has_title_bar() ? 0 : inner;
-  return {.rect = {.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h},
+  return {.rect = {0, 0, size.w, size.h},
           .radii = {.tl = top, .tr = top, .br = inner, .bl = inner}};
 }
 
-std::vector<gfx::Rect> MacWindowDecorator::Footprint() const {
+std::vector<gfx::Rect> MacWindowDecorator::footprint() const {
   if (!has_border()) {
     return {};
   }
   const gfx::Rect bounds = frame_bounds();
-  const gfx::Size size = ContentSize();
+  const gfx::Size size = content_size();
   std::vector<gfx::Rect> footprint;
   if (has_title_bar()) {
-    footprint.push_back(TitleBarRect());
+    footprint.push_back(title_bar_rect());
   } else {
-    footprint.push_back({-border, -border, size.w + border, 0});
+    footprint.emplace_back(-border, -border, size.w + border, 0.0F);
   }
-  footprint.push_back({-border, 0, 0, size.h});
-  footprint.push_back({size.w, 0, size.w + border, size.h});
-  footprint.push_back({-border, size.h, size.w + border, bounds.y1});
+  footprint.emplace_back(-border, 0.0F, 0.0F, size.h);
+  footprint.emplace_back(size.w, 0.0F, size.w + border, size.h);
+  footprint.emplace_back(-border, size.h, size.w + border, bounds.y1);
   // the corner that resizes reaches into the shadow, the other edges and
   // corners too: the window takes the mouse there
-  if (const gfx::Rect corner = ResizeRect(); corner.x1 > corner.x0) {
+  if (const gfx::Rect corner = resize_rect(); corner.x1 > corner.x0) {
     footprint.push_back(corner);
   }
-  for (const ResizeArea& area : ResizeAreas()) {
+  for (const ResizeArea& area : resize_areas()) {
     footprint.push_back(area.rect);
   }
   return footprint;
 }
 
-WindowDecorator::Region MacWindowDecorator::RegionAt(gfx::Point where) const {
+look::WindowDecorator::Region MacWindowDecorator::region_at(
+    gfx::Point where) const {
   if (!has_border()) {
-    return Region::None;
+    return Region::none;
   }
   for (const Region button :
-       {Region::CloseButton, Region::MinimizeButton, Region::ZoomButton}) {
-    if (ButtonRect(button).Contains(where)) {
+       {Region::close_button, Region::minimize_button, Region::zoom_button}) {
+    if (button_rect(button).contains(where)) {
       return button;
     }
   }
-  if (const gfx::Rect corner = ResizeRect(); corner.Contains(where)) {
-    return Region::RightBottomCorner;
+  if (const gfx::Rect corner = resize_rect(); corner.contains(where)) {
+    return Region::right_bottom_corner;
   }
-  if (TitleBarRect().Contains(where)) {
-    return Region::TitleBar;
+  if (title_bar_rect().contains(where)) {
+    return Region::title_bar;
   }
 
   const gfx::Rect bounds = frame_bounds();
-  const gfx::Size size = ContentSize();
-  if (!gfx::Rect{.x0 = bounds.x0,
-                 .y0 = bounds.y0,
-                 .x1 = size.w + border,
-                 .y1 = bounds.y1}
-           .Contains(where)) {
-    return Region::None;
+  const gfx::Size size = content_size();
+  if (!gfx::Rect{bounds.x0, bounds.y0, size.w + border, bounds.y1}.contains(
+          where)) {
+    return Region::none;
   }
   const bool left = where.x < 0;
   const bool right = where.x >= size.w;
   const bool top = where.y < 0;
   const bool bottom = where.y >= size.h;
   if (bottom && left) {
-    return Region::LeftBottomCorner;
+    return Region::left_bottom_corner;
   }
   if (bottom && right) {
-    return Region::RightBottomCorner;
+    return Region::right_bottom_corner;
   }
   if (top && left) {
-    return Region::LeftTopCorner;
+    return Region::left_top_corner;
   }
   if (top && right) {
-    return Region::RightTopCorner;
+    return Region::right_top_corner;
   }
   if (left) {
-    return Region::LeftBorder;
+    return Region::left_border;
   }
   if (right) {
-    return Region::RightBorder;
+    return Region::right_border;
   }
   if (top) {
-    return Region::TopBorder;
+    return Region::top_border;
   }
   if (bottom) {
-    return Region::BottomBorder;
+    return Region::bottom_border;
   }
-  return Region::None;
+  return Region::none;
 }
 
-gfx::Rect MacWindowDecorator::ButtonRect(Region button) const {
+gfx::Rect MacWindowDecorator::button_rect(Region button) const {
   if (!is_enabled(button)) {
-    return {.x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0};
+    return {0, 0, 0, 0};
   }
   return button_circle(button);
 }
 
-gfx::Rect MacWindowDecorator::TitleBarRect() const {
+gfx::Rect MacWindowDecorator::title_bar_rect() const {
   if (!has_title_bar()) {
-    return {.x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0};
+    return {0, 0, 0, 0};
   }
-  return {.x0 = -border,
-          .y0 = -title_bar_height - border,
-          .x1 = bar_width() + border,
-          .y1 = 0};
+  return {-border, -title_bar_height - border, bar_width() + border, 0};
 }
 
-gfx::Rect MacWindowDecorator::ResizeRect() const {
-  if (!has_border() || !IsResizable()) {
-    return {.x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0};
+gfx::Rect MacWindowDecorator::resize_rect() const {
+  if (!has_border() || !is_resizable()) {
+    return {0, 0, 0, 0};
   }
-  const gfx::Size size = ContentSize();
+  const gfx::Size size = content_size();
   // at most a third of a small content, which keeps its middle
   const float inside_x = std::min(resize_inside, size.w / 3);
   const float inside_y = std::min(resize_inside, size.h / 3);
-  return {.x0 = size.w - inside_x,
-          .y0 = size.h - inside_y,
-          .x1 = size.w + border + resize_outside,
-          .y1 = size.h + border + resize_outside};
+  return {size.w - inside_x, size.h - inside_y,
+          size.w + border + resize_outside, size.h + border + resize_outside};
 }
 
-void MacWindowDecorator::Draw(DrawContext& context) {
+void MacWindowDecorator::draw(look::DrawContext& context) {
   if (!has_border()) {
     return;
   }
-  const Palette& palette = context.palette;
+  const look::Palette& palette = context.palette;
   gfx::Canvas& canvas = context.canvas;
   const gfx::Rect bounds = frame_bounds();
   const float radius = corner_radius;
@@ -369,50 +336,40 @@ void MacWindowDecorator::Draw(DrawContext& context) {
 
   // the outline around the whole window, a ring rounded at every corner;
   // the content lies inside, cut to its rounded bottom corners
-  // (ContentShape())
+  // (content_shape())
   const gfx::Paint outline{.color = outline_shade.for_palette(palette)};
   const gfx::Rect body = body_frame();
   if (body.x1 >= bounds.x1) {
-    canvas.FillRing({.rect = bounds, .radii = gfx::Radii::Uniform(radius)},
-                    {.rect = bounds.InsetByCopy(border, border),
-                     .radii = gfx::Radii::Uniform(radius - border)},
-                    outline);
+    canvas.fill_ring({.rect = bounds, .radii = gfx::Radii::uniform(radius)},
+                     {.rect = bounds.inset_by_copy(border, border),
+                      .radii = gfx::Radii::uniform(radius - border)},
+                     outline);
   } else {
     // A window narrower than its buttons: the title bar reaches beyond
     // the content, the outline goes around both. The title bar's, its
     // bottom only beyond the content; the content's below it, from 1 pt
     // down, so that no point of the translucent line is drawn twice.
     const float inner = radius - border;
-    canvas.FillRing({.rect = {.x0 = bounds.x0,
-                              .y0 = bounds.y0,
-                              .x1 = bounds.x1,
-                              .y1 = border},
-                     .radii = {.tl = radius, .tr = radius, .br = 0, .bl = 0}},
-                    {.rect = {.x0 = bounds.x0 + border,
-                              .y0 = bounds.y0 + border,
-                              .x1 = bounds.x1 - border,
-                              .y1 = border},
-                     .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
-                    outline);
-    canvas.FillRect({.x0 = body.x1 - border,
-                     .y0 = 0,
-                     .x1 = bounds.x1 - border,
-                     .y1 = border},
-                    outline);
-    const gfx::Rect inside{.x0 = body.x0 + border,
-                           .y0 = border,
-                           .x1 = body.x1 - border,
-                           .y1 = body.y1 - border};
+    canvas.fill_ring({.rect = {bounds.x0, bounds.y0, bounds.x1, border},
+                      .radii = {.tl = radius, .tr = radius, .br = 0, .bl = 0}},
+                     {.rect = {bounds.x0 + border, bounds.y0 + border,
+                               bounds.x1 - border, border},
+                      .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
+                     outline);
+    canvas.fill_rect({body.x1 - border, 0, bounds.x1 - border, border},
+                     outline);
+    const gfx::Rect inside{body.x0 + border, border, body.x1 - border,
+                           body.y1 - border};
     const gfx::RRect outer{
-        .rect = {.x0 = body.x0, .y0 = border, .x1 = body.x1, .y1 = body.y1},
+        .rect = {body.x0, border, body.x1, body.y1},
         .radii = {.tl = 0, .tr = 0, .br = radius, .bl = radius}};
-    if (!inside.IsEmpty()) {
-      canvas.FillRing(outer,
-                      {.rect = inside,
-                       .radii = {.tl = 0, .tr = 0, .br = inner, .bl = inner}},
-                      outline);
+    if (!inside.is_empty()) {
+      canvas.fill_ring(outer,
+                       {.rect = inside,
+                        .radii = {.tl = 0, .tr = 0, .br = inner, .bl = inner}},
+                       outline);
     } else if (border < body.y1) {
-      canvas.FillRRect(outer, outline);
+      canvas.fill_rrect(outer, outline);
     }
   }
   if (!has_title_bar()) {
@@ -420,33 +377,28 @@ void MacWindowDecorator::Draw(DrawContext& context) {
   }
 
   // the title bar inside the outline, the separator its last point
-  const gfx::Rect bar{
-      .x0 = 0, .y0 = bounds.y0 + border, .x1 = bar_width(), .y1 = 0};
+  const gfx::Rect bar{0, bounds.y0 + border, bar_width(), 0};
   const float inner = std::max(0.0F, radius - border);
-  if (palette.IsDark()) {
-    canvas.FillRRect(
+  if (palette.is_dark()) {
+    canvas.fill_rrect(
         {.rect = bar, .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
         {.color = dark_top_edge});
-    canvas.FillRRect({.rect = {.x0 = bar.x0,
-                               .y0 = bar.y0 + 0.5F,
-                               .x1 = bar.x1,
-                               .y1 = bar.y1},
-                      .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
-                     {.color = dark_top_edge_inner});
-    canvas.FillRRect(
-        {.rect = {.x0 = bar.x0, .y0 = bar.y0 + 1, .x1 = bar.x1, .y1 = bar.y1},
-         .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
-        {.color = title_bar.for_palette(palette)});
+    canvas.fill_rrect({.rect = {bar.x0, bar.y0 + 0.5F, bar.x1, bar.y1},
+                       .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
+                      {.color = dark_top_edge_inner});
+    canvas.fill_rrect({.rect = {bar.x0, bar.y0 + 1, bar.x1, bar.y1},
+                       .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
+                      {.color = title_bar.for_palette(palette)});
   } else {
-    canvas.FillRRect(
+    canvas.fill_rrect(
         {.rect = bar, .radii = {.tl = inner, .tr = inner, .br = 0, .bl = 0}},
         {.color = title_bar.for_palette(palette)});
   }
-  canvas.FillRect({.x0 = 0, .y0 = -1, .x1 = bar_width(), .y1 = 0},
-                  {.color = separator_shade.for_palette(palette)});
+  canvas.fill_rect({0, -1, bar_width(), 0},
+                   {.color = separator_shade.for_palette(palette)});
 
   for (const Region button :
-       {Region::CloseButton, Region::MinimizeButton, Region::ZoomButton}) {
+       {Region::close_button, Region::minimize_button, Region::zoom_button}) {
     draw_button(context, button);
   }
   draw_title(context);
@@ -454,46 +406,44 @@ void MacWindowDecorator::Draw(DrawContext& context) {
 
 // The shadow around the frame: rings from the frame outwards, each wider by
 // a sixteenth of the shadow's reach on every side and a little less opaque.
-void MacWindowDecorator::draw_shadow(DrawContext& context) const {
+void MacWindowDecorator::draw_shadow(look::DrawContext& context) const {
   // around the content's frame; a title bar reaching beyond it lies on
   // the shadow, not over a strip of it
   const gfx::Rect frame = body_frame();
   const float opacity =
-      context.palette.IsDark() ? dark_shadow_opacity : shadow_opacity;
+      context.palette.is_dark() ? dark_shadow_opacity : shadow_opacity;
   const auto level = [&frame](float u) {
     return gfx::RRect{
-        .rect = {.x0 = frame.x0 - (shadow_side * u),
-                 .y0 = frame.y0 - (shadow_top * u),
-                 .x1 = frame.x1 + (shadow_side * u),
-                 .y1 = frame.y1 + (shadow_bottom * u)},
-        .radii = gfx::Radii::Uniform(corner_radius + (shadow_side * u))};
+        .rect = {frame.x0 - (shadow_side * u), frame.y0 - (shadow_top * u),
+                 frame.x1 + (shadow_side * u), frame.y1 + (shadow_bottom * u)},
+        .radii = gfx::Radii::uniform(corner_radius + (shadow_side * u))};
   };
   for (int ring = 0; ring < shadow_rings; ring++) {
     const float inner = static_cast<float>(ring) / shadow_rings;
     const float outer = static_cast<float>(ring + 1) / shadow_rings;
     const float alpha = opacity * (1 - (inner + outer) / 2);
-    context.canvas.FillRing(level(outer), level(inner),
-                            {.color = {.r = 0, .g = 0, .b = 0, .a = alpha}});
+    context.canvas.fill_ring(level(outer), level(inner),
+                             {.color = {0, 0, 0, alpha}});
   }
 }
 
-void MacWindowDecorator::StateChanged(Change /*change*/) {
+void MacWindowDecorator::state_changed(Change /*change*/) {
   // The geometry follows from the state as it is asked for; nothing is
   // kept.
 }
 
 bool MacWindowDecorator::has_title_bar() const {
-  const BWindowLook look = WindowLook();
-  return look == BWindowLook::Titled || look == BWindowLook::Document ||
-         look == BWindowLook::Floating;
+  const WindowLook look = window_look();
+  return look == WindowLook::titled || look == WindowLook::document ||
+         look == WindowLook::floating;
 }
 
 float MacWindowDecorator::bar_width() const {
-  return std::max(ContentSize().w, min_title_bar_width);
+  return std::max(content_size().w, min_title_bar_width);
 }
 
 bool MacWindowDecorator::has_border() const {
-  return WindowLook() != BWindowLook::NoBorder;
+  return window_look() != WindowLook::no_border;
 }
 
 bool MacWindowDecorator::is_enabled(Region button) const {
@@ -501,12 +451,12 @@ bool MacWindowDecorator::is_enabled(Region button) const {
     return false;
   }
   switch (button) {
-    case Region::CloseButton:
-      return IsClosable();
-    case Region::MinimizeButton:
-      return IsMinimizable();
-    case Region::ZoomButton:
-      return IsZoomable();
+    case Region::close_button:
+      return is_closable();
+    case Region::minimize_button:
+      return is_minimizable();
+    case Region::zoom_button:
+      return is_zoomable();
     default:
       return false;
   }
@@ -515,60 +465,57 @@ bool MacWindowDecorator::is_enabled(Region button) const {
 gfx::Rect MacWindowDecorator::button_circle(Region button) {
   float center_x = 0;
   switch (button) {
-    case Region::CloseButton:
+    case Region::close_button:
       center_x = close_center_x;
       break;
-    case Region::MinimizeButton:
+    case Region::minimize_button:
       center_x = minimize_center_x;
       break;
-    case Region::ZoomButton:
+    case Region::zoom_button:
       center_x = zoom_center_x;
       break;
     default:
-      return {.x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0};
+      return {0, 0, 0, 0};
   }
   const float center_y = -title_bar_height + button_center_y;
   const float half = button_size / 2;
-  return {.x0 = center_x - half,
-          .y0 = center_y - half,
-          .x1 = center_x + half,
-          .y1 = center_y + half};
+  return {center_x - half, center_y - half, center_x + half, center_y + half};
 }
 
-void MacWindowDecorator::draw_button(DrawContext& context,
+void MacWindowDecorator::draw_button(look::DrawContext& context,
                                      Region button) const {
   const gfx::Rect circle = button_circle(button);
-  if (circle.IsEmpty()) {
+  if (circle.is_empty()) {
     return;
   }
   // colored in the active window, or in any while the mouse is over the
   // buttons; gray otherwise, and where the window does without the button
-  const bool hover = is_button(Hover());
+  const bool hovered = is_button(hover());
   const bool enabled = is_enabled(button);
   ButtonColors colors = gray_colors;
-  if (enabled && (IsFocus() || hover)) {
-    if (button == Region::CloseButton) {
+  if (enabled && (is_focus() || hovered)) {
+    if (button == Region::close_button) {
       colors = close_colors;
-    } else if (button == Region::MinimizeButton) {
+    } else if (button == Region::minimize_button) {
       colors = minimize_colors;
     } else {
       colors = zoom_colors;
     }
   }
-  const Palette& palette = context.palette;
+  const look::Palette& palette = context.palette;
   gfx::Canvas& canvas = context.canvas;
   const float half = button_size / 2;
-  const gfx::Rect fill = circle.InsetByCopy(button_ring, button_ring);
-  canvas.FillRing(
-      {.rect = circle, .radii = gfx::Radii::Uniform(half)},
-      {.rect = fill, .radii = gfx::Radii::Uniform(half - button_ring)},
+  const gfx::Rect fill = circle.inset_by_copy(button_ring, button_ring);
+  canvas.fill_ring(
+      {.rect = circle, .radii = gfx::Radii::uniform(half)},
+      {.rect = fill, .radii = gfx::Radii::uniform(half - button_ring)},
       {.color = colors.ring.for_palette(palette)});
-  canvas.FillEllipse(fill, {.color = colors.fill.for_palette(palette)});
-  if (IsPressed(button)) {
-    canvas.FillEllipse(circle, {.color = pressed_shade});
+  canvas.fill_ellipse(fill, {.color = colors.fill.for_palette(palette)});
+  if (is_pressed(button)) {
+    canvas.fill_ellipse(circle, {.color = pressed_shade});
   }
 
-  if (!enabled || !hover) {
+  if (!enabled || !hovered) {
     return;
   }
   const float x = (circle.x0 + circle.x1) / 2;
@@ -576,63 +523,59 @@ void MacWindowDecorator::draw_button(DrawContext& context,
   // opaque, so that the crossing strokes are no darker than the rest
   const gfx::Color color = colors.fill.for_palette(palette);
   const float keep =
-      (1 - symbol_darken) * (IsPressed(button) ? 1 - pressed_darken : 1);
-  const gfx::Paint symbol{.color = {.r = color.r * keep,
-                                    .g = color.g * keep,
-                                    .b = color.b * keep,
-                                    .a = color.a},
-                          .strokeWidth = symbol_width,
-                          .cap = gfx::Paint::Cap::Round};
+      (1 - symbol_darken) * (is_pressed(button) ? 1 - pressed_darken : 1);
+  const gfx::Paint symbol{
+      .color = {color.r * keep, color.g * keep, color.b * keep, color.a},
+      .stroke_width = symbol_width,
+      .cap = gfx::Paint::Cap::round};
   const float bar = bar_half;
   const float diagonal = cross_half;
   switch (button) {
-    case Region::CloseButton: {
-      const auto first =
-          std::to_array<gfx::Point>({{.x = x - diagonal, .y = y - diagonal},
-                                     {.x = x + diagonal, .y = y + diagonal}});
-      const auto second =
-          std::to_array<gfx::Point>({{.x = x - diagonal, .y = y + diagonal},
-                                     {.x = x + diagonal, .y = y - diagonal}});
-      canvas.StrokePolyline(first, false, symbol);
-      canvas.StrokePolyline(second, false, symbol);
+    case Region::close_button: {
+      const auto first = std::to_array<gfx::Point>(
+          {{x - diagonal, y - diagonal}, {x + diagonal, y + diagonal}});
+      const auto second = std::to_array<gfx::Point>(
+          {{x - diagonal, y + diagonal}, {x + diagonal, y - diagonal}});
+      canvas.stroke_polyline(first, false, symbol);
+      canvas.stroke_polyline(second, false, symbol);
       break;
     }
-    case Region::MinimizeButton: {
-      const auto line = std::to_array<gfx::Point>(
-          {{.x = x - bar, .y = y}, {.x = x + bar, .y = y}});
-      canvas.StrokePolyline(line, false, symbol);
+    case Region::minimize_button: {
+      const auto line = std::to_array<gfx::Point>({{x - bar, y}, {x + bar, y}});
+      canvas.stroke_polyline(line, false, symbol);
       break;
     }
     default: {
-      const auto across = std::to_array<gfx::Point>(
-          {{.x = x - bar, .y = y}, {.x = x + bar, .y = y}});
-      const auto down = std::to_array<gfx::Point>(
-          {{.x = x, .y = y - bar}, {.x = x, .y = y + bar}});
-      canvas.StrokePolyline(across, false, symbol);
-      canvas.StrokePolyline(down, false, symbol);
+      const auto across =
+          std::to_array<gfx::Point>({{x - bar, y}, {x + bar, y}});
+      const auto down = std::to_array<gfx::Point>({{x, y - bar}, {x, y + bar}});
+      canvas.stroke_polyline(across, false, symbol);
+      canvas.stroke_polyline(down, false, symbol);
       break;
     }
   }
 }
 
-void MacWindowDecorator::draw_title(DrawContext& context) const {
-  if (Title().empty()) {
+void MacWindowDecorator::draw_title(look::DrawContext& context) const {
+  if (title().empty()) {
     return;
   }
-  const TextSystem& text = context.text;
+  const text::TextSystem& text = context.text;
   const float width = bar_width() + border - title_right_margin - title_x;
   if (width <= 0) {
     return;
   }
-  const std::string title =
-      text.StringWidth(Title(), FontRole::Bold) <= width
-          ? Title()
-          : text.Truncate(Title(), width, TruncationMode::End, FontRole::Bold);
-  const float baseline = -title_bar_height + button_center_y +
-                         (title_baseline * text.FontSize(FontRole::Bold));
-  const Shade& color = IsFocus() ? title_shade : title_inactive;
-  text.Shape(title, FontRole::Bold)
-      .Draw(context.canvas, {.x = title_x, .y = baseline},
+  const std::string shown_title =
+      text.string_width(title(), text::FontRole::bold) <= width
+          ? title()
+          : text.truncate(title(), width, text::TruncationMode::end,
+                          text::FontRole::bold);
+  const float baseline =
+      -title_bar_height + button_center_y +
+      (title_baseline * text.font_size(text::FontRole::bold));
+  const Shade& color = is_focus() ? title_shade : title_inactive;
+  text.shape(shown_title, text::FontRole::bold)
+      .draw(context.canvas, {title_x, baseline},
             {.color = color.for_palette(context.palette)});
 }
 

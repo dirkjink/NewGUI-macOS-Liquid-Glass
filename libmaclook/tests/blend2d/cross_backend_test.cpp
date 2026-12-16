@@ -11,20 +11,20 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/WindowDecorator.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Blend2DBackend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/LookCalls.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/gfx/blend2d_backend.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/look/window_decorator.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/look_calls.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <functional>
 #include <string>
@@ -39,8 +39,8 @@ std::pair<test::Image, test::Image> render_both(const gfx::DisplayList& list,
                                                 float scale) {
   gfx::SkiaBackend skia;
   gfx::Blend2DBackend blend2d;
-  auto reference = test::RenderToImage(skia, list, scale);
-  auto actual = test::RenderToImage(blend2d, list, scale);
+  auto reference = test::render_to_image(skia, list, scale);
+  auto actual = test::render_to_image(blend2d, list, scale);
   if (!reference.has_value() || !actual.has_value()) {
     return {};
   }
@@ -48,36 +48,37 @@ std::pair<test::Image, test::Image> render_both(const gfx::DisplayList& list,
 }
 
 // \a draw on 100 x 40 over the window's background, light and dark, in every
-// state of test::LookStates(), at scale 1 and 2: Skia's and Blend2D's
+// state of test::look_states(), at scale 1 and 2: Skia's and Blend2D's
 // drawings look alike. Gives the number of pairs compared.
 int expect_alike(const std::string& name,
-                 const std::function<void(DrawContext&, gfx::Rect&,
-                                          ControlStateFlags)>& draw) {
-  const TextSystem& text = TextSystem::Default();
-  const gfx::Caps caps;
+                 const std::function<void(look::DrawContext&, gfx::Rect&,
+                                          look::ControlStateFlags)>& draw) {
+  const text::TextSystem& text = text::TextSystem::get_default();
+  const gfx::extension::Caps caps;
   int compared = 0;
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
-    for (const ControlStateFlags state : test::LookStates()) {
-      gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
-      canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40},
-                      {.color = palette.Get(BColorWhich::PanelBackground)});
-      DrawContext context{.canvas = canvas,
-                          .caps = caps,
-                          .palette = palette,
-                          .text = text,
-                          .scale = 1};
-      gfx::Rect rect{.x0 = 4, .y0 = 4, .x1 = 96, .y1 = 36};
+    const look::Palette palette = maclook::mac_palette(dark);
+    for (const look::ControlStateFlags state : test::look_states()) {
+      gfx::Canvas canvas({0, 0, 100, 40});
+      canvas.fill_rect(
+          {0, 0, 100, 40},
+          {.color = palette.get(look::ColorRole::panel_background)});
+      look::DrawContext context{.canvas = canvas,
+                                .caps = caps,
+                                .palette = palette,
+                                .text = text,
+                                .scale = 1};
+      gfx::Rect rect{4, 4, 96, 36};
       draw(context, rect, state);
-      const gfx::DisplayListRef list = canvas.Finish();
+      const gfx::DisplayListRef list = canvas.finish();
       for (const float scale : {1.0F, 2.0F}) {
         const auto [reference, actual] = render_both(*list, scale);
-        EXPECT_FALSE(reference.IsEmpty() || actual.IsEmpty()) << name;
+        EXPECT_FALSE(reference.is_empty() || actual.is_empty()) << name;
         const test::RasterizerComparison alike =
-            test::CompareRasterizers(reference, actual);
+            test::compare_rasterizers(reference, actual);
         EXPECT_TRUE(alike.passed)
-            << name << " flags " << state.Raw() << (dark ? " dark" : " light")
-            << " scale " << scale << ": " << alike.Describe();
+            << name << " flags " << state.raw() << (dark ? " dark" : " light")
+            << " scale " << scale << ": " << alike.describe();
         compared++;
       }
     }
@@ -87,14 +88,14 @@ int expect_alike(const std::string& name,
 
 TEST(CrossBackendTest, EveryDrawingMethodLooksTheSame) {
   // What is tested: Every drawing method of the macOS look in every state
-  //   of NewGUI's test::LookStates(), as NewGUI's test kit lists them:
-  //   Haiku's (test::EveryLookCall()) and NewGUI's additions
-  //   (test::EveryAddedLookCall(): switch, stepper, tab view's pages,
+  //   of NewGUI's test::look_states(), as NewGUI's test kit lists them:
+  //   Haiku's (test::every_look_call()) and NewGUI's additions
+  //   (test::every_added_look_call(): switch, stepper, tab view's pages,
   //   scroll bar over the content, menu shadow and check mark, column
   //   titles and sort indicator, latches, list rows of every kind, color
   //   well in its three styles), on 100 x 40 over the window's background,
   //   light and dark, at scale 1 and 2, rendered by Skia and by Blend2D.
-  // Success criteria: Each pair looks alike as NewGUI's CompareRasterizers()
+  // Success criteria: Each pair looks alike as NewGUI's compare_rasterizers()
   //   judges two rasterizers: on average at most 3/255 apart, at most 0.5 %
   //   of the pixels more than 64/255; every image was rendered.
   // Why it matters: The look needs only NewGUI's core profile (level C2),
@@ -103,10 +104,10 @@ TEST(CrossBackendTest, EveryDrawingMethodLooksTheSame) {
   //   differ only where they antialias.
   const auto look = maclook::create_mac_look();
   int compared = 0;
-  for (const test::LookCall& call : test::EveryLookCall(*look)) {
+  for (const test::LookCall& call : test::every_look_call(*look)) {
     compared += expect_alike(call.name, call.draw);
   }
-  for (const test::LookCall& call : test::EveryAddedLookCall(*look)) {
+  for (const test::LookCall& call : test::every_added_look_call(*look)) {
     compared += expect_alike(call.name, call.draw);
   }
   EXPECT_GT(compared, 0);
@@ -116,44 +117,43 @@ TEST(CrossBackendTest, TheWindowFrameLooksTheSame) {
   // What is tested: The look's window frame around a content of 200 x 100,
   //   titled "Window", active and inactive, light and dark, with its shadow,
   //   at scale 1 and 2, rendered by Skia and by Blend2D.
-  // Success criteria: Each pair looks alike (CompareRasterizers(), as above).
+  // Success criteria: Each pair looks alike (compare_rasterizers(), as above).
   // Why it matters: The frame is drawn by the look too (NGUI_WINDOW_FRAMES=
   //   look); its rounded outline, shadow rings and round buttons are all
   //   antialiased.
-  const TextSystem& text = TextSystem::Default();
-  const gfx::Caps caps;
+  const text::TextSystem& text = text::TextSystem::get_default();
+  const gfx::extension::Caps caps;
   for (const bool dark : {false, true}) {
     for (const bool active : {true, false}) {
-      auto frame = maclook::create_mac_look()->CreateWindowDecorator(text);
+      auto frame = maclook::create_mac_look()->create_window_decorator(text);
       ASSERT_NE(frame, nullptr);
-      frame->SetContentSize({.w = 200, .h = 100});
-      frame->SetTitle("Window");
-      frame->SetFocus(active);
-      const gfx::Rect bounds = frame->Bounds();
-      const gfx::Rect area{
-          .x0 = 0, .y0 = 0, .x1 = bounds.Width(), .y1 = bounds.Height()};
-      const Palette palette = maclook::mac_palette(dark);
+      frame->set_content_size({200, 100});
+      frame->set_title("Window");
+      frame->set_focus(active);
+      const gfx::Rect bounds = frame->bounds();
+      const gfx::Rect area{0, 0, bounds.width(), bounds.height()};
+      const look::Palette palette = maclook::mac_palette(dark);
       gfx::Canvas canvas(area);
-      canvas.FillRect(area,
-                      {.color = palette.Get(BColorWhich::PanelBackground)});
-      DrawContext context{.canvas = canvas,
-                          .caps = caps,
-                          .palette = palette,
-                          .text = text,
-                          .scale = 1};
-      canvas.Save();
-      canvas.Translate(-bounds.x0, -bounds.y0);
-      frame->Draw(context);
-      canvas.Restore();
-      const gfx::DisplayListRef list = canvas.Finish();
+      canvas.fill_rect(
+          area, {.color = palette.get(look::ColorRole::panel_background)});
+      look::DrawContext context{.canvas = canvas,
+                                .caps = caps,
+                                .palette = palette,
+                                .text = text,
+                                .scale = 1};
+      canvas.save();
+      canvas.translate(-bounds.x0, -bounds.y0);
+      frame->draw(context);
+      canvas.restore();
+      const gfx::DisplayListRef list = canvas.finish();
       for (const float scale : {1.0F, 2.0F}) {
         const auto [reference, actual] = render_both(*list, scale);
-        ASSERT_FALSE(reference.IsEmpty() || actual.IsEmpty());
+        ASSERT_FALSE(reference.is_empty() || actual.is_empty());
         const test::RasterizerComparison alike =
-            test::CompareRasterizers(reference, actual);
+            test::compare_rasterizers(reference, actual);
         EXPECT_TRUE(alike.passed)
             << (active ? "active" : "inactive") << (dark ? " dark" : " light")
-            << " scale " << scale << ": " << alike.Describe();
+            << " scale " << scale << ": " << alike.describe();
       }
     }
   }

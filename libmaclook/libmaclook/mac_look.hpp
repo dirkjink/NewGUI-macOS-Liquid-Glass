@@ -9,10 +9,10 @@
 
 #include <libmaclook/export.hpp>
 
-#include <libngui/ControlLook.hpp>
-#include <libngui/LookRegistry.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/look_registry.hpp>
+#include <libngui/look/palette.hpp>
 
 #include <memory>
 #include <optional>
@@ -31,15 +31,16 @@ inline constexpr std::string_view mac_look_id = "mac-liquid-glass";
 ///
 /// The measurements it follows are in docs/mac-look-measurements.md. Until a
 /// part of it is drawn in the macOS style, it draws that part as NewGUI's flat
-/// look does (ngui::CreateFlatLook()), so it needs conformance level C2 for
-/// the flat look's linear gradients.
+/// look does (ngui::look::create_flat_look()), so it needs conformance level C2
+/// for the flat look's linear gradients.
 /// \return A new instance of the look; it holds no state and may be shared.
-LIBMACLOOK_EXPORT std::shared_ptr<const ngui::ControlLook> create_mac_look();
+LIBMACLOOK_EXPORT std::shared_ptr<const ngui::look::ControlLook>
+create_mac_look();
 
 /// \brief Registers the macOS look in \p registry under mac_look_id.
 /// \param registry The registry that offers the look by its id.
-/// \return False if the id is taken (ngui::LookRegistry::Register()).
-LIBMACLOOK_EXPORT bool register_mac_look(ngui::LookRegistry& registry);
+/// \return False if the id is taken (ngui::look::LookRegistry::add()).
+LIBMACLOOK_EXPORT bool register_mac_look(ngui::look::LookRegistry& registry);
 
 /// \brief The system colors of macOS 26, light or dark.
 ///
@@ -53,13 +54,13 @@ LIBMACLOOK_EXPORT bool register_mac_look(ngui::LookRegistry& registry);
 /// and the keyboard focus take the tones macOS derives from it; any other color
 /// (another system's accent) is taken by all accent roles as it is.
 ///
-/// The macOS look supplies these as its colors (ControlLook::Colors(),
+/// The macOS look supplies these as its colors (ControlLook::colors(),
 /// NewGUI specification 18.10): while it is the application's look, they
 /// are the application's palette.
 /// \param dark True for the colors of dark mode, false for light mode.
 /// \param accent The system's accent color, if the application knows it.
 /// \return The palette with macOS's colors.
-LIBMACLOOK_EXPORT ngui::Palette mac_palette(
+LIBMACLOOK_EXPORT ngui::look::Palette mac_palette(
     bool dark, const std::optional<ngui::gfx::Color>& accent = std::nullopt);
 
 }  // namespace maclook

@@ -33,7 +33,7 @@ import sys
 
 BASES = ["", "mac-reference/", "mac-reference/screenshots/", "docs/"]
 MEASUREMENTS = "docs/mac-look-measurements.md"
-SPECIFICATION = "external/NewGUI/docs/canvas-core-profil-spezifikation.md"
+SPECIFICATION = "external/NewGUI/docs/canvas-core-profile-specification.md"
 FILE = re.compile(r"[\w./{}*,\-]+\.(?:png|md|txt)\b")
 
 

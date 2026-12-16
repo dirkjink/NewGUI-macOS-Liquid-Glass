@@ -7,8 +7,8 @@ mode: agent
 
 ## Goal
 
-Next, the macOS look is to draw lists (NewGUI's `BListView`), outlines (`BOutlineListView`), lists with columns
-(`BColumnListView`) and color selection (`BColorControl`). Reference images for them are missing. Create them on this
+Next, the macOS look is to draw lists (NewGUI's `widgets::ListView`), outlines (`widgets::OutlineListView`), lists with columns
+(`widgets::ColumnListView`) and color selection (`widgets::ColorControl`). Reference images for them are missing. Create them on this
 Mac with the reference tool `tools/mac-reference/` and measure them.
 
 **Images and measurements only:** no changes to the look and its tests (`libmaclook/`) or to `external/NewGUI`. The

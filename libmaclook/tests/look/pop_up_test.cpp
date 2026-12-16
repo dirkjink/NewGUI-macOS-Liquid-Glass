@@ -2,30 +2,30 @@
 // Distributed under the terms of the MIT License.
 // SPDX-License-Identifier: MIT
 
-// The popup button (BMenuField) in the macOS style: DrawMenuFieldFrame() and
-// DrawMenuFieldBackground(), as recorded drawing commands and rendered by
-// Skia against the reference images of mac-reference/
+// The popup button (widgets::MenuField) in the macOS style:
+// draw_menu_field_frame() and draw_menu_field_background(), as recorded drawing
+// commands and rendered by Skia against the reference images of mac-reference/
 // (docs/mac-look-measurements.md).
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Dump.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/dump.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/gtest.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <array>
 #include <cstddef>
@@ -48,51 +48,54 @@ int count(const std::string& text, const std::string& what) {
 }
 
 TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow) {
-  // What is tested: DrawMenuFieldFrame() normal and focused, and the
-  //   rectangle it leaves; DrawMenuFieldBackground() with and without the
+  // What is tested: draw_menu_field_frame() normal and focused, and the
+  //   rectangle it leaves; draw_menu_field_background() with and without the
   //   popup marker, and the overload for a menu bar's fields (borders,
   //   no marker).
   // Success criteria: The frame draws nothing without the focus and a ring
   //   with it, and shrinks the rectangle by 3 on each side as the push
   //   button's; the background fills one rounded rectangle and, with the
   //   marker, strokes the two chevrons of the double arrow, without it none.
-  // Why it matters: BMenuField draws the frame around its menu bar and the
+  // Why it matters: widgets::MenuField draws the frame around its menu bar and
+  // the
   //   bar its background; the double arrow says that a click opens a list
   //   to choose from, which a bar without marker must not claim.
   const auto look = maclook::create_mac_look();
-  const Palette palette = maclook::mac_palette(false);
-  const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+  const look::Palette palette = maclook::mac_palette(false);
+  const gfx::Color base = palette.get(look::ColorRole::control_background);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 120, .y1 = 40});
-    const gfx::Caps caps;
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    gfx::Canvas canvas({0, 0, 120, 40});
+    const gfx::extension::Caps caps;
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     draw(context);
-    return gfx::DumpText(*canvas.Finish());
+    return gfx::dump_text(*canvas.finish());
   };
 
-  gfx::Rect framed{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 28};
-  const std::string plain_frame = recorded([&](DrawContext& context) {
-    look->DrawMenuFieldFrame(context, framed, base, base, {});
+  gfx::Rect framed{0, 0, 100, 28};
+  const std::string plain_frame = recorded([&](look::DrawContext& context) {
+    look->draw_menu_field_frame(context, framed, base, base, {});
   });
-  const std::string focused_frame = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 28};
-    look->DrawMenuFieldFrame(context, rect, base, base, ControlState::Focused);
+  const std::string focused_frame = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 100, 28};
+    look->draw_menu_field_frame(context, rect, base, base,
+                                look::ControlState::focused);
   });
-  const std::string marked = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-    look->DrawMenuFieldBackground(context, rect, base, true, {});
+  const std::string marked = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 94, 24};
+    look->draw_menu_field_background(context, rect, base, true, {});
   });
-  const std::string unmarked = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-    look->DrawMenuFieldBackground(context, rect, base, false, {});
+  const std::string unmarked = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 94, 24};
+    look->draw_menu_field_background(context, rect, base, false, {});
   });
-  const std::string bar_field = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-    look->DrawMenuFieldBackground(context, rect, base, {}, kAllBorders);
+  const std::string bar_field = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 94, 24};
+    look->draw_menu_field_background(context, rect, base, {},
+                                     look::all_borders);
   });
 
   EXPECT_EQ(count(plain_frame, "Fill"), 0) << plain_frame;
@@ -105,9 +108,9 @@ TEST(PopUpTest, TheFrameHoldsTheFocusAndTheBackgroundTheArrow) {
 }
 
 TEST(PopUpTest, APullDownButtonHasOneChevron) {
-  // What is tested: The three overloads of DrawButtonWithPopUpBackground()
-  //   (a BButton with a menu), normal, as the default button and disabled;
-  //   the overload with a radius per corner with two of them 0.
+  // What is tested: The three overloads of draw_button_with_pop_up_background()
+  //   (a widgets::Button with a menu), normal, as the default button and
+  //   disabled; the overload with a radius per corner with two of them 0.
   // Success criteria: Each fills the push button's bezel (one rounded
   //   rectangle, 6 at the corners) and strokes one chevron pointing down,
   //   in the control text's color, white on the default button and at 30 %
@@ -117,38 +120,42 @@ TEST(PopUpTest, APullDownButtonHasOneChevron) {
   //   chevron; the double arrow belongs to the popup button, which shows
   //   its choice.
   const auto look = maclook::create_mac_look();
-  const Palette palette = maclook::mac_palette(false);
-  const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
+  const look::Palette palette = maclook::mac_palette(false);
+  const gfx::Color base = palette.get(look::ColorRole::control_background);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 120, .y1 = 40});
-    const gfx::Caps caps;
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    gfx::Canvas canvas({0, 0, 120, 40});
+    const gfx::extension::Caps caps;
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     draw(context);
-    return gfx::DumpText(*canvas.Finish());
+    return gfx::dump_text(*canvas.finish());
   };
-  const auto pull_down = [&](ControlStateFlags flags) {
-    return recorded([&](DrawContext& context) {
-      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-      look->DrawButtonWithPopUpBackground(
-          context, rect, base, flags, kAllBorders, BOrientation::Horizontal);
+  const auto pull_down = [&](look::ControlStateFlags flags) {
+    return recorded([&](look::DrawContext& context) {
+      gfx::Rect rect{0, 0, 94, 24};
+      look->draw_button_with_pop_up_background(context, rect, base, flags,
+                                               look::all_borders,
+                                               layout::Orientation::horizontal);
     });
   };
   const std::string normal = pull_down({});
-  const std::string default_button = pull_down(ControlState::DefaultButton);
-  const std::string disabled = pull_down(ControlState::Disabled);
-  const std::string radius = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-    look->DrawButtonWithPopUpBackground(context, rect, 4, base, {}, kAllBorders,
-                                        BOrientation::Horizontal);
+  const std::string default_button =
+      pull_down(look::ControlState::default_button);
+  const std::string disabled = pull_down(look::ControlState::disabled);
+  const std::string radius = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 94, 24};
+    look->draw_button_with_pop_up_background(context, rect, 4, base, {},
+                                             look::all_borders,
+                                             layout::Orientation::horizontal);
   });
-  const std::string corners = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 94, .y1 = 24};
-    look->DrawButtonWithPopUpBackground(context, rect, 4, 0, 4, 0, base, {},
-                                        kAllBorders, BOrientation::Horizontal);
+  const std::string corners = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 94, 24};
+    look->draw_button_with_pop_up_background(context, rect, 4, 0, 4, 0, base,
+                                             {}, look::all_borders,
+                                             layout::Orientation::horizontal);
   });
 
   EXPECT_EQ(count(normal, "FillRRect rrect=[0 0 94 24] radii=(6 6 6 6)"), 1)
@@ -185,25 +192,23 @@ TEST(PopUpTest, MatchesTheReferenceImages) {
       SCOPED_TRACE(file);
       const auto expected = read_reference(file);
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
-      const Palette palette = maclook::mac_palette(dark);
-      gfx::Canvas canvas({.x0 = 0,
-                          .y0 = 0,
-                          .x1 = to_points(expected->Width()),
-                          .y1 = to_points(expected->Height())});
-      const gfx::Caps caps;
-      DrawContext context{.canvas = canvas,
-                          .caps = caps,
-                          .palette = palette,
-                          .text = TextSystem::Default(),
-                          .scale = 2};
-      gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 106, .y1 = 36};
-      look->DrawMenuFieldBackground(
-          context, rect, palette.Get(BColorWhich::ControlBackground), true,
-          disabled ? ControlStateFlags{ControlState::Disabled}
-                   : ControlStateFlags{});
+      const look::Palette palette = maclook::mac_palette(dark);
+      gfx::Canvas canvas(
+          {0, 0, to_points(expected->width()), to_points(expected->height())});
+      const gfx::extension::Caps caps;
+      look::DrawContext context{.canvas = canvas,
+                                .caps = caps,
+                                .palette = palette,
+                                .text = text::TextSystem::get_default(),
+                                .scale = 2};
+      gfx::Rect rect{12, 12, 106, 36};
+      look->draw_menu_field_background(
+          context, rect, palette.get(look::ColorRole::control_background), true,
+          disabled ? look::ControlStateFlags{look::ControlState::disabled}
+                   : look::ControlStateFlags{});
       gfx::SkiaBackend backend;
-      const auto image = test::RenderToImage(backend, *canvas.Finish(), 2,
-                                             background_of(*expected));
+      const auto image = test::render_to_image(backend, *canvas.finish(), 2,
+                                               background_of(*expected));
       ASSERT_TRUE(image.has_value()) << image.error().message;
 
       // the bezel and 2 points around it, without the label
@@ -221,7 +226,7 @@ TEST(PopUpTest, MatchesTheReferenceImages) {
 TEST(PopUpTest, MatchesItsSnapshot) {
   // What is tested: Popup buttons - normal, focused, disabled, and a menu
   //   field without marker - light and dark, frame and background as
-  //   BMenuField draws them, rendered by Skia at scale 1 and 2 against
+  //   widgets::MenuField draws them, rendered by Skia at scale 1 and 2 against
   //   PopUpTest_PopUps.mac-liquid-glass.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show one popup button; the
@@ -229,49 +234,50 @@ TEST(PopUpTest, MatchesItsSnapshot) {
   //   without marker.
   const auto look = maclook::create_mac_look();
   struct PopUpRow {
-    ControlStateFlags flags;
+    look::ControlStateFlags flags;
     bool marker = false;
   };
   const auto states = std::to_array<PopUpRow>(
       {{.flags = {}, .marker = true},
-       {.flags = ControlState::Focused, .marker = true},
-       {.flags = ControlState::Disabled, .marker = true},
+       {.flags = look::ControlState::focused, .marker = true},
+       {.flags = look::ControlState::disabled, .marker = true},
        {.flags = {}, .marker = false}});
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 130, .y1 = 4 * 36});
-  const gfx::Caps caps;
+  gfx::Canvas canvas({0, 0, 2 * 130, 4 * 36});
+  const gfx::extension::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
-    const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    const look::Palette palette = maclook::mac_palette(scheme != 0);
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     const float left = static_cast<float>(scheme) * 130.0F;
-    const gfx::Color base = palette.Get(BColorWhich::ControlBackground);
-    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 130, .y1 = 4 * 36},
-                    {.color = palette.Get(BColorWhich::PanelBackground)});
+    const gfx::Color base = palette.get(look::ColorRole::control_background);
+    canvas.fill_rect({left, 0, left + 130, 4 * 36},
+                     {.color = palette.get(look::ColorRole::panel_background)});
     for (int row = 0; row < 4; row++) {
       const float top = static_cast<float>(row) * 36.0F;
-      gfx::Rect rect{
-          .x0 = left + 16, .y0 = top + 4, .x1 = left + 114, .y1 = top + 32};
-      look->DrawMenuFieldFrame(context, rect, base, base,
-                               states.at(static_cast<std::size_t>(row)).flags);
-      look->DrawMenuFieldBackground(
+      gfx::Rect rect{left + 16, top + 4, left + 114, top + 32};
+      look->draw_menu_field_frame(
+          context, rect, base, base,
+          states.at(static_cast<std::size_t>(row)).flags);
+      look->draw_menu_field_background(
           context, rect, base, states.at(static_cast<std::size_t>(row)).marker,
           states.at(static_cast<std::size_t>(row)).flags);
     }
   }
-  const gfx::DisplayListRef list = canvas.Finish();
+  const gfx::DisplayListRef list = canvas.finish();
 
   for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
-    const auto image = test::RenderToImage(backend, *list, scale);
+    const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    EXPECT_IMAGE_SNAPSHOT(*image, "PopUps",
-                          {.look = "mac-liquid-glass",
-                           .backend = "skia",
-                           .scale = scale,
-                           .tolerance = test::Tolerance::AntiAliased()});
+    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+        *image, "PopUps",
+        {.look = "mac-liquid-glass",
+         .backend = "skia",
+         .scale = scale,
+         .tolerance = test::Tolerance::anti_aliased()});
   }
 }
 

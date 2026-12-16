@@ -35,7 +35,7 @@ Reports are explicitly welcome about:
 
 Measures already in place:
 
-- **The look draws only through the `DrawContext`** (canvas, palette, text system), as NewGUI
+- **The look draws only through the `look::DrawContext`** (canvas, palette, text system), as NewGUI
   requires of every look (rule L3); it holds no mutable state after it is created
   (rule L4).
 - **Dependencies are checked continuously.** The build workflow produces an SBOM (SPDX 2.3) of

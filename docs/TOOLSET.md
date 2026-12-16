@@ -67,8 +67,8 @@ Ubuntu, the tested platform ([Platforms](#platforms)), ships both.
 
 Formatting is clang-format's (`.clang-format`, the template's); CI fails on
 any difference. The copies of NewGUI's tools in `tools/hey` and
-`tools/replay` keep NewGUI's formatting (`tools/.clang-format` turns it
-off).
+`tools/replay` are checked as well: NewGUI formats with the same
+configuration.
 
 ## Documentation tools
 

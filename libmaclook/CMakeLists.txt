@@ -5,7 +5,7 @@
 # The library package libmaclook (P1204R0): the macOS look "mac-liquid-glass"
 # for NewGUI as a library (maclook::maclook, for applications that link and
 # register it) and as a look plugin (ngui-look-mac-liquid-glass, for
-# LookRegistry::LoadPlugin()), its fuzz targets next to the code and its
+# LookRegistry::load_plugin()), its fuzz targets next to the code and its
 # functional tests in tests/. Builds on its own against an installed NewGUI
 # or as part of the workspace (../CMakeLists.txt), which brings NewGUI from
 # the submodule external/NewGUI.
@@ -123,8 +123,8 @@ endif()
 maclook_configure_target(libmaclook)
 
 # --- Look plugin ----------------------------------------------------------------------
-# The look as a look plugin (NGUI_LOOK_PLUGIN()), for
-# LookRegistry::LoadPlugin() and LoadPlugins(): ngui-look-mac-liquid-glass.so
+# The look as a look plugin (LIBNGUI_LOOK_PLUGIN()), for
+# LookRegistry::load_plugin() and load_plugins(): ngui-look-mac-liquid-glass.so
 # (.dll, under macOS .so as well). It links NewGUI statically, as every look
 # plugin does, and compiles the look's sources itself rather than linking
 # libmaclook: a shared libmaclook exports only the public API, not the

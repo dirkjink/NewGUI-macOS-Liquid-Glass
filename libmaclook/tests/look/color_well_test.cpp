@@ -2,34 +2,34 @@
 // Distributed under the terms of the MIT License.
 // SPDX-License-Identifier: MIT
 
-// The color well (NewGUI specification 18.19): ColorWellSize() and
-// DrawColorWell() in macOS's three styles, rendered by Skia against the
+// The color well (NewGUI specification 18.19): color_well_size() and
+// draw_color_well() in macOS's three styles, rendered by Skia against the
 // reference images of mac-reference/ (docs/mac-look-measurements.md section 6),
-// and BColorWell in a window in the macOS look.
+// and widgets::ColorWell in a window in the macOS look.
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ColorWell.hpp>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Error.hpp>
-#include <libngui/LookRegistry.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/View.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Dump.hpp>
-#include <libngui/gfx/Size.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/error.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/dump.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/look_registry.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/gtest.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/color_well.hpp>
+#include <libngui/window.hpp>
 
 #include <array>
 #include <cstddef>
@@ -44,56 +44,57 @@ namespace {
 using namespace ngui;
 using namespace maclook_test;
 
-// What DrawColorWell() draws of a red well in \a style at (12, 12) with the
+// What draw_color_well() draws of a red well in \a style at (12, 12) with the
 // look's size, on \a background, with the macOS palette (\a dark or not),
 // rendered by Skia at scale 2 on a canvas of \a width x 48 points.
-std::expected<test::Image, Error> rendered_well(ColorWellStyle style, bool dark,
-                                                float width,
-                                                const gfx::Color& background,
-                                                ControlStateFlags flags = {}) {
+std::expected<test::Image, Error> rendered_well(
+    look::ColorWellStyle style, bool dark, float width,
+    const gfx::Color& background, look::ControlStateFlags flags = {}) {
   const auto look = maclook::create_mac_look();
-  const Palette palette = maclook::mac_palette(dark);
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = 48});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 2};
-  const gfx::Size size = look->ColorWellSize(TextSystem::Default(), style);
-  look->DrawColorWell(
-      context, {.x0 = 12, .y0 = 12, .x1 = 12 + size.w, .y1 = 12 + size.h},
-      background, {.r = 1, .g = 0, .b = 0, .a = 1}, style, flags);
+  const look::Palette palette = maclook::mac_palette(dark);
+  gfx::Canvas canvas({0, 0, width, 48});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 2};
+  const gfx::Size size =
+      look->color_well_size(text::TextSystem::get_default(), style);
+  look->draw_color_well(context, {12, 12, 12 + size.w, 12 + size.h}, background,
+                        {1, 0, 0, 1}, style, flags);
   gfx::SkiaBackend backend;
-  return test::RenderToImage(backend, *canvas.Finish(), 2, background);
+  return test::render_to_image(backend, *canvas.finish(), 2, background);
 }
 
-// What DrawColorWell() records of a red well in \a style with \a flags, light.
-std::string recorded_well(ColorWellStyle style, ControlStateFlags flags) {
+// What draw_color_well() records of a red well in \a style with \a flags,
+// light.
+std::string recorded_well(look::ColorWellStyle style,
+                          look::ControlStateFlags flags) {
   const auto look = maclook::create_mac_look();
-  const Palette palette = maclook::mac_palette(false);
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 1};
-  const gfx::Size size = look->ColorWellSize(TextSystem::Default(), style);
-  look->DrawColorWell(context, {.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h},
-                      {.r = 1, .g = 1, .b = 1, .a = 1},
-                      {.r = 1, .g = 0, .b = 0, .a = 1}, style, flags);
-  return gfx::DumpText(*canvas.Finish());
+  const look::Palette palette = maclook::mac_palette(false);
+  gfx::Canvas canvas({0, 0, 100, 40});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 1};
+  const gfx::Size size =
+      look->color_well_size(text::TextSystem::get_default(), style);
+  look->draw_color_well(context, {0, 0, size.w, size.h}, {1, 1, 1, 1},
+                        {1, 0, 0, 1}, style, flags);
+  return gfx::dump_text(*canvas.finish());
 }
 
 // How a display list dump writes the opaque color \a rgb ("color=(...)").
 std::string dumped_color(std::uint32_t rgb) {
-  const gfx::Color color = gfx::Color::FromRgba8(
+  const gfx::Color color = gfx::Color::from_rgba8(
       static_cast<std::uint8_t>(rgb >> 16), static_cast<std::uint8_t>(rgb >> 8),
       static_cast<std::uint8_t>(rgb), 255);
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 1});
-  canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 1}, {.color = color});
-  const std::string dump = gfx::DumpText(*canvas.Finish());
+  gfx::Canvas canvas({0, 0, 1, 1});
+  canvas.fill_rect({0, 0, 1, 1}, {.color = color});
+  const std::string dump = gfx::dump_text(*canvas.finish());
   const std::size_t at = dump.find("color=");
   return dump.substr(at, dump.find(')', at) + 1 - at);
 }
@@ -117,25 +118,27 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages) {
   //   wheel); the reference images are the only source of their sizes,
   //   colors and the wheel (docs/mac-look-measurements.md section 6).
   struct Case {
-    ColorWellStyle style{};
+    look::ColorWellStyle style{};
     const char* file = nullptr;
     float width = 0;
   };
   const auto look = maclook::create_mac_look();
-  EXPECT_EQ(look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Default),
+  EXPECT_EQ(look->color_well_size(text::TextSystem::get_default(),
+                                  look::ColorWellStyle::standard),
             (gfx::Size{48, 24}));
-  EXPECT_EQ(look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Minimal),
+  EXPECT_EQ(look->color_well_size(text::TextSystem::get_default(),
+                                  look::ColorWellStyle::minimal),
             (gfx::Size{48, 24}));
-  EXPECT_EQ(
-      look->ColorWellSize(TextSystem::Default(), ColorWellStyle::Expanded),
-      (gfx::Size{72, 24}));
-  for (const Case& example : {Case{.style = ColorWellStyle::Default,
+  EXPECT_EQ(look->color_well_size(text::TextSystem::get_default(),
+                                  look::ColorWellStyle::expanded),
+            (gfx::Size{72, 24}));
+  for (const Case& example : {Case{.style = look::ColorWellStyle::standard,
                                    .file = "colorwell-default",
                                    .width = 72},
-                              Case{.style = ColorWellStyle::Minimal,
+                              Case{.style = look::ColorWellStyle::minimal,
                                    .file = "colorwell-minimal",
                                    .width = 72},
-                              Case{.style = ColorWellStyle::Expanded,
+                              Case{.style = look::ColorWellStyle::expanded,
                                    .file = "colorwell-expanded",
                                    .width = 96}}) {
     for (const bool dark : {false, true}) {
@@ -151,7 +154,7 @@ TEST(ColorWellTest, TheStylesMatchTheReferenceImages) {
       const auto in_wheel = [](std::int32_t x, std::int32_t y) {
         return x >= 128 && x < 160 && y >= 32 && y < 64;
       };
-      const bool expanded = example.style == ColorWellStyle::Expanded;
+      const bool expanded = example.style == look::ColorWellStyle::expanded;
       const Agreement outside =
           compare(*image, *expected, 8, [&](std::int32_t x, std::int32_t y) {
             return !expanded || !in_wheel(x, y);
@@ -187,35 +190,35 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages) {
   //   lightens (dark) an open expanded well's button and leaves an open
   //   minimal well as it is; the look drew these by estimate before.
   struct Case {
-    ColorWellStyle style{};
+    look::ColorWellStyle style{};
     const char* file = nullptr;
     float width = 0;
-    ControlStateFlags flags;
+    look::ControlStateFlags flags;
   };
-  for (const Case& example : {Case{.style = ColorWellStyle::Default,
+  for (const Case& example : {Case{.style = look::ColorWellStyle::standard,
                                    .file = "colorwell-default-disabled",
                                    .width = 72,
-                                   .flags = ControlState::Disabled},
-                              Case{.style = ColorWellStyle::Minimal,
+                                   .flags = look::ControlState::disabled},
+                              Case{.style = look::ColorWellStyle::minimal,
                                    .file = "colorwell-minimal-disabled",
                                    .width = 72,
-                                   .flags = ControlState::Disabled},
-                              Case{.style = ColorWellStyle::Expanded,
+                                   .flags = look::ControlState::disabled},
+                              Case{.style = look::ColorWellStyle::expanded,
                                    .file = "colorwell-expanded-disabled",
                                    .width = 96,
-                                   .flags = ControlState::Disabled},
-                              Case{.style = ColorWellStyle::Default,
+                                   .flags = look::ControlState::disabled},
+                              Case{.style = look::ColorWellStyle::standard,
                                    .file = "colorwell-default-active",
                                    .width = 72,
-                                   .flags = ControlState::Activated},
-                              Case{.style = ColorWellStyle::Minimal,
+                                   .flags = look::ControlState::activated},
+                              Case{.style = look::ColorWellStyle::minimal,
                                    .file = "colorwell-minimal-active",
                                    .width = 72,
-                                   .flags = ControlState::Activated},
-                              Case{.style = ColorWellStyle::Expanded,
+                                   .flags = look::ControlState::activated},
+                              Case{.style = look::ColorWellStyle::expanded,
                                    .file = "colorwell-expanded-active",
                                    .width = 96,
-                                   .flags = ControlState::Activated}}) {
+                                   .flags = look::ControlState::activated}}) {
     for (const bool dark : {false, true}) {
       const std::string file =
           std::string(example.file) + (dark ? ".dark" : ".light") + ".2x.png";
@@ -228,7 +231,7 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages) {
       const auto in_wheel = [](std::int32_t x, std::int32_t y) {
         return x >= 128 && x < 160 && y >= 32 && y < 64;
       };
-      const bool expanded = example.style == ColorWellStyle::Expanded;
+      const bool expanded = example.style == look::ColorWellStyle::expanded;
       const Agreement outside =
           compare(*image, *expected, 8, [&](std::int32_t x, std::int32_t y) {
             return !expanded || !in_wheel(x, y);
@@ -242,13 +245,13 @@ TEST(ColorWellTest, TheStatesMatchTheReferenceImages) {
       }
     }
   }
-  const std::string open =
-      recorded_well(ColorWellStyle::Default, ControlState::Activated);
+  const std::string open = recorded_well(look::ColorWellStyle::standard,
+                                         look::ControlState::activated);
   EXPECT_NE(open.find(dumped_color(0x0077F9)), std::string::npos) << open;
 }
 
 TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton) {
-  // What is tested: DrawColorWell() of a red well, light, in the default
+  // What is tested: draw_color_well() of a red well, light, in the default
   //   style released, pressed (Clicked) and focused; in the expanded style
   //   released and pressed; in the minimal style focused.
   // Success criteria: The default style's ring is #E6E6E6 released, the
@@ -264,17 +267,19 @@ TEST(ColorWellTest, PressedAndFocusedChangeTheRingAndTheButton) {
   const auto has = [](const std::string& dump, const char* color) {
     return dump.find(color) != std::string::npos;
   };
-  const std::string released = recorded_well(ColorWellStyle::Default, {});
-  const std::string pressed =
-      recorded_well(ColorWellStyle::Default, ControlState::Clicked);
-  const std::string focused =
-      recorded_well(ColorWellStyle::Default, ControlState::Focused);
-  const std::string expanded = recorded_well(ColorWellStyle::Expanded, {});
-  const std::string expanded_pressed =
-      recorded_well(ColorWellStyle::Expanded, ControlState::Clicked);
-  const std::string minimal = recorded_well(ColorWellStyle::Minimal, {});
+  const std::string released =
+      recorded_well(look::ColorWellStyle::standard, {});
+  const std::string pressed = recorded_well(look::ColorWellStyle::standard,
+                                            look::ControlState::clicked);
+  const std::string focused = recorded_well(look::ColorWellStyle::standard,
+                                            look::ControlState::focused);
+  const std::string expanded =
+      recorded_well(look::ColorWellStyle::expanded, {});
+  const std::string expanded_pressed = recorded_well(
+      look::ColorWellStyle::expanded, look::ControlState::clicked);
+  const std::string minimal = recorded_well(look::ColorWellStyle::minimal, {});
   const std::string minimal_focused =
-      recorded_well(ColorWellStyle::Minimal, ControlState::Focused);
+      recorded_well(look::ColorWellStyle::minimal, look::ControlState::focused);
 
   const std::string ring = dumped_color(0xE6E6E6);
   const std::string pressed_button = dumped_color(0xD4D4D4);
@@ -298,62 +303,64 @@ TEST(ColorWellTest, MatchesItsSnapshot) {
   // Success criteria: Equal within the anti-aliasing tolerance; each well
   //   is the look's size.
   // Why it matters: The snapshot pins the wells as the macOS look draws
-  //   them through NewGUI's BColorWell.
+  //   them through NewGUI's widgets::ColorWell.
   static const bool registered =
-      maclook::register_mac_look(LookRegistry::Default());
+      maclook::register_mac_look(look::LookRegistry::get_default());
   (void)registered;
-  BWindow window({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 80}, "wells");
-  ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
-  const gfx::Caps caps;
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 400, .y1 = 80});
-  const auto styles = std::to_array<ColorWellStyle>({ColorWellStyle::Default,
-                                                     ColorWellStyle::Minimal,
-                                                     ColorWellStyle::Expanded});
-  const auto colors =
-      std::to_array<gfx::Color>({gfx::Color::FromRgba8(0x33, 0x66, 0xCC, 255),
-                                 gfx::Color::FromRgba8(0xFF, 0x95, 0x00, 255),
-                                 gfx::Color::FromRgba8(0x34, 0xC7, 0x59, 255)});
+  Window window({0, 0, 400, 80}, "wells");
+  ASSERT_TRUE(window.set_control_look(maclook::mac_look_id).has_value());
+  const gfx::extension::Caps caps;
+  gfx::Canvas canvas({0, 0, 400, 80});
+  const auto styles = std::to_array<look::ColorWellStyle>(
+      {look::ColorWellStyle::standard, look::ColorWellStyle::minimal,
+       look::ColorWellStyle::expanded});
+  const auto colors = std::to_array<gfx::Color>(
+      {gfx::Color::from_rgba8(0x33, 0x66, 0xCC, 255),
+       gfx::Color::from_rgba8(0xFF, 0x95, 0x00, 255),
+       gfx::Color::from_rgba8(0x34, 0xC7, 0x59, 255)});
   for (int scheme = 0; scheme < 2; scheme++) {
-    const Palette palette = maclook::mac_palette(scheme != 0);
+    const look::Palette palette = maclook::mac_palette(scheme != 0);
     const float left = static_cast<float>(scheme) * 200.0F;
-    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 80},
-                    {.color = palette.Get(BColorWhich::PanelBackground)});
+    canvas.fill_rect({left, 0, left + 200, 80},
+                     {.color = palette.get(look::ColorRole::panel_background)});
     const DrawEnvironment environment{.caps = caps,
                                       .palette = palette,
-                                      .text = TextSystem::Default(),
+                                      .text = text::TextSystem::get_default(),
                                       .scale = 1};
     for (int index = 0; index < 4; index++) {
-      auto made = std::make_unique<BColorWell>(
+      auto made = std::make_unique<widgets::ColorWell>(
           "well", nullptr, styles.at(static_cast<std::size_t>(index % 3)));
-      made->SetColor(colors.at(static_cast<std::size_t>(index % 3)));
-      auto* well = dynamic_cast<BColorWell*>(window.AddChild(std::move(made)));
-      const gfx::Size size = well->PreferredSize();
+      made->set_color(colors.at(static_cast<std::size_t>(index % 3)));
+      auto* well =
+          dynamic_cast<widgets::ColorWell*>(window.add_child(std::move(made)));
+      const gfx::Size size = well->preferred_size();
       EXPECT_EQ(size, (gfx::Size{index % 3 == 2 ? 72.0F : 48.0F, 24}));
       const float x = left + 10 + (static_cast<float>(index % 2) * 90);
       // NOLINTNEXTLINE(bugprone-integer-division): the whole row
       const float y = 10 + (static_cast<float>(index / 2) * 34);
-      well->MoveTo({.x = x, .y = y});
-      well->ResizeTo(size.w, size.h);
+      well->move_to({x, y});
+      well->resize_to(size.w, size.h);
       if (index == 3) {
-        well->SetStyle(ColorWellStyle::Default);
-        well->OpenPicker();
+        well->set_style(look::ColorWellStyle::standard);
+        well->open_picker();
       }
-      canvas.DrawList(well->RecordTree(environment), {.x = x, .y = y});
-      well->ClosePicker();
-      (void)window.RemoveChild(well);
+      canvas.draw_list(well->record_tree(environment), {x, y});
+      well->close_picker();
+      (void)window.remove_child(well);
     }
   }
-  const gfx::DisplayListRef list = canvas.Finish();
+  const gfx::DisplayListRef list = canvas.finish();
 
   for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
-    const auto image = test::RenderToImage(backend, *list, scale);
+    const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    EXPECT_IMAGE_SNAPSHOT(*image, "Wells",
-                          {.look = "mac-liquid-glass",
-                           .backend = "skia",
-                           .scale = scale,
-                           .tolerance = test::Tolerance::AntiAliased()});
+    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+        *image, "Wells",
+        {.look = "mac-liquid-glass",
+         .backend = "skia",
+         .scale = scale,
+         .tolerance = test::Tolerance::anti_aliased()});
   }
 }
 
