@@ -7,9 +7,9 @@
 // for the tests of the controls: reading one, finding the control in it, and
 // comparing a rendering with it.
 
-#include <libngui/Error.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/test/Image.hpp>
+#include <libngui/error.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/test/image.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -23,7 +23,7 @@ namespace maclook_test {
 /// The reference image \a name (as "button.light.2x.png") of mac-reference/.
 inline std::expected<ngui::test::Image, ngui::Error> read_reference(
     const std::string& name) {
-  return ngui::test::ReadPng(std::string(MACLOOK_REFERENCE_DIR) + "/" + name);
+  return ngui::test::read_png(std::string(MACLOOK_REFERENCE_DIR) + "/" + name);
 }
 
 /// The length in points of \a pixels of a reference image: macOS captures
@@ -48,18 +48,18 @@ struct PixelBox {
 /// box of a check box or radio button, without its label.
 inline PixelBox control_box(const ngui::test::Image& image,
                             bool until_gap = false) {
-  const ngui::test::Rgba8 background = image.At(0, 0);
+  const ngui::test::Rgba8 background = image.at(0, 0);
   const auto column_has_pixel = [&](std::int32_t x) {
-    for (std::int32_t y = 0; y < image.Height(); y++) {
-      if (image.At(x, y) != background) {
+    for (std::int32_t y = 0; y < image.height(); y++) {
+      if (image.at(x, y) != background) {
         return true;
       }
     }
     return false;
   };
-  PixelBox box{.x0 = image.Width(), .y0 = image.Height(), .x1 = 0, .y1 = 0};
+  PixelBox box{image.width(), image.height(), 0, 0};
   bool started = false;
-  for (std::int32_t x = 0; x < image.Width(); x++) {
+  for (std::int32_t x = 0; x < image.width(); x++) {
     if (!column_has_pixel(x)) {
       if (started && until_gap) {
         break;
@@ -67,8 +67,8 @@ inline PixelBox control_box(const ngui::test::Image& image,
       continue;
     }
     started = true;
-    for (std::int32_t y = 0; y < image.Height(); y++) {
-      if (image.At(x, y) != background) {
+    for (std::int32_t y = 0; y < image.height(); y++) {
+      if (image.at(x, y) != background) {
         box.x0 = std::min(box.x0, x);
         box.y0 = std::min(box.y0, y);
         box.x1 = std::max(box.x1, x + 1);
@@ -82,8 +82,8 @@ inline PixelBox control_box(const ngui::test::Image& image,
 /// The left top pixel of \a image as an opaque color: the background to
 /// render on.
 inline ngui::gfx::Color background_of(const ngui::test::Image& image) {
-  const ngui::test::Rgba8 pixel = image.At(0, 0);
-  return ngui::gfx::Color::FromRgba8(pixel.r, pixel.g, pixel.b, 255);
+  const ngui::test::Rgba8 pixel = image.at(0, 0);
+  return ngui::gfx::Color::from_rgba8(pixel.r, pixel.g, pixel.b, 255);
 }
 
 /// How many pixels of \a actual and \a expected (of the same size) are within
@@ -103,14 +103,14 @@ inline Agreement compare(
     int tolerance,
     const std::function<bool(std::int32_t, std::int32_t)>& compare) {
   Agreement agreement;
-  for (std::int32_t y = 0; y < expected.Height(); y++) {
-    for (std::int32_t x = 0; x < expected.Width(); x++) {
+  for (std::int32_t y = 0; y < expected.height(); y++) {
+    for (std::int32_t x = 0; x < expected.width(); x++) {
       if (!compare(x, y)) {
         continue;
       }
       agreement.compared++;
-      const ngui::test::Rgba8 a = actual.At(x, y);
-      const ngui::test::Rgba8 b = expected.At(x, y);
+      const ngui::test::Rgba8 a = actual.at(x, y);
+      const ngui::test::Rgba8 b = expected.at(x, y);
       if (std::abs(a.r - b.r) <= tolerance &&
           std::abs(a.g - b.g) <= tolerance &&
           std::abs(a.b - b.b) <= tolerance) {

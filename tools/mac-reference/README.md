@@ -44,7 +44,7 @@ tools/mac-reference/font-fallback.sh
 ## System accent color
 
 `AccentColors.swift` prints the accent color as NewGUI gets it from macOS (`NSColor.controlAccentColor` in
-sRGB, each channel rounded to a byte, like `CocoaAccent.mm`), plus the shades that macOS derives from it
+sRGB, each channel rounded to a byte, like `cocoa_accent.mm`), plus the shades that macOS derives from it
 (list selection, selection without focus, focus ring, text selection, link), light and dark as a Markdown table.
 Set the accent color beforehand in „Systemeinstellungen“ (System Settings) under „Erscheinungsbild“
 (Appearance); the script only reads.

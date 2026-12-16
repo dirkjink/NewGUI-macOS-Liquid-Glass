@@ -15,14 +15,6 @@ indent_style = space
 indent_size = 2
 max_line_length = 80
 
-# The copies of NewGUI's tools keep NewGUI's style (tools/.clang-format):
-# tabs
-[tools/{hey,replay}/*.cpp]
-indent_style = tab
-indent_size = 4
-tab_width = 4
-max_line_length = 100
-
 # The scripts of the workflows (.github/scripts), as in NewGUI
 [*.py]
 indent_style = space

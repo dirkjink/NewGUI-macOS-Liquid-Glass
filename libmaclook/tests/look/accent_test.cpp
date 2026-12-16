@@ -10,16 +10,16 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <cstdlib>
 #include <functional>
@@ -29,30 +29,30 @@ namespace {
 using namespace ngui;
 
 // macOS's green accent
-const gfx::Color green_accent = gfx::Color::FromRgba8(52, 199, 89, 255);
+const gfx::Color green_accent = gfx::Color::from_rgba8(52, 199, 89, 255);
 
 // The pixel at \a x, \a y (points) of what \a draw draws on a white canvas of
 // 40 x 40 with the light macOS palette in the green accent, rendered by Skia
 // at scale 1.
-test::Rgba8 pixel_of(
-    const std::function<void(const ControlLook&, DrawContext&)>& draw, int x,
-    int y) {
+test::Rgba8 pixel_of(const std::function<void(const look::ControlLook&,
+                                              look::DrawContext&)>& draw,
+                     int x, int y) {
   const auto look = maclook::create_mac_look();
-  const Palette palette = maclook::mac_palette(false, green_accent);
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 40});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 1};
+  const look::Palette palette = maclook::mac_palette(false, green_accent);
+  gfx::Canvas canvas({0, 0, 40, 40});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 1};
   draw(*look, context);
   gfx::SkiaBackend backend;
-  const auto image = test::RenderToImage(backend, *canvas.Finish(), 1);
+  const auto image = test::render_to_image(backend, *canvas.finish(), 1);
   if (!image.has_value()) {
     return {};
   }
-  return image->At(x, y);
+  return image->at(x, y);
 }
 
 // Whether \a pixel is \a red, \a green, \a blue within 2.
@@ -75,40 +75,47 @@ TEST(AccentTest, TheControlsTakeTheSystemsAccentColor) {
   //   application follows the system (specification 18.10). Before, the
   //   look drew them in macOS's fixed blue whatever the accent.
   const gfx::Color base =
-      maclook::mac_palette(false).Get(BColorWhich::ControlBackground);
-  const auto button = [&base](ControlStateFlags flags) {
-    return [base, flags](const ControlLook& look, DrawContext& context) {
-      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 40, .y1 = 24};
-      look.DrawButtonFrame(context, rect, base, base, flags);
-      look.DrawButtonBackground(context, rect, base, flags);
+      maclook::mac_palette(false).get(look::ColorRole::control_background);
+  const auto button = [&base](look::ControlStateFlags flags) {
+    return [base, flags](const look::ControlLook& look,
+                         look::DrawContext& context) {
+      gfx::Rect rect{0, 0, 40, 24};
+      look.draw_button_frame(context, rect, base, base, flags);
+      look.draw_button_background(context, rect, base, flags);
     };
   };
-  const auto check_box = [&base](ControlStateFlags flags) {
-    return [base, flags](const ControlLook& look, DrawContext& context) {
-      gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 16, .y1 = 16};
-      look.DrawCheckBox(context, rect, base, flags);
+  const auto check_box = [&base](look::ControlStateFlags flags) {
+    return [base, flags](const look::ControlLook& look,
+                         look::DrawContext& context) {
+      gfx::Rect rect{0, 0, 16, 16};
+      look.draw_check_box(context, rect, base, flags);
     };
   };
-  const auto radio_button = [&base](const ControlLook& look,
-                                    DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 16, .y1 = 16};
-    look.DrawRadioButton(context, rect, base, ControlState::Activated);
+  const auto radio_button = [&base](const look::ControlLook& look,
+                                    look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 16, 16};
+    look.draw_radio_button(context, rect, base, look::ControlState::activated);
   };
 
   // the default button in its middle; the boxes beside the mark (x 3,
   // y 3); the radio button at its edge (x 8, y 2); the focus ring in the
   // frame's 2 points (x 20, y 1)
   const test::Rgba8 default_button =
-      pixel_of(button(ControlState::DefaultButton), 20, 12);
+      pixel_of(button(look::ControlState::default_button), 20, 12);
   const test::Rgba8 default_pressed = pixel_of(
-      button(ControlState::DefaultButton | ControlState::Clicked), 20, 12);
-  const test::Rgba8 on = pixel_of(check_box(ControlState::Activated), 3, 3);
+      button(look::ControlState::default_button | look::ControlState::clicked),
+      20, 12);
+  const test::Rgba8 on =
+      pixel_of(check_box(look::ControlState::activated), 3, 3);
   const test::Rgba8 on_pressed = pixel_of(
-      check_box(ControlState::Activated | ControlState::Clicked), 3, 3);
+      check_box(look::ControlState::activated | look::ControlState::clicked), 3,
+      3);
   const test::Rgba8 on_disabled = pixel_of(
-      check_box(ControlState::Activated | ControlState::Disabled), 3, 3);
+      check_box(look::ControlState::activated | look::ControlState::disabled),
+      3, 3);
   const test::Rgba8 radio = pixel_of(radio_button, 8, 2);
-  const test::Rgba8 focus = pixel_of(button(ControlState::Focused), 20, 1);
+  const test::Rgba8 focus =
+      pixel_of(button(look::ControlState::focused), 20, 1);
 
   EXPECT_TRUE(near(default_button, 52, 199, 89));
   EXPECT_TRUE(near(default_pressed, 47, 179, 80));

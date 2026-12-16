@@ -46,8 +46,8 @@ look deviates, it is adjusted; every state gets a reference comparison as a test
 - Existing reference comparisons as a model: `libmaclook/tests/look/switch_stepper_test.cpp`,
   `libmaclook/tests/look/menu_test.cpp`, `libmaclook/tests/look/scroll_bar_test.cpp` (`OverOtherContentOnlyTheThumbShows`),
   helpers in `libmaclook/tests/support/reference.hpp`.
-- The look: `libmaclook/libmaclook/mac_control_look.cpp` (`DrawSwitch()`, `DrawStepperButton()`, `DrawOverlayScrollBar()`,
-  `DrawMenuBackground()`).
+- The look: `libmaclook/libmaclook/mac_control_look.cpp` (`draw_switch()`, `draw_stepper_button()`, `draw_overlay_scroll_bar()`,
+  `draw_menu_background()`).
 - `external/NewGUI` is a submodule (the toolkit). **Do not change it.** If the look needs something there, describe it
   in the PR and stop.
 

@@ -6,8 +6,8 @@
 // The colors of docs/mac-look-measurements.md, light and dark, for the look and
 // its window frame.
 
-#include <libngui/Palette.hpp>
-#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/look/palette.hpp>
 
 #include <cstdint>
 #include <iterator>
@@ -15,7 +15,7 @@
 namespace maclook::details {
 
 /// A color of the macOS look in light and in dark mode; the palette's
-/// brightness (Palette::IsDark()) chooses.
+/// brightness (Palette::is_dark()) chooses.
 struct Shade {
   /// In light mode.
   ngui::gfx::Color light;
@@ -24,17 +24,17 @@ struct Shade {
 
   /// The color for \a palette.
   [[nodiscard]] ngui::gfx::Color for_palette(
-      const ngui::Palette& palette) const {
-    return palette.IsDark() ? dark : light;
+      const ngui::look::Palette& palette) const {
+    return palette.is_dark() ? dark : light;
   }
 };
 
 /// The color 0xRRGGBB at \a alpha.
 constexpr ngui::gfx::Color hex(std::uint32_t rgb, float alpha = 1.0F) {
-  return ngui::gfx::Color::FromRgba8(static_cast<std::uint8_t>(rgb >> 16),
-                                     static_cast<std::uint8_t>(rgb >> 8),
-                                     static_cast<std::uint8_t>(rgb), 255)
-      .WithAlpha(alpha);
+  return ngui::gfx::Color::from_rgba8(static_cast<std::uint8_t>(rgb >> 16),
+                                      static_cast<std::uint8_t>(rgb >> 8),
+                                      static_cast<std::uint8_t>(rgb), 255)
+      .with_alpha(alpha);
 }
 
 /// One of macOS's accent colors as macOS 26 reports it, and the tones it
@@ -43,7 +43,7 @@ constexpr ngui::gfx::Color hex(std::uint32_t rgb, float alpha = 1.0F) {
 /// tools/mac-reference/AccentColors.swift, sRGB as NewGUI reads it).
 struct SystemAccent {
   /// NSColor.controlAccentColor, what NewGUI hands
-  /// the look (BApplication's accent color).
+  /// the look (Application's accent color).
   Shade accent;
   /// selectedContentBackgroundColor: a selected row
   /// with the focus.

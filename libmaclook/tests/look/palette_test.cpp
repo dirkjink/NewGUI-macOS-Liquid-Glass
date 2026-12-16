@@ -9,9 +9,9 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/LookRegistry.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/look/look_registry.hpp>
+#include <libngui/look/palette.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -22,16 +22,16 @@ namespace {
 using namespace ngui;
 
 gfx::Color rgb(int red, int green, int blue) {
-  return gfx::Color::FromRgba8(static_cast<std::uint8_t>(red),
-                               static_cast<std::uint8_t>(green),
-                               static_cast<std::uint8_t>(blue), 255);
+  return gfx::Color::from_rgba8(static_cast<std::uint8_t>(red),
+                                static_cast<std::uint8_t>(green),
+                                static_cast<std::uint8_t>(blue), 255);
 }
 
 TEST(PaletteTest, TheColorsAreMacOSs) {
   // What is tested: mac_palette() light and dark: the window's background,
   //   text, the push button's surface, the check mark's accent, the
   //   selection, links, the title bar's title, and a role macOS was not
-  //   measured for (the tool tip's background); IsDark() of both.
+  //   measured for (the tool tip's background); is_dark() of both.
   // Success criteria: The measured colors of docs/mac-look-measurements.md
   //   (#FFFFFF / #1E1E1E, #000000 / #FFFFFF, #EBEBEB / #303030,
   //   #0077F9 / #067DFF, #0064E1 / #0059D1, #0068DA / #419CFF, #1F1F1F /
@@ -40,30 +40,33 @@ TEST(PaletteTest, TheColorsAreMacOSs) {
   // Why it matters: The palette colors every view that draws itself
   //   (lists, text, documents) and every part the flat look still draws;
   //   NewGUI chooses light or dark and the looks their shades by
-  //   Palette::IsDark().
-  const Palette light = maclook::mac_palette(false);
-  const Palette dark = maclook::mac_palette(true);
+  //   look::Palette::is_dark().
+  const look::Palette light = maclook::mac_palette(false);
+  const look::Palette dark = maclook::mac_palette(true);
 
-  EXPECT_EQ(light.Get(BColorWhich::PanelBackground), rgb(255, 255, 255));
-  EXPECT_EQ(dark.Get(BColorWhich::PanelBackground), rgb(30, 30, 30));
-  EXPECT_EQ(light.Get(BColorWhich::DocumentText), rgb(0, 0, 0));
-  EXPECT_EQ(dark.Get(BColorWhich::DocumentText), rgb(255, 255, 255));
-  EXPECT_EQ(light.Get(BColorWhich::ControlBackground), rgb(235, 235, 235));
-  EXPECT_EQ(dark.Get(BColorWhich::ControlBackground), rgb(48, 48, 48));
-  EXPECT_EQ(light.Get(BColorWhich::ControlMark), rgb(0, 119, 249));
-  EXPECT_EQ(dark.Get(BColorWhich::ControlMark), rgb(6, 125, 255));
-  EXPECT_EQ(light.Get(BColorWhich::ListSelectedBackground), rgb(0, 100, 225));
-  EXPECT_EQ(dark.Get(BColorWhich::ListSelectedBackground), rgb(0, 89, 209));
-  EXPECT_EQ(light.Get(BColorWhich::LinkText), rgb(0, 104, 218));
-  EXPECT_EQ(dark.Get(BColorWhich::LinkText), rgb(65, 156, 255));
-  EXPECT_EQ(light.Get(BColorWhich::WindowText), rgb(31, 31, 31));
-  EXPECT_EQ(dark.Get(BColorWhich::WindowText), rgb(154, 154, 154));
-  EXPECT_EQ(light.Get(BColorWhich::ToolTipBackground),
-            Palette::Default().Get(BColorWhich::ToolTipBackground));
-  EXPECT_EQ(dark.Get(BColorWhich::ToolTipBackground),
-            Palette::Dark().Get(BColorWhich::ToolTipBackground));
-  EXPECT_FALSE(light.IsDark());
-  EXPECT_TRUE(dark.IsDark());
+  EXPECT_EQ(light.get(look::ColorRole::panel_background), rgb(255, 255, 255));
+  EXPECT_EQ(dark.get(look::ColorRole::panel_background), rgb(30, 30, 30));
+  EXPECT_EQ(light.get(look::ColorRole::document_text), rgb(0, 0, 0));
+  EXPECT_EQ(dark.get(look::ColorRole::document_text), rgb(255, 255, 255));
+  EXPECT_EQ(light.get(look::ColorRole::control_background), rgb(235, 235, 235));
+  EXPECT_EQ(dark.get(look::ColorRole::control_background), rgb(48, 48, 48));
+  EXPECT_EQ(light.get(look::ColorRole::control_mark), rgb(0, 119, 249));
+  EXPECT_EQ(dark.get(look::ColorRole::control_mark), rgb(6, 125, 255));
+  EXPECT_EQ(light.get(look::ColorRole::list_selected_background),
+            rgb(0, 100, 225));
+  EXPECT_EQ(dark.get(look::ColorRole::list_selected_background),
+            rgb(0, 89, 209));
+  EXPECT_EQ(light.get(look::ColorRole::link_text), rgb(0, 104, 218));
+  EXPECT_EQ(dark.get(look::ColorRole::link_text), rgb(65, 156, 255));
+  EXPECT_EQ(light.get(look::ColorRole::window_text), rgb(31, 31, 31));
+  EXPECT_EQ(dark.get(look::ColorRole::window_text), rgb(154, 154, 154));
+  EXPECT_EQ(
+      light.get(look::ColorRole::tool_tip_background),
+      look::Palette::get_default().get(look::ColorRole::tool_tip_background));
+  EXPECT_EQ(dark.get(look::ColorRole::tool_tip_background),
+            look::Palette::dark().get(look::ColorRole::tool_tip_background));
+  EXPECT_FALSE(light.is_dark());
+  EXPECT_TRUE(dark.is_dark());
 }
 
 TEST(PaletteTest, AnAccentColorTakesTheAccentRoles) {
@@ -76,20 +79,21 @@ TEST(PaletteTest, AnAccentColorTakesTheAccentRoles) {
   //   selection in the user's accent color; NewGUI hands the system's
   //   accent to the look while the application follows the system.
   const gfx::Color green = rgb(52, 199, 89);
-  const Palette plain = maclook::mac_palette(false);
-  const Palette accented = maclook::mac_palette(false, green);
+  const look::Palette plain = maclook::mac_palette(false);
+  const look::Palette accented = maclook::mac_palette(false, green);
 
-  for (const BColorWhich which :
-       {BColorWhich::ControlMark, BColorWhich::StatusBar,
-        BColorWhich::ControlHighlight, BColorWhich::KeyboardNavigation,
-        BColorWhich::ListSelectedBackground,
-        BColorWhich::MenuSelectedBackground}) {
-    EXPECT_EQ(accented.Get(which), green) << static_cast<int>(which);
+  for (const look::ColorRole which :
+       {look::ColorRole::control_mark, look::ColorRole::status_bar,
+        look::ColorRole::control_highlight,
+        look::ColorRole::keyboard_navigation,
+        look::ColorRole::list_selected_background,
+        look::ColorRole::menu_selected_background}) {
+    EXPECT_EQ(accented.get(which), green) << static_cast<int>(which);
   }
-  for (const BColorWhich which :
-       {BColorWhich::PanelBackground, BColorWhich::DocumentText,
-        BColorWhich::ControlBackground}) {
-    EXPECT_EQ(accented.Get(which), plain.Get(which)) << static_cast<int>(which);
+  for (const look::ColorRole which :
+       {look::ColorRole::panel_background, look::ColorRole::document_text,
+        look::ColorRole::control_background}) {
+    EXPECT_EQ(accented.get(which), plain.get(which)) << static_cast<int>(which);
   }
 }
 
@@ -124,25 +128,30 @@ TEST(PaletteTest, AnotherMacOSAccentTakesMacOSsTones) {
   //   accent but in tones it derives from it, measured for every accent
   //   on macOS 26 (mac-reference/accent-colors.txt).
   const gfx::Color green = rgb(0x62, 0xBA, 0x46);
-  const Palette light = maclook::mac_palette(false, green);
-  const Palette dark = maclook::mac_palette(true, green);
-  const Palette purple = maclook::mac_palette(true, rgb(0xA5, 0x50, 0xA7));
+  const look::Palette light = maclook::mac_palette(false, green);
+  const look::Palette dark = maclook::mac_palette(true, green);
+  const look::Palette purple =
+      maclook::mac_palette(true, rgb(0xA5, 0x50, 0xA7));
 
-  for (const BColorWhich which :
-       {BColorWhich::ControlMark, BColorWhich::StatusBar,
-        BColorWhich::ControlHighlight, BColorWhich::MenuSelectedBackground}) {
-    EXPECT_EQ(light.Get(which), green) << static_cast<int>(which);
-    EXPECT_EQ(dark.Get(which), green) << static_cast<int>(which);
+  for (const look::ColorRole which :
+       {look::ColorRole::control_mark, look::ColorRole::status_bar,
+        look::ColorRole::control_highlight,
+        look::ColorRole::menu_selected_background}) {
+    EXPECT_EQ(light.get(which), green) << static_cast<int>(which);
+    EXPECT_EQ(dark.get(which), green) << static_cast<int>(which);
   }
-  EXPECT_EQ(light.Get(BColorWhich::ListSelectedBackground),
+  EXPECT_EQ(light.get(look::ColorRole::list_selected_background),
             rgb(0x4D, 0xA0, 0x33));
-  EXPECT_EQ(light.Get(BColorWhich::KeyboardNavigation), rgb(0x4E, 0xAB, 0x30));
-  EXPECT_EQ(dark.Get(BColorWhich::ListSelectedBackground),
+  EXPECT_EQ(light.get(look::ColorRole::keyboard_navigation),
+            rgb(0x4E, 0xAB, 0x30));
+  EXPECT_EQ(dark.get(look::ColorRole::list_selected_background),
             rgb(0x43, 0x93, 0x2A));
-  EXPECT_EQ(dark.Get(BColorWhich::KeyboardNavigation), rgb(0x8D, 0xF5, 0x6C));
-  EXPECT_EQ(purple.Get(BColorWhich::ListSelectedBackground),
+  EXPECT_EQ(dark.get(look::ColorRole::keyboard_navigation),
+            rgb(0x8D, 0xF5, 0x6C));
+  EXPECT_EQ(purple.get(look::ColorRole::list_selected_background),
             rgb(0x80, 0x34, 0x82));
-  EXPECT_EQ(purple.Get(BColorWhich::KeyboardNavigation), rgb(0xDC, 0x78, 0xDE));
+  EXPECT_EQ(purple.get(look::ColorRole::keyboard_navigation),
+            rgb(0xDC, 0x78, 0xDE));
 }
 
 TEST(PaletteTest, TheLookBringsItsColorsToTheApplication) {
@@ -151,31 +160,34 @@ TEST(PaletteTest, TheLookBringsItsColorsToTheApplication) {
   //   process's registry, then the previous one again (no application
   //   running, so the colors are the light ones).
   // Success criteria: Colors() gives mac_palette(); while the macOS look is
-  //   current, the application's palette (Palette::Current()) is
+  //   current, the application's palette (look::Palette::current()) is
   //   mac_palette(false); with the previous look, Haiku's light colors again.
   // Why it matters: Choosing the look "mac-liquid-glass" brings macOS's colors
   //   (specification 18.10); leaving it must not leave them behind.
   const auto look = maclook::create_mac_look();
   const gfx::Color green = rgb(52, 199, 89);
   for (const bool dark : {false, true}) {
-    EXPECT_EQ(look->Colors(dark, std::nullopt), maclook::mac_palette(dark))
+    EXPECT_EQ(look->colors(dark, std::nullopt), maclook::mac_palette(dark))
         << dark;
-    EXPECT_EQ(look->Colors(dark, green), maclook::mac_palette(dark, green))
+    EXPECT_EQ(look->colors(dark, green), maclook::mac_palette(dark, green))
         << dark;
   }
 
   static const bool registered =
-      maclook::register_mac_look(LookRegistry::Default());
+      maclook::register_mac_look(look::LookRegistry::get_default());
   (void)registered;
-  const std::string previous(LookRegistry::Default().Current()->Info().id);
+  const std::string previous(
+      look::LookRegistry::get_default().current()->info().id);
+  ASSERT_TRUE(look::LookRegistry::get_default()
+                  .set_current(maclook::mac_look_id)
+                  .has_value());
+  const look::Palette with_mac = look::Palette::current();
   ASSERT_TRUE(
-      LookRegistry::Default().SetCurrent(maclook::mac_look_id).has_value());
-  const Palette with_mac = Palette::Current();
-  ASSERT_TRUE(LookRegistry::Default().SetCurrent(previous).has_value());
-  const Palette after = Palette::Current();
+      look::LookRegistry::get_default().set_current(previous).has_value());
+  const look::Palette after = look::Palette::current();
 
   EXPECT_EQ(with_mac, maclook::mac_palette(false));
-  EXPECT_EQ(after, Palette::Default());
+  EXPECT_EQ(after, look::Palette::get_default());
 }
 
 }  // namespace

@@ -12,10 +12,10 @@ exist and what has to be decided before starting. Both require changes in NewGUI
 
 ### Findings
 
-NewGUI's windows with their own frame (`BWindowFrames::Look`) and the menu pop-ups are transparent windows: the look
+NewGUI's windows with their own frame (`WindowFrames::look`) and the menu pop-ups are transparent windows: the look
 draws shadows and rounded corners into them. So that clicks on the shadow go to whatever lies beneath, NewGUI tells
 the platform where the window takes the mouse (`WindowFrameLayout::input`, specification 18.16). On Windows,
-`ApplyInputShape()` (`libngui/libngui/platform/sdl3/SdlPlatform.cpp`) implements this with `SDL_SetWindowShape()`:
+`apply_input_shape()` (`libngui/libngui/platform/sdl3/sdl_platform.cpp`) implements this with `SDL_SetWindowShape()`:
 
 - **Windows:** SDL turns this into `SetWindowRgn()` (`SDL_windowsshape.c`). But a window region clips not only the
   mouse but also what is drawn. **The shadow is probably clipped.** On macOS it was the same cause (SDL's renderer
@@ -42,7 +42,7 @@ reports dragging and resizing) has no value for "pass-through".
 | --- | --- | --- | --- | --- |
 | A | No `SDL_SetWindowShape()` on Windows; subclass the window procedure (`SetWindowSubclass`), `WM_NCHITTEST` outside the click area `HTTRANSPARENT` | stays | goes to own windows beneath; over other programs the window takes it | small, a first step |
 | B | as on macOS: switch the window to pass-through depending on the mouse position (`WS_EX_TRANSPARENT`, effective on Windows only together with `WS_EX_LAYERED`), track the mouse position with a timer or a mouse hook | stays, if `WS_EX_LAYERED` works together with SDL's transparency (DWM, `DwmEnableBlurBehindWindow`) | goes everywhere to whatever lies beneath | complete; whether `WS_EX_LAYERED` changes the rendering has to be tried out |
-| C | change nothing, turn off shadows on Windows (`MenuShadowInsets()` and frame shadow only where the platform can do it) | none | – | fallback if A and B fail |
+| C | change nothing, turn off shadows on Windows (`menu_shadow_insets()` and frame shadow only where the platform can do it) | none | – | fallback if A and B fail |
 
 **Recommendation:** A first (fixes what is visible), B afterwards, once A has proven itself. Both belong in NewGUI
 (`libngui/libngui/platform/sdl3/`, a `WinInputShape.cpp` next to `CocoaInputShape.mm`), with specification 18.16
@@ -63,7 +63,7 @@ and an entry in the ADR on rounded corners and shadows (ADR-114).
 
 macOS 26 draws the sidebar (Source List, `NSOutlineView` in style `.sourceList`) in glass: whatever lies behind the
 window shines through, blurred. The look draws a list that the application marks as a sidebar
-(`BListView::SetSidebar(true)`) opaque in the measured color (#E4E4E4 / #3A3A3A, `docs/mac-look-measurements.md`,
+(`widgets::ListView::set_sidebar(true)`) opaque in the measured color (#E4E4E4 / #3A3A3A, `docs/mac-look-measurements.md`,
 Source List). In macOS 26 the sidebar also floats as a rounded glass surface set slightly off the window edge;
 shape and spacing are not measured.
 
@@ -71,9 +71,9 @@ shape and spacing are not measured.
 
 The menus already have the material (ADR-128, specification 18.20):
 
-- `PlatformWindow::SetMaterials(areas)` places macOS's `NSGlassEffectView` behind arbitrary areas of a transparent
+- `PlatformWindow::set_materials(areas)` places macOS's `NSGlassEffectView` behind arbitrary areas of a transparent
   window. Main windows with NewGUI's frame are already transparent (`spec.transparent = fDecorator != nullptr`).
-- `ControlLook::MaterialTint(material, palette)` and `DrawContext::materials` tell the look to tint instead of
+- `look::ControlLook::material_tint(material, palette)` and `look::DrawContext::materials` tell the look to tint instead of
   filling opaquely.
 
 ### What is missing
@@ -81,14 +81,14 @@ The menus already have the material (ADR-128, specification 18.20):
 1. **Holes in the window:** A menu is a window of its own that fills nothing opaquely. A sidebar, by contrast, lies
    **inside** a window whose parent views have already painted their background opaquely. For the glass to shine
    through, the pixels under the sidebar must become transparent again. The canvas core profile knows exactly one
-   blend mode, SrcOver (specification 4.3); `Caps::blendModes` is planned but not implemented (Blend2D does not
+   blend mode, SrcOver (specification 4.3); `Caps::blend_modes` is planned but not implemented (Blend2D does not
    report it). What is needed is a replacing fill (Skia: `SkBlendMode::kSrc` or `kClear`), for example
-   `Canvas::ClearRect()`/`ClearRRect()` or a blend mode on the `Paint`.
-2. **Sidebar material:** `Material::Sidebar` next to `Material::Menu`; choose macOS's view for it (glass or
+   `Canvas::clear_rect()`/`clear_rrect()` or a blend mode on the `Paint`.
+2. **Sidebar material:** `look::Material::sidebar` next to `look::Material::menu`; choose macOS's view for it (glass or
    `NSVisualEffectMaterialSidebar`) in the desktop comparison, as for the menus.
 3. **Tracking areas:** The window collects the areas of its sidebars (in window coordinates, with radius) and
-   reports them anew on every change of position and size (`SetMaterials()`), also when showing and hiding them.
-4. **Look:** the sidebar's `ListBackground()` tints with `materials` instead of filling opaquely; the selection
+   reports them anew on every change of position and size (`set_materials()`), also when showing and hiding them.
+4. **Look:** the sidebar's `list_background()` tints with `materials` instead of filling opaquely; the selection
    stays opaque. Measure the shape of the floating sidebar.
 
 ### Risks
@@ -102,14 +102,14 @@ The menus already have the material (ADR-128, specification 18.20):
 ### To decide
 
 - Should the canvas get a replacing blend mode (an ADR: as part of the core profile or as a capability through
-  `Caps::blendModes`)? Everything else depends on this.
+  `Caps::blend_modes`)? Everything else depends on this.
 - Does this apply only to sidebars or generally to areas that a view marks as material (later toolbars,
   inspectors)? General would be cleaner, but is more work.
 
 ### Order, once it starts
 
 1. ADR and specification for the blend mode, implementation in the backends (NewGUI).
-2. `Material::Sidebar`, collecting areas in the window, `SetMaterials()` for main windows (NewGUI, raise the
+2. `look::Material::sidebar`, collecting areas in the window, `set_materials()` for main windows (NewGUI, raise the
    interface version).
 3. Look: tint of the sidebar.
 4. Desktop comparison on the Mac (views as for the menus), then measure the tint.

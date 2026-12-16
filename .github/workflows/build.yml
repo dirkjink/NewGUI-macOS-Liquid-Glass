@@ -414,8 +414,8 @@ jobs:
 
   # Formatting (.clang-format), spelling (.codespellrc) and the gitlinks.
   # Reads the sources only, no build needed. The copies of NewGUI's tools
-  # (tools/hey, tools/replay) are outside the build and keep NewGUI's
-  # formatting.
+  # (tools/hey, tools/replay) are outside the build; NewGUI formats them
+  # with the same configuration.
   style:
     name: Format, spelling and submodules
     runs-on: ubuntu-24.04
@@ -434,7 +434,7 @@ jobs:
       - name: Check the formatting
         run: |
           clang-format-20 --version
-          git ls-files -z 'libmaclook/*.hpp' 'libmaclook/*.cpp' | xargs -0 clang-format-20 --dry-run --Werror
+          git ls-files -z 'libmaclook/*.hpp' 'libmaclook/*.cpp' 'tools/*.cpp' | xargs -0 clang-format-20 --dry-run --Werror
 
       # In a virtual environment: the runner's Python is externally managed
       # (PEP 668). Hash-pinned, see .github/requirements.txt.

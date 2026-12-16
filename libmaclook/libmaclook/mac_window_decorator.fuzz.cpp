@@ -9,16 +9,16 @@
 
 #include <libmaclook/mac_look.hpp>
 
-#include <libngui/ControlLook.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/WindowDecorator.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Point.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/Size.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/look/window_decorator.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/window.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -31,7 +31,7 @@
 namespace {
 
 using namespace ngui;
-using Region = WindowDecorator::Region;
+using Region = look::WindowDecorator::Region;
 
 // Reads the input; past its end, every value is 0.
 class FuzzInput {
@@ -110,51 +110,51 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* bytes,
   const std::span<const std::uint8_t> data(bytes, byte_count);
   static const auto look = maclook::create_mac_look();
   FuzzInput input(data);
-  std::unique_ptr<WindowDecorator> frame =
-      look->CreateWindowDecorator(TextSystem::Default());
+  std::unique_ptr<look::WindowDecorator> frame =
+      look->create_window_decorator(text::TextSystem::get_default());
   check(frame != nullptr);
 
-  frame->SetWindowLook(static_cast<BWindowLook>(input.byte() % 6));
-  frame->SetFlags(BWindowFlags::FromRaw(input.byte() & 0x3f));
-  frame->SetContentSize({.w = input.value(), .h = input.value()});
-  frame->SetFocus(input.byte() % 2 == 0);
-  frame->SetTitle(input.title());
-  frame->SetPressed(input.any_region(), input.byte() % 2 == 0);
-  frame->SetHover(input.any_region());
+  frame->set_window_look(static_cast<WindowLook>(input.byte() % 6));
+  frame->set_flags(WindowFlags::from_raw(input.byte() & 0x3f));
+  frame->set_content_size({input.value(), input.value()});
+  frame->set_focus(input.byte() % 2 == 0);
+  frame->set_title(input.title());
+  frame->set_pressed(input.any_region(), input.byte() % 2 == 0);
+  frame->set_hover(input.any_region());
 
-  const gfx::Rect bounds = frame->Bounds();
-  const gfx::Size size = frame->ContentSize();
-  check(inside({.x0 = 0, .y0 = 0, .x1 = size.w, .y1 = size.h}, bounds));
+  const gfx::Rect bounds = frame->bounds();
+  const gfx::Size size = frame->content_size();
+  check(inside({0, 0, size.w, size.h}, bounds));
   for (const Region button :
-       {Region::CloseButton, Region::MinimizeButton, Region::ZoomButton}) {
-    const gfx::Rect rect = frame->ButtonRect(button);
+       {Region::close_button, Region::minimize_button, Region::zoom_button}) {
+    const gfx::Rect rect = frame->button_rect(button);
     check(is_empty(rect) || inside(rect, bounds));
   }
-  const gfx::Rect bar = frame->TitleBarRect();
+  const gfx::Rect bar = frame->title_bar_rect();
   check(is_empty(bar) || inside(bar, bounds));
-  for (const WindowDecorator::ResizeArea& area : frame->ResizeAreas()) {
+  for (const look::WindowDecorator::ResizeArea& area : frame->resize_areas()) {
     check(is_empty(area.rect) || inside(area.rect, bounds));
   }
   if (size.w > 8 && size.h > 8) {
-    check(frame->RegionAt({.x = size.w / 2, .y = size.h / 2}) == Region::None);
+    check(frame->region_at({size.w / 2, size.h / 2}) == Region::none);
   }
 
   gfx::Canvas canvas(bounds);
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = Palette::Default(),
-                      .text = TextSystem::Default(),
-                      .scale = 1};
-  frame->Draw(context);
-  check(canvas.Finish() != nullptr);
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = look::Palette::get_default(),
+                            .text = text::TextSystem::get_default(),
+                            .scale = 1};
+  frame->draw(context);
+  check(canvas.finish() != nullptr);
 
   while (!input.at_end()) {
-    const gfx::Point where{.x = input.value(), .y = input.value()};
-    const Region region = frame->RegionAt(where);
-    if (region == Region::CloseButton || region == Region::MinimizeButton ||
-        region == Region::ZoomButton) {
-      check(frame->ButtonRect(region).Contains(where));
+    const gfx::Point where{input.value(), input.value()};
+    const Region region = frame->region_at(where);
+    if (region == Region::close_button || region == Region::minimize_button ||
+        region == Region::zoom_button) {
+      check(frame->button_rect(region).contains(where));
     }
   }
   return 0;

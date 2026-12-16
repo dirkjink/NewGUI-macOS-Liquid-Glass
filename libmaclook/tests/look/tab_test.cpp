@@ -3,36 +3,36 @@
 // SPDX-License-Identifier: MIT
 
 // The tab bar in the macOS style, a segmented control centered on the
-// content's surface: TabBar(), DrawActiveTab(), DrawInactiveTab(),
-// DrawTabFrame() and the label of the selected tab, as recorded drawing
+// content's surface: tab_bar(), draw_active_tab(), draw_inactive_tab(),
+// draw_tab_frame() and the label of the selected tab, as recorded drawing
 // commands, rendered by Skia against the reference images of mac-reference/
-// (docs/mac-look-measurements.md), and as BTabView draws them in a window in
-// the macOS look.
+// (docs/mac-look-measurements.md), and as widgets::TabView draws them in a
+// window in the macOS look.
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/FlatLook.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/LookRegistry.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TabView.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/View.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Dump.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/dump.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/flat_look.hpp>
+#include <libngui/look/look_registry.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/gtest.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/tab_view.hpp>
+#include <libngui/window.hpp>
 
 #include <cmath>
 #include <cstdint>
@@ -49,22 +49,22 @@ using namespace maclook_test;
 // What \a draw records on a canvas of 200 x 60 with the light macOS palette.
 template <typename Draw>
 std::string recorded(Draw draw) {
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 60});
-  const gfx::Caps caps;
-  const Palette palette = maclook::mac_palette(false);
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 1};
+  gfx::Canvas canvas({0, 0, 200, 60});
+  const gfx::extension::Caps caps;
+  const look::Palette palette = maclook::mac_palette(false);
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 1};
   draw(context);
-  return gfx::DumpText(*canvas.Finish());
+  return gfx::dump_text(*canvas.finish());
 }
 
 TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
-  // What is tested: TabBar(); three tabs on the top side 50 wide, sharing
-  //   a pixel as BTabView places them, the middle one selected; the strip
-  //   behind them (DrawTabFrame()); the label of the selected tab
+  // What is tested: tab_bar(); three tabs on the top side 50 wide, sharing
+  //   a pixel as widgets::TabView places them, the middle one selected; the
+  //   strip behind them (draw_tab_frame()); the label of the selected tab
   //   (activated, not a control) and of a checked check box (activated, a
   //   control), with the label color black, against the flat look's in
   //   white and black.
@@ -78,42 +78,43 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
   //   track drawn twice where tabs meet would show as a darker line, as it
   //   is translucent. The label is white on the accent only for the tab.
   const auto look = maclook::create_mac_look();
-  const auto flat = CreateFlatLook();
+  const auto flat = look::create_flat_look();
   const gfx::Color base =
-      maclook::mac_palette(false).Get(BColorWhich::PanelBackground);
+      maclook::mac_palette(false).get(look::ColorRole::panel_background);
   const auto tab = [&](std::int32_t index) {
-    return recorded([&](DrawContext& context) {
+    return recorded([&](look::DrawContext& context) {
       const float left = static_cast<float>(index) * 50.0F;
-      gfx::Rect rect{.x0 = left, .y0 = 0, .x1 = left + 51, .y1 = 24};
+      gfx::Rect rect{left, 0, left + 51, 24};
       if (index == 1) {
-        look->DrawActiveTab(context, rect, base, {}, kAllBorders, Border::Top,
-                            index, 1, 0, 2);
+        look->draw_active_tab(context, rect, base, {}, look::all_borders,
+                              look::Border::top, index, 1, 0, 2);
       } else {
-        look->DrawInactiveTab(context, rect, base, {}, kAllBorders, Border::Top,
-                              index, 1, 0, 2);
+        look->draw_inactive_tab(context, rect, base, {}, look::all_borders,
+                                look::Border::top, index, 1, 0, 2);
       }
     });
   };
-  const std::string strip = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 24};
-    look->DrawTabFrame(context, rect, base, {}, kAllBorders,
-                       BBorderStyle::Fancy, Border::Top);
+  const std::string strip = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{0, 0, 200, 24};
+    look->draw_tab_frame(context, rect, base, {}, look::all_borders,
+                         BorderStyle::fancy, look::Border::top);
   });
-  const gfx::Color black{.r = 0, .g = 0, .b = 0, .a = 1};
-  const gfx::Color white{.r = 1, .g = 1, .b = 1, .a = 1};
-  const BAlignment center{.horizontal = BHorizontalAlignment::Center,
-                          .vertical = BVerticalAlignment::Middle};
-  const auto label = [&](const ControlLook& drawing, ControlStateFlags flags,
+  const gfx::Color black{0, 0, 0, 1};
+  const gfx::Color white{1, 1, 1, 1};
+  const layout::Alignment center{
+      .horizontal = layout::HorizontalAlignment::center,
+      .vertical = layout::VerticalAlignment::middle};
+  const auto label = [&](const look::ControlLook& drawing,
+                         look::ControlStateFlags flags,
                          const gfx::Color& color) {
-    return recorded([&](DrawContext& context) {
-      drawing.DrawLabel(context, "Two",
-                        {.x0 = 50, .y0 = 0, .x1 = 101, .y1 = 24}, base, flags,
-                        center, &color);
+    return recorded([&](look::DrawContext& context) {
+      drawing.draw_label(context, "Two", {50, 0, 101, 24}, base, flags, center,
+                         &color);
     });
   };
 
-  EXPECT_EQ(look->TabBar(),
-            (TabBarLayout{.centered = true, .overContent = true}));
+  EXPECT_EQ(look->tab_bar(),
+            (look::TabBarLayout{.centered = true, .over_content = true}));
   EXPECT_NE(tab(0).find("FillRRect rrect=[0 0 50 24] radii=(6 0 0 6)"),
             std::string::npos)
       << tab(0);
@@ -127,10 +128,10 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
             std::string::npos)
       << tab(2);
   EXPECT_EQ(strip.find("Fill"), std::string::npos) << strip;
-  EXPECT_EQ(label(*look, ControlState::Activated, black),
-            label(*flat, ControlState::Activated, white));
-  const ControlStateFlags checked =
-      ControlState::Activated | ControlState::IsControl;
+  EXPECT_EQ(label(*look, look::ControlState::activated, black),
+            label(*flat, look::ControlState::activated, white));
+  const look::ControlStateFlags checked =
+      look::ControlState::activated | look::ControlState::is_control;
   EXPECT_EQ(label(*look, checked, black), label(*flat, checked, black));
 }
 
@@ -140,17 +141,17 @@ TEST(TabTest, TheTabsAreTheSegmentsOfOneControl) {
 test::Image opaque(const test::Image& expected, const gfx::Color& background,
                    const gfx::Color& surface, std::int32_t surface_top) {
   test::Image image = expected;
-  for (std::int32_t y = 0; y < image.Height(); y++) {
+  for (std::int32_t y = 0; y < image.height(); y++) {
     const gfx::Color& under = y < surface_top ? background : surface;
-    for (std::int32_t x = 0; x < image.Width(); x++) {
-      const test::Rgba8 pixel = image.At(x, y);
+    for (std::int32_t x = 0; x < image.width(); x++) {
+      const test::Rgba8 pixel = image.at(x, y);
       const float alpha = static_cast<float>(pixel.a) / 255.0F;
       const auto over = [alpha](std::uint8_t color, float beneath) {
         return static_cast<std::uint8_t>(
             std::lround((alpha * static_cast<float>(color)) +
                         ((1 - alpha) * beneath * 255)));
       };
-      image.Set(x, y,
+      image.set(x, y,
                 {.r = over(pixel.r, under.r),
                  .g = over(pixel.g, under.g),
                  .b = over(pixel.b, under.b),
@@ -165,9 +166,9 @@ TEST(TabTest, MatchesTheReferenceImages) {
   //   rendered by Skia at scale 2 in the size and place of the reference
   //   images (mac-reference/tabs.*.2x.png: the segments "One", "Two"
   //   (selected) and "Three" from x = 42, 92, 141.5 to 202, from y = 17 to
-  //   41, over the pages' frame (DrawTabContentFrame()) from (19, 28) to
+  //   41, over the pages' frame (draw_tab_content_frame()) from (19, 28) to
   //   (225, 102)), compared pixel by pixel in the bar and 2 points around
-  //   it, except the labels, which BTab draws, and in the pages' frame
+  //   it, except the labels, which widgets::Tab draws, and in the pages' frame
   //   below the bar. The translucent track of the reference is put over the
   //   window and the surface first.
   // Success criteria: At least 97 % of the compared pixels are within 6 of
@@ -185,39 +186,37 @@ TEST(TabTest, MatchesTheReferenceImages) {
     SCOPED_TRACE(file);
     const auto read = read_reference(file);
     ASSERT_TRUE(read.has_value()) << read.error().message;
-    const Palette palette = maclook::mac_palette(dark);
-    const std::optional<gfx::Color> group = look->GroupBackground(palette);
+    const look::Palette palette = maclook::mac_palette(dark);
+    const std::optional<gfx::Color> group = look->group_background(palette);
     ASSERT_TRUE(group.has_value());
     // NOLINTNEXTLINE(bugprone-unchecked-optional-access): asserted above
     const gfx::Color surface = *group;
     const test::Image expected =
         opaque(*read, background_of(*read), surface, 56);
-    gfx::Canvas canvas({.x0 = 0,
-                        .y0 = 0,
-                        .x1 = to_points(expected.Width()),
-                        .y1 = to_points(expected.Height())});
-    const gfx::Caps caps;
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 2};
-    const gfx::Color base = palette.Get(BColorWhich::PanelBackground);
-    gfx::Rect content{.x0 = 19, .y0 = 28, .x1 = 225, .y1 = 102};
-    look->DrawTabContentFrame(context, content, base, kAllBorders);
-    // BTabView's tabs share a pixel (1 point here) with the next
-    gfx::Rect one{.x0 = 42, .y0 = 17, .x1 = 93, .y1 = 41};
-    gfx::Rect two{.x0 = 92, .y0 = 17, .x1 = 142.5F, .y1 = 41};
-    gfx::Rect three{.x0 = 141.5F, .y0 = 17, .x1 = 202, .y1 = 41};
-    look->DrawInactiveTab(context, one, base, {}, kAllBorders, Border::Top, 0,
-                          1, 0, 2);
-    look->DrawActiveTab(context, two, base, {}, kAllBorders, Border::Top, 1, 1,
-                        0, 2);
-    look->DrawInactiveTab(context, three, base, {}, kAllBorders, Border::Top, 2,
-                          1, 0, 2);
+    gfx::Canvas canvas(
+        {0, 0, to_points(expected.width()), to_points(expected.height())});
+    const gfx::extension::Caps caps;
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 2};
+    const gfx::Color base = palette.get(look::ColorRole::panel_background);
+    gfx::Rect content{19, 28, 225, 102};
+    look->draw_tab_content_frame(context, content, base, look::all_borders);
+    // widgets::TabView's tabs share a pixel (1 point here) with the next
+    gfx::Rect one{42, 17, 93, 41};
+    gfx::Rect two{92, 17, 142.5F, 41};
+    gfx::Rect three{141.5F, 17, 202, 41};
+    look->draw_inactive_tab(context, one, base, {}, look::all_borders,
+                            look::Border::top, 0, 1, 0, 2);
+    look->draw_active_tab(context, two, base, {}, look::all_borders,
+                          look::Border::top, 1, 1, 0, 2);
+    look->draw_inactive_tab(context, three, base, {}, look::all_borders,
+                            look::Border::top, 2, 1, 0, 2);
     gfx::SkiaBackend backend;
-    const auto image =
-        test::RenderToImage(backend, *canvas.Finish(), 2, background_of(*read));
+    const auto image = test::render_to_image(backend, *canvas.finish(), 2,
+                                             background_of(*read));
     ASSERT_TRUE(image.has_value()) << image.error().message;
 
     // the bar and 2 points around it, without the labels
@@ -244,27 +243,26 @@ TEST(TabTest, MatchesTheReferenceImages) {
 // A tab view of 220 x 110 with the tabs "One", "Two" and "Three", each as
 // wide as the widest (as a tab view for a layout has them), the second
 // selected, at \a left in \a window.
-BTabView* add_tabs(BWindow& window, float left) {
-  auto* tabs =
-      dynamic_cast<BTabView*>(window.AddChild(std::make_unique<BTabView>(
-          gfx::Rect{.x0 = left, .y0 = 0, .x1 = left + 220, .y1 = 110}, "tabs",
-          BButtonWidth::FromWidest)));
+widgets::TabView* add_tabs(Window& window, float left) {
+  auto* tabs = dynamic_cast<widgets::TabView*>(window.add_child(
+      std::make_unique<widgets::TabView>(gfx::Rect{left, 0, left + 220, 110},
+                                         "tabs", ButtonWidth::from_widest)));
   for (const char* label : {"One", "Two", "Three"}) {
-    auto tab = std::make_unique<BTab>();
-    tab->SetLabel(label);
-    tabs->AddTab(std::make_unique<BView>(label, BViewFlag::WillDraw),
-                 std::move(tab));
+    auto tab = std::make_unique<widgets::Tab>();
+    tab->set_label(label);
+    tabs->add_tab(std::make_unique<View>(label, ViewFlag::will_draw),
+                  std::move(tab));
   }
-  tabs->Select(1);
+  tabs->select(1);
   return tabs;
 }
 
 // The macOS look for \a window.
-void use_mac_look(BWindow& window) {
+void use_mac_look(Window& window) {
   static const bool registered =
-      maclook::register_mac_look(LookRegistry::Default());
+      maclook::register_mac_look(look::LookRegistry::get_default());
   (void)registered;
-  ASSERT_TRUE(window.SetControlLook(maclook::mac_look_id).has_value());
+  ASSERT_TRUE(window.set_control_look(maclook::mac_look_id).has_value());
 }
 
 TEST(TabTest, MatchesItsSnapshot) {
@@ -274,42 +272,45 @@ TEST(TabTest, MatchesItsSnapshot) {
   //   TabTest_Tabs.mac-liquid-glass.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference image shows the bar alone; the snapshot
-  //   pins the tab view as BTabView lays it out in the macOS look: the
+  //   pins the tab view as widgets::TabView lays it out in the macOS look: the
   //   segments centered on the top edge of the content's surface, which
   //   runs through their middle.
-  BWindow window({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 110}, "tabs");
+  Window window({0, 0, 440, 110}, "tabs");
   use_mac_look(window);
-  BTabView* light = add_tabs(window, 0);
-  BTabView* dark = add_tabs(window, 220);
-  const gfx::Caps caps;
-  const Palette light_colors = maclook::mac_palette(false);
-  const Palette dark_colors = maclook::mac_palette(true);
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 440, .y1 = 110});
-  canvas.FillRect({.x0 = 0, .y0 = 0, .x1 = 220, .y1 = 110},
-                  {.color = light_colors.Get(BColorWhich::PanelBackground)});
-  canvas.FillRect({.x0 = 220, .y0 = 0, .x1 = 440, .y1 = 110},
-                  {.color = dark_colors.Get(BColorWhich::PanelBackground)});
-  canvas.DrawList(light->RecordTree({.caps = caps,
-                                     .palette = light_colors,
-                                     .text = TextSystem::Default(),
-                                     .scale = 1}),
-                  {.x = 0, .y = 0});
-  canvas.DrawList(dark->RecordTree({.caps = caps,
-                                    .palette = dark_colors,
-                                    .text = TextSystem::Default(),
-                                    .scale = 1}),
-                  {.x = 220, .y = 0});
-  const gfx::DisplayListRef list = canvas.Finish();
+  widgets::TabView* light = add_tabs(window, 0);
+  widgets::TabView* dark = add_tabs(window, 220);
+  const gfx::extension::Caps caps;
+  const look::Palette light_colors = maclook::mac_palette(false);
+  const look::Palette dark_colors = maclook::mac_palette(true);
+  gfx::Canvas canvas({0, 0, 440, 110});
+  canvas.fill_rect(
+      {0, 0, 220, 110},
+      {.color = light_colors.get(look::ColorRole::panel_background)});
+  canvas.fill_rect(
+      {220, 0, 440, 110},
+      {.color = dark_colors.get(look::ColorRole::panel_background)});
+  canvas.draw_list(light->record_tree({.caps = caps,
+                                       .palette = light_colors,
+                                       .text = text::TextSystem::get_default(),
+                                       .scale = 1}),
+                   {0, 0});
+  canvas.draw_list(dark->record_tree({.caps = caps,
+                                      .palette = dark_colors,
+                                      .text = text::TextSystem::get_default(),
+                                      .scale = 1}),
+                   {220, 0});
+  const gfx::DisplayListRef list = canvas.finish();
 
   for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
-    const auto image = test::RenderToImage(backend, *list, scale);
+    const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    EXPECT_IMAGE_SNAPSHOT(*image, "Tabs",
-                          {.look = "mac-liquid-glass",
-                           .backend = "skia",
-                           .scale = scale,
-                           .tolerance = test::Tolerance::AntiAliased()});
+    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+        *image, "Tabs",
+        {.look = "mac-liquid-glass",
+         .backend = "skia",
+         .scale = scale,
+         .tolerance = test::Tolerance::anti_aliased()});
   }
 }
 

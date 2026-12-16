@@ -3,30 +3,30 @@
 // SPDX-License-Identifier: MIT
 
 // The switch, the stepper and macOS's sizes of check boxes, radio buttons
-// and the slider's thumb (NewGUI specification 18.14): SwitchSize(),
-// DrawSwitch(), HasStepper(), DrawStepperButton(), ControlHeight() and
-// SliderThumbSize(), rendered by Skia against the reference images of
+// and the slider's thumb (NewGUI specification 18.14): switch_size(),
+// draw_switch(), has_stepper(), draw_stepper_button(), control_height() and
+// slider_thumb_size(), rendered by Skia against the reference images of
 // mac-reference/ (docs/mac-look-measurements.md).
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Error.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/Size.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/error.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/gtest.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <array>
 #include <cmath>
@@ -41,8 +41,8 @@ using namespace ngui;
 using namespace maclook_test;
 
 TEST(SwitchStepperTest, TheSizesAreMacOSs) {
-  // What is tested: SwitchSize(), ControlHeight() of check boxes and radio
-  //   buttons, SliderThumbSize() lying and upright, and HasStepper(), at the
+  // What is tested: switch_size(), control_height() of check boxes and radio
+  //   buttons, slider_thumb_size() lying and upright, and has_stepper(), at the
   //   plain font's size.
   // Success criteria: The switch is macOS's 54 x 24 at 13 points, the
   //   boxes 16, the thumb 20 x 16 (16 x 20 upright), each scaled by the
@@ -50,42 +50,43 @@ TEST(SwitchStepperTest, TheSizesAreMacOSs) {
   // Why it matters: macOS sizes these controls by its system font; NewGUI
   //   would derive them from the font's ascent (boxes) or fix them (thumb).
   const auto look = maclook::create_mac_look();
-  const TextSystem& text = TextSystem::Default();
-  const float scale = text.FontSize(FontRole::Plain) / 13;
+  const text::TextSystem& text = text::TextSystem::get_default();
+  const float scale = text.font_size(text::FontRole::plain) / 13;
   const auto scaled = [scale](float value) {
     return std::round(value * scale);
   };
 
-  EXPECT_EQ(look->SwitchSize(text), (gfx::Size{scaled(54), scaled(24)}));
-  EXPECT_EQ(look->ControlHeight(ControlKind::CheckBox, text), scaled(16));
-  EXPECT_EQ(look->ControlHeight(ControlKind::RadioButton, text), scaled(16));
-  EXPECT_EQ(look->SliderThumbSize(text, BOrientation::Horizontal),
+  EXPECT_EQ(look->switch_size(text), (gfx::Size{scaled(54), scaled(24)}));
+  EXPECT_EQ(look->control_height(look::ControlKind::check_box, text),
+            scaled(16));
+  EXPECT_EQ(look->control_height(look::ControlKind::radio_button, text),
+            scaled(16));
+  EXPECT_EQ(look->slider_thumb_size(text, layout::Orientation::horizontal),
             (gfx::Size{scaled(20), scaled(16)}));
-  EXPECT_EQ(look->SliderThumbSize(text, BOrientation::Vertical),
+  EXPECT_EQ(look->slider_thumb_size(text, layout::Orientation::vertical),
             (gfx::Size{scaled(16), scaled(20)}));
-  EXPECT_TRUE(look->HasStepper());
+  EXPECT_TRUE(look->has_stepper());
 }
 
 // What \a draw draws on a canvas of the reference's size in points, with the
 // macOS palette, rendered by Skia at scale 2 on the reference's background.
 template <typename Draw>
 std::expected<test::Image, Error> rendered(const test::Image& reference,
-                                           const Palette& palette, Draw draw) {
+                                           const look::Palette& palette,
+                                           Draw draw) {
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({.x0 = 0,
-                      .y0 = 0,
-                      .x1 = to_points(reference.Width()),
-                      .y1 = to_points(reference.Height())});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 2};
+  gfx::Canvas canvas(
+      {0, 0, to_points(reference.width()), to_points(reference.height())});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 2};
   draw(*look, context);
   gfx::SkiaBackend backend;
-  return test::RenderToImage(backend, *canvas.Finish(), 2,
-                             background_of(reference));
+  return test::render_to_image(backend, *canvas.finish(), 2,
+                               background_of(reference));
 }
 
 TEST(SwitchStepperTest, MatchesTheReferenceImages) {
@@ -104,7 +105,7 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
   //   ties the switch's track and knob and the stepper's halves, line and
   //   chevrons to them.
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
+    const look::Palette palette = maclook::mac_palette(dark);
     const std::string scheme = dark ? ".dark" : ".light";
     {
       SCOPED_TRACE("switch-on" + scheme);
@@ -112,9 +113,9 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = rendered(
           *expected, palette,
-          [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
-            look.DrawSwitch(context, rect, {}, ControlState::Activated);
+          [](const look::ControlLook& look, look::DrawContext& context) {
+            gfx::Rect rect{12, 12, 66, 36};
+            look.draw_switch(context, rect, {}, look::ControlState::activated);
           });
       ASSERT_TRUE(image.has_value()) << image.error().message;
       const Agreement agreement =
@@ -130,11 +131,13 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = rendered(
           *expected, palette,
-          [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
-            gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
-            look.DrawStepperButton(context, up, {}, {}, ArrowDirection::Up);
-            look.DrawStepperButton(context, down, {}, {}, ArrowDirection::Down);
+          [](const look::ControlLook& look, look::DrawContext& context) {
+            gfx::Rect up{12, 12, 32, 25};
+            gfx::Rect down{12, 25, 32, 38};
+            look.draw_stepper_button(context, up, {}, {},
+                                     look::ArrowDirection::up);
+            look.draw_stepper_button(context, down, {}, {},
+                                     look::ArrowDirection::down);
           });
       ASSERT_TRUE(image.has_value()) << image.error().message;
       const Agreement agreement =
@@ -152,7 +155,7 @@ TEST(SwitchStepperTest, MatchesTheReferenceImages) {
 struct State {
   const char* name = nullptr;
   bool stepper = false;
-  ControlStateFlags flags;
+  look::ControlStateFlags flags;
   // the stepper: which half is pressed (the other one is not)
   bool up_pressed = false;
   // the switch pressed: macOS's image lacks the knob, so only the track
@@ -162,24 +165,24 @@ struct State {
 
 // Draws \a state as its reference image shows it: the switch 54 x 24, the
 // stepper 20 x 26, at (12, 12).
-void draw_state(const State& state, const ControlLook& look,
-                DrawContext& context) {
+void draw_state(const State& state, const look::ControlLook& look,
+                look::DrawContext& context) {
   if (!state.stepper) {
-    gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 66, .y1 = 36};
-    look.DrawSwitch(context, rect, {}, state.flags);
+    gfx::Rect rect{12, 12, 66, 36};
+    look.draw_switch(context, rect, {}, state.flags);
     return;
   }
-  const bool pressed = state.flags.Has(ControlState::Activated);
-  const ControlStateFlags rest =
-      state.flags & ~ControlStateFlags(ControlState::Activated);
-  gfx::Rect up{.x0 = 12, .y0 = 12, .x1 = 32, .y1 = 25};
-  gfx::Rect down{.x0 = 12, .y0 = 25, .x1 = 32, .y1 = 38};
-  look.DrawStepperButton(context, up, {},
-                         pressed && state.up_pressed ? state.flags : rest,
-                         ArrowDirection::Up);
-  look.DrawStepperButton(context, down, {},
-                         pressed && !state.up_pressed ? state.flags : rest,
-                         ArrowDirection::Down);
+  const bool pressed = state.flags.has(look::ControlState::activated);
+  const look::ControlStateFlags rest =
+      state.flags & ~look::ControlStateFlags(look::ControlState::activated);
+  gfx::Rect up{12, 12, 32, 25};
+  gfx::Rect down{12, 25, 32, 38};
+  look.draw_stepper_button(context, up, {},
+                           pressed && state.up_pressed ? state.flags : rest,
+                           look::ArrowDirection::up);
+  look.draw_stepper_button(context, down, {},
+                           pressed && !state.up_pressed ? state.flags : rest,
+                           look::ArrowDirection::down);
 }
 
 // Whether the pixel (\a x, \a y) of the 2x image of \a state is compared:
@@ -191,7 +194,7 @@ bool is_compared(const State& state, std::int32_t x, std::int32_t y) {
     return x >= 20 && x < 68 && y >= 20 && y < 80;
   }
   if (state.track_only) {
-    const bool on = state.flags.Has(ControlState::Activated);
+    const bool on = state.flags.has(look::ControlState::activated);
     return y >= 32 && y < 64 && (on ? x >= 36 && x < 58 : x >= 98 && x < 120);
   }
   return x >= 20 && x < 136 && y >= 20 && y < 76;
@@ -231,45 +234,45 @@ TEST(SwitchStepperTest, TheOtherStatesMatchTheReferenceImages) {
       {.name = "switch-off", .stepper = false, .flags = {}},
       {.name = "switch-disabled-on",
        .stepper = false,
-       .flags = ControlState::Activated | ControlState::Disabled},
+       .flags = look::ControlState::activated | look::ControlState::disabled},
       {.name = "switch-disabled-off",
        .stepper = false,
-       .flags = ControlState::Disabled},
+       .flags = look::ControlState::disabled},
       {.name = "switch-pressed",
        .stepper = false,
-       .flags = ControlState::Activated | ControlState::Clicked,
+       .flags = look::ControlState::activated | look::ControlState::clicked,
        .up_pressed = false,
        .track_only = true},
       {.name = "switch-off-pressed",
        .stepper = false,
-       .flags = ControlState::Clicked,
+       .flags = look::ControlState::clicked,
        .up_pressed = false,
        .track_only = true},
       {.name = "stepper-pressed-up",
        .stepper = true,
-       .flags = ControlState::Activated,
+       .flags = look::ControlState::activated,
        .up_pressed = true},
       {.name = "stepper-pressed-down",
        .stepper = true,
-       .flags = ControlState::Activated,
+       .flags = look::ControlState::activated,
        .up_pressed = false},
       {.name = "stepper-disabled",
        .stepper = true,
-       .flags = ControlState::Disabled},
+       .flags = look::ControlState::disabled},
   });
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
+    const look::Palette palette = maclook::mac_palette(dark);
     for (const State& state : states) {
       const std::string file =
           std::string(state.name) + (dark ? ".dark" : ".light") + ".2x.png";
       SCOPED_TRACE(file);
       const auto expected = read_reference(file);
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
-      const auto image =
-          rendered(*expected, palette,
-                   [&state](const ControlLook& look, DrawContext& context) {
-                     draw_state(state, look, context);
-                   });
+      const auto image = rendered(
+          *expected, palette,
+          [&state](const look::ControlLook& look, look::DrawContext& context) {
+            draw_state(state, look, context);
+          });
       ASSERT_TRUE(image.has_value()) << image.error().message;
       const Agreement agreement = compare(
           *image, *expected, 6, [&state](std::int32_t x, std::int32_t y) {
@@ -290,57 +293,58 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
   // Why it matters: The reference images show one switch on and one
   //   stepper; the snapshot pins the other states.
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 140, .y1 = 4 * 34});
-  const gfx::Caps caps;
-  const auto switches = std::to_array<ControlStateFlags>(
+  gfx::Canvas canvas({0, 0, 2 * 140, 4 * 34});
+  const gfx::extension::Caps caps;
+  const auto switches = std::to_array<look::ControlStateFlags>(
       {{},
-       ControlState::Activated,
-       ControlState::Activated | ControlState::Clicked,
-       ControlState::Activated | ControlState::Disabled});
-  const auto steppers = std::to_array<ControlStateFlags>(
-      {{}, ControlState::Activated, ControlState::Disabled});
+       look::ControlState::activated,
+       look::ControlState::activated | look::ControlState::clicked,
+       look::ControlState::activated | look::ControlState::disabled});
+  const auto steppers = std::to_array<look::ControlStateFlags>(
+      {{}, look::ControlState::activated, look::ControlState::disabled});
   for (int scheme = 0; scheme < 2; scheme++) {
-    const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    const look::Palette palette = maclook::mac_palette(scheme != 0);
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     const float left = static_cast<float>(scheme) * 140.0F;
-    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 140, .y1 = 4 * 34},
-                    {.color = palette.Get(BColorWhich::PanelBackground)});
+    canvas.fill_rect({left, 0, left + 140, 4 * 34},
+                     {.color = palette.get(look::ColorRole::panel_background)});
     for (int row = 0; row < 4; row++) {
       const float top = static_cast<float>(row) * 34.0F;
-      gfx::Rect rect{
-          .x0 = left + 10, .y0 = top + 5, .x1 = left + 64, .y1 = top + 29};
-      look->DrawSwitch(context, rect, {},
-                       switches.at(static_cast<std::size_t>(row)));
+      gfx::Rect rect{left + 10, top + 5, left + 64, top + 29};
+      look->draw_switch(context, rect, {},
+                        switches.at(static_cast<std::size_t>(row)));
     }
     for (int row = 0; row < 3; row++) {
       const float x = left + 90;
       const float y = (static_cast<float>(row) * 34.0F) + 4;
-      gfx::Rect up{.x0 = x, .y0 = y, .x1 = x + 20, .y1 = y + 13};
-      gfx::Rect down{.x0 = x, .y0 = y + 13, .x1 = x + 20, .y1 = y + 26};
-      look->DrawStepperButton(context, up, {},
-                              steppers.at(static_cast<std::size_t>(row)),
-                              ArrowDirection::Up);
-      look->DrawStepperButton(context, down, {},
-                              steppers.at(static_cast<std::size_t>(row)) &
-                                  ~ControlStateFlags(ControlState::Activated),
-                              ArrowDirection::Down);
+      gfx::Rect up{x, y, x + 20, y + 13};
+      gfx::Rect down{x, y + 13, x + 20, y + 26};
+      look->draw_stepper_button(context, up, {},
+                                steppers.at(static_cast<std::size_t>(row)),
+                                look::ArrowDirection::up);
+      look->draw_stepper_button(
+          context, down, {},
+          steppers.at(static_cast<std::size_t>(row)) &
+              ~look::ControlStateFlags(look::ControlState::activated),
+          look::ArrowDirection::down);
     }
   }
-  const gfx::DisplayListRef list = canvas.Finish();
+  const gfx::DisplayListRef list = canvas.finish();
 
   for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
-    const auto image = test::RenderToImage(backend, *list, scale);
+    const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    EXPECT_IMAGE_SNAPSHOT(*image, "Switches",
-                          {.look = "mac-liquid-glass",
-                           .backend = "skia",
-                           .scale = scale,
-                           .tolerance = test::Tolerance::AntiAliased()});
+    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+        *image, "Switches",
+        {.look = "mac-liquid-glass",
+         .backend = "skia",
+         .scale = scale,
+         .tolerance = test::Tolerance::anti_aliased()});
   }
 }
 

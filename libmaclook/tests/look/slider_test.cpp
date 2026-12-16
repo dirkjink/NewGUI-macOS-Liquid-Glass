@@ -2,31 +2,31 @@
 // Distributed under the terms of the MIT License.
 // SPDX-License-Identifier: MIT
 
-// The slider and the progress bar in the macOS style: DrawSliderBar(),
-// DrawSliderThumb(), SliderBarColor() and DrawStatusBar(), rendered by Skia
-// against the reference images of mac-reference/
+// The slider and the progress bar in the macOS style: draw_slider_bar(),
+// draw_slider_thumb(), slider_bar_color() and draw_status_bar(), rendered by
+// Skia against the reference images of mac-reference/
 // (docs/mac-look-measurements.md).
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Error.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/DisplayList.hpp>
-#include <libngui/gfx/Dump.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/SkiaBackend.hpp>
-#include <libngui/test/GTest.hpp>
-#include <libngui/test/Image.hpp>
-#include <libngui/test/ImageCompare.hpp>
-#include <libngui/test/Render.hpp>
+#include <libngui/error.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/display_list.hpp>
+#include <libngui/gfx/dump.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/gtest.hpp>
+#include <libngui/test/image.hpp>
+#include <libngui/test/image_compare.hpp>
+#include <libngui/test/render.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <array>
 #include <cmath>
@@ -46,49 +46,48 @@ using namespace maclook_test;
 // macOS palette, rendered by Skia at scale 2 on \a clear.
 template <typename Draw>
 std::expected<test::Image, Error> rendered(Draw draw, float width, float height,
-                                           const Palette& palette,
+                                           const look::Palette& palette,
                                            const gfx::Color& clear) {
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = width, .y1 = height});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = palette,
-                      .text = TextSystem::Default(),
-                      .scale = 2};
+  gfx::Canvas canvas({0, 0, width, height});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = palette,
+                            .text = text::TextSystem::get_default(),
+                            .scale = 2};
   draw(*look, context);
   gfx::SkiaBackend backend;
-  return test::RenderToImage(backend, *canvas.Finish(), 2, clear);
+  return test::render_to_image(backend, *canvas.finish(), 2, clear);
 }
 
 TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb) {
-  // What is tested: SliderBarColor() light and dark; the drawing commands of
-  //   DrawSliderBar() at 0.5, rendered by Skia, when BSlider asks for no
-  //   fill (left and right color the same, its default) and when it asks
-  //   for a red one (UseFillColor()).
+  // What is tested: slider_bar_color() light and dark; the drawing commands of
+  //   draw_slider_bar() at 0.5, rendered by Skia, when widgets::Slider asks for
+  //   no fill (left and right color the same, its default) and when it asks for
+  //   a red one (use_fill_color()).
   // Success criteria: The bar's color is macOS's track gray (#E6E6E6 /
   //   #343434). Without a fill of its own the part before the thumb is the
-  //   palette's accent (ControlMark, #0077F9); with one, red.
-  // Why it matters: BSlider fills the bar only on request, macOS always
+  //   palette's accent (control_mark, #0077F9); with one, red.
+  // Why it matters: widgets::Slider fills the bar only on request, macOS always
   //   does, in the accent; a fill color the application chose must still
   //   win.
   const auto look = maclook::create_mac_look();
-  const Palette light = maclook::mac_palette(false);
-  const gfx::Color track = look->SliderBarColor(light, {});
-  const gfx::Color red{.r = 1, .g = 0, .b = 0, .a = 1};
+  const look::Palette light = maclook::mac_palette(false);
+  const gfx::Color track = look->slider_bar_color(light, {});
+  const gfx::Color red{1, 0, 0, 1};
   // the bar from 0 to 100 at 0.5: a pixel before the middle and one after
   const auto bar = [&](const gfx::Color& left) {
     const auto image = rendered(
-        [&](const ControlLook& slider, DrawContext& context) {
-          slider.DrawSliderBar(context, {.x0 = 0, .y0 = 7, .x1 = 100, .y1 = 13},
-                               {}, left, track, 0.5F, {},
-                               BOrientation::Horizontal);
+        [&](const look::ControlLook& slider, look::DrawContext& context) {
+          slider.draw_slider_bar(context, {0, 7, 100, 13}, {}, left, track,
+                                 0.5F, {}, layout::Orientation::horizontal);
         },
-        100, 20, light, {.r = 1, .g = 1, .b = 1, .a = 1});
+        100, 20, light, {1, 1, 1, 1});
     if (!image.has_value()) {
       return std::pair<test::Rgba8, test::Rgba8>{};
     }
-    return std::pair{image->At(40, 20), image->At(160, 20)};
+    return std::pair{image->at(40, 20), image->at(160, 20)};
   };
   const auto rgb = [](const gfx::Color& color) {
     const auto byte = [](float value) {
@@ -101,10 +100,10 @@ TEST(SliderTest, TheBarIsFilledInTheAccentBeforeTheThumb) {
   const auto [plainBefore, plainAfter] = bar(track);
   const auto [filledBefore, filledAfter] = bar(red);
 
-  EXPECT_EQ(track, gfx::Color::FromRgba8(0xE6, 0xE6, 0xE6, 255));
-  EXPECT_EQ(look->SliderBarColor(maclook::mac_palette(true), {}),
-            gfx::Color::FromRgba8(0x34, 0x34, 0x34, 255));
-  EXPECT_EQ(plainBefore, rgb(light.Get(BColorWhich::ControlMark)));
+  EXPECT_EQ(track, gfx::Color::from_rgba8(0xE6, 0xE6, 0xE6, 255));
+  EXPECT_EQ(look->slider_bar_color(maclook::mac_palette(true), {}),
+            gfx::Color::from_rgba8(0x34, 0x34, 0x34, 255));
+  EXPECT_EQ(plainBefore, rgb(light.get(look::ColorRole::control_mark)));
   EXPECT_EQ(plainAfter, rgb(track));
   EXPECT_EQ(filledBefore, rgb(red));
   EXPECT_EQ(filledAfter, rgb(track));
@@ -127,20 +126,20 @@ TEST(SliderTest, MatchesTheReferenceImages) {
   //   ties the thickness of track and bar, their colors and the thumb to
   //   them.
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
+    const look::Palette palette = maclook::mac_palette(dark);
     const std::string scheme = dark ? ".dark" : ".light";
     {
       SCOPED_TRACE("progress" + scheme);
       const auto expected = read_reference("progress" + scheme + ".2x.png");
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = rendered(
-          [](const ControlLook& look, DrawContext& context) {
-            gfx::Rect rect{.x0 = 12, .y0 = 12, .x1 = 172, .y1 = 24};
-            look.DrawStatusBar(context, rect, {},
-                               context.palette.Get(BColorWhich::StatusBar),
-                               107);
+          [](const look::ControlLook& look, look::DrawContext& context) {
+            gfx::Rect rect{12, 12, 172, 24};
+            look.draw_status_bar(
+                context, rect, {},
+                context.palette.get(look::ColorRole::status_bar), 107);
           },
-          to_points(expected->Width()), to_points(expected->Height()), palette,
+          to_points(expected->width()), to_points(expected->height()), palette,
           background_of(*expected));
       ASSERT_TRUE(image.has_value()) << image.error().message;
       // the bar and 2 points around it
@@ -156,16 +155,16 @@ TEST(SliderTest, MatchesTheReferenceImages) {
       const auto expected = read_reference("slider" + scheme + ".2x.png");
       ASSERT_TRUE(expected.has_value()) << expected.error().message;
       const auto image = rendered(
-          [](const ControlLook& look, DrawContext& context) {
-            const gfx::Color track = look.SliderBarColor(context.palette, {});
-            look.DrawSliderBar(
-                context, {.x0 = 12, .y0 = 21, .x1 = 172, .y1 = 27}, {}, track,
-                track, (77.0F - 12) / 160, {}, BOrientation::Horizontal);
-            gfx::Rect thumb{.x0 = 67, .y0 = 16, .x1 = 87, .y1 = 32};
-            look.DrawSliderThumb(context, thumb, {}, {},
-                                 BOrientation::Horizontal);
+          [](const look::ControlLook& look, look::DrawContext& context) {
+            const gfx::Color track = look.slider_bar_color(context.palette, {});
+            look.draw_slider_bar(context, {12, 21, 172, 27}, {}, track, track,
+                                 (77.0F - 12) / 160, {},
+                                 layout::Orientation::horizontal);
+            gfx::Rect thumb{67, 16, 87, 32};
+            look.draw_slider_thumb(context, thumb, {}, {},
+                                   layout::Orientation::horizontal);
           },
-          to_points(expected->Width()), to_points(expected->Height()), palette,
+          to_points(expected->width()), to_points(expected->height()), palette,
           background_of(*expected));
       ASSERT_TRUE(image.has_value()) << image.error().message;
       // the slider and 2 points around it
@@ -180,10 +179,10 @@ TEST(SliderTest, MatchesTheReferenceImages) {
 }
 
 TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb) {
-  // What is tested: DrawSliderHashMarks() of a horizontal bar from x = 20
-  //   to 163 with 6 points on either side (BSlider's HashMarksFrame()), 10
-  //   marks below, above and on both sides, and 1 mark; DrawSliderTriangle()
-  //   against DrawSliderThumb() in the same frame.
+  // What is tested: draw_slider_hash_marks() of a horizontal bar from x = 20
+  //   to 163 with 6 points on either side (widgets::Slider's
+  //   hash_marks_frame()), 10 marks below, above and on both sides, and 1 mark;
+  //   draw_slider_triangle() against draw_slider_thumb() in the same frame.
   // Success criteria: Below and above 10 dots 2 across each, barely
   //   rounded, both sides 20, 1 mark still 2 (the ends, as in Haiku); at
   //   most as many as fit a dot's width apart on the 140 between the first
@@ -195,23 +194,23 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb) {
   //   10 million marks took 2.7 s and 5.5 GB per redraw, the largest count
   //   ended in std::bad_alloc (docs/assessment, finding 1).
   const auto look = maclook::create_mac_look();
-  const Palette light = maclook::mac_palette(false);
+  const look::Palette light = maclook::mac_palette(false);
   const auto recorded = [&](auto draw) {
-    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 200, .y1 = 60});
-    const gfx::Caps caps;
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = light,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    gfx::Canvas canvas({0, 0, 200, 60});
+    const gfx::extension::Caps caps;
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = light,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     draw(context);
-    return gfx::DumpText(*canvas.Finish());
+    return gfx::dump_text(*canvas.finish());
   };
-  const auto marks = [&](std::int32_t count, BHashMarkLocation location) {
-    return recorded([&](DrawContext& context) {
-      gfx::Rect rect{.x0 = 20, .y0 = 19, .x1 = 163, .y1 = 37};
-      look->DrawSliderHashMarks(context, rect, {}, count, location, {},
-                                BOrientation::Horizontal);
+  const auto marks = [&](std::int32_t count, HashMarkLocation location) {
+    return recorded([&](look::DrawContext& context) {
+      gfx::Rect rect{20, 19, 163, 37};
+      look->draw_slider_hash_marks(context, rect, {}, count, location, {},
+                                   layout::Orientation::horizontal);
     });
   };
   const auto count = [](const std::string& text) {
@@ -222,28 +221,30 @@ TEST(SliderTest, TheTickMarksAreDotsAndTheTriangleIsTheThumb) {
     }
     return found;
   };
-  const std::string triangle = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 40, .y0 = 20, .x1 = 60, .y1 = 36};
-    look->DrawSliderTriangle(context, rect, {}, {}, BOrientation::Horizontal);
+  const std::string triangle = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{40, 20, 60, 36};
+    look->draw_slider_triangle(context, rect, {}, {},
+                               layout::Orientation::horizontal);
   });
-  const std::string thumb = recorded([&](DrawContext& context) {
-    gfx::Rect rect{.x0 = 40, .y0 = 20, .x1 = 60, .y1 = 36};
-    look->DrawSliderThumb(context, rect, {}, {}, BOrientation::Horizontal);
+  const std::string thumb = recorded([&](look::DrawContext& context) {
+    gfx::Rect rect{40, 20, 60, 36};
+    look->draw_slider_thumb(context, rect, {}, {},
+                            layout::Orientation::horizontal);
   });
 
-  EXPECT_EQ(count(marks(10, BHashMarkLocation::BottomOrRight)), 10);
-  EXPECT_EQ(count(marks(10, BHashMarkLocation::TopOrLeft)), 10);
-  EXPECT_EQ(count(marks(10, BHashMarkLocation::Both)), 20);
-  EXPECT_EQ(count(marks(1, BHashMarkLocation::BottomOrRight)), 2);
-  EXPECT_EQ(count(marks(71, BHashMarkLocation::BottomOrRight)), 71);
-  EXPECT_EQ(count(marks(72, BHashMarkLocation::BottomOrRight)), 71);
+  EXPECT_EQ(count(marks(10, HashMarkLocation::bottom_or_right)), 10);
+  EXPECT_EQ(count(marks(10, HashMarkLocation::top_or_left)), 10);
+  EXPECT_EQ(count(marks(10, HashMarkLocation::both)), 20);
+  EXPECT_EQ(count(marks(1, HashMarkLocation::bottom_or_right)), 2);
+  EXPECT_EQ(count(marks(71, HashMarkLocation::bottom_or_right)), 71);
+  EXPECT_EQ(count(marks(72, HashMarkLocation::bottom_or_right)), 71);
   EXPECT_EQ(count(marks(std::numeric_limits<std::int32_t>::max(),
-                        BHashMarkLocation::Both)),
+                        HashMarkLocation::both)),
             142);
-  EXPECT_NE(marks(10, BHashMarkLocation::BottomOrRight)
+  EXPECT_NE(marks(10, HashMarkLocation::bottom_or_right)
                 .find("FillRRect rrect=[21 34 23 36] radii=(0.5 0.5 0.5 0.5)"),
             std::string::npos)
-      << marks(10, BHashMarkLocation::BottomOrRight);
+      << marks(10, HashMarkLocation::bottom_or_right);
   EXPECT_EQ(triangle, thumb);
 }
 
@@ -251,8 +252,8 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages) {
   // What is tested: The tick marks of macOS 26's slider with eleven of
   //   them, light and dark, rendered by Skia at scale 2 in the place of the
   //   reference images (mac-reference/slider-ticks.*.2x.png: the dots
-  //   2 across at y = 35, from x = 22 to 162, 14 apart), as BSlider asks
-  //   for them (the bar with 6 on either side, from x = 20 to 163),
+  //   2 across at y = 35, from x = 22 to 162, 14 apart), as widgets::Slider
+  //   asks for them (the bar with 6 on either side, from x = 20 to 163),
   //   compared in the row of the dots except under the thumb and its
   //   shadow, which hide the fifth.
   // Success criteria: At least 97 % of the compared pixels are within 6 of
@@ -262,20 +263,20 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages) {
   //   ties the dots' size, color and place to them.
   const auto look = maclook::create_mac_look();
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
+    const look::Palette palette = maclook::mac_palette(dark);
     const std::string file =
         std::string("slider-ticks") + (dark ? ".dark" : ".light") + ".2x.png";
     SCOPED_TRACE(file);
     const auto expected = read_reference(file);
     ASSERT_TRUE(expected.has_value()) << expected.error().message;
     const auto image = rendered(
-        [](const ControlLook& slider, DrawContext& context) {
-          gfx::Rect rect{.x0 = 20, .y0 = 19, .x1 = 163, .y1 = 37};
-          slider.DrawSliderHashMarks(context, rect, {}, 11,
-                                     BHashMarkLocation::BottomOrRight, {},
-                                     BOrientation::Horizontal);
+        [](const look::ControlLook& slider, look::DrawContext& context) {
+          gfx::Rect rect{20, 19, 163, 37};
+          slider.draw_slider_hash_marks(context, rect, {}, 11,
+                                        HashMarkLocation::bottom_or_right, {},
+                                        layout::Orientation::horizontal);
         },
-        to_points(expected->Width()), to_points(expected->Height()), palette,
+        to_points(expected->width()), to_points(expected->height()), palette,
         background_of(*expected));
     ASSERT_TRUE(image.has_value()) << image.error().message;
     // the row of the dots, without the thumb
@@ -290,7 +291,7 @@ TEST(SliderTest, TheTickMarksMatchTheReferenceImages) {
 }
 
 TEST(SliderTest, TheFocusRingLiesAroundTheThumb) {
-  // What is tested: DrawSliderThumb() of a thumb of 18 x 14, focused,
+  // What is tested: draw_slider_thumb() of a thumb of 18 x 14, focused,
   //   focused but disabled, and without the focus.
   // Success criteria: Focused, after the thumb (a capsule, rounded 7) a
   //   ring 3.5 wide around it in the focus color at half opacity, rounded
@@ -299,19 +300,20 @@ TEST(SliderTest, TheFocusRingLiesAroundTheThumb) {
   //   (desktop-fokus3-slider.*.png); a ring over the knob's edge made it
   //   look smaller.
   const auto look = maclook::create_mac_look();
-  const auto recorded = [&look](ControlStateFlags flags) {
-    gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 60, .y1 = 40});
-    const gfx::Caps caps;
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = maclook::mac_palette(false),
-                        .text = TextSystem::Default(),
-                        .scale = 1};
-    gfx::Rect thumb{.x0 = 20, .y0 = 13, .x1 = 38, .y1 = 27};
-    look->DrawSliderThumb(context, thumb, {}, flags, BOrientation::Horizontal);
-    return gfx::DumpText(*canvas.Finish());
+  const auto recorded = [&look](look::ControlStateFlags flags) {
+    gfx::Canvas canvas({0, 0, 60, 40});
+    const gfx::extension::Caps caps;
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = maclook::mac_palette(false),
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
+    gfx::Rect thumb{20, 13, 38, 27};
+    look->draw_slider_thumb(context, thumb, {}, flags,
+                            layout::Orientation::horizontal);
+    return gfx::dump_text(*canvas.finish());
   };
-  const std::string focused = recorded(ControlState::Focused);
+  const std::string focused = recorded(look::ControlState::focused);
 
   EXPECT_NE(
       focused.find(
@@ -321,7 +323,8 @@ TEST(SliderTest, TheFocusRingLiesAroundTheThumb) {
       << focused;
   EXPECT_NE(focused.find(" 0.5)"), std::string::npos) << focused;
   const std::string ring = "FillRing outer=[16.5 9.5 41.5 30.5]";
-  EXPECT_EQ(recorded(ControlState::Focused | ControlState::Disabled).find(ring),
+  EXPECT_EQ(recorded(look::ControlState::focused | look::ControlState::disabled)
+                .find(ring),
             std::string::npos);
   EXPECT_EQ(recorded({}).find(ring), std::string::npos);
 }
@@ -336,73 +339,73 @@ TEST(SliderTest, MatchesItsSnapshot) {
   //   bar; the snapshot pins the ends, the focus, the disabled and vertical
   //   slider and a fill narrower than the bar is high.
   const auto look = maclook::create_mac_look();
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 2 * 200, .y1 = 220});
-  const gfx::Caps caps;
+  gfx::Canvas canvas({0, 0, 2 * 200, 220});
+  const gfx::extension::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
-    const Palette palette = maclook::mac_palette(scheme != 0);
-    DrawContext context{.canvas = canvas,
-                        .caps = caps,
-                        .palette = palette,
-                        .text = TextSystem::Default(),
-                        .scale = 1};
+    const look::Palette palette = maclook::mac_palette(scheme != 0);
+    look::DrawContext context{.canvas = canvas,
+                              .caps = caps,
+                              .palette = palette,
+                              .text = text::TextSystem::get_default(),
+                              .scale = 1};
     const float left = static_cast<float>(scheme) * 200.0F;
-    canvas.FillRect({.x0 = left, .y0 = 0, .x1 = left + 200, .y1 = 220},
-                    {.color = palette.Get(BColorWhich::PanelBackground)});
-    const gfx::Color track = look->SliderBarColor(palette, {});
+    canvas.fill_rect({left, 0, left + 200, 220},
+                     {.color = palette.get(look::ColorRole::panel_background)});
+    const gfx::Color track = look->slider_bar_color(palette, {});
     struct SliderRow {
       float value = 0;
-      ControlStateFlags flags;
+      look::ControlStateFlags flags;
     };
     const auto sliders = std::to_array<SliderRow>(
         {{.value = 0, .flags = {}},
          {.value = 0.5F, .flags = {}},
          {.value = 1, .flags = {}},
-         {.value = 0.3F, .flags = ControlState::Focused},
-         {.value = 0.7F, .flags = ControlState::Disabled}});
+         {.value = 0.3F, .flags = look::ControlState::focused},
+         {.value = 0.7F, .flags = look::ControlState::disabled}});
     for (int row = 0; row < 5; row++) {
       const float y = 10 + (static_cast<float>(row) * 24.0F);
-      const gfx::Rect bar{
-          .x0 = left + 20, .y0 = y + 9, .x1 = left + 150, .y1 = y + 15};
-      look->DrawSliderBar(context, bar, {}, track, track,
-                          sliders.at(static_cast<std::size_t>(row)).value,
-                          sliders.at(static_cast<std::size_t>(row)).flags,
-                          BOrientation::Horizontal);
+      const gfx::Rect bar{left + 20, y + 9, left + 150, y + 15};
+      look->draw_slider_bar(context, bar, {}, track, track,
+                            sliders.at(static_cast<std::size_t>(row)).value,
+                            sliders.at(static_cast<std::size_t>(row)).flags,
+                            layout::Orientation::horizontal);
       const float x =
           bar.x0 +
           ((bar.x1 - bar.x0) * sliders.at(static_cast<std::size_t>(row)).value);
-      gfx::Rect thumb{.x0 = x - 9, .y0 = y + 5, .x1 = x + 9, .y1 = y + 19};
-      look->DrawSliderThumb(context, thumb, {},
-                            sliders.at(static_cast<std::size_t>(row)).flags,
-                            BOrientation::Horizontal);
+      gfx::Rect thumb{x - 9, y + 5, x + 9, y + 19};
+      look->draw_slider_thumb(context, thumb, {},
+                              sliders.at(static_cast<std::size_t>(row)).flags,
+                              layout::Orientation::horizontal);
     }
-    look->DrawSliderBar(
-        context, {.x0 = left + 172, .y0 = 20, .x1 = left + 178, .y1 = 120}, {},
-        track, track, 0.25F, {}, BOrientation::Vertical);
-    gfx::Rect vertical{.x0 = left + 168, .y0 = 86, .x1 = left + 182, .y1 = 104};
-    look->DrawSliderThumb(context, vertical, {}, {}, BOrientation::Vertical);
+    look->draw_slider_bar(context, {left + 172, 20, left + 178, 120}, {}, track,
+                          track, 0.25F, {}, layout::Orientation::vertical);
+    gfx::Rect vertical{left + 168, 86, left + 182, 104};
+    look->draw_slider_thumb(context, vertical, {}, {},
+                            layout::Orientation::vertical);
     const auto positions = std::to_array<float>({0, 3, 0.5F, 1});
     for (int row = 0; row < 4; row++) {
       const float y = 136 + (static_cast<float>(row) * 20.0F);
-      gfx::Rect rect{.x0 = left + 20, .y0 = y, .x1 = left + 180, .y1 = y + 12};
+      gfx::Rect rect{left + 20, y, left + 180, y + 12};
       const float end =
           row == 1 ? rect.x0 + positions.at(static_cast<std::size_t>(row))
                    : rect.x0 + ((rect.x1 - rect.x0) *
                                 positions.at(static_cast<std::size_t>(row)));
-      look->DrawStatusBar(context, rect, {},
-                          palette.Get(BColorWhich::StatusBar), end);
+      look->draw_status_bar(context, rect, {},
+                            palette.get(look::ColorRole::status_bar), end);
     }
   }
-  const gfx::DisplayListRef list = canvas.Finish();
+  const gfx::DisplayListRef list = canvas.finish();
 
   for (const float scale : {1.0F, 2.0F}) {
     gfx::SkiaBackend backend;
-    const auto image = test::RenderToImage(backend, *list, scale);
+    const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    EXPECT_IMAGE_SNAPSHOT(*image, "Sliders",
-                          {.look = "mac-liquid-glass",
-                           .backend = "skia",
-                           .scale = scale,
-                           .tolerance = test::Tolerance::AntiAliased()});
+    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+        *image, "Sliders",
+        {.look = "mac-liquid-glass",
+         .backend = "skia",
+         .scale = scale,
+         .tolerance = test::Tolerance::anti_aliased()});
   }
 }
 

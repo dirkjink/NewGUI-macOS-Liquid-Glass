@@ -5,17 +5,17 @@
 #include <libmaclook/mac_look.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/ControlLook.hpp>
-#include <libngui/Error.hpp>
-#include <libngui/FlatLook.hpp>
-#include <libngui/LookRegistry.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/gfx/Backend.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Dump.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/test/LookCalls.hpp>
+#include <libngui/error.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/dump.hpp>
+#include <libngui/gfx/extension/backend.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/flat_look.hpp>
+#include <libngui/look/look_registry.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/test/look_calls.hpp>
+#include <libngui/text/text_system.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -33,22 +33,22 @@ using namespace ngui;
 
 // What \a call records on a canvas of 100 x 40 with the default palette, as
 // text, and the rectangle it leaves.
-std::string recorded(const test::LookCall& call, ControlStateFlags flags,
+std::string recorded(const test::LookCall& call, look::ControlStateFlags flags,
                      gfx::Rect& rect) {
-  gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
-  const gfx::Caps caps;
-  DrawContext context{.canvas = canvas,
-                      .caps = caps,
-                      .palette = Palette::Default(),
-                      .text = TextSystem::Default(),
-                      .scale = 1};
-  rect = {.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40};
+  gfx::Canvas canvas({0, 0, 100, 40});
+  const gfx::extension::Caps caps;
+  look::DrawContext context{.canvas = canvas,
+                            .caps = caps,
+                            .palette = look::Palette::get_default(),
+                            .text = text::TextSystem::get_default(),
+                            .scale = 1};
+  rect = {0, 0, 100, 40};
   call.draw(context, rect, flags);
-  return gfx::DumpText(*canvas.Finish());
+  return gfx::dump_text(*canvas.finish());
 }
 
 // The drawing methods drawn in the macOS style (names of
-// test::EveryLookCall()), each tested on its own (button_test.cpp,
+// test::every_look_call()), each tested on its own (button_test.cpp,
 // check_box_test.cpp, pop_up_test.cpp, slider_test.cpp)
 const std::set<std::string, std::less<>> mac_style = {
     "DrawButtonFrame",
@@ -84,20 +84,20 @@ TEST(MacLookTest, IdentifiesItselfAsTheMacLook) {
   // Success criteria: id "mac-liquid-glass" (mac_look_id), the name "macOS
   //   Liquid Glass", version 1 and conformance level C2.
   // Why it matters: The id is what the setting ngui.controlLook and
-  //   Window::SetControlLook() name; it names Apple's design generation, so
+  //   window::set_control_look() name; it names Apple's design generation, so
   //   that a later design can be a look of its own. The level decides on which
   //   backends the registry offers the look (rule L9); C2 because the flat look
   //   draws the parts not yet drawn in the macOS style, with linear gradients.
   const auto look = maclook::create_mac_look();
   ASSERT_NE(look, nullptr);
 
-  const LookInfo info = look->Info();
+  const look::LookInfo info = look->info();
 
   EXPECT_EQ(info.id, "mac-liquid-glass");
   EXPECT_EQ(info.id, maclook::mac_look_id);
-  EXPECT_EQ(info.displayName, "macOS Liquid Glass");
+  EXPECT_EQ(info.display_name, "macOS Liquid Glass");
   EXPECT_EQ(info.version, 1U);
-  EXPECT_EQ(info.required, ConformanceLevel::C2);
+  EXPECT_EQ(info.required, look::ConformanceLevel::c2);
 }
 
 TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile) {
@@ -110,19 +110,21 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile) {
   //   registration must not replace a look windows already draw with, and a
   //   look the registry cannot find would leave the application on the
   //   fallback look without notice.
-  LookRegistry registry;
+  look::LookRegistry registry;
 
   EXPECT_TRUE(maclook::register_mac_look(registry));
   EXPECT_FALSE(maclook::register_mac_look(registry));
 
-  EXPECT_TRUE(contains(registry.Ids(), "mac-liquid-glass"));
-  const auto found = registry.Find(maclook::mac_look_id, gfx::Caps{});
+  EXPECT_TRUE(contains(registry.ids(), "mac-liquid-glass"));
+  const auto found =
+      registry.find(maclook::mac_look_id, gfx::extension::Caps{});
   ASSERT_TRUE(found.has_value());
-  EXPECT_EQ((*found)->Info().id, "mac-liquid-glass");
+  EXPECT_EQ((*found)->info().id, "mac-liquid-glass");
 }
 
 TEST(MacLookTest, LoadsAsLookPlugin) {
-  // What is tested: LookRegistry::LoadPlugin() with the plugin this project
+  // What is tested: look::LookRegistry::load_plugin() with the plugin this
+  // project
   //   builds (ngui-look-mac-liquid-glass).
   // Success criteria: The plugin loads with the id "mac-liquid-glass", and the
   // registry
@@ -132,22 +134,22 @@ TEST(MacLookTest, LoadsAsLookPlugin) {
   //   without linking it; a plugin with another build key, interface
   //   version or missing export is refused by the loader, and that must be
   //   noticed here, not by the application.
-  LookRegistry registry;
+  look::LookRegistry registry;
 
-  const auto id = registry.LoadPlugin(MACLOOK_PLUGIN_FILE);
+  const auto id = registry.load_plugin(MACLOOK_PLUGIN_FILE);
 
   ASSERT_TRUE(id.has_value())
-      << ErrorCodeName(id.error().code) << ": " << id.error().message;
+      << error_code_name(id.error().code) << ": " << id.error().message;
   EXPECT_EQ(*id, "mac-liquid-glass");
-  const auto found = registry.Find("mac-liquid-glass", gfx::Caps{});
+  const auto found = registry.find("mac-liquid-glass", gfx::extension::Caps{});
   ASSERT_TRUE(found.has_value());
-  EXPECT_EQ((*found)->Info().displayName,
-            maclook::create_mac_look()->Info().displayName);
+  EXPECT_EQ((*found)->info().display_name,
+            maclook::create_mac_look()->info().display_name);
 }
 
 TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook) {
   // What is tested: Every drawing method of the look with all its
-  //   overloads (NewGUI's test::EveryLookCall()) that is not yet drawn in the
+  //   overloads (NewGUI's test::every_look_call()) that is not yet drawn in the
   //   macOS style (mac_style), drawn with the macOS look and with the flat
   //   look, normal, pressed, focused, activated and disabled.
   // Success criteria: Both looks record the same drawing commands and leave
@@ -158,9 +160,9 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook) {
   //   When a method is drawn in the macOS style, it leaves this test for one
   //   of its own.
   const auto mac = maclook::create_mac_look();
-  const auto flat = CreateFlatLook();
-  const std::vector<test::LookCall> mac_calls = test::EveryLookCall(*mac);
-  const std::vector<test::LookCall> flat_calls = test::EveryLookCall(*flat);
+  const auto flat = look::create_flat_look();
+  const std::vector<test::LookCall> mac_calls = test::every_look_call(*mac);
+  const std::vector<test::LookCall> flat_calls = test::every_look_call(*flat);
   ASSERT_EQ(mac_calls.size(), flat_calls.size());
 
   for (std::size_t i = 0; i < mac_calls.size(); i++) {
@@ -168,12 +170,13 @@ TEST(MacLookTest, DrawsWhatIsNotYetMacStyleAsTheFlatLook) {
       continue;
     }
     SCOPED_TRACE(mac_calls[i].name);
-    for (const ControlStateFlags flags :
-         {ControlStateFlags{}, ControlStateFlags{ControlState::Clicked},
-          ControlStateFlags{ControlState::Focused},
-          ControlStateFlags{ControlState::Activated},
-          ControlStateFlags{ControlState::Disabled}}) {
-      SCOPED_TRACE(flags.Raw());
+    for (const look::ControlStateFlags flags :
+         {look::ControlStateFlags{},
+          look::ControlStateFlags{look::ControlState::clicked},
+          look::ControlStateFlags{look::ControlState::focused},
+          look::ControlStateFlags{look::ControlState::activated},
+          look::ControlStateFlags{look::ControlState::disabled}}) {
+      SCOPED_TRACE(flags.raw());
       gfx::Rect mac_rect{};
       gfx::Rect flat_rect{};
       EXPECT_EQ(recorded(mac_calls[i], flags, mac_rect),
@@ -195,30 +198,34 @@ TEST(MacLookTest, MeasuresAsTheFlatLook) {
   //   wrongly would move every view of a window once the look is switched,
   //   before any control is drawn in the macOS style.
   const auto mac = maclook::create_mac_look();
-  const auto flat = CreateFlatLook();
-  const TextSystem& text = TextSystem::Default();
+  const auto flat = look::create_flat_look();
+  const text::TextSystem& text = text::TextSystem::get_default();
 
-  EXPECT_EQ(mac->DefaultLabelAlignment(), flat->DefaultLabelAlignment());
-  EXPECT_EQ(mac->DefaultLabelSpacing(text), flat->DefaultLabelSpacing(text));
-  EXPECT_EQ(mac->DefaultItemSpacing(text), flat->DefaultItemSpacing(text));
-  for (const ControlStateFlags flags :
-       {ControlStateFlags{}, ControlStateFlags{ControlState::DefaultButton}}) {
-    for (int type = 0; type <= static_cast<int>(FrameType::TextControl);
+  EXPECT_EQ(mac->default_label_alignment(), flat->default_label_alignment());
+  EXPECT_EQ(mac->default_label_spacing(text),
+            flat->default_label_spacing(text));
+  EXPECT_EQ(mac->default_item_spacing(text), flat->default_item_spacing(text));
+  for (const look::ControlStateFlags flags :
+       {look::ControlStateFlags{},
+        look::ControlStateFlags{look::ControlState::default_button}}) {
+    for (int type = 0; type <= static_cast<int>(look::FrameType::text_control);
          type++) {
-      if (static_cast<FrameType>(type) == FrameType::Button ||
-          static_cast<FrameType>(type) == FrameType::Group) {
+      if (static_cast<look::FrameType>(type) == look::FrameType::button ||
+          static_cast<look::FrameType>(type) == look::FrameType::group) {
         continue;
       }
-      EXPECT_EQ(mac->FrameInsets(text, static_cast<FrameType>(type), flags),
-                flat->FrameInsets(text, static_cast<FrameType>(type), flags))
+      EXPECT_EQ(
+          mac->frame_insets(text, static_cast<look::FrameType>(type), flags),
+          flat->frame_insets(text, static_cast<look::FrameType>(type), flags))
           << type;
     }
     for (int type = 0;
-         type <= static_cast<int>(BackgroundType::VerticalScrollBar); type++) {
-      EXPECT_EQ(
-          mac->BackgroundInsets(text, static_cast<BackgroundType>(type), flags),
-          flat->BackgroundInsets(text, static_cast<BackgroundType>(type),
-                                 flags))
+         type <= static_cast<int>(look::BackgroundType::vertical_scroll_bar);
+         type++) {
+      EXPECT_EQ(mac->background_insets(
+                    text, static_cast<look::BackgroundType>(type), flags),
+                flat->background_insets(
+                    text, static_cast<look::BackgroundType>(type), flags))
           << type;
     }
   }
@@ -226,44 +233,41 @@ TEST(MacLookTest, MeasuresAsTheFlatLook) {
 
 TEST(MacLookTest, ANonFiniteRectangleDrawsNothing) {
   // What is tested: Every drawing method of NewGUI's test kit
-  //   (test::EveryLookCall(), test::EveryAddedLookCall()) that the look
+  //   (test::every_look_call(), test::every_added_look_call()) that the look
   //   draws itself, in every state, on a rectangle whose left edge is NaN,
-  //   light and dark; not DrawArrowShape() and DrawRaisedBorder(), which it
+  //   light and dark; not draw_arrow_shape() and draw_raised_border(), which it
   //   hands to the flat look.
   // Success criteria: No call hands the canvas an operation it has to
-  //   discard (gfx::Canvas::DiscardedOperations() stays 0): the look's
-  //   methods return early, as gfx::Rect::IsEmpty() is true for NaN.
-  // Why it matters: The look checks emptiness with IsEmpty() (decided
+  //   discard (gfx::Canvas::discarded_operations() stays 0): the look's
+  //   methods return early, as gfx::Rect::is_empty() is true for NaN.
+  // Why it matters: The look checks emptiness with is_empty() (decided
   //   2026-12-06, code-style analysis, open question 13); a NaN edge
   //   would otherwise pass a comparison like x0 >= x1 and the method would
   //   go on drawing operations the canvas drops one by one.
   const auto look = maclook::create_mac_look();
-  const gfx::Caps caps;
-  std::vector<test::LookCall> calls = test::EveryLookCall(*look);
-  for (test::LookCall& call : test::EveryAddedLookCall(*look)) {
+  const gfx::extension::Caps caps;
+  std::vector<test::LookCall> calls = test::every_look_call(*look);
+  for (test::LookCall& call : test::every_added_look_call(*look)) {
     calls.push_back(std::move(call));
   }
   for (const bool dark : {false, true}) {
-    const Palette palette = maclook::mac_palette(dark);
+    const look::Palette palette = maclook::mac_palette(dark);
     for (const test::LookCall& call : calls) {
       if (std::string_view(call.name) == "DrawArrowShape" ||
           std::string_view(call.name) == "DrawRaisedBorder") {
         continue;
       }
-      for (const ControlStateFlags state : test::LookStates()) {
-        gfx::Canvas canvas({.x0 = 0, .y0 = 0, .x1 = 100, .y1 = 40});
-        DrawContext context{.canvas = canvas,
-                            .caps = caps,
-                            .palette = palette,
-                            .text = TextSystem::Default(),
-                            .scale = 1};
-        gfx::Rect rect{.x0 = std::numeric_limits<float>::quiet_NaN(),
-                       .y0 = 0,
-                       .x1 = 100,
-                       .y1 = 40};
+      for (const look::ControlStateFlags state : test::look_states()) {
+        gfx::Canvas canvas({0, 0, 100, 40});
+        look::DrawContext context{.canvas = canvas,
+                                  .caps = caps,
+                                  .palette = palette,
+                                  .text = text::TextSystem::get_default(),
+                                  .scale = 1};
+        gfx::Rect rect{std::numeric_limits<float>::quiet_NaN(), 0, 100, 40};
         call.draw(context, rect, state);
-        EXPECT_EQ(canvas.DiscardedOperations(), 0U)
-            << call.name << " flags " << state.Raw()
+        EXPECT_EQ(canvas.discarded_operations(), 0U)
+            << call.name << " flags " << state.raw()
             << (dark ? " dark" : " light");
       }
     }

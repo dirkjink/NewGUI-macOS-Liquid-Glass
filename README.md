@@ -13,7 +13,7 @@ The measurements and colors it follows are in [docs/mac-look-measurements.md](do
 measured on native AppKit controls ([tools/mac-reference](tools/mac-reference/README.md)).
 
 The look has the id `mac-liquid-glass`. It names Apple's design generation, not a macOS version: small
-changes in later macOS versions are re-measured in this look (`LookInfo::version` goes up). A new
+changes in later macOS versions are re-measured in this look (`look::LookInfo::version` goes up). A new
 design from Apple becomes a look of its own in a repository of its own; then it is also checked what the old and the
 new look can share. So far it draws in macOS form:
 
@@ -21,42 +21,42 @@ new look can share. So far it draws in macOS form:
   accent color with a white label.
 - **Checkbox and radio button:** box and circle without a border line, on in the accent color with
   a white check mark, dash, or dot.
-- **Pop-up button** (`BMenuField`): fill like the button, with a double arrow; the pull-down button
-  (`BButton` with a menu) with a downward chevron.
+- **Pop-up button** (`widgets::MenuField`): fill like the button, with a double arrow; the pull-down button
+  (`widgets::Button` with a menu) with a downward chevron.
 - **Slider and progress bar:** capsules, filled in the accent color, the slider knob white
   with a shadow, tick marks as dots.
-- **Text field** (`BTextControl`): rounded ring around the document color, focus ring in the
+- **Text field** (`widgets::TextField`): rounded ring around the document color, focus ring in the
   accent color.
 - **Scroll bar:** over the content, visible only while scrolling and fading out (macOS's
   default); in the legacy style without arrows, with a narrow track.
-- **Switch and stepper:** the new `BSwitch` as a capsule with a white knob; the buttons of a spinner
+- **Switch and stepper:** the new `widgets::Switch` as a capsule with a white knob; the buttons of a spinner
   as a stepper, one above the other.
 - **Menus:** round corners, selected row rounded in the accent color.
 - **Lists:** selected row with focus in the accent color, without focus gray; in lists inset and
   rounded, in outlines and lists with columns across the whole row; chevrons instead of triangles;
   rows 24 pt high; column headers as a plain bar with short separators and a chevron for sorting.
-- **Group box and separator** (`BBox`, `BSeparatorView`): the box as a filled surface without a
+- **Group box and separator** (`widgets::GroupBox`, `widgets::Separator`): the box as a filled surface without a
   border, the heading above it, the controls on the surface; the separator 1 pt in the border color
   of the controls.
-- **Tab view** (`BTabView`): the tabs as a segmented control, centered on the top edge of the
+- **Tab view** (`widgets::TabView`): the tabs as a segmented control, centered on the top edge of the
   surface, the selected segment in the accent color with a white label.
 - **Measurements:** buttons, pop-up buttons, text fields, tabs, checkboxes, slider knob, and switch as large
   as on macOS (scaled with the font).
-- **Window frame**, when NewGUI draws it (`BWindowFrames::Look`): title bar with the three
+- **Window frame**, when NewGUI draws it (`WindowFrames::look`): title bar with the three
   buttons on the left, which show their symbols when hovered, the title next to them, a fine outer line, round
   corners at the top and bottom, a shadow that lets clicks through to the window below. Also around the
-  controls of another look: `BApplication::SetWindowFrames(BWindowFrames::Look,
+  controls of another look: `Application::set_window_frames(WindowFrames::look,
   "mac-liquid-glass")` or `NGUI_WINDOW_FRAMES=look:mac-liquid-glass`.
 - **System colors** (`maclook::mac_palette()`): if it is the application's look, macOS's colors apply,
   light and dark, with the system's accent color: for macOS's blue the measured colors,
   for macOS's other accent colors the shades macOS derives from them for selection, focus ring, and
   text selection (measured on macOS 26.7.3). To keep macOS's blue on Linux and Windows instead of the
-  desktop's color: `BApplication::SetAccentColor(BAccentColor::Look)` or
+  desktop's color: `Application::set_accent_color(AccentColor::look)` or
   `NGUI_ACCENT_COLOR=look`. An accent color of the application's own, also at runtime:
-  `BApplication::SetAccentColor(color)` or `NGUI_ACCENT_COLOR=#rrggbb`; if it is one of macOS's
+  `Application::set_accent_color(color)` or `NGUI_ACCENT_COLOR=#rrggbb`; if it is one of macOS's
   (such as `#62BA46`), its shades for selection, focus ring, and text selection apply too.
 
-Everything else it still draws like NewGUI's flat look (`ngui::CreateFlatLook()`); the controls
+Everything else it still draws like NewGUI's flat look (`ngui::look::create_flat_look()`); the controls
 get their macOS form one after another.
 
 The repository is a workspace in the canonical project layout
@@ -84,15 +84,15 @@ look; Haiku's looks draw them as well.
 
 | Control | What it is | NewGUI specification |
 |---|---|---|
-| `BSwitch` | on/off switch with a label next to it, like macOS's `NSSwitch`; toggles like a checkbox by click, Enter, or Space. Haiku's looks draw it as a slider bar with the knob at the end. | 18.14 |
-| `BColorWell` | color well like macOS's `NSColorWell`, in the styles standard, minimal, and expanded; a click opens a picker below it with Haiku's `BColorControl`. | 18.19 |
+| `widgets::Switch` | on/off switch with a label next to it, like macOS's `NSSwitch`; toggles like a checkbox by click, Enter, or Space. Haiku's looks draw it as a slider bar with the knob at the end. | 18.14 |
+| `widgets::ColorWell` | color well like macOS's `NSColorWell`, in the styles standard, minimal, and expanded; a click opens a picker below it with `widgets::ColorControl` (Haiku's `BColorControl`). | 18.19 |
 
 In addition, existing controls gained new appearances and capabilities. A look can use them; the default
 stays as in Haiku:
 
 - **Stepper:** the two buttons of a spinner one above the other as a macOS stepper (18.14).
 - **Scroll bars over the content:** visible only while scrolling, fading out afterwards (18.15).
-- **Sidebar:** `BListView::SetSidebar()` marks a list as a source list, with its own background, its own
+- **Sidebar:** `widgets::ListView::set_sidebar()` marks a list as a source list, with its own background, its own
   selection, and its own chevrons (18.17).
 - **Lists:** the look draws the rows itself, depending on the kind of list and with joined selection, plus
   row height, column headers as a plain bar, and the position of the chevrons in outlines (18.17).
@@ -104,7 +104,7 @@ stays as in Haiku:
 - **Measurements:** controls in macOS's heights, room for the focus ring around buttons, text fields, and the box of checkbox and
   radio button (18.13, 18.14).
 
-The numbers refer to NewGUI's specification (`external/NewGUI/docs/canvas-core-profil-spezifikation.md`).
+The numbers refer to NewGUI's specification (`external/NewGUI/docs/canvas-core-profile-specification.md`).
 
 ## Match with macOS
 
@@ -235,14 +235,14 @@ application without its own NewGUI includes the root directory (`add_subdirector
 ```cpp
 #include <libmaclook/mac_look.hpp>
 
-maclook::register_mac_look(ngui::LookRegistry::Default());
-ngui::LookRegistry::Default().SetCurrent(maclook::mac_look_id);
+maclook::register_mac_look(ngui::look::LookRegistry::get_default());
+ngui::look::LookRegistry::get_default().set_current(maclook::mac_look_id);
 ```
 
-As a plugin: `ngui::LookRegistry::Default().LoadPlugin("ngui-look-mac-liquid-glass.so")` (on Windows
+As a plugin: `ngui::look::LookRegistry::get_default().load_plugin("ngui-look-mac-liquid-glass.so")` (on Windows
 `.dll`). The plugin must be built with the same compiler and the same NewGUI state (commit) as
 the application. NewGUI rejects it if the compiler or the NewGUI version (major.minor) does not match
-(`ngui::LookPluginBuildKey()`); it does not check the commit. The plugin, however, runs its own copy
+(`ngui::look::extension::look_plugin_build_key()`); it does not check the commit. The plugin, however, runs its own copy
 of NewGUI's code on the application's objects (canvas, palette, DrawContext), whose layout may
 change even within a version before NewGUI 1.0.
 
@@ -255,8 +255,8 @@ of NewGUI: on Skia, the default, against which it is measured, and on Blend2D
 
 The conventions of the cmake-canonical template apply to the code ([CONVENTION.md](https://github.com/dirkjink/cmake-canonical/blob/main/CONVENTION.md)):
 `lower_case` names and files, `CamelCase` types, clang-format and clang-tidy as configured in
-`.clang-format` and `.clang-tidy`, US English in names and comments. Where the look overrides
-NewGUI's methods, NewGUI's names stay.
+`.clang-format` and `.clang-tidy`, US English in names and comments. NewGUI follows the same
+conventions, so the look's overrides carry NewGUI's names without exception.
 
 CMake 3.28+, Ninja, GCC 13+, Clang 19+ or MSVC 2022,
 [vcpkg](https://github.com/microsoft/vcpkg) with `VCPKG_ROOT`; the versions in detail in
