@@ -9,6 +9,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/error.hpp>
@@ -333,7 +334,7 @@ TEST(SliderTest, MatchesItsSnapshot) {
   // What is tested: Horizontal sliders at 0, 0.5 and 1, one focused, one
   //   disabled, a vertical one, and progress bars at 0, a sliver, half and
   //   full, light and dark, rendered by Skia at scale 1 and 2 against
-  //   SliderTest_Sliders.mac-liquid-glass.skia.{1,2}x.png.
+  //   SliderTest_Sliders.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show one slider and one progress
   //   bar; the snapshot pins the ends, the focus, the disabled and vertical
@@ -400,12 +401,17 @@ TEST(SliderTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Sliders",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Sliders",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

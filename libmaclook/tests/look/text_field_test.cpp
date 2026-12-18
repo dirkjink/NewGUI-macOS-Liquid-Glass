@@ -9,6 +9,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/app_defs.hpp>
@@ -58,7 +59,7 @@ int count(const std::string& text, const std::string& what) {
 // The macOS look for \a window.
 void use_mac_look(Window& window) {
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   ASSERT_TRUE(window.set_control_look(maclook::mac_look_id).has_value());
 }
@@ -324,7 +325,7 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
   // What is tested: Text fields 140 x 22 drawn with draw_text_control_border()
   //   - normal, focused and disabled - light and dark, rendered by Skia at
   //   scale 1 and 2 against
-  //   TextFieldTest_TextFields.mac-liquid-glass.skia.{1,2}x.png.
+  //   TextFieldTest_TextFields.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show one field; the snapshot pins
   //   the focus ring and the disabled field.
@@ -357,12 +358,17 @@ TEST(TextFieldTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "TextFields",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "TextFields",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

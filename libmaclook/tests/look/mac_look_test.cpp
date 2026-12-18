@@ -39,7 +39,7 @@ std::string recorded(const test::LookCall& call, look::ControlStateFlags flags,
   const gfx::extension::Caps caps;
   look::DrawContext context{.canvas = canvas,
                             .caps = caps,
-                            .palette = look::Palette::get_default(),
+                            .palette = look::Palette::light(),
                             .text = text::TextSystem::get_default(),
                             .scale = 1};
   rect = {0, 0, 100, 40};
@@ -112,8 +112,10 @@ TEST(MacLookTest, RegistersOnceAndIsFoundForTheCoreProfile) {
   //   fallback look without notice.
   look::LookRegistry registry;
 
-  EXPECT_TRUE(maclook::register_mac_look(registry));
-  EXPECT_FALSE(maclook::register_mac_look(registry));
+  EXPECT_TRUE(maclook::register_mac_look(registry).has_value());
+  const auto again = maclook::register_mac_look(registry);
+  ASSERT_FALSE(again.has_value());
+  EXPECT_EQ(again.error().code, ErrorCode::already_exists);
 
   EXPECT_TRUE(contains(registry.ids(), "mac-liquid-glass"));
   const auto found =

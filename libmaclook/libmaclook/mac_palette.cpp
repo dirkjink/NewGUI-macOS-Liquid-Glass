@@ -116,8 +116,7 @@ constexpr auto accent_roles = std::to_array<look::ColorRole>({
 look::Palette mac_palette(bool dark, const std::optional<gfx::Color>& accent) {
   // Haiku's colors for the roles not measured (tool tips, the desktop,
   // shine and shadow, scroll bar thumbs, link states, success, failure)
-  look::Palette palette =
-      dark ? look::Palette::dark() : look::Palette::get_default();
+  look::Palette palette = dark ? look::Palette::dark() : look::Palette::light();
   for (const Role& role : palette_roles) {
     palette.set(role.which, dark ? role.color.dark : role.color.light);
   }
