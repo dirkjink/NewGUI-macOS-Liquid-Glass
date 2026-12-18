@@ -97,7 +97,7 @@ private:
 |---|---|
 | `mac_look_id = "mac-liquid-glass"` | the look's id in the registry, in `NGUI_CONTROL_LOOK` and in settings |
 | `create_mac_look()` | creates the look as `shared_ptr<const look::ControlLook>` |
-| `register_mac_look(registry)` | enters it into a `look::LookRegistry`; `false` if the id is already taken |
+| `register_mac_look(registry)` | enters it into a `look::LookRegistry`; `ErrorCode::already_exists` if the id is already taken |
 | `mac_palette(dark, accent)` | the system colors of macOS 26, light or dark, optionally with an accent color |
 
 The id names Apple's design generation, not a macOS version. Small changes in later macOS versions are measured

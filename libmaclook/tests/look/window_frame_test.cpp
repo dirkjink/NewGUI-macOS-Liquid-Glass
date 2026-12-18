@@ -9,6 +9,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/app_defs.hpp>
@@ -310,7 +311,7 @@ TEST(WindowFrameTest, MatchesTheReferenceImages) {
       frame->set_focus(active);
 
       const auto image = rendered(
-          *frame, dark ? look::Palette::dark() : look::Palette::get_default());
+          *frame, dark ? look::Palette::dark() : look::Palette::light());
       ASSERT_TRUE(image.has_value()) << image.error().message;
       ASSERT_EQ(image->width(), expected->width());
       ASSERT_EQ(image->height(), expected->height());
@@ -342,7 +343,7 @@ TEST(WindowFrameTest, TheButtonsShowTheirSymbolsUnderTheMouse) {
     const gfx::extension::Caps caps;
     look::DrawContext context{.canvas = canvas,
                               .caps = caps,
-                              .palette = look::Palette::get_default(),
+                              .palette = look::Palette::light(),
                               .text = text::TextSystem::get_default(),
                               .scale = 1};
     frame.draw(context);
@@ -467,7 +468,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
   //   states - active, inactive, inactive with the mouse over a button,
   //   active with the close button pressed, without zoom, and bordered -
   //   light and dark, rendered by Skia at scale 1 and 2 against
-  //   WindowFrameTest_Frames.mac-liquid-glass.skia.{1,2}x.png.
+  //   WindowFrameTest_Frames.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show the frame active and
   //   inactive only; the snapshot pins the rounded corners, the outline,
@@ -516,7 +517,7 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
   const gfx::extension::Caps caps;
   for (int scheme = 0; scheme < 2; scheme++) {
     const look::Palette& palette =
-        scheme == 0 ? look::Palette::get_default() : look::Palette::dark();
+        scheme == 0 ? look::Palette::light() : look::Palette::dark();
     look::DrawContext context{.canvas = canvas,
                               .caps = caps,
                               .palette = palette,
@@ -548,12 +549,17 @@ TEST(WindowFrameTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Frames",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Frames",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 
@@ -584,7 +590,7 @@ TEST(WindowFrameTest, AWindowInTheMacLookHasItsFrame) {
   //
   // Given
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   const std::string previous(
       look::LookRegistry::get_default().current()->info().id);
@@ -677,7 +683,7 @@ TEST(WindowFrameTest, TheWindowResizesAtEveryEdge) {
   EXPECT_TRUE(fixed->resize_areas().empty());
 
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   const std::string previous(
       look::LookRegistry::get_default().current()->info().id);

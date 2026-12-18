@@ -9,6 +9,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/gfx/canvas.hpp>
@@ -38,7 +39,7 @@ using namespace ngui;
 using namespace maclook_test;
 
 const gfx::Color base =
-    look::Palette::get_default().get(look::ColorRole::panel_background);
+    look::Palette::light().get(look::ColorRole::panel_background);
 
 // A drawing method of a box control: draw_check_box() or draw_radio_button().
 using BoxDraw = std::function<void(const look::ControlLook&, look::DrawContext&,
@@ -253,7 +254,7 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
   // What is tested: Check boxes - off, on, mixed - and radio buttons - off,
   //   on -, each normal, pressed, focused and disabled, light and dark,
   //   rendered by Skia at scale 1 and 2 against
-  //   CheckBoxTest_Boxes.mac-liquid-glass.skia.{1,2}x.png.
+  //   CheckBoxTest_Boxes.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images cover six states; the snapshot pins
   //   all twenty, the focus ring and the states not measured (pressed,
@@ -308,12 +309,17 @@ TEST(CheckBoxTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Boxes",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::top_bottom, dark_half),
+          "Boxes",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

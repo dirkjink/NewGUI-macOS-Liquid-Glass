@@ -10,6 +10,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/error.hpp>
@@ -288,7 +289,7 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
   // What is tested: Switches off, on, pressed on and disabled on, and
   //   steppers normal, with the upper half pressed and disabled, light and
   //   dark, rendered by Skia at scale 1 and 2 against
-  //   SwitchStepperTest_Switches.mac-liquid-glass.skia.{1,2}x.png.
+  //   SwitchStepperTest_Switches.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show one switch on and one
   //   stepper; the snapshot pins the other states.
@@ -339,12 +340,17 @@ TEST(SwitchStepperTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Switches",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Switches",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

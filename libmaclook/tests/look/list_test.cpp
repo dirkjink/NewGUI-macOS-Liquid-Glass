@@ -11,6 +11,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/app_defs.hpp>
@@ -875,7 +876,7 @@ float ink_from(const test::Image& picture, std::int32_t row) {
 
 void use_mac_look(Window& window) {
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   ASSERT_TRUE(window.set_control_look(maclook::mac_look_id).has_value());
 }
@@ -974,7 +975,8 @@ TEST(ListTest, MatchesItsSnapshot) {
   //   selected) and "Zwei" (collapsed); a column list with the columns
   //   "Name" (sorted by, ascending) and "Size" and the rows "a" (with a
   //   child, collapsed) and "b", "b" selected; rendered by Skia at scale 1
-  //   and 2 against ListTest_Lists.mac-liquid-glass.skia.{1,2}x.png.
+  //   and 2 against
+  //   ListTest_Lists.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The snapshot pins the lists as the macOS look draws
   //   them through NewGUI's views.
@@ -1047,7 +1049,7 @@ TEST(ListTest, MatchesItsSnapshot) {
     columns->set_sort_column(name, false, true);
     const auto row = [](const char* name) {
       auto made = std::make_unique<widgets::Row>();
-      made->set_field(std::make_unique<widgets::StringField>(name), 0);
+      (void)made->set_field(std::make_unique<widgets::StringField>(name), 0);
       return made;
     };
     auto a = row("a");
@@ -1068,12 +1070,17 @@ TEST(ListTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Lists",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Lists",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

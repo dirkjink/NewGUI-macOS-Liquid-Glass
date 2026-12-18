@@ -9,6 +9,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/gfx/canvas.hpp>
@@ -512,7 +513,7 @@ TEST(MenuTest, TheItemsHaveMacOSsRowsAndCheckMark) {
 TEST(MenuTest, MatchesItsSnapshot) {
   // What is tested: A menu of 135 x 117 with its shadow and its second
   //   row selected, light and dark, rendered by Skia at scale 1 and 2
-  //   against MenuTest_Menus.mac-liquid-glass.skia.{1,2}x.png.
+  //   against MenuTest_Menus.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference images show the selection without the
   //   menu's material, edge and shadow; the snapshot pins them together.
@@ -542,12 +543,17 @@ TEST(MenuTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Menus",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Menus",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

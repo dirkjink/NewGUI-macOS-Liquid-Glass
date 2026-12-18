@@ -8,6 +8,7 @@
 #include <libmaclook/private/mac_colors.hpp>
 #include <libmaclook/private/mac_window_decorator.hpp>
 
+#include <libngui/error.hpp>
 #include <libngui/gfx/color.hpp>
 #include <libngui/gfx/glyph_run.hpp>
 #include <libngui/gfx/paint.hpp>
@@ -29,6 +30,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <limits>
 #include <memory>
 #include <numbers>
@@ -2601,7 +2603,7 @@ std::shared_ptr<const look::ControlLook> create_mac_look() {
   return std::make_shared<const details::MacControlLook>();
 }
 
-bool register_mac_look(look::LookRegistry& registry) {
+std::expected<void, Error> register_mac_look(look::LookRegistry& registry) {
   return registry.add(std::string(mac_look_id), create_mac_look);
 }
 

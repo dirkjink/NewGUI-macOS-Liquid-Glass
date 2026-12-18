@@ -11,6 +11,7 @@
 
 #include <libmaclook/mac_look.hpp>
 #include <support/reference.hpp>
+#include <support/scheme_half.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/gfx/canvas.hpp>
@@ -260,7 +261,7 @@ widgets::TabView* add_tabs(Window& window, float left) {
 // The macOS look for \a window.
 void use_mac_look(Window& window) {
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   ASSERT_TRUE(window.set_control_look(maclook::mac_look_id).has_value());
 }
@@ -269,7 +270,7 @@ TEST(TabTest, MatchesItsSnapshot) {
   // What is tested: A tab view with three tabs, the second selected, in a
   //   window in the macOS look, light and dark side by side, rendered by
   //   Skia at scale 1 and 2 against
-  //   TabTest_Tabs.mac-liquid-glass.skia.{1,2}x.png.
+  //   TabTest_Tabs.mac-liquid-glass.{light,dark}.skia.{1,2}x.png.
   // Success criteria: Equal within the anti-aliasing tolerance.
   // Why it matters: The reference image shows the bar alone; the snapshot
   //   pins the tab view as widgets::TabView lays it out in the macOS look: the
@@ -305,12 +306,17 @@ TEST(TabTest, MatchesItsSnapshot) {
     gfx::SkiaBackend backend;
     const auto image = test::render_to_image(backend, *list, scale);
     ASSERT_TRUE(image.has_value()) << image.error().message;
-    LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
-        *image, "Tabs",
-        {.look = "mac-liquid-glass",
-         .backend = "skia",
-         .scale = scale,
-         .tolerance = test::Tolerance::anti_aliased()});
+    for (const bool dark_half : {false, true}) {
+      LIBNGUI_EXPECT_IMAGE_SNAPSHOT(
+          maclook_test::scheme_half(
+              *image, maclook_test::SchemeSplit::left_right, dark_half),
+          "Tabs",
+          {.look = "mac-liquid-glass",
+           .scheme = dark_half ? "dark" : "light",
+           .backend = "skia",
+           .scale = scale,
+           .tolerance = test::Tolerance::anti_aliased()});
+    }
   }
 }
 

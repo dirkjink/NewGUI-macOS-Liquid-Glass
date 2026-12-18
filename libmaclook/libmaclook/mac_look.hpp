@@ -9,11 +9,13 @@
 
 #include <libmaclook/export.hpp>
 
+#include <libngui/error.hpp>
 #include <libngui/gfx/color.hpp>
 #include <libngui/look/control_look.hpp>
 #include <libngui/look/look_registry.hpp>
 #include <libngui/look/palette.hpp>
 
+#include <expected>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -39,8 +41,11 @@ create_mac_look();
 
 /// \brief Registers the macOS look in \p registry under mac_look_id.
 /// \param registry The registry that offers the look by its id.
-/// \return False if the id is taken (ngui::look::LookRegistry::add()).
-LIBMACLOOK_EXPORT bool register_mac_look(ngui::look::LookRegistry& registry);
+/// \return Nothing if the look was registered; the error of
+/// ngui::look::LookRegistry::add(), ngui::ErrorCode::already_exists if the id
+/// is taken.
+[[nodiscard]] LIBMACLOOK_EXPORT std::expected<void, ngui::Error>
+register_mac_look(ngui::look::LookRegistry& registry);
 
 /// \brief The system colors of macOS 26, light or dark.
 ///

@@ -60,9 +60,8 @@ TEST(PaletteTest, TheColorsAreMacOSs) {
   EXPECT_EQ(dark.get(look::ColorRole::link_text), rgb(65, 156, 255));
   EXPECT_EQ(light.get(look::ColorRole::window_text), rgb(31, 31, 31));
   EXPECT_EQ(dark.get(look::ColorRole::window_text), rgb(154, 154, 154));
-  EXPECT_EQ(
-      light.get(look::ColorRole::tool_tip_background),
-      look::Palette::get_default().get(look::ColorRole::tool_tip_background));
+  EXPECT_EQ(light.get(look::ColorRole::tool_tip_background),
+            look::Palette::light().get(look::ColorRole::tool_tip_background));
   EXPECT_EQ(dark.get(look::ColorRole::tool_tip_background),
             look::Palette::dark().get(look::ColorRole::tool_tip_background));
   EXPECT_FALSE(light.is_dark());
@@ -174,7 +173,7 @@ TEST(PaletteTest, TheLookBringsItsColorsToTheApplication) {
   }
 
   static const bool registered =
-      maclook::register_mac_look(look::LookRegistry::get_default());
+      maclook::register_mac_look(look::LookRegistry::get_default()).has_value();
   (void)registered;
   const std::string previous(
       look::LookRegistry::get_default().current()->info().id);
@@ -187,7 +186,7 @@ TEST(PaletteTest, TheLookBringsItsColorsToTheApplication) {
   const look::Palette after = look::Palette::current();
 
   EXPECT_EQ(with_mac, maclook::mac_palette(false));
-  EXPECT_EQ(after, look::Palette::get_default());
+  EXPECT_EQ(after, look::Palette::light());
 }
 
 }  // namespace

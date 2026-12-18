@@ -235,8 +235,10 @@ application without its own NewGUI includes the root directory (`add_subdirector
 ```cpp
 #include <libmaclook/mac_look.hpp>
 
-maclook::register_mac_look(ngui::look::LookRegistry::get_default());
-ngui::look::LookRegistry::get_default().set_current(maclook::mac_look_id);
+auto& looks = ngui::look::LookRegistry::get_default();
+if (maclook::register_mac_look(looks).has_value()) {
+  (void)looks.set_current(maclook::mac_look_id);
+}
 ```
 
 As a plugin: `ngui::look::LookRegistry::get_default().load_plugin("ngui-look-mac-liquid-glass.so")` (on Windows

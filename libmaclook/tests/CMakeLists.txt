@@ -81,7 +81,8 @@ libmaclook_tests_add(look
         look/tab_test.cpp
         look/text_field_test.cpp
         look/window_frame_test.cpp
-        support/reference.hpp)
+        support/reference.hpp
+        support/scheme_half.hpp)
 
 # The look on NewGUI's second backend: every drawing method rendered with
 # Skia and with Blend2D.

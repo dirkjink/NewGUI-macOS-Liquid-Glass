@@ -35,7 +35,9 @@ look. Where there is a reference image, the test checks the pixels outside the l
 (macOS sets the label in SF, NewGUI in a different font).
 
 `LIBNGUI_EXPECT_IMAGE_SNAPSHOT` from the test kit compares snapshots: the references lie under
-`libmaclook/tests/snapshots/`; new or changed ones are written with `--update-snapshots` when the
+`libmaclook/tests/snapshots/mac-liquid-glass/<scheme>/`, one per color scheme, as NewGUI keeps them;
+a gallery that draws light and dark side by side is checked as its two halves
+(`support/scheme_half.hpp`); new or changed ones are written with `--update-snapshots` when the
 test program is run (or `NGUI_UPDATE_SNAPSHOTS=1 ctest --preset <preset>`); a failed comparison
 puts its report into `build/<preset>/snapshot-report/`, in CI into the artifact
 `snapshot-report-<job>`. A new snapshot is looked at before it is checked in.
